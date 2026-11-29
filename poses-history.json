@@ -47,6 +47,17 @@
       "image_v": "20261129a",
       "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 남은 한 손 주먹을 눈가에 대고 억울하게 우는 표정을 짓는 덩치 큰 근육질 남자",
       "prompt": "실사 사진(거울 전신 셀카, 상탈, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0294-d3ce8c1181d348dc9d95ca6e6c82c917.jpg 를 --edit. 'Turn this into a realistic mirror selfie photograph of the same person: a big, broad-shouldered, heavily built muscular Korean man in his thirties with short cropped black hair and light stubble, shirtless showing broad muscular chest, shoulders and solid abs, wearing comfortable dark gray athletic training sweatpants. He takes a full-body mirror selfie in a bright, minimal home room, holding a smartphone in one hand at chest height with the screen visible in the reflection. With his other free hand loosely clenched near one eye as if wiping away tears, he makes a comedic exaggerated fake-crying expression with furrowed eyebrows and a pouting downturned mouth while standing tall. Natural skin texture, candid realistic smartphone photo quality, soft warm indoor morning light. Square 1:1 composition: full body from the top of the head to the bare feet fits inside the square frame with a small margin above and below, subject centered, no text, no watermark, no logos'"
+    },
+    {
+      "date": "2026-11-30",
+      "weekday": "월",
+      "category": "춤 × 밈",
+      "title": "L을 가져가 이마 스텝!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 발을 앞으로 살짝 들어 스텝</strong>을 밟아 주세요. 남은 한 손으로 <strong class=\"pose-point\">엄지와 검지를 펴서 이마에 'L' 자</strong>를 딱 대고 <strong class=\"pose-point\">장난스러운 미소</strong>를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-11-30.png",
+      "image_v": "20261130a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 한쪽 발을 앞으로 들어 스텝을 밟고 남은 한 손으로 이마에 L자를 대며 웃는 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 훈훈한 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0299-e63105a00c17428eaf914aa74b7fb6e4.jpg 를 --edit."
     }
   ]
 }
