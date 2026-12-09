@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>코드지 10회 공연 스케쥴 정리표</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #f0ede5;
+      --border: #e0dbd0;
+      --text: #1c1917;
+      --text-muted: #6b655e;
+      --accent: #2563eb;
+      --notice-bg: #dc2626;
+      --notice-text: #ffffff;
+      --notice-soft: #fef2f2;
+      --notice-border: #fecaca;
+      --global-bg: #fffbeb;
+      --global-border: #f59e0b;
+      --global-title: #b45309;
+      --sun: #dc2626;
+      --sat: #2563eb;
+      --absent-bg: #fee2e2;
+      --absent-text: #991b1b;
+      --late-bg: #fef3c7;
+      --late-text: #92400e;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --memo-bg: #e0e7ff;
+      --memo-text: #3730a3;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141413;
+        --surface: #1e1e1c;
+        --surface-2: #272724;
+        --border: #33332f;
+        --text: #f5f4f0;
+        --text-muted: #a39e93;
+        --accent: #60a5fa;
+        --notice-bg: #dc2626;
+        --notice-text: #ffffff;
+        --notice-soft: #2c1616;
+        --notice-border: #7f1d1d;
+        --global-bg: #261f10;
+        --global-border: #d97706;
+        --global-title: #fbbf24;
+        --sun: #f87171;
+        --sat: #60a5fa;
+        --absent-bg: #3b1818;
+        --absent-text: #fca5a5;
+        --late-bg: #382810;
+        --late-text: #fcd34d;
+        --ok-bg: #143320;
+        --ok-text: #86efac;
+        --memo-bg: #1e2440;
+        --memo-text: #a5b4fc;
+        --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 14px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    @media (min-width: 820px) {
+      .top-grid {
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+      }
+    }
+
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    h1.app-title {
+      margin: 0;
+      font-family: 'Do Hyeon', 'Pretendard', sans-serif;
+      font-size: clamp(24px, 3.2vw, 30px);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .month-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.08s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-icon { padding: 6px 10px; border: none; background: transparent; }
+    .btn-primary { background: var(--text); color: var(--surface); border-color: var(--text); }
+    .btn-danger { background: var(--notice-bg); color: #fff; border-color: var(--notice-bg); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    .month-label {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .right-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .global-notice-card {
+      background: var(--global-bg);
+      border: 2px solid var(--global-border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .global-notice-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .global-notice-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--global-title);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .global-notice-body {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .calendar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .weekday {
+      text-align: center;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .weekday.sun { color: var(--sun); }
+    .weekday.sat { color: var(--sat); }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .day-cell {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      min-height: 78px;
+      padding: 6px 5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      transition: background 0.12s ease;
+    }
+
+    @media (min-width: 768px) {
+      .day-cell {
+        min-height: 126px;
+        padding: 8px 7px;
+      }
+    }
+
+    .day-cell:nth-child(7n) { border-right: none; }
+    .day-cell:hover { background: var(--surface-2); }
+    .day-cell.other-month { opacity: 0.38; }
+    .day-cell.selected {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .day-num-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+    }
+
+    .day-num {
+      font-family: 'JetBrains Mono', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .day-num.sun { color: var(--sun); }
+    .day-num.sat { color: var(--sat); }
+
+    .day-count {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .cell-events {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .ev-chip {
+      font-size: 11px;
+      line-height: 1.25;
+      padding: 3px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+    }
+
+    .ev-chip.notice {
+      background: var(--notice-bg);
+      color: var(--notice-text);
+      font-weight: 800;
+      box-shadow: 0 1px 3px rgba(220, 38, 38, 0.3);
+    }
+
+    .ev-chip.status-불참 { background: var(--absent-bg); color: var(--absent-text); }
+    .ev-chip.status-늦참·조퇴 { background: var(--late-bg); color: var(--late-text); }
+    .ev-chip.status-가능 { background: var(--ok-bg); color: var(--ok-text); }
+    .ev-chip.status-메모, .ev-chip.personal-default { background: var(--memo-bg); color: var(--memo-text); }
+
+    .more-chip {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding-left: 2px;
+    }
+
+    @media (max-width: 767px) {
+      .ev-chip.personal-chip,
+      .ev-chip.notice {
+        font-size: 10px;
+        padding: 2px 4px;
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .modal {
+        border-radius: 18px;
+        padding: 22px;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface-2);
+    }
+
+    .event-item.is-notice {
+      background: var(--notice-soft);
+      border: 1.5px solid var(--notice-bg);
+    }
+
+    .event-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .event-item-title {
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .event-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    .tag-notice { background: var(--notice-bg); color: #fff; }
+    .tag-불참 { background: var(--absent-bg); color: var(--absent-text); }
+    .tag-늦참·조퇴 { background: var(--late-bg); color: var(--late-text); }
+    .tag-가능 { background: var(--ok-bg); color: var(--ok-text); }
+    .tag-메모 { background: var(--memo-bg); color: var(--memo-text); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .tab-btn.active.notice-tab {
+      background: var(--notice-bg);
+      color: #fff;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 11px;
+      border-radius: 9px;
+    }
+
+    .textarea { min-height: 84px; resize: vertical; }
+
+    .status-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .status-chip.selected {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .error-msg {
+      color: var(--sun);
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .empty-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top-grid">
+      <section class="header-card">
+        <h1 class="app-title">코드지 10회 공연 스케쥴 정리표</h1>
+        <div class="controls-row">
+          <div class="month-nav">
+            <button class="btn btn-icon" id="prevMonthBtn" aria-label="이전 달">◀</button>
+            <span class="month-label" id="monthLabel">2027년 1월</span>
+            <button class="btn btn-icon" id="nextMonthBtn" aria-label="다음 달">▶</button>
+          </div>
+          <div class="right-actions">
+            <button class="btn btn-sm" id="jumpJan2027Btn">2027.01</button>
+            <button class="btn btn-sm" id="adminSettingsBtn">🔑 담당자</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="global-notice-card">
+        <div class="global-notice-head">
+          <span class="global-notice-title">📌 전체 공지</span>
+          <button class="btn btn-sm" id="editGlobalNoticeBtn">수정 (담당자)</button>
+        </div>
+        <p class="global-notice-body" id="globalNoticeText">불러오는 중...</p>
+      </section>
+    </div>
+
+    <div class="legend-bar">
+      <div class="legend-items">
+        <span class="legend-item"><span class="dot" style="background: var(--notice-bg);"></span>공지 · 중요 약속 (담당자)</span>
+        <span class="legend-item"><span class="dot" style="background: var(--absent-bg); border: 1px solid var(--absent-text);"></span>불참</span>
+        <span class="legend-item"><span class="dot" style="background: var(--late-bg); border: 1px solid var(--late-text);"></span>늦참·조퇴</span>
+        <span class="legend-item"><span class="dot" style="background: var(--ok-bg); border: 1px solid var(--ok-text);"></span>가능</span>
+        <span class="legend-item"><span class="dot" style="background: var(--memo-bg); border: 1px solid var(--memo-text);"></span>개인 메모</span>
+      </div>
+      <span>날짜를 눌러 일정을 확인하고 적을 수 있어요</span>
+    </div>
+
+    <section class="calendar-wrap">
+      <div class="weekdays">
+        <div class="weekday sun">일</div>
+        <div class="weekday">월</div>
+        <div class="weekday">화</div>
+        <div class="weekday">수</div>
+        <div class="weekday">목</div>
+        <div class="weekday">금</div>
+        <div class="weekday sat">토</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </section>
+  </div>
+
+  <!-- Day Detail & Add Modal -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title" id="dayModalTitle">2027년 1월 1일</h2>
+        <button class="btn btn-sm" id="closeDayModalBtn">닫기</button>
+      </div>
+
+      <div>
+        <span class="section-label">📌 공지 / 중요 약속 (담당자 전용)</span>
+        <div class="event-list" id="dayNoticeList"></div>
+      </div>
+
+      <div>
+        <span class="section-label">👤 멤버 개인 일정</span>
+        <div class="event-list" id="dayPersonalList"></div>
+      </div>
+
+      <div style="border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 10px;">
+        <div class="tabs">
+          <button class="tab-btn active" id="tabPersonalBtn" type="button">개인 일정 적기</button>
+          <button class="tab-btn" id="tabNoticeBtn" type="button">📌 공지 적기 (담당자)</button>
+        </div>
+
+        <form id="addEventForm" class="form-group">
+          <div id="personalFields" class="form-group">
+            <input class="input" id="authorInput" type="text" placeholder="이름 (예: 윤광호)" maxlength="20" />
+            <div class="status-chips" id="statusChips">
+              <button type="button" class="status-chip selected" data-status="불참">불참</button>
+              <button type="button" class="status-chip" data-status="늦참·조퇴">늦참·조퇴</button>
+              <button type="button" class="status-chip" data-status="가능">가능</button>
+              <button type="button" class="status-chip" data-status="메모">메모</button>
+            </div>
+            <input class="input" id="personalTitleInput" type="text" placeholder="내용 (예: 회사 야근으로 불참 / 8시 이후 가능)" maxlength="60" />
+            <input class="input" id="personalMemoInput" type="text" placeholder="추가 메모 (선택)" maxlength="200" />
+          </div>
+
+          <div id="noticeFields" class="form-group" style="display: none;">
+            <input class="input" id="noticeTitleInput" type="text" placeholder="중요 약속/공지 제목 (예: 1차 정기 합주 19:00)" maxlength="60" />
+            <input class="input" id="noticeMemoInput" type="text" placeholder="장소/세부 안내 (선택)" maxlength="200" />
+            <input class="input" id="noticePwInput" type="password" placeholder="담당자 비밀번호" />
+          </div>
+
+          <div class="error-msg" id="dayFormError"></div>
+          <button type="submit" class="btn btn-primary" id="submitEventBtn">개인 일정 등록</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Notice Modal -->
+  <div class="modal-backdrop" id="globalNoticeModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title">📌 전체 공지 수정 (담당자)</h2>
+        <button class="btn btn-sm" id="closeGlobalNoticeBtn">닫기</button>
+      </div>
+      <form id="globalNoticeForm" class="form-group">
+        <textarea class="textarea" id="globalNoticeTextarea" placeholder="전체 공지 내용을 적어 주세요"></textarea>
+        <input class="input" id="globalNoticePwInput" type="password" placeholder="담당자 비밀번호" />
+        <div class="error-msg" id="globalNoticeError"></div>
+        <button type="submit" class="btn btn-primary">전체 공지 저장</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Settings Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title">🔑 담당자 비밀번호 설정</h2>
+        <button class="btn btn-sm" id="closeAdminModalBtn">닫기</button>
+      </div>
+      <form id="changePwForm" class="form-group">
+        <span class="section-label">담당자 비밀번호 변경 (초기 비밀번호: 2027)</span>
+        <input class="input" id="curPwInput" type="password" placeholder="현재 비밀번호" />
+        <input class="input" id="newPwInput" type="password" placeholder="새 비밀번호 (2~32자)" />
+        <div class="error-msg" id="changePwError"></div>
+        <button type="submit" class="btn btn-primary">비밀번호 변경</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Password Prompt Modal -->
+  <div class="modal-backdrop" id="pwPromptModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 class="modal-title" id="pwPromptTitle">담당자 비밀번호 확인</h2>
+        <button class="btn btn-sm" id="closePwPromptBtn">취소</button>
+      </div>
+      <form id="pwPromptForm" class="form-group">
+        <input class="input" id="pwPromptInput" type="password" placeholder="담당자 비밀번호" />
+        <div class="error-msg" id="pwPromptError"></div>
+        <button type="submit" class="btn btn-danger">확인</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const DB_URL = "https://chordg-10-schedule-default-rtdb.firebaseio.com";
+      const DEFAULT_HASH = "e29a794cb144a567857eadfd5d9416eebc9abd536915b69ab9d23fd93821adda";
+
+      let state = {
+        global_notice: "불러오는 중...",
+        admin_pw_hash: DEFAULT_HASH,
+        events: []
+      };
+
+      let viewYear = 2027;
+      let viewMonth = 0; // 2027년 1월
+      let selectedDate = "2027-01-01";
+      let addKind = "personal";
+      let selectedStatus = "불참";
+      let cachedAdminPw = sessionStorage.getItem("chordg_admin_pw") || "";
+      let pendingAdminAction = null;
+
+      const monthLabel = document.getElementById("monthLabel");
+      const daysGrid = document.getElementById("daysGrid");
+      const globalNoticeText = document.getElementById("globalNoticeText");
+
+      async function sha256Hex(str) {
+        const bytes = new TextEncoder().encode("chordg10:" + str);
+        const buf = await crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      async function checkPassword(pw) {
+        if (!pw) return false;
+        const h = await sha256Hex(pw);
+        return h === (state.admin_pw_hash || DEFAULT_HASH);
+      }
+
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function fmtDate(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
+
+      function renderGlobalNotice() {
+        globalNoticeText.textContent = state.global_notice || "등록된 전체 공지가 없습니다.";
+      }
+
+      function renderCalendar() {
+        monthLabel.textContent = viewYear + "년 " + (viewMonth + 1) + "월";
+        daysGrid.textContent = "";
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startDow = firstDay.getDay();
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+        const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
+        const totalCells = Math.ceil((startDow + daysInMonth) / 7) * 7;
+
+        const eventsByDate = {};
+        for (const ev of state.events) {
+          if (!eventsByDate[ev.date]) eventsByDate[ev.date] = [];
+          eventsByDate[ev.date].push(ev);
+        }
+
+        const isMobile = window.innerWidth < 768;
+
+        for (let i = 0; i < totalCells; i++) {
+          let cellY = viewYear;
+          let cellM = viewMonth;
+          let cellD;
+          let isOther = false;
+
+          if (i < startDow) {
+            cellD = prevMonthDays - startDow + 1 + i;
+            cellM = viewMonth - 1;
+            if (cellM < 0) { cellM = 11; cellY--; }
+            isOther = true;
+          } else if (i >= startDow + daysInMonth) {
+            cellD = i - (startDow + daysInMonth) + 1;
+            cellM = viewMonth + 1;
+            if (cellM > 11) { cellM = 0; cellY++; }
+            isOther = true;
+          } else {
+            cellD = i - startDow + 1;
+          }
+
+          const dateStr = fmtDate(cellY, cellM, cellD);
+          const dow = i % 7;
+
+          const cell = document.createElement("div");
+          cell.className = "day-cell" + (isOther ? " other-month" : "") + (dateStr === selectedDate ? " selected" : "");
+          cell.addEventListener("click", () => openDayModal(dateStr));
+
+          const numRow = document.createElement("div");
+          numRow.className = "day-num-row";
+
+          const numEl = document.createElement("span");
+          numEl.className = "day-num" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+          numEl.textContent = String(cellD);
+          numRow.appendChild(numEl);
+
+          const dayEvents = eventsByDate[dateStr] || [];
+          if (dayEvents.length > 0) {
+            const cnt = document.createElement("span");
+            cnt.className = "day-count";
+            cnt.textContent = String(dayEvents.length);
+            numRow.appendChild(cnt);
+          }
+          cell.appendChild(numRow);
+
+          const evWrap = document.createElement("div");
+          evWrap.className = "cell-events";
+
+          const maxShow = isMobile ? 2 : 4;
+          const slice = dayEvents.slice(0, maxShow);
+          for (const ev of slice) {
+            const chip = document.createElement("div");
+            if (ev.kind === "notice") {
+              chip.className = "ev-chip notice";
+              chip.textContent = "📌 " + ev.title;
+            } else {
+              const statusCls = ev.status ? "status-" + ev.status : "personal-default";
+              chip.className = "ev-chip personal-chip " + statusCls;
+              chip.textContent = ev.author + (ev.status ? "(" + ev.status + ")" : "") + " " + ev.title;
+            }
+            evWrap.appendChild(chip);
+          }
+          if (dayEvents.length > maxShow) {
+            const more = document.createElement("div");
+            more.className = "more-chip";
+            more.textContent = "+" + (dayEvents.length - maxShow) + "건 더보기";
+            evWrap.appendChild(more);
+          }
+
+          cell.appendChild(evWrap);
+          daysGrid.appendChild(cell);
+        }
+      }
+
+      function renderDayModalList() {
+        const noticeList = document.getElementById("dayNoticeList");
+        const personalList = document.getElementById("dayPersonalList");
+        noticeList.textContent = "";
+        personalList.textContent = "";
+
+        const dayEvents = state.events.filter(e => e.date === selectedDate);
+        const notices = dayEvents.filter(e => e.kind === "notice");
+        const personals = dayEvents.filter(e => e.kind === "personal");
+
+        if (notices.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-note";
+          empty.textContent = "등록된 공지가 없습니다.";
+          noticeList.appendChild(empty);
+        } else {
+          for (const ev of notices) {
+            noticeList.appendChild(buildEventItem(ev, true));
+          }
+        }
+
+        if (personals.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-note";
+          empty.textContent = "등록된 개인 일정이 없습니다.";
+          personalList.appendChild(empty);
+        } else {
+          for (const ev of personals) {
+            personalList.appendChild(buildEventItem(ev, false));
+          }
+        }
+      }
+
+      function buildEventItem(ev, isNotice) {
+        const item = document.createElement("div");
+        item.className = "event-item" + (isNotice ? " is-notice" : "");
+
+        const top = document.createElement("div");
+        top.className = "event-item-top";
+
+        const titleWrap = document.createElement("div");
+        titleWrap.className = "event-item-title";
+
+        const tag = document.createElement("span");
+        if (isNotice) {
+          tag.className = "tag-pill tag-notice";
+          tag.textContent = "📌 공지";
+        } else {
+          tag.className = "tag-pill tag-" + (ev.status || "메모");
+          tag.textContent = ev.status || "일정";
+        }
+        titleWrap.appendChild(tag);
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = isNotice ? ev.title : (ev.author + " · " + ev.title);
+        titleWrap.appendChild(textSpan);
+        top.appendChild(titleWrap);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn btn-sm";
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", () => handleDeleteEvent(ev));
+        top.appendChild(delBtn);
+
+        item.appendChild(top);
+
+        if (ev.memo) {
+          const meta = document.createElement("div");
+          meta.className = "event-item-meta";
+          meta.textContent = ev.memo;
+          item.appendChild(meta);
+        }
+        return item;
+      }
+
+      function openDayModal(dateStr) {
+        selectedDate = dateStr;
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dowNames = ["일", "월", "화", "수", "목", "금", "토"];
+        const dow = new Date(y, m - 1, d).getDay();
+        document.getElementById("dayModalTitle").textContent = y + "년 " + m + "월 " + d + "일 (" + dowNames[dow] + ")";
+
+        const savedAuthor = localStorage.getItem("chordg_author") || "";
+        if (savedAuthor && !document.getElementById("authorInput").value) {
+          document.getElementById("authorInput").value = savedAuthor;
+        }
+        document.getElementById("noticePwInput").value = cachedAdminPw;
+        document.getElementById("dayFormError").style.display = "none";
+
+        renderCalendar();
+        renderDayModalList();
+        document.getElementById("dayModal").classList.add("open");
+      }
+
+      async function loadFromFirebase() {
+        try {
+          const res = await fetch(DB_URL + "/.json?t=" + Date.now());
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.settings) {
+            state.global_notice = data.settings.global_notice || "";
+            state.admin_pw_hash = data.settings.admin_pw_hash || DEFAULT_HASH;
+          } else {
+            state.global_notice = "2027년 1월부터 주 1회 정기 합주를 진행합니다.\n각자 참석 가능 여부나 변동 일정을 날짜에 적어 주세요!";
+          }
+          const list = [];
+          if (data && data.events) {
+            for (const [id, val] of Object.entries(data.events)) {
+              if (val && typeof val === "object") {
+                list.push({ id, ...val });
+              }
+            }
+          }
+          list.sort((a, b) => {
+            if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+            if (a.kind !== b.kind) return a.kind === "notice" ? -1 : 1;
+            return (a.created_at || 0) - (b.created_at || 0);
+          });
+          state.events = list;
+          renderGlobalNotice();
+          renderCalendar();
+          if (document.getElementById("dayModal").classList.contains("open")) {
+            renderDayModalList();
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function handleDeleteEvent(ev) {
+        if (ev.kind === "notice") {
+          if (await checkPassword(cachedAdminPw)) {
+            await fetch(DB_URL + "/events/" + encodeURIComponent(ev.id) + ".json", { method: "DELETE" });
+            await loadFromFirebase();
+            return;
+          }
+          openPwPrompt("공지 삭제 (담당자 확인)", async (pw) => {
+            if (!(await checkPassword(pw))) {
+              throw new Error("담당자 비밀번호가 맞지 않습니다.");
+            }
+            cachedAdminPw = pw;
+            sessionStorage.setItem("chordg_admin_pw", pw);
+            await fetch(DB_URL + "/events/" + encodeURIComponent(ev.id) + ".json", { method: "DELETE" });
+            await loadFromFirebase();
+          });
+        } else {
+          await fetch(DB_URL + "/events/" + encodeURIComponent(ev.id) + ".json", { method: "DELETE" });
+          await loadFromFirebase();
+        }
+      }
+
+      function openPwPrompt(title, onConfirm) {
+        document.getElementById("pwPromptTitle").textContent = title;
+        document.getElementById("pwPromptInput").value = "";
+        document.getElementById("pwPromptError").style.display = "none";
+        pendingAdminAction = onConfirm;
+        document.getElementById("pwPromptModal").classList.add("open");
+      }
+
+      document.getElementById("prevMonthBtn").addEventListener("click", () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        renderCalendar();
+      });
+
+      document.getElementById("nextMonthBtn").addEventListener("click", () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        renderCalendar();
+      });
+
+      document.getElementById("jumpJan2027Btn").addEventListener("click", () => {
+        viewYear = 2027;
+        viewMonth = 0;
+        renderCalendar();
+      });
+
+      document.getElementById("closeDayModalBtn").addEventListener("click", () => {
+        document.getElementById("dayModal").classList.remove("open");
+      });
+
+      document.getElementById("tabPersonalBtn").addEventListener("click", () => {
+        addKind = "personal";
+        document.getElementById("tabPersonalBtn").classList.add("active");
+        document.getElementById("tabNoticeBtn").classList.remove("active", "notice-tab");
+        document.getElementById("personalFields").style.display = "flex";
+        document.getElementById("noticeFields").style.display = "none";
+        document.getElementById("submitEventBtn").className = "btn btn-primary";
+        document.getElementById("submitEventBtn").textContent = "개인 일정 등록";
+      });
+
+      document.getElementById("tabNoticeBtn").addEventListener("click", () => {
+        addKind = "notice";
+        document.getElementById("tabNoticeBtn").classList.add("active", "notice-tab");
+        document.getElementById("tabPersonalBtn").classList.remove("active");
+        document.getElementById("personalFields").style.display = "none";
+        document.getElementById("noticeFields").style.display = "flex";
+        document.getElementById("noticePwInput").value = cachedAdminPw;
+        document.getElementById("submitEventBtn").className = "btn btn-danger";
+        document.getElementById("submitEventBtn").textContent = "📌 공지 등록 (담당자)";
+      });
+
+      document.getElementById("statusChips").addEventListener("click", (e) => {
+        const btn = e.target.closest(".status-chip");
+        if (!btn) return;
+        selectedStatus = btn.dataset.status;
+        for (const el of document.querySelectorAll(".status-chip")) {
+          el.classList.toggle("selected", el === btn);
+        }
+      });
+
+      document.getElementById("addEventForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("dayFormError");
+        errEl.style.display = "none";
+
+        try {
+          if (addKind === "personal") {
+            const author = document.getElementById("authorInput").value.trim().slice(0, 20);
+            const title = document.getElementById("personalTitleInput").value.trim().slice(0, 60);
+            const memo = document.getElementById("personalMemoInput").value.trim().slice(0, 200);
+            if (!author) throw new Error("이름을 입력해 주세요.");
+            if (!title) throw new Error("일정 내용을 입력해 주세요.");
+            localStorage.setItem("chordg_author", author);
+
+            const res = await fetch(DB_URL + "/events.json", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                date: selectedDate,
+                kind: "personal",
+                author,
+                status: selectedStatus,
+                title,
+                memo,
+                created_at: Date.now()
+              })
+            });
+            if (!res.ok) throw new Error("저장에 실패했습니다.");
+            document.getElementById("personalTitleInput").value = "";
+            document.getElementById("personalMemoInput").value = "";
+            await loadFromFirebase();
+          } else {
+            const title = document.getElementById("noticeTitleInput").value.trim().slice(0, 60);
+            const memo = document.getElementById("noticeMemoInput").value.trim().slice(0, 200);
+            const password = document.getElementById("noticePwInput").value;
+            if (!title) throw new Error("공지 제목을 입력해 주세요.");
+            if (!(await checkPassword(password))) throw new Error("담당자 비밀번호가 맞지 않습니다.");
+
+            cachedAdminPw = password;
+            sessionStorage.setItem("chordg_admin_pw", password);
+
+            const res = await fetch(DB_URL + "/events.json", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                date: selectedDate,
+                kind: "notice",
+                author: "공지",
+                status: "",
+                title,
+                memo,
+                created_at: Date.now()
+              })
+            });
+            if (!res.ok) throw new Error("저장에 실패했습니다.");
+            document.getElementById("noticeTitleInput").value = "";
+            document.getElementById("noticeMemoInput").value = "";
+            await loadFromFirebase();
+          }
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.style.display = "block";
+        }
+      });
+
+      document.getElementById("editGlobalNoticeBtn").addEventListener("click", () => {
+        document.getElementById("globalNoticeTextarea").value = state.global_notice;
+        document.getElementById("globalNoticePwInput").value = cachedAdminPw;
+        document.getElementById("globalNoticeError").style.display = "none";
+        document.getElementById("globalNoticeModal").classList.add("open");
+      });
+
+      document.getElementById("closeGlobalNoticeBtn").addEventListener("click", () => {
+        document.getElementById("globalNoticeModal").classList.remove("open");
+      });
+
+      document.getElementById("globalNoticeForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("globalNoticeError");
+        errEl.style.display = "none";
+        const text = document.getElementById("globalNoticeTextarea").value.trim();
+        const password = document.getElementById("globalNoticePwInput").value;
+        try {
+          if (!(await checkPassword(password))) throw new Error("담당자 비밀번호가 맞지 않습니다.");
+          cachedAdminPw = password;
+          sessionStorage.setItem("chordg_admin_pw", password);
+          const res = await fetch(DB_URL + "/settings/global_notice.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(text)
+          });
+          if (!res.ok) throw new Error("저장에 실패했습니다.");
+          await loadFromFirebase();
+          document.getElementById("globalNoticeModal").classList.remove("open");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.style.display = "block";
+        }
+      });
+
+      document.getElementById("adminSettingsBtn").addEventListener("click", () => {
+        document.getElementById("changePwError").style.display = "none";
+        document.getElementById("adminModal").classList.add("open");
+      });
+
+      document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
+        document.getElementById("adminModal").classList.remove("open");
+      });
+
+      document.getElementById("changePwForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("changePwError");
+        errEl.style.display = "none";
+        const curPw = document.getElementById("curPwInput").value;
+        const newPw = document.getElementById("newPwInput").value.trim();
+        try {
+          if (!(await checkPassword(curPw))) throw new Error("현재 비밀번호가 맞지 않습니다.");
+          if (newPw.length < 2 || newPw.length > 32) throw new Error("새 비밀번호는 2~32자로 입력해 주세요.");
+          const newHash = await sha256Hex(newPw);
+          const res = await fetch(DB_URL + "/settings/admin_pw_hash.json", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(newHash)
+          });
+          if (!res.ok) throw new Error("비밀번호 변경에 실패했습니다.");
+          cachedAdminPw = newPw;
+          sessionStorage.setItem("chordg_admin_pw", newPw);
+          document.getElementById("curPwInput").value = "";
+          document.getElementById("newPwInput").value = "";
+          await loadFromFirebase();
+          document.getElementById("adminModal").classList.remove("open");
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.style.display = "block";
+        }
+      });
+
+      document.getElementById("closePwPromptBtn").addEventListener("click", () => {
+        document.getElementById("pwPromptModal").classList.remove("open");
+        pendingAdminAction = null;
+      });
+
+      document.getElementById("pwPromptForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById("pwPromptError");
+        errEl.style.display = "none";
+        const pw = document.getElementById("pwPromptInput").value;
+        try {
+          if (pendingAdminAction) {
+            await pendingAdminAction(pw);
+          }
+          document.getElementById("pwPromptModal").classList.remove("open");
+          pendingAdminAction = null;
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.style.display = "block";
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          loadFromFirebase();
+        }
+      });
+
+      window.addEventListener("resize", renderCalendar);
+
+      renderCalendar();
+      loadFromFirebase();
+      setInterval(loadFromFirebase, 5000);
+    })();
+  </script>
+</body>
+</html>
