@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>코드지 10회 공연 스케쥴 정리표</title>
+  <link rel="icon" href="logo.jpg" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=JetBrains+Mono:wght@600;700&display=swap" />
@@ -122,12 +123,43 @@
       justify-content: space-between;
       gap: 14px;
       min-width: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #1269b5 0%, #1269b5 72%, #f56300 72%, #f56300 100%);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-top: 2px;
+    }
+
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      flex-shrink: 0;
     }
 
     h1.app-title {
       margin: 0;
       font-family: 'Do Hyeon', 'Pretendard', sans-serif;
-      font-size: clamp(24px, 3.2vw, 30px);
+      font-size: clamp(22px, 3vw, 29px);
       font-weight: 400;
       letter-spacing: 0.01em;
       line-height: 1.2;
@@ -671,7 +703,10 @@
   <div class="app">
     <div class="top-grid">
       <section class="header-card">
-        <h1 class="app-title">코드지 10회 공연 스케쥴 정리표</h1>
+        <div class="brand-row">
+          <img src="logo.jpg" alt="CHORD G 로고" class="brand-logo" />
+          <h1 class="app-title">코드지 10회 공연 스케쥴 정리표</h1>
+        </div>
         <div class="controls-row">
           <div class="month-nav">
             <button class="btn btn-icon" id="prevMonthBtn" aria-label="이전 달">◀</button>
@@ -769,28 +804,23 @@
     </div>
   </div>
 
-  <!-- Global Notice Modal (3 slots) -->
+  <!-- Global Notice Modal (2 slots) -->
   <div class="modal-backdrop" id="globalNoticeModal">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <h2 class="modal-title">📌 전체 공지 수정 (3칸 · 담당자)</h2>
+        <h2 class="modal-title">📌 전체 공지 수정 (2칸 · 담당자)</h2>
         <button class="btn btn-sm" id="closeGlobalNoticeBtn">닫기</button>
       </div>
       <form id="globalNoticeForm" class="form-group">
         <div class="form-group">
           <span class="section-label">1번 칸</span>
           <input class="input" id="gnTitle0" type="text" placeholder="제목 (예: 합주 안내)" maxlength="30" />
-          <textarea class="textarea" id="gnBody0" style="min-height: 56px;" placeholder="내용"></textarea>
+          <textarea class="textarea" id="gnBody0" style="min-height: 60px;" placeholder="내용"></textarea>
         </div>
         <div class="form-group">
           <span class="section-label">2번 칸</span>
           <input class="input" id="gnTitle1" type="text" placeholder="제목 (예: 회비 / 장소)" maxlength="30" />
-          <textarea class="textarea" id="gnBody1" style="min-height: 56px;" placeholder="내용"></textarea>
-        </div>
-        <div class="form-group">
-          <span class="section-label">3번 칸</span>
-          <input class="input" id="gnTitle2" type="text" placeholder="제목 (예: 기타 공지)" maxlength="30" />
-          <textarea class="textarea" id="gnBody2" style="min-height: 56px;" placeholder="내용"></textarea>
+          <textarea class="textarea" id="gnBody1" style="min-height: 60px;" placeholder="내용"></textarea>
         </div>
         <input class="input" id="globalNoticePwInput" type="password" placeholder="담당자 비밀번호" />
         <div class="error-msg" id="globalNoticeError"></div>
@@ -871,8 +901,7 @@
       let state = {
         global_notices: [
           { title: "공지 1", body: "불러오는 중..." },
-          { title: "공지 2", body: "" },
-          { title: "공지 3", body: "" }
+          { title: "공지 2", body: "" }
         ],
         admin_pw_hash: DEFAULT_HASH,
         events: []
@@ -914,7 +943,7 @@
       function renderGlobalNotice() {
         globalNoticeSlots.textContent = "";
         const slots = Array.isArray(state.global_notices) ? state.global_notices : [];
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 2; i++) {
           const slot = slots[i] || { title: "공지 " + (i + 1), body: "" };
           const box = document.createElement("div");
           box.className = "global-slot";
@@ -1351,7 +1380,7 @@
       });
 
       document.getElementById("editGlobalNoticeBtn").addEventListener("click", () => {
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 2; i++) {
           const slot = (state.global_notices && state.global_notices[i]) || { title: "공지 " + (i + 1), body: "" };
           document.getElementById("gnTitle" + i).value = slot.title || "";
           document.getElementById("gnBody" + i).value = slot.body || "";
@@ -1371,7 +1400,7 @@
         errEl.style.display = "none";
         const password = document.getElementById("globalNoticePwInput").value;
         const notices = [];
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 2; i++) {
           notices.push({
             title: document.getElementById("gnTitle" + i).value.trim().slice(0, 30) || ("공지 " + (i + 1)),
             body: document.getElementById("gnBody" + i).value.trim().slice(0, 300)
