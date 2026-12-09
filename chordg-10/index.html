@@ -798,7 +798,10 @@
           </div>
 
           <div class="error-msg" id="dayFormError"></div>
-          <button type="submit" class="btn btn-primary" id="submitEventBtn">개인 일정 등록</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="submit" class="btn btn-primary" id="submitEventBtn" style="flex: 1;">개인 일정 등록</button>
+            <button type="button" class="btn" id="cancelEditBtn" style="display: none;">수정 취소</button>
+          </div>
         </form>
       </div>
     </div>
@@ -918,6 +921,7 @@
       let selectedDate = todayStr;
       let addKind = "personal";
       let selectedStatus = "불참";
+      let editingEventId = null;
       let cachedAdminPw = sessionStorage.getItem("chordg_admin_pw") || "";
       let pendingAdminAction = null;
 
@@ -1144,12 +1148,26 @@
         titleWrap.appendChild(textSpan);
         top.appendChild(titleWrap);
 
+        const btnGroup = document.createElement("div");
+        btnGroup.style.display = "flex";
+        btnGroup.style.gap = "4px";
+        btnGroup.style.flexShrink = "0";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn btn-sm";
+        editBtn.textContent = "수정";
+        editBtn.addEventListener("click", () => startEditEvent(ev));
+        btnGroup.appendChild(editBtn);
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "btn btn-sm";
         delBtn.textContent = "삭제";
         delBtn.addEventListener("click", () => handleDeleteEvent(ev));
-        top.appendChild(delBtn);
+        btnGroup.appendChild(delBtn);
+
+        top.appendChild(btnGroup);
 
         item.appendChild(top);
 
@@ -1162,6 +1180,63 @@
         return item;
       }
 
+      function resetFormMode() {
+        editingEventId = null;
+        document.getElementById("cancelEditBtn").style.display = "none";
+        document.getElementById("dayFormError").style.display = "none";
+        if (addKind === "personal") {
+          document.getElementById("submitEventBtn").className = "btn btn-primary";
+          document.getElementById("submitEventBtn").textContent = "개인 일정 등록";
+        } else {
+          document.getElementById("submitEventBtn").className = "btn btn-danger";
+          document.getElementById("submitEventBtn").textContent = "📌 공지 등록 (담당자)";
+        }
+      }
+
+      function setTab(kind) {
+        addKind = kind;
+        if (kind === "personal") {
+          document.getElementById("tabPersonalBtn").classList.add("active");
+          document.getElementById("tabNoticeBtn").classList.remove("active", "notice-tab");
+          document.getElementById("personalFields").style.display = "flex";
+          document.getElementById("noticeFields").style.display = "none";
+          document.getElementById("submitEventBtn").className = "btn btn-primary";
+          document.getElementById("submitEventBtn").textContent = editingEventId ? "개인 일정 수정 저장" : "개인 일정 등록";
+        } else {
+          document.getElementById("tabNoticeBtn").classList.add("active", "notice-tab");
+          document.getElementById("tabPersonalBtn").classList.remove("active");
+          document.getElementById("personalFields").style.display = "none";
+          document.getElementById("noticeFields").style.display = "flex";
+          document.getElementById("noticePwInput").value = cachedAdminPw;
+          document.getElementById("submitEventBtn").className = "btn btn-danger";
+          document.getElementById("submitEventBtn").textContent = editingEventId ? "📌 공지 수정 저장" : "📌 공지 등록 (담당자)";
+        }
+      }
+
+      function startEditEvent(ev) {
+        editingEventId = ev.id;
+        document.getElementById("cancelEditBtn").style.display = "inline-flex";
+        document.getElementById("dayFormError").style.display = "none";
+
+        if (ev.kind === "notice") {
+          setTab("notice");
+          document.getElementById("noticeTitleInput").value = ev.title || "";
+          document.getElementById("noticeMemoInput").value = ev.memo || "";
+          document.getElementById("noticePwInput").value = cachedAdminPw;
+          document.getElementById("noticeTitleInput").focus();
+        } else {
+          setTab("personal");
+          document.getElementById("authorInput").value = ev.author || "";
+          selectedStatus = ev.status || "불참";
+          for (const el of document.querySelectorAll(".status-chip")) {
+            el.classList.toggle("selected", el.dataset.status === selectedStatus);
+          }
+          document.getElementById("personalTitleInput").value = ev.title || "";
+          document.getElementById("personalMemoInput").value = ev.memo || "";
+          document.getElementById("personalTitleInput").focus();
+        }
+      }
+
       function openDayModal(dateStr) {
         selectedDate = dateStr;
         const [y, m, d] = dateStr.split("-").map(Number);
@@ -1171,12 +1246,17 @@
         document.getElementById("dayModalTitle").textContent =
           y + "년 " + m + "월 " + d + "일 (" + dowNames[dow] + ")" + (holidayName ? " · " + holidayName : "");
 
+        resetFormMode();
+        document.getElementById("personalTitleInput").value = "";
+        document.getElementById("personalMemoInput").value = "";
+        document.getElementById("noticeTitleInput").value = "";
+        document.getElementById("noticeMemoInput").value = "";
+
         const savedAuthor = localStorage.getItem("chordg_author") || "";
         if (savedAuthor && !document.getElementById("authorInput").value) {
           document.getElementById("authorInput").value = savedAuthor;
         }
         document.getElementById("noticePwInput").value = cachedAdminPw;
-        document.getElementById("dayFormError").style.display = "none";
 
         renderCalendar();
         renderDayModalList();
@@ -1281,28 +1361,26 @@
       });
 
       document.getElementById("closeDayModalBtn").addEventListener("click", () => {
+        resetFormMode();
         document.getElementById("dayModal").classList.remove("open");
       });
 
+      document.getElementById("cancelEditBtn").addEventListener("click", () => {
+        document.getElementById("personalTitleInput").value = "";
+        document.getElementById("personalMemoInput").value = "";
+        document.getElementById("noticeTitleInput").value = "";
+        document.getElementById("noticeMemoInput").value = "";
+        resetFormMode();
+      });
+
       document.getElementById("tabPersonalBtn").addEventListener("click", () => {
-        addKind = "personal";
-        document.getElementById("tabPersonalBtn").classList.add("active");
-        document.getElementById("tabNoticeBtn").classList.remove("active", "notice-tab");
-        document.getElementById("personalFields").style.display = "flex";
-        document.getElementById("noticeFields").style.display = "none";
-        document.getElementById("submitEventBtn").className = "btn btn-primary";
-        document.getElementById("submitEventBtn").textContent = "개인 일정 등록";
+        if (editingEventId) resetFormMode();
+        setTab("personal");
       });
 
       document.getElementById("tabNoticeBtn").addEventListener("click", () => {
-        addKind = "notice";
-        document.getElementById("tabNoticeBtn").classList.add("active", "notice-tab");
-        document.getElementById("tabPersonalBtn").classList.remove("active");
-        document.getElementById("personalFields").style.display = "none";
-        document.getElementById("noticeFields").style.display = "flex";
-        document.getElementById("noticePwInput").value = cachedAdminPw;
-        document.getElementById("submitEventBtn").className = "btn btn-danger";
-        document.getElementById("submitEventBtn").textContent = "📌 공지 등록 (담당자)";
+        if (editingEventId) resetFormMode();
+        setTab("notice");
       });
 
       document.getElementById("statusChips").addEventListener("click", (e) => {
@@ -1328,22 +1406,30 @@
             if (!title) throw new Error("일정 내용을 입력해 주세요.");
             localStorage.setItem("chordg_author", author);
 
-            const res = await fetch(DB_URL + "/events.json", {
-              method: "POST",
+            const payload = {
+              date: selectedDate,
+              kind: "personal",
+              author,
+              status: selectedStatus,
+              title,
+              memo
+            };
+
+            const url = editingEventId
+              ? DB_URL + "/events/" + encodeURIComponent(editingEventId) + ".json"
+              : DB_URL + "/events.json";
+            const method = editingEventId ? "PATCH" : "POST";
+            if (!editingEventId) payload.created_at = Date.now();
+
+            const res = await fetch(url, {
+              method,
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                date: selectedDate,
-                kind: "personal",
-                author,
-                status: selectedStatus,
-                title,
-                memo,
-                created_at: Date.now()
-              })
+              body: JSON.stringify(payload)
             });
             if (!res.ok) throw new Error("저장에 실패했습니다.");
             document.getElementById("personalTitleInput").value = "";
             document.getElementById("personalMemoInput").value = "";
+            resetFormMode();
             await loadFromFirebase();
           } else {
             const title = document.getElementById("noticeTitleInput").value.trim().slice(0, 60);
@@ -1355,22 +1441,30 @@
             cachedAdminPw = password;
             sessionStorage.setItem("chordg_admin_pw", password);
 
-            const res = await fetch(DB_URL + "/events.json", {
-              method: "POST",
+            const payload = {
+              date: selectedDate,
+              kind: "notice",
+              author: "공지",
+              status: "",
+              title,
+              memo
+            };
+
+            const url = editingEventId
+              ? DB_URL + "/events/" + encodeURIComponent(editingEventId) + ".json"
+              : DB_URL + "/events.json";
+            const method = editingEventId ? "PATCH" : "POST";
+            if (!editingEventId) payload.created_at = Date.now();
+
+            const res = await fetch(url, {
+              method,
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                date: selectedDate,
-                kind: "notice",
-                author: "공지",
-                status: "",
-                title,
-                memo,
-                created_at: Date.now()
-              })
+              body: JSON.stringify(payload)
             });
             if (!res.ok) throw new Error("저장에 실패했습니다.");
             document.getElementById("noticeTitleInput").value = "";
             document.getElementById("noticeMemoInput").value = "";
+            resetFormMode();
             await loadFromFirebase();
           }
         } catch (err) {
