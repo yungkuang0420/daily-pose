@@ -220,6 +220,49 @@
       color: var(--text);
     }
 
+    .global-slots {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .global-slot {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .global-slot {
+        background: rgba(20, 20, 19, 0.45);
+        border-color: rgba(217, 119, 6, 0.45);
+      }
+    }
+
+    .global-slot-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--global-title);
+    }
+
+    .global-slot-body {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+
+    .global-slot-empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
     .legend-bar {
       display: flex;
       align-items: center;
@@ -323,8 +366,18 @@
       font-size: 13px;
       font-weight: 700;
     }
-    .day-num.sun { color: var(--sun); }
+    .day-num.sun, .day-num.holiday { color: var(--sun); }
     .day-num.sat { color: var(--sat); }
+
+    .holiday-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--sun);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
 
     .day-count {
       font-size: 10px;
@@ -612,7 +665,7 @@
           <span class="global-notice-title">📌 전체 공지</span>
           <button class="btn btn-sm" id="editGlobalNoticeBtn">수정 (담당자)</button>
         </div>
-        <p class="global-notice-body" id="globalNoticeText">불러오는 중...</p>
+        <div class="global-slots" id="globalNoticeSlots"></div>
       </section>
     </div>
 
@@ -691,15 +744,29 @@
     </div>
   </div>
 
-  <!-- Global Notice Modal -->
+  <!-- Global Notice Modal (3 slots) -->
   <div class="modal-backdrop" id="globalNoticeModal">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <h2 class="modal-title">📌 전체 공지 수정 (담당자)</h2>
+        <h2 class="modal-title">📌 전체 공지 수정 (3칸 · 담당자)</h2>
         <button class="btn btn-sm" id="closeGlobalNoticeBtn">닫기</button>
       </div>
       <form id="globalNoticeForm" class="form-group">
-        <textarea class="textarea" id="globalNoticeTextarea" placeholder="전체 공지 내용을 적어 주세요"></textarea>
+        <div class="form-group">
+          <span class="section-label">1번 칸</span>
+          <input class="input" id="gnTitle0" type="text" placeholder="제목 (예: 합주 안내)" maxlength="30" />
+          <textarea class="textarea" id="gnBody0" style="min-height: 56px;" placeholder="내용"></textarea>
+        </div>
+        <div class="form-group">
+          <span class="section-label">2번 칸</span>
+          <input class="input" id="gnTitle1" type="text" placeholder="제목 (예: 회비 / 장소)" maxlength="30" />
+          <textarea class="textarea" id="gnBody1" style="min-height: 56px;" placeholder="내용"></textarea>
+        </div>
+        <div class="form-group">
+          <span class="section-label">3번 칸</span>
+          <input class="input" id="gnTitle2" type="text" placeholder="제목 (예: 기타 공지)" maxlength="30" />
+          <textarea class="textarea" id="gnBody2" style="min-height: 56px;" placeholder="내용"></textarea>
+        </div>
         <input class="input" id="globalNoticePwInput" type="password" placeholder="담당자 비밀번호" />
         <div class="error-msg" id="globalNoticeError"></div>
         <button type="submit" class="btn btn-primary">전체 공지 저장</button>
@@ -744,8 +811,44 @@
       const DB_URL = "https://chordg-10-schedule-default-rtdb.firebaseio.com";
       const DEFAULT_HASH = "e29a794cb144a567857eadfd5d9416eebc9abd536915b69ab9d23fd93821adda";
 
+      const HOLIDAYS = {
+        "2026-12-25": "성탄절",
+        "2027-01-01": "신정",
+        "2027-02-06": "설날 연휴",
+        "2027-02-07": "설날",
+        "2027-02-08": "설날 연휴",
+        "2027-02-09": "대체공휴일(설날)",
+        "2027-03-01": "3·1절",
+        "2027-05-01": "노동절",
+        "2027-05-03": "대체공휴일(노동절)",
+        "2027-05-05": "어린이날",
+        "2027-05-13": "부처님오신날",
+        "2027-06-06": "현충일",
+        "2027-07-17": "제헌절",
+        "2027-07-19": "대체공휴일(제헌절)",
+        "2027-08-15": "광복절",
+        "2027-08-16": "대체공휴일(광복절)",
+        "2027-09-14": "추석 연휴",
+        "2027-09-15": "추석",
+        "2027-09-16": "추석 연휴",
+        "2027-10-03": "개천절",
+        "2027-10-04": "대체공휴일(개천절)",
+        "2027-10-09": "한글날",
+        "2027-10-11": "대체공휴일(한글날)",
+        "2027-12-25": "성탄절",
+        "2027-12-27": "대체공휴일(성탄절)",
+        "2028-01-01": "신정",
+        "2028-01-26": "설날 연휴",
+        "2028-01-27": "설날",
+        "2028-01-28": "설날 연휴"
+      };
+
       let state = {
-        global_notice: "불러오는 중...",
+        global_notices: [
+          { title: "공지 1", body: "불러오는 중..." },
+          { title: "공지 2", body: "" },
+          { title: "공지 3", body: "" }
+        ],
         admin_pw_hash: DEFAULT_HASH,
         events: []
       };
@@ -760,7 +863,7 @@
 
       const monthLabel = document.getElementById("monthLabel");
       const daysGrid = document.getElementById("daysGrid");
-      const globalNoticeText = document.getElementById("globalNoticeText");
+      const globalNoticeSlots = document.getElementById("globalNoticeSlots");
 
       async function sha256Hex(str) {
         const bytes = new TextEncoder().encode("chordg10:" + str);
@@ -778,7 +881,30 @@
       function fmtDate(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
 
       function renderGlobalNotice() {
-        globalNoticeText.textContent = state.global_notice || "등록된 전체 공지가 없습니다.";
+        globalNoticeSlots.textContent = "";
+        const slots = Array.isArray(state.global_notices) ? state.global_notices : [];
+        for (let i = 0; i < 3; i++) {
+          const slot = slots[i] || { title: "공지 " + (i + 1), body: "" };
+          const box = document.createElement("div");
+          box.className = "global-slot";
+
+          const t = document.createElement("div");
+          t.className = "global-slot-title";
+          t.textContent = slot.title || ("공지 " + (i + 1));
+          box.appendChild(t);
+
+          const b = document.createElement("p");
+          if (slot.body) {
+            b.className = "global-slot-body";
+            b.textContent = slot.body;
+          } else {
+            b.className = "global-slot-body global-slot-empty";
+            b.textContent = "비어 있음";
+          }
+          box.appendChild(b);
+
+          globalNoticeSlots.appendChild(box);
+        }
       }
 
       function renderCalendar() {
@@ -821,6 +947,7 @@
 
           const dateStr = fmtDate(cellY, cellM, cellD);
           const dow = i % 7;
+          const holidayName = HOLIDAYS[dateStr] || "";
 
           const cell = document.createElement("div");
           cell.className = "day-cell" + (isOther ? " other-month" : "") + (dateStr === selectedDate ? " selected" : "");
@@ -830,7 +957,7 @@
           numRow.className = "day-num-row";
 
           const numEl = document.createElement("span");
-          numEl.className = "day-num" + (dow === 0 ? " sun" : dow === 6 ? " sat" : "");
+          numEl.className = "day-num" + ((dow === 0 || holidayName) ? " sun holiday" : dow === 6 ? " sat" : "");
           numEl.textContent = String(cellD);
           numRow.appendChild(numEl);
 
@@ -842,6 +969,13 @@
             numRow.appendChild(cnt);
           }
           cell.appendChild(numRow);
+
+          if (holidayName) {
+            const hEl = document.createElement("div");
+            hEl.className = "holiday-name";
+            hEl.textContent = holidayName;
+            cell.appendChild(hEl);
+          }
 
           const evWrap = document.createElement("div");
           evWrap.className = "cell-events";
@@ -953,7 +1087,9 @@
         const [y, m, d] = dateStr.split("-").map(Number);
         const dowNames = ["일", "월", "화", "수", "목", "금", "토"];
         const dow = new Date(y, m - 1, d).getDay();
-        document.getElementById("dayModalTitle").textContent = y + "년 " + m + "월 " + d + "일 (" + dowNames[dow] + ")";
+        const holidayName = HOLIDAYS[dateStr] || "";
+        document.getElementById("dayModalTitle").textContent =
+          y + "년 " + m + "월 " + d + "일 (" + dowNames[dow] + ")" + (holidayName ? " · " + holidayName : "");
 
         const savedAuthor = localStorage.getItem("chordg_author") || "";
         if (savedAuthor && !document.getElementById("authorInput").value) {
@@ -973,10 +1109,22 @@
           if (!res.ok) return;
           const data = await res.json();
           if (data && data.settings) {
-            state.global_notice = data.settings.global_notice || "";
+            if (Array.isArray(data.settings.global_notices)) {
+              state.global_notices = data.settings.global_notices;
+            } else {
+              state.global_notices = [
+                { title: "공지 1", body: data.settings.global_notice || "" },
+                { title: "공지 2", body: "" },
+                { title: "공지 3", body: "" }
+              ];
+            }
             state.admin_pw_hash = data.settings.admin_pw_hash || DEFAULT_HASH;
           } else {
-            state.global_notice = "2027년 1월부터 주 1회 정기 합주를 진행합니다.\n각자 참석 가능 여부나 변동 일정을 날짜에 적어 주세요!";
+            state.global_notices = [
+              { title: "공지 1", body: "2027년 1월부터 주 1회 정기 합주를 진행합니다." },
+              { title: "공지 2", body: "" },
+              { title: "공지 3", body: "" }
+            ];
           }
           const list = [];
           if (data && data.events) {
@@ -1150,7 +1298,11 @@
       });
 
       document.getElementById("editGlobalNoticeBtn").addEventListener("click", () => {
-        document.getElementById("globalNoticeTextarea").value = state.global_notice;
+        for (let i = 0; i < 3; i++) {
+          const slot = (state.global_notices && state.global_notices[i]) || { title: "공지 " + (i + 1), body: "" };
+          document.getElementById("gnTitle" + i).value = slot.title || "";
+          document.getElementById("gnBody" + i).value = slot.body || "";
+        }
         document.getElementById("globalNoticePwInput").value = cachedAdminPw;
         document.getElementById("globalNoticeError").style.display = "none";
         document.getElementById("globalNoticeModal").classList.add("open");
@@ -1164,16 +1316,22 @@
         e.preventDefault();
         const errEl = document.getElementById("globalNoticeError");
         errEl.style.display = "none";
-        const text = document.getElementById("globalNoticeTextarea").value.trim();
         const password = document.getElementById("globalNoticePwInput").value;
+        const notices = [];
+        for (let i = 0; i < 3; i++) {
+          notices.push({
+            title: document.getElementById("gnTitle" + i).value.trim().slice(0, 30) || ("공지 " + (i + 1)),
+            body: document.getElementById("gnBody" + i).value.trim().slice(0, 300)
+          });
+        }
         try {
           if (!(await checkPassword(password))) throw new Error("담당자 비밀번호가 맞지 않습니다.");
           cachedAdminPw = password;
           sessionStorage.setItem("chordg_admin_pw", password);
-          const res = await fetch(DB_URL + "/settings/global_notice.json", {
+          const res = await fetch(DB_URL + "/settings/global_notices.json", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(text)
+            body: JSON.stringify(notices)
           });
           if (!res.ok) throw new Error("저장에 실패했습니다.");
           await loadFromFirebase();
@@ -1251,6 +1409,7 @@
 
       window.addEventListener("resize", renderCalendar);
 
+      renderGlobalNotice();
       renderCalendar();
       loadFromFirebase();
       setInterval(loadFromFirebase, 5000);
