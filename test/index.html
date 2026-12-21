@@ -186,7 +186,7 @@
   }
 
   .toast{
-    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:60;
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:80;
     transform:translate(-50%,14px);opacity:0;pointer-events:none;
     background:rgba(17,27,22,.94);color:#fff;font-size:13px;font-weight:700;
     padding:10px 16px;border-radius:12px;transition:opacity .22s ease, transform .22s ease;
@@ -290,6 +290,16 @@
   .cam-btn-secondary{color:var(--ink);background:#fafaf5;border:1px solid var(--line)}
   .cam-btn-ghost{grid-column:1/-1;color:var(--ink-soft);background:transparent;border:1px solid var(--line)}
   .cam-btn-small{margin-left:auto;margin-right:auto;padding:10px 16px;font-size:12.5px}
+  /* 결과 화면 메인 버튼: 사이트에 인증 올리기 */
+  .cam-btn-upload{grid-column:1/-1;padding:16px 12px;font-size:15.5px}
+  .cam-btn[disabled]{opacity:.55;cursor:default;transform:none}
+  .cam-save-mini{
+    display:block;width:max-content;margin:10px auto 0;padding:6px 10px;border-radius:8px;
+    font-size:12px;font-weight:800;letter-spacing:-.15px;color:var(--ink-soft);text-decoration:underline;
+    text-underline-offset:2px;cursor:pointer;
+  }
+  .cam-save-mini:active{transform:scale(.96)}
+  .cam-save-mini.is-wait{opacity:.45;pointer-events:none}
   /* ==== 실시간 인증샷 촬영 끝 ==== */
 
   /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 (2페이지) ==== */
@@ -355,9 +365,9 @@
   .day-label{font-size:10px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px}
   .day.is-today .day-label{color:var(--ink);font-weight:900}
   .day-check{
-    display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1/1;
+    display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1/1;padding:0;
     border-radius:10px;background:rgba(17,27,22,.06);border:1px solid transparent;
-    color:transparent;font-size:12.5px;font-weight:900;line-height:1;
+    color:transparent;font-family:inherit;font-size:12.5px;font-weight:900;line-height:1;
   }
   .day.on .day-check{
     background:var(--lime);border-color:rgba(168,198,42,.7);color:#0d150d;
@@ -391,6 +401,60 @@
   .cam-nick-msg{margin:6px 2px 0;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px}
   .cam-nick-msg[hidden]{display:none}
   /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
+
+  /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (라이트박스) ==== */
+  .feed{margin-top:18px}
+  .feed[hidden]{display:none}
+  .feed-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 9px}
+  .feed-title{margin:0;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+  .feed-count{font-size:11.5px;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .feed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .feed-item{
+    position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    background:#0b100d;cursor:pointer;text-align:left;font:inherit;aspect-ratio:3/4;
+    box-shadow:0 8px 18px rgba(17,27,22,.10);
+  }
+  .feed-item:active{transform:scale(.985)}
+  .feed-item img{display:block;width:100%;height:100%;object-fit:cover}
+  .feed-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(6,11,9,.86) 100%);pointer-events:none}
+  .feed-meta{position:absolute;left:9px;right:9px;bottom:8px;z-index:1;display:flex;flex-direction:column;gap:1px;pointer-events:none}
+  .feed-nick{font-size:12.5px;font-weight:900;color:#fff;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .feed-when{font-size:10.5px;font-weight:800;color:#d9f24a;letter-spacing:-.1px}
+  .feed-empty{margin:0;padding:16px 14px;border-radius:14px;border:1.5px dashed rgba(17,27,22,.18);background:#fafaf5;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.65;letter-spacing:-.15px}
+  .feed-empty[hidden]{display:none}
+  .day-check.day-has-photo{cursor:pointer;border-color:rgba(168,198,42,.75)}
+  .day-check.day-has-photo:active{transform:scale(.94)}
+  body.lb-open{overflow:hidden}
+  .lightbox{
+    position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    background:rgba(4,8,6,.93);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .lightbox[hidden]{display:none}
+  .lightbox-panel{position:relative;width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center;gap:10px;animation:camPop .2s cubic-bezier(.2,.8,.2,1) both}
+  .lightbox-img{
+    display:block;width:auto;max-width:100%;height:auto;max-height:min(64vh,calc(92vw * 4 / 3));
+    aspect-ratio:3/4;object-fit:contain;border-radius:18px;border:1px solid rgba(255,255,255,.14);
+    background:#0b100d;box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .lightbox-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lightbox-title{margin:0;font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:#c5d3cb}
+  .lightbox-close{
+    flex:none;width:36px;height:36px;display:grid;place-items:center;
+    border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(17,27,22,.82);color:#fff;
+    font:inherit;font-size:14px;font-weight:900;line-height:1;cursor:pointer;
+  }
+  .lightbox-close:active{transform:scale(.94)}
+  .lightbox-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+  .lightbox-cap{margin:0;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .lightbox-nick{font-size:14.5px;font-weight:900;color:#fff;letter-spacing:-.25px;overflow-wrap:anywhere}
+  .lightbox-when{font-size:11.5px;font-weight:700;color:#c5d3cb;letter-spacing:-.1px;line-height:1.45}
+  .lightbox-save{
+    flex:none;display:inline-flex;align-items:center;gap:5px;padding:10px 13px;border-radius:12px;
+    background:#d9f24a;color:#111b16;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:-.2px;
+  }
+  .lightbox-save:active{transform:scale(.96)}
+  /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
 
   @media (max-width:360px){
     .card{padding:24px 16px 18px;border-radius:24px}
@@ -474,6 +538,10 @@
     .cam-nick-msg{color:#ff8a8a}
     .cam-nick.is-error .cam-nick-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
     /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
+    /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (다크 모드) ==== */
+    .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
+    .feed-item{border-color:rgba(255,255,255,.09)}
+    /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
   }
 </style>
 </head>
@@ -541,11 +609,21 @@
     </div>
 
     <div class="empty" id="statusEmpty" hidden>
-      <p>아직 이번 주 첫 인증자가 없어요!<br>첫 번째 페이지에서 인증샷을 찍고 저장해 보세요 💪</p>
+      <p>아직 이번 주 첫 인증자가 없어요!<br>첫 번째 페이지에서 인증샷을 찍고 사이트에 올려 보세요 💪</p>
       <a class="shoot" id="goPoseBtn" href="#pose">📸 인증샷 찍으러 가기</a>
     </div>
 
     <ul class="member-list" id="memberList" aria-live="polite"></ul>
+
+    <!-- 테스트 사이트 전용: 이번 주 인증샷 피드 -->
+    <section class="feed" id="photoFeed" hidden aria-labelledby="feedTitle">
+      <div class="feed-head">
+        <h2 class="feed-title" id="feedTitle">📸 이번 주 인증샷 피드</h2>
+        <span class="feed-count" id="feedCount"></span>
+      </div>
+      <div class="feed-grid" id="feedGrid"></div>
+      <p class="feed-empty" id="feedEmpty" hidden>아직 올라온 인증 사진이 없어요.<br>인증샷을 찍어 사이트에 올리면 여기에 모여요 📸</p>
+    </section>
     <p class="status-updated" id="statusUpdated">현황을 불러오는 중…</p>
   </div><!-- /statusPage -->
 
@@ -583,24 +661,42 @@
         <button class="cam-shutter" type="button" id="camShutter" aria-label="촬영" disabled></button>
         <span class="cam-side" aria-hidden="true"></span>
       </div>
-      <p class="cam-tip">지금 이 순간 카메라로만 촬영돼요 · 사진은 기기 안에서만 처리돼요</p>
+      <p class="cam-tip">지금 이 순간 카메라로만 촬영돼요 · 워터마크가 박힌 인증샷이 사이트 현황판에 올라가요</p>
     </div>
 
     <div id="camResultStage" hidden>
       <img class="cam-result-img" id="camResultImg" alt="실시간 인증 워터마크가 합성된 인증샷">
-      <p class="cam-tip">사진을 길게 눌러 저장할 수도 있어요</p>
+      <p class="cam-tip">닉네임을 넣고 올리면 이번 주 현황판에 인증 횟수와 사진이 함께 올라가요</p>
       <div class="cam-nick" id="camNickWrap">
         <label class="cam-nick-label" for="camNickname">🙋 닉네임 <span>· 운동 현황판에 이 이름으로 표시돼요</span></label>
         <input class="cam-nick-input" id="camNickname" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 광호">
         <p class="cam-nick-msg" id="camNickMsg" role="alert" hidden>닉네임을 입력해 주세요!</p>
       </div>
       <div class="cam-actions">
-        <a class="cam-btn cam-btn-primary" id="camSave" href="#" download>💾 저장하기</a>
+        <button class="cam-btn cam-btn-primary cam-btn-upload" type="button" id="camUpload">🚀 사이트에 인증 올리기</button>
         <button class="cam-btn cam-btn-secondary" type="button" id="camShare">📤 공유하기</button>
-        <button class="cam-btn cam-btn-ghost" type="button" id="camRetake">🔄 다시 찍기</button>
+        <button class="cam-btn cam-btn-secondary" type="button" id="camRetake">🔄 다시 찍기</button>
       </div>
+      <a class="cam-save-mini" id="camSave" href="#" download>💾 내 폰에 저장</a>
     </div>
   </section>
+</div>
+<!-- 테스트 사이트 전용: 인증샷 크게 보기 (라이트박스) -->
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightboxNick">
+    <div class="lightbox-top">
+      <p class="lightbox-title">📸 인증샷 크게 보기</p>
+      <button class="lightbox-close" type="button" id="lightboxClose" aria-label="크게 보기 닫기">✕</button>
+    </div>
+    <img class="lightbox-img" id="lightboxImg" alt="인증샷 크게 보기">
+    <div class="lightbox-bar">
+      <p class="lightbox-cap">
+        <span class="lightbox-nick" id="lightboxNick"></span>
+        <span class="lightbox-when" id="lightboxWhen"></span>
+      </p>
+      <a class="lightbox-save" id="lightboxSave" href="#" download>💾 내 폰에 저장</a>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast">링크를 복사했어요</div>
 
@@ -761,6 +857,7 @@
   var camSave = document.getElementById('camSave');
   var camShare = document.getElementById('camShare');
   var camRetake = document.getElementById('camRetake');
+  var camUpload = document.getElementById('camUpload');
   var camNickWrap = document.getElementById('camNickWrap');
   var camNickname = document.getElementById('camNickname');
   var camNickMsg = document.getElementById('camNickMsg');
@@ -769,6 +866,9 @@
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
   var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
   var camResultBlob = null, camResultUrl = null, camResultName = '';
+  /* 업로드용으로 압축한 촬영본(720×960 JPEG q0.72 Data URL)과 그 때의 포즈 제목 */
+  var camUploadPhoto = '', camUploadTitle = '', camUploadBusy = false;
+  var UPLOAD_W = 720, UPLOAD_H = 960, UPLOAD_Q = 0.72;
 
   function camPad2(n) { return String(n).padStart(2, '0'); }
   function camStampText(d) {
@@ -1029,6 +1129,28 @@
     camResultStage.hidden = false;
   }
 
+  /* 촬영 순간의 프레임을 W×H 캔버스로 그리고 워터마크까지 박아 돌려준다. */
+  function camComposeFrame(W, H, now, title) {
+    var v = camVideo;
+    var vw = v.videoWidth, vh = v.videoHeight;
+    var ar = W / H, sw, sh, sx, sy;
+    /* 미리보기(3:4)와 똑같이 가운데 크롭 */
+    if (vw / vh > ar) { sh = vh; sw = vh * ar; sx = (vw - sw) / 2; sy = 0; }
+    else { sw = vw; sh = vw / ar; sx = 0; sy = (vh - sh) / 2; }
+
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0b100d';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (camMirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
+    ctx.restore();
+    camDrawWatermark(ctx, W, H, { stamp: camStampText(now), title: title });
+    return canvas;
+  }
+
   function camCapture() {
     if (camBusy || !camStream) return;
     var v = camVideo;
@@ -1045,25 +1167,16 @@
     setTimeout(function () { camFlash.classList.remove('go'); }, 400);
 
     var now = new Date();
-    var W = 1080, H = 1440;
-    var vw = v.videoWidth, vh = v.videoHeight;
-    var ar = W / H, sw, sh, sx, sy;
-    /* 미리보기(3:4)와 똑같이 가운데 크롭 */
-    if (vw / vh > ar) { sh = vh; sw = vh * ar; sx = (vw - sw) / 2; sy = 0; }
-    else { sw = vw; sh = vw / ar; sx = 0; sy = (vh - sh) / 2; }
-
-    var canvas = document.createElement('canvas');
-    canvas.width = W; canvas.height = H;
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#0b100d';
-    ctx.fillRect(0, 0, W, H);
-    ctx.save();
-    if (camMirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
-    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
-    ctx.restore();
-
     var title = (document.getElementById('poseTitle').textContent || '').replace(/\s+/g, ' ').trim();
-    camDrawWatermark(ctx, W, H, { stamp: camStampText(now), title: title });
+
+    /* 미리보기·내 폰 저장·공유용 원본 (1080×1440 q0.92) */
+    var canvas = camComposeFrame(1080, 1440, now, title);
+
+    /* 사이트 업로드용 — 가로 720 × 세로 960, JPEG quality 0.72 로 가볍게 압축한 Data URL */
+    try {
+      camUploadPhoto = camComposeFrame(UPLOAD_W, UPLOAD_H, now, title).toDataURL('image/jpeg', UPLOAD_Q);
+    } catch (e) { camUploadPhoto = ''; }
+    camUploadTitle = title;
 
     var name = 'pooshe-up-' + camFileStamp(now) + '.jpg';
     canvas.toBlob(function (blob) {
@@ -1080,6 +1193,7 @@
   function camOpenModal() {
     camOpen = true;
     camBusy = false;
+    camUploadPhoto = ''; camUploadTitle = ''; camUploadBusy = false;
     if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
     camResultBlob = null;
     camResultImg.removeAttribute('src');
@@ -1103,6 +1217,7 @@
   function camCloseModal() {
     camOpen = false;
     camBusy = false;
+    camUploadPhoto = ''; camUploadTitle = ''; camUploadBusy = false;
     camStop();
     camOverlay.hidden = true;
     document.body.classList.remove('cam-open');
@@ -1128,6 +1243,8 @@
     camStart();
   });
   camRetake.addEventListener('click', function () {
+    if (camUploadBusy) return;
+    camUploadPhoto = ''; camUploadTitle = '';
     if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
     camResultBlob = null;
     camResultImg.removeAttribute('src');
@@ -1135,18 +1252,51 @@
     camStage.hidden = false;
     camStart();
   });
+
+  /* 결과 화면 버튼 상태 */
+  function camSetUploadBusy(b) {
+    camUploadBusy = !!b;
+    camUpload.disabled = !!b;
+    camShare.disabled = !!b;
+    camRetake.disabled = !!b;
+    camSave.classList.toggle('is-wait', !!b);
+    camUpload.textContent = b ? '⏳ 올리는 중…' : '🚀 사이트에 인증 올리기';
+  }
+
+  /* 보조 버튼: 내 폰에 저장 (작은 링크) */
   camSave.addEventListener('click', function (e) {
-    if (!camResultBlob) { e.preventDefault(); return; }
-    var nick = handleResultNickname();
-    if (!nick) { e.preventDefault(); return; }
-    showToast('💾 저장을 시작했어요 · 길게 눌러 사진에 바로 저장할 수도 있어요');
-    registerCheckin(nick);
+    if (!camResultBlob || camUploadBusy) { e.preventDefault(); return; }
+    showToast('💾 내 폰에 저장을 시작했어요', 1800);
   });
-  camShare.addEventListener('click', function () {
-    if (!camResultBlob) return;
+
+  /* 메인 버튼: 🚀 사이트에 인증 올리기 —
+     닉네임 + 워터마크 사진(720×960 JPEG Data URL)을 Firebase에 PUT 하고
+     모달을 닫은 뒤 2페이지 현황판(#status)으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
+  camUpload.addEventListener('click', function () {
+    if (!camResultBlob || camUploadBusy) return;
     var nick = handleResultNickname();
     if (!nick) return;
-    registerCheckin(nick);
+    if (!camUploadPhoto) {
+      showToast('사진을 준비하지 못했어요 · 다시 찍어 주세요', 2400);
+      return;
+    }
+    camSetUploadBusy(true);
+    uploadCheckin(nick, camUploadPhoto, camUploadTitle).then(function (res) {
+      camSetUploadBusy(false);
+      if (!res || !res.ok) {
+        showToast('사진을 올리지 못했어요 · 잠시 후 다시 시도해 주세요', 2800);
+        return;
+      }
+      camCloseModal();
+      goStatusAfterUpload();
+      showToast("✅ '" + nick + "'님 인증 사진이 올라갔어요!"
+        + (res.count > 0 ? ' (이번 주 ' + res.count + '회)' : ''), 3200);
+    });
+  });
+
+  /* 보조 버튼: 공유하기 — 인증 등록은 '사이트에 인증 올리기'에서만 한다. */
+  camShare.addEventListener('click', function () {
+    if (!camResultBlob || camUploadBusy) return;
     var file = null;
     try { file = new File([camResultBlob], camResultName, { type: 'image/jpeg' }); } catch (e) {}
     if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1156,18 +1306,19 @@
         text: '💪 pooshe-up(푸쉬업) 오늘의 인증 포즈 인증샷!'
       }).catch(function (err) {
         if (err && err.name === 'AbortError') return;
-        showToast('공유가 되지 않았어요. 저장하기로 저장한 뒤 카톡에 보내 주세요');
+        showToast('공유가 되지 않았어요 · 내 폰에 저장한 사진을 보내 주세요', 2400);
       });
       return;
     }
-    showToast('이 브라우저는 사진 바로 공유가 안 돼요. 저장하기로 저장한 뒤 카톡에 보내 주세요');
+    showToast('이 브라우저는 사진 바로 공유가 안 돼요 · 내 폰에 저장한 뒤 보내 주세요', 2400);
   });
   /* ==== 실시간 인증샷 촬영 끝 ==== */
 
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 (2페이지) ====
      Firebase Realtime DB의 전용 하위 경로(/pooshe-up-test)만 사용한다.
-       checkins/{weekKey(월요일 KST)}/{safeUserKey}/{dateKey(KST)}.json = { nickname, ts }
-     같은 날 같은 닉네임으로 여러 번 저장해도 dateKey가 하나라 하루 1회로만 집계된다. */
+       checkins/{weekKey(월요일 KST)}/{safeUserKey}/{dateKey(KST)}.json =
+         { nickname, ts, poseTitle, photo(720×960 JPEG Data URL) }
+     같은 날 같은 닉네임으로 다시 올려도 dateKey가 하나라 덮어쓰기(사진만 최신본, 이번 주 횟수는 하루 1회). */
   var FB_ROOT = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
   var NICK_STORE_KEY = 'poosheup_test_nickname';
   var WEEKDAY_KR = ['일', '월', '화', '수', '목', '금', '토'];
@@ -1289,30 +1440,32 @@
     });
   }
 
-  /* 오늘 날짜(dateKey)로 PUT — 같은 날 다시 저장해도 덮어써서 1회로 유지 */
-  function registerCheckin(nick) {
+  /* 오늘 날짜(dateKey)로 PUT — 같은 날 다시 올려도 덮어써서 사진은 최신본으로 바뀌고, 이번 주 횟수는 하루 1회 유지 */
+  function uploadCheckin(nick, photo, poseTitle) {
     var now = new Date();
     var weekKey = kstWeekStartISO(now);
     var dateKey = kstTodayISO(now);
+    var payload = {
+      nickname: nick,
+      ts: Date.now(),
+      poseTitle: String(poseTitle || '').replace(/\s+/g, ' ').trim(),
+      photo: photo
+    };
     return fetchJson(checkinUrl(weekKey, nick, dateKey), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nickname: nick, ts: Date.now() }),
+      body: JSON.stringify(payload),
       cache: 'no-store'
-    }).then(function () {
-      /* 이번 주 인증 횟수를 다시 읽어 토스트로 알린다. 읽기만 실패하면 등록 자체는 성공으로 안내. */
-      return fetchJson(checkinUrl(weekKey, nick) + '?t=' + Date.now(), { cache: 'no-store' })
-        .catch(function () { return null; })
+    }, 15000).then(function () {
+      /* 이번 주 인증 횟수(날짜 키 개수)를 다시 읽어 토스트로 알린다. 읽기만 실패하면 0을 돌려주고 업로드 성공은 유지. */
+      return fetchJson(checkinUrl(weekKey, nick) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
         .then(function (data) {
           var n = (data && typeof data === 'object') ? Object.keys(data).length : 0;
-          showToast(n > 0
-            ? "저장 완료! '" + nick + "'님 이번 주 " + n + "회 인증됐어요"
-            : "저장 완료! '" + nick + "'님 오늘 인증됐어요", 2800);
-          return n;
-        });
+          return { ok: true, count: n };
+        })
+        .catch(function () { return { ok: true, count: 0 }; });
     }).catch(function () {
-      showToast('사진은 저장됐어요 · 인증 등록은 실패했어요. 잠시 후 다시 시도해 주세요', 2800);
-      return -1;
+      return { ok: false, count: 0 };
     });
   }
 
@@ -1328,10 +1481,99 @@
   var memberList = document.getElementById('memberList');
   var statusUpdated = document.getElementById('statusUpdated');
   var statusRefresh = document.getElementById('statusRefresh');
+  var photoFeed = document.getElementById('photoFeed');
+  var feedGrid = document.getElementById('feedGrid');
+  var feedCount = document.getElementById('feedCount');
+  var feedEmpty = document.getElementById('feedEmpty');
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxNick = document.getElementById('lightboxNick');
+  var lightboxWhen = document.getElementById('lightboxWhen');
+  var lightboxSave = document.getElementById('lightboxSave');
+  var lightboxClose = document.getElementById('lightboxClose');
 
   var statusTimer = null;
   var statusLoading = false;
   var statusReqId = 0;
+  var lastStatusKey = '';
+
+  /* ---- 인증샷 크게 보기 (라이트박스) ---- */
+  var lightboxOpen = false, lightboxReturnFocus = null;
+  function openLightbox(p) {
+    if (!p || !p.photo) return;
+    lightboxReturnFocus = document.activeElement;
+    lightboxImg.src = p.photo;
+    lightboxImg.alt = p.nick + '님 인증샷';
+    lightboxNick.textContent = p.nick;
+    var when = photoWhenText(p);
+    if (p.poseTitle) when += (when ? ' · ' : '') + p.poseTitle;
+    lightboxWhen.textContent = when;
+    var fn = 'pooshe-up-' + (p.dateKey || kstTodayISO(new Date()))
+      + (p.ts ? '-' + kstTimeHM(p.ts).replace(':', '') : '') + '.jpg';
+    lightboxSave.href = p.photo;
+    lightboxSave.setAttribute('download', fn);
+    lightbox.hidden = false;
+    lightboxOpen = true;
+    document.body.classList.add('lb-open');
+    try { lightboxClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeLightbox() {
+    if (!lightboxOpen) return;
+    lightboxOpen = false;
+    lightbox.hidden = true;
+    document.body.classList.remove('lb-open');
+    lightboxImg.removeAttribute('src');
+    try {
+      if (lightboxReturnFocus && lightboxReturnFocus.focus && document.body.contains(lightboxReturnFocus)) {
+        lightboxReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    lightboxReturnFocus = null;
+  }
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lightboxOpen) closeLightbox(); });
+
+  function kstTimeHM(ts) {
+    var n = new Date(+ts + 9 * 3600 * 1000);
+    return String(n.getUTCHours()).padStart(2, '0') + ':' + String(n.getUTCMinutes()).padStart(2, '0');
+  }
+  function dateKeyLabel(dateKey) {
+    var p = String(dateKey || '').split('-');
+    if (p.length !== 3) return String(dateKey || '');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return (+p[1]) + '.' + p[2] + '(' + WEEKDAY_KR[d.getUTCDay()] + ')';
+  }
+  function photoWhenText(p) {
+    var s = p.dateKey ? dateKeyLabel(p.dateKey) : '';
+    if (p.ts) s += (s ? ' ' : '') + kstTimeHM(p.ts);
+    return s;
+  }
+  function buildFeedItem(p) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'feed-item';
+    btn.setAttribute('aria-label', p.nick + '님 ' + photoWhenText(p) + ' 인증샷 크게 보기');
+    var img = document.createElement('img');
+    img.src = p.photo;
+    img.alt = p.nick + '님 인증샷';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    var meta = document.createElement('span');
+    meta.className = 'feed-meta';
+    var nk = document.createElement('span');
+    nk.className = 'feed-nick';
+    nk.textContent = p.nick;
+    var wh = document.createElement('span');
+    wh.className = 'feed-when';
+    wh.textContent = '📷 ' + photoWhenText(p);
+    meta.appendChild(nk);
+    meta.appendChild(wh);
+    btn.appendChild(img);
+    btn.appendChild(meta);
+    btn.addEventListener('click', function () { openLightbox(p); });
+    return btn;
+  }
 
   function currentPage() {
     if (location.hash === '#status') return 'status';
@@ -1348,10 +1590,11 @@
     days.forEach(function (d) { dayMap[d.iso] = true; });
     var map = (data && typeof data === 'object') ? data : {};
     var members = [];
+    var photos = [];
     Object.keys(map).forEach(function (uk) {
       var entries = map[uk];
       if (!entries || typeof entries !== 'object') return;
-      var nick = '', count = 0, latest = 0, checked = {};
+      var nick = '', count = 0, latest = 0, checked = {}, entriesByDay = {};
       Object.keys(entries).forEach(function (dk) {
         if (!dayMap[dk]) return;
         var e = entries[dk];
@@ -1360,11 +1603,21 @@
         if (e && typeof e === 'object') {
           if (e.nickname) nick = String(e.nickname);
           if (e.ts && +e.ts > latest) latest = +e.ts;
+          entriesByDay[dk] = e;
         }
       });
       if (!count) return;
       if (!nick) nick = nicknameFromKey(uk);
-      members.push({ key: uk, nick: nick, count: count, latest: latest, checked: checked });
+      members.push({ key: uk, nick: nick, count: count, latest: latest, checked: checked, entries: entriesByDay });
+      Object.keys(entriesByDay).forEach(function (dk) {
+        var e = entriesByDay[dk];
+        if (typeof e.photo === 'string' && e.photo.indexOf('data:image/') === 0) {
+          photos.push({
+            uk: uk, nick: nick, dateKey: dk, ts: +e.ts || 0, photo: e.photo,
+            poseTitle: e.poseTitle ? String(e.poseTitle) : ''
+          });
+        }
+      });
     });
     /* 이번 주 인증 횟수 내림차순 → 최근 인증 시각 내림차순 → 닉네임 가나다순 */
     members.sort(function (a, b) {
@@ -1381,11 +1634,20 @@
     var myKey = myNick ? safeUserKey(myNick) : '';
 
     memberList.textContent = '';
+    feedGrid.textContent = '';
+
     if (!members.length) {
       statusEmpty.hidden = false;
+      photoFeed.hidden = true;
+      closeLightbox();
       return;
     }
     statusEmpty.hidden = true;
+
+    /* 멤버·날짜별 인증 사진 조회용 */
+    var photoByUserDay = {};
+    photos.forEach(function (p) { photoByUserDay[p.uk + '|' + p.dateKey] = p; });
+
     members.forEach(function (m) {
       var isMe = !!myKey && m.key === myKey;
       var li = document.createElement('li');
@@ -1414,14 +1676,26 @@
       row.className = 'days';
       days.forEach(function (d) {
         var on = !!m.checked[d.iso];
+        var photo = photoByUserDay[m.key + '|' + d.iso];
         var cell = document.createElement('div');
         cell.className = 'day' + (on ? ' on' : '') + (d.isToday ? ' is-today' : '');
         cell.setAttribute('aria-label', d.label + '요일 ' + (on ? '인증 완료' : '미인증'));
         var lab = document.createElement('span');
         lab.className = 'day-label';
         lab.textContent = d.label;
-        var chk = document.createElement('span');
-        chk.className = 'day-check';
+        var chk;
+        if (photo) {
+          /* 인증한 요일 체크(✓)를 누르면 그날 올린 사진을 크게 본다 */
+          chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = 'day-check day-has-photo';
+          chk.setAttribute('aria-label', m.nick + '님 ' + d.label + '요일 인증 사진 크게 보기');
+          chk.title = '인증 사진 보기';
+          chk.addEventListener('click', function () { openLightbox(photo); });
+        } else {
+          chk = document.createElement('span');
+          chk.className = 'day-check';
+        }
         chk.textContent = on ? '✓' : '';
         cell.appendChild(lab);
         cell.appendChild(chk);
@@ -1431,6 +1705,23 @@
       li.appendChild(head);
       li.appendChild(row);
       memberList.appendChild(li);
+    });
+
+    /* 📸 이번 주 인증샷 피드 — 최신 올린 순 */
+    photos.sort(function (a, b) {
+      if (b.ts !== a.ts) return b.ts - a.ts;
+      if (a.dateKey !== b.dateKey) return a.dateKey < b.dateKey ? 1 : -1;
+      return a.nick.localeCompare(b.nick, 'ko');
+    });
+    photoFeed.hidden = false;
+    feedCount.textContent = photos.length + '장';
+    if (!photos.length) {
+      feedEmpty.hidden = false;
+      return;
+    }
+    feedEmpty.hidden = true;
+    photos.forEach(function (p) {
+      feedGrid.appendChild(buildFeedItem(p));
     });
   }
 
@@ -1454,7 +1745,12 @@
       { cache: 'no-store' }, 8000)
       .then(function (data) {
         if (reqId !== statusReqId) return;
-        renderStatus(data, info);
+        /* 인증 사진(Base64)이 들어 있어 데이터가 크므로, 내용이 그대로면 DOM을 다시 그리지 않는다(이미지 깜빡임 방지). */
+        var raw = info.key + '|' + JSON.stringify(data === undefined ? null : data) + '|' + loadSavedNick();
+        if (raw !== lastStatusKey) {
+          lastStatusKey = raw;
+          renderStatus(data, info);
+        }
         setUpdatedText();
       })
       .catch(function () {
@@ -1492,10 +1788,18 @@
       weekRangeEl.textContent = weekInfo(new Date()).label;
       statusEmpty.hidden = true;
       startStatusPolling();
+      statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 읽는다 */
       loadStatus();
     } else {
+      closeLightbox();
       stopStatusPolling();
     }
+  }
+  /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
+  function goStatusAfterUpload() {
+    try { history.replaceState(null, '', '#status'); } catch (e) { location.hash = '#status'; }
+    showPage('status');
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
   window.addEventListener('hashchange', function () {
     var next = currentPage();
