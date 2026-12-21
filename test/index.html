@@ -3404,9 +3404,12 @@
     return /[a-z]/.test(first) ? first.toUpperCase() : first;
   }
   function avatarColors(name) {
-    var s = String(name || ''), h = 0;
-    for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
-    return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
+    var s = String(name || ''), h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return AVATAR_PALETTE[(h >>> 0) % AVATAR_PALETTE.length];
   }
 
   function syncMembersAdminUI() {
@@ -3691,7 +3694,7 @@
       memberDelete.textContent = '정말 삭제?';
       memberDelete.classList.add('is-armed');
       if (memberDeleteTimer) clearTimeout(memberDeleteTimer);
-      memberDeleteTimer = setTimeout(resetMemberDeleteBtn, 3500);
+      memberDeleteTimer = setTimeout(resetMemberDeleteBtn, 8000);
       return;
     }
     var base = membersState ? membersState.slice() : defaultMembersCopy();
