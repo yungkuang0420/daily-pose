@@ -1937,8 +1937,8 @@
         } else {
           chk = document.createElement('span');
           chk.className = 'day-check' + (on ? ' on' : '') + (d.isToday ? ' is-today' : '');
+          chk.setAttribute('aria-label', d.label + '요일 ' + (on ? '인증 완료' : '미인증'));
         }
-        chk.setAttribute('aria-label', d.label + '요일 ' + (on ? '인증 완료' : '미인증'));
         chk.textContent = on ? '✓' : '';
         row.appendChild(chk);
       });
