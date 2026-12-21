@@ -761,6 +761,37 @@
   .notice-kakao-txt{font-size:13px;font-weight:800;line-height:1.5;letter-spacing:-.25px;color:var(--ink);word-break:keep-all}
   .notice-kakao-txt .nk{font-weight:900;background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.55) 62%)}
   .notice-kakao + .notice-list{margin-top:10px}
+  .notice-app-lead{
+    margin:0 0 11px;font-size:12.5px;font-weight:800;line-height:1.55;letter-spacing:-.2px;
+    color:var(--ink);word-break:keep-all;
+  }
+  .notice-app-lead strong{
+    font-weight:900;background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.55) 62%);
+  }
+  .notice-app-row + .notice-app-row{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line)}
+  .notice-app-os{
+    display:flex;align-items:center;gap:6px;margin:0 0 7px;
+    font-size:12.5px;font-weight:900;letter-spacing:-.25px;line-height:1.4;color:var(--ink);
+  }
+  .notice-app-ico{font-size:14px;line-height:1}
+  .notice-app-steps{
+    list-style:none;counter-reset:appstep;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
+  }
+  .notice-app-steps li{
+    counter-increment:appstep;position:relative;padding-left:22px;
+    font-size:12.5px;font-weight:700;line-height:1.6;letter-spacing:-.2px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-app-steps li::before{
+    content:counter(appstep);position:absolute;left:0;top:.24em;
+    display:grid;place-items:center;width:16px;height:16px;border-radius:50%;
+    background:var(--brand);color:var(--lime);font-size:10px;font-weight:900;line-height:1;
+  }
+  .notice-key{
+    display:inline-block;padding:1px 6px;border-radius:6px;
+    background:var(--lime-soft);border:1px solid rgba(168,198,42,.45);
+    font-weight:900;color:var(--ink);line-height:1.4;white-space:nowrap;
+  }
+  .notice-app .notice-note{margin-top:11px}
   .notice-outro{
     margin:20px 0 0;padding:13px 14px;border-radius:16px;text-align:center;
     background:var(--lime-soft);border:1px solid rgba(168,198,42,.45);
@@ -778,6 +809,8 @@
     .notice-copy{padding:8px 10px;font-size:11.5px}
     .notice-copy-mini{padding:5px 8px;font-size:10.5px}
     .notice-kakao-txt{font-size:12.5px}
+    .notice-app-lead,.notice-app-os,.notice-app-steps li{font-size:12px}
+    .notice-key{padding:1px 5px}
     .notice-outro{font-size:12.5px;padding:12px}
   }
   /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
@@ -1000,6 +1033,9 @@
     .notice-copy{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9);box-shadow:0 6px 12px rgba(0,0,0,.4)}
     .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
     .notice-outro{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32)}
+    .notice-app-lead strong{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
+    .notice-app-steps li::before{background:var(--lime);color:#0d150d}
+    .notice-key{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32);color:#e9f7b0}
     /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
     /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (다크 모드) ==== */
     .ml-row{background:rgba(255,255,255,.045)}
@@ -1218,6 +1254,28 @@
           <li>인스타그램 계정 팔로우 필수</li>
           <li>가입 전 기존 멤버 공유</li>
         </ul>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec5">
+      <h2 class="notice-h2" id="noticeSec5"><span class="notice-num">5</span>📲 홈 화면에 앱처럼 추가하기</h2>
+      <div class="notice-card notice-app">
+        <p class="notice-app-lead">홈 화면에 추가해 두면 매번 링크를 찾지 않고 <strong>바로 앱처럼</strong> 열어 이용할 수 있어요.</p>
+        <div class="notice-app-row">
+          <h3 class="notice-app-os"><span class="notice-app-ico" aria-hidden="true">🍎</span>아이폰</h3>
+          <ol class="notice-app-steps">
+            <li>카톡 등 인앱 메뉴(<span class="notice-key">⋯</span> 또는 공유) → <span class="notice-key">Safari로 열기</span></li>
+            <li>아래쪽 공유(<span class="notice-key">↑</span>) → <span class="notice-key">홈 화면에 추가</span></li>
+          </ol>
+        </div>
+        <div class="notice-app-row">
+          <h3 class="notice-app-os"><span class="notice-app-ico" aria-hidden="true">🤖</span>갤럭시</h3>
+          <ol class="notice-app-steps">
+            <li>오른쪽/아래 메뉴(<span class="notice-key">⋮</span> 또는 <span class="notice-key">⋯</span>) → <span class="notice-key">연동 앱</span> 옵션에서 <span class="notice-key">홈 화면에 추가</span></li>
+            <li>또는 <span class="notice-key">다른 브라우저로 열기</span> → 삼성 인터넷/Chrome → 메뉴에서 <span class="notice-key">홈 화면에 추가</span></li>
+          </ol>
+        </div>
+        <p class="notice-note">※ 이미 Safari·삼성 인터넷·Chrome으로 열고 있다면 공유/메뉴의 ‘홈 화면에 추가’만 누르면 돼요.</p>
       </div>
     </section>
 
