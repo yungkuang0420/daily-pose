@@ -186,13 +186,111 @@
   }
 
   .toast{
-    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:5;
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:60;
     transform:translate(-50%,14px);opacity:0;pointer-events:none;
     background:rgba(17,27,22,.94);color:#fff;font-size:13px;font-weight:700;
     padding:10px 16px;border-radius:12px;transition:opacity .22s ease, transform .22s ease;
     max-width:calc(100vw - 40px);
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ==== 실시간 인증샷 촬영 + 워터마크 (테스트) ==== */
+  .shoot{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;margin-top:18px;padding:15px 16px;
+    font:inherit;font-size:15px;font-weight:900;letter-spacing:-.35px;color:#111b16;
+    background:linear-gradient(135deg,#e6fb74 0%,var(--lime) 55%,#c8e53a 100%);
+    border:1px solid rgba(168,198,42,.55);border-radius:16px;cursor:pointer;
+    box-shadow:0 12px 24px rgba(168,198,42,.28), inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .shoot:active{transform:scale(.985);box-shadow:0 6px 14px rgba(168,198,42,.28)}
+  .shoot + .share{margin-top:10px}
+  .shoot-note{margin:8px 0 0;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.15px}
+
+  body.cam-open{overflow:hidden}
+  .cam-overlay{
+    position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+    background:rgba(6,10,8,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .cam-overlay[hidden]{display:none}
+  .cam-sheet{
+    width:100%;max-width:430px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--card);color:var(--ink);
+    border-radius:24px;padding:14px 14px 16px;
+    border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);
+    animation:camPop .22s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes camPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  .cam-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+  .cam-title{margin:0;display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+  .cam-title::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--lime);box-shadow:0 0 0 1px rgba(168,198,42,.35) inset}
+  .cam-close{
+    width:34px;height:34px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:50%;background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:15px;font-weight:900;line-height:1;cursor:pointer;
+  }
+  .cam-close:active{transform:scale(.94)}
+  .cam-view{
+    position:relative;width:min(100%,calc(56vh * 3 / 4));aspect-ratio:3/4;margin:0 auto;
+    background:#0b100d;border-radius:18px;overflow:hidden;border:1px solid rgba(17,27,22,.10);
+  }
+  .cam-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .cam-view.is-mirror video{transform:scaleX(-1)}
+  .cam-live{
+    position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;
+    padding:5px 9px;border-radius:999px;background:rgba(17,27,22,.72);color:#fff;
+    font-size:10.5px;font-weight:900;letter-spacing:.1em;line-height:1;
+  }
+  .cam-live::before{content:"";width:6px;height:6px;border-radius:50%;background:#ef4444;animation:camBlink 1.2s ease-in-out infinite}
+  @keyframes camBlink{0%,100%{opacity:1}50%{opacity:.25}}
+  .cam-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
+  .cam-flash.go{animation:camFlash .32s ease-out}
+  @keyframes camFlash{0%{opacity:0}18%{opacity:.9}100%{opacity:0}}
+  .cam-status{
+    position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
+    padding:22px;text-align:center;background:rgba(8,13,10,.90);color:#eef4ef;
+  }
+  .cam-status[hidden]{display:none}
+  .cam-status-title{margin:0 0 6px;font-size:14.5px;font-weight:900;letter-spacing:-.25px;color:#fff}
+  .cam-status-sub{margin:0;font-size:12.5px;font-weight:700;line-height:1.7;color:#c5d3cb;letter-spacing:-.1px}
+  .cam-status .cam-btn{margin-top:14px}
+  .cam-tip{margin:9px 4px 0;text-align:center;font-size:11.5px;font-weight:700;line-height:1.55;color:var(--ink-soft);letter-spacing:-.15px}
+  .cam-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:0 4px}
+  .cam-flip{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:108px;
+    padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+  }
+  .cam-flip:active{transform:scale(.96)}
+  .cam-flip:disabled{opacity:.45}
+  .cam-side{min-width:108px}
+  .cam-shutter{
+    width:70px;height:70px;flex:none;padding:5px;border-radius:50%;cursor:pointer;
+    border:3px solid var(--ink);background:transparent;display:grid;place-items:center;
+    transition:transform .1s ease;
+  }
+  .cam-shutter::before{content:"";width:100%;height:100%;border-radius:50%;background:var(--lime);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+  .cam-shutter:active{transform:scale(.93)}
+  .cam-shutter:disabled{opacity:.35;cursor:default}
+  .cam-result-img{
+    display:block;width:min(100%,calc(56vh * 3 / 4));height:auto;margin:0 auto;
+    border-radius:18px;border:1px solid rgba(17,27,22,.10);background:#0b100d;
+  }
+  .cam-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .cam-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:14px 12px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;
+    font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.3px;line-height:1.2;
+    transition:transform .12s ease;
+  }
+  .cam-btn:active{transform:scale(.97)}
+  .cam-btn-primary{color:#fff;background:linear-gradient(135deg,var(--brand-2) 0%,var(--brand) 62%,#0a110d 100%);box-shadow:0 10px 20px rgba(17,27,22,.22)}
+  .cam-btn-secondary{color:var(--ink);background:#fafaf5;border:1px solid var(--line)}
+  .cam-btn-ghost{grid-column:1/-1;color:var(--ink-soft);background:transparent;border:1px solid var(--line)}
+  .cam-btn-small{margin-left:auto;margin-right:auto;padding:10px 16px;font-size:12.5px}
+  /* ==== 실시간 인증샷 촬영 끝 ==== */
 
   @media (max-width:360px){
     .card{padding:24px 16px 18px;border-radius:24px}
@@ -203,6 +301,9 @@
     .kicker{font-size:10px;letter-spacing:.1em}
     .badge{font-size:10.5px;padding:3px 7px}
     .share{font-size:14px;padding:14px 12px}
+    .shoot{font-size:14px;padding:14px 12px}
+    .cam-flip,.cam-side{min-width:96px}
+    .cam-shutter{width:64px;height:64px}
   }
   @media (prefers-color-scheme:dark){
     :root{
@@ -247,6 +348,13 @@
     .test-badge{background:rgba(249,115,22,.18);color:#fdba74;border-color:#fb923c}
     footer .test-note{color:#fdba74}
     /* ==== 테스트 사이트 전용 끝 ==== */
+    /* ==== 실시간 인증샷 촬영 (다크 모드) ==== */
+    .cam-close{background:rgba(255,255,255,.06);color:var(--ink);border-color:rgba(255,255,255,.09)}
+    .cam-flip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+    .cam-btn-primary{color:#0d150d;background:linear-gradient(135deg,#e3fa5e 0%,var(--lime) 55%,#bcdc2f 100%);box-shadow:0 10px 20px rgba(0,0,0,.45)}
+    .cam-btn-secondary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+    .cam-result-img,.cam-view{border-color:rgba(255,255,255,.08)}
+    /* ==== 실시간 인증샷 촬영 끝 ==== */
   }
 </style>
 </head>
@@ -278,6 +386,9 @@
     컵이든, 노트든, 과일이든 <strong class="pose-point">초록색이면 무엇이든 OK!</strong> 물건을 얼굴 옆이나 가슴 앞에 <strong class="pose-point">자랑하듯 들고 밝게 웃으면</strong> 오늘 인증 완료!
   </p>
 
+  <button class="shoot" type="button" id="shootBtn">📸 실시간 인증샷 찍기</button>
+  <p class="shoot-note">카메라로 바로 찍으면 촬영 시각·오늘의 포즈가 워터마크로 박혀요</p>
+
   <button class="share" type="button" id="shareBtn">💪 pooshe-up 운동방에 공유하기</button>
 
   <p class="next" id="next">다음 포즈까지 <strong>--:--:--</strong></p>
@@ -290,6 +401,46 @@
     모든 포즈는 한 손에 스마트폰을 들고 셀카를 찍는 상황 기준이에요
   </footer>
 </main>
+<!-- 실시간 인증샷 촬영 모달 (테스트) -->
+<div class="cam-overlay" id="camOverlay" hidden>
+  <section class="cam-sheet" role="dialog" aria-modal="true" aria-labelledby="camTitle">
+    <div class="cam-head">
+      <p class="cam-title" id="camTitle">📸 실시간 인증샷</p>
+      <button class="cam-close" type="button" id="camClose" aria-label="촬영 닫기">✕</button>
+    </div>
+
+    <div id="camStage">
+      <div class="cam-view" id="camView">
+        <video id="camVideo" playsinline autoplay muted></video>
+        <span class="cam-live">LIVE</span>
+        <div class="cam-flash" id="camFlash"></div>
+        <div class="cam-status" id="camStatus" hidden>
+          <div>
+            <p class="cam-status-title" id="camStatusTitle"></p>
+            <p class="cam-status-sub" id="camStatusSub"></p>
+            <button class="cam-btn cam-btn-secondary cam-btn-small" id="camRetry" type="button" hidden>다시 시도</button>
+          </div>
+        </div>
+      </div>
+      <div class="cam-controls">
+        <button class="cam-flip" type="button" id="camFlip">🔄 카메라 전환</button>
+        <button class="cam-shutter" type="button" id="camShutter" aria-label="촬영" disabled></button>
+        <span class="cam-side" aria-hidden="true"></span>
+      </div>
+      <p class="cam-tip">지금 이 순간 카메라로만 촬영돼요 · 사진은 기기 안에서만 처리돼요</p>
+    </div>
+
+    <div id="camResultStage" hidden>
+      <img class="cam-result-img" id="camResultImg" alt="실시간 인증 워터마크가 합성된 인증샷">
+      <p class="cam-tip">사진을 길게 눌러 저장할 수도 있어요</p>
+      <div class="cam-actions">
+        <a class="cam-btn cam-btn-primary" id="camSave" href="#" download>💾 저장하기</a>
+        <button class="cam-btn cam-btn-secondary" type="button" id="camShare">📤 공유하기</button>
+        <button class="cam-btn cam-btn-ghost" type="button" id="camRetake">🔄 다시 찍기</button>
+      </div>
+    </div>
+  </section>
+</div>
 <div class="toast" id="toast">링크를 복사했어요</div>
 
 <script>
@@ -426,6 +577,415 @@
         .catch(function () { showToast(data.url); });
     } else { showToast(data.url); }
   });
+
+  /* ==== 실시간 인증샷 촬영 + 워터마크 (테스트) ====
+     카메라 스트림(getUserMedia)으로만 촬영하고, 촬영 순간의 프레임 위에
+     촬영 일시·브랜드·오늘의 포즈 제목을 캔버스로 합성해 워터마크를 박는다.
+     전면 카메라는 미리보기와 저장본 모두 좌우 반전하되 워터마크 글씨는 정방향. */
+  var camOverlay = document.getElementById('camOverlay');
+  var camStage = document.getElementById('camStage');
+  var camResultStage = document.getElementById('camResultStage');
+  var camView = document.getElementById('camView');
+  var camVideo = document.getElementById('camVideo');
+  var camFlip = document.getElementById('camFlip');
+  var camShutter = document.getElementById('camShutter');
+  var camClose = document.getElementById('camClose');
+  var camRetry = document.getElementById('camRetry');
+  var camStatus = document.getElementById('camStatus');
+  var camStatusTitle = document.getElementById('camStatusTitle');
+  var camStatusSub = document.getElementById('camStatusSub');
+  var camFlash = document.getElementById('camFlash');
+  var camResultImg = document.getElementById('camResultImg');
+  var camSave = document.getElementById('camSave');
+  var camShare = document.getElementById('camShare');
+  var camRetake = document.getElementById('camRetake');
+  var shootBtn = document.getElementById('shootBtn');
+
+  var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
+  var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
+  var camResultBlob = null, camResultUrl = null, camResultName = '';
+
+  function camPad2(n) { return String(n).padStart(2, '0'); }
+  function camStampText(d) {
+    return d.getFullYear() + '.' + camPad2(d.getMonth() + 1) + '.' + camPad2(d.getDate()) + ' '
+      + camPad2(d.getHours()) + ':' + camPad2(d.getMinutes()) + ':' + camPad2(d.getSeconds());
+  }
+  function camFileStamp(d) {
+    return d.getFullYear() + '-' + camPad2(d.getMonth() + 1) + '-' + camPad2(d.getDate())
+      + '-' + camPad2(d.getHours()) + camPad2(d.getMinutes()) + camPad2(d.getSeconds());
+  }
+  function camIsKakao() { return /KAKAOTALK/i.test(navigator.userAgent || ''); }
+  function camKakaoHint() {
+    return '카카오톡 안에서는 카메라가 막힐 수 있어요. 오른쪽 위 ⋯ 버튼을 눌러 "다른 브라우저로 열기"로 Safari나 Chrome에서 열어 주세요.';
+  }
+
+  function camSetStatus(title, sub, retry) {
+    camStatusTitle.textContent = title || '';
+    camStatusSub.textContent = sub || '';
+    camStatusSub.hidden = !sub;
+    camRetry.hidden = !retry;
+    camStatus.hidden = false;
+  }
+  function camHideStatus() { camStatus.hidden = true; }
+
+  function camStop() {
+    if (camStream) {
+      try { camStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    }
+    camStream = null;
+    try { camVideo.pause(); } catch (e) {}
+    camVideo.srcObject = null;
+    camShutter.disabled = true;
+  }
+
+  function camApplyMirror() { camView.classList.toggle('is-mirror', !!camMirror); }
+
+  function camErrorInfo(err) {
+    var name = (err && err.name) || '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+      return {
+        title: '카메라 권한이 필요해요',
+        sub: camIsKakao() ? camKakaoHint()
+          : '주소창 옆 카메라 아이콘(또는 기기 설정)에서 카메라를 허용해 주세요. 그래도 안 되면 Safari / Chrome 브라우저에서 열어 주세요.'
+      };
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+      return { title: '카메라를 찾을 수 없어요', sub: '카메라가 있는 기기에서 다시 시도해 주세요.' };
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+      return { title: '카메라를 쓸 수 없어요', sub: '다른 앱이 카메라를 쓰고 있을 수 있어요. 그 앱을 닫고 다시 시도해 주세요.' };
+    }
+    return { title: '카메라를 열 수 없어요', sub: '카메라 권한을 허용하거나 Safari / Chrome 브라우저에서 열어 주세요.' };
+  }
+
+  function camStart() {
+    camStop();
+    camShutter.disabled = true;
+    camFlip.disabled = true;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      camSetStatus(
+        '이 브라우저에서는 카메라를 열 수 없어요',
+        camIsKakao() ? camKakaoHint() : '카메라 권한을 허용하거나 Safari / Chrome 브라우저에서 열어 주세요.',
+        false
+      );
+      return;
+    }
+    camSetStatus('카메라를 준비하고 있어요…', '카메라 권한을 묻는 창이 뜨면 허용을 눌러 주세요.', false);
+    var constraints = {
+      audio: false,
+      video: {
+        facingMode: { ideal: camFacing },
+        width: { ideal: 1920 },
+        height: { ideal: 1440 }
+      }
+    };
+    var req;
+    try { req = navigator.mediaDevices.getUserMedia(constraints); }
+    catch (e) { var info0 = camErrorInfo(e); camSetStatus(info0.title, info0.sub, true); return; }
+    req.then(function (stream) {
+      if (!camOpen) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+      camStream = stream;
+      var actual = camFacing;
+      try {
+        var tr = stream.getVideoTracks()[0];
+        var st = tr && tr.getSettings ? tr.getSettings() : {};
+        if (st.facingMode) actual = st.facingMode;
+      } catch (e) {}
+      camMirror = actual !== 'environment';
+      camApplyMirror();
+      var ready = false;
+      function onReady() {
+        if (ready) return;
+        ready = true;
+        camHideStatus();
+        camFlip.disabled = false;
+        camShutter.disabled = false;
+      }
+      camVideo.onloadedmetadata = onReady;
+      camVideo.onplaying = onReady;
+      stream.getVideoTracks().forEach(function (t) {
+        t.onended = function () {
+          if (camOpen && camStream === stream) {
+            camShutter.disabled = true;
+            camSetStatus('카메라가 꺼졌어요', '다시 시도해 주세요.', true);
+          }
+        };
+      });
+      camVideo.srcObject = stream;
+      var pr = camVideo.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    }).catch(function (err) {
+      if (!camOpen) return;
+      var info = camErrorInfo(err);
+      camSetStatus(info.title, info.sub, true);
+      camFlip.disabled = false;
+    });
+  }
+
+  /* 둥근 사각형 경로 (roundRect 미지원 브라우저 대비) */
+  function camRoundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function camFitText(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t.replace(/\s+$/, '') + '…';
+  }
+
+  /* 촬영본 위에 인증 워터마크 합성 — 영상(좌우 반전 포함)을 다 그린 뒤 맨 마지막에 정방향으로 그린다. */
+  function camDrawWatermark(ctx, W, H, info) {
+    var u = W / 1080;
+    var pad = Math.round(46 * u);
+
+    /* 하단: 글씨가 읽히도록 반투명 그라데이션 바 */
+    var gh = Math.round(H * 0.38);
+    var g = ctx.createLinearGradient(0, H - gh, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.42, 'rgba(6,11,9,0.50)');
+    g.addColorStop(1, 'rgba(6,11,9,0.88)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, H - gh, W, gh);
+    /* 상단: LIVE 배지가 읽히도록 살짝만 */
+    var gt = ctx.createLinearGradient(0, 0, 0, Math.round(H * 0.16));
+    gt.addColorStop(0, 'rgba(0,0,0,0.38)');
+    gt.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gt;
+    ctx.fillRect(0, 0, W, Math.round(H * 0.16));
+
+    /* 우상단 LIVE 배지 */
+    var liveSize = Math.round(26 * u);
+    ctx.font = '900 ' + liveSize + 'px ' + CAM_FONT;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    var dotR = Math.round(6 * u);
+    var liveW = ctx.measureText('LIVE').width;
+    var bh = Math.round(50 * u), bpad = Math.round(20 * u), gap = Math.round(10 * u);
+    var bw = bpad * 2 + dotR * 2 + gap + liveW;
+    var bx = W - pad - bw, by = pad + Math.round(6 * u);
+    ctx.fillStyle = 'rgba(17,27,22,0.74)';
+    camRoundRect(ctx, bx, by, bw, bh, bh / 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(bx + bpad + dotR, by + bh / 2, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('LIVE', bx + bpad + dotR * 2 + gap, by + bh / 2 + Math.round(2 * u));
+
+    /* 하단 텍스트 블록 — 아래에서 위로 쌓는다 */
+    var titleSize = Math.round(35 * u);
+    var tsSize = Math.round(58 * u);
+    var brandSize = Math.round(36 * u);
+    var yTitle = H - pad;
+    var yTs = yTitle - Math.round(titleSize * 1.12) - Math.round(20 * u);
+    var yBrand = yTs - Math.round(tsSize * 0.94) - Math.round(30 * u);
+    var maxW = W - pad * 2;
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.shadowColor = 'rgba(0,0,0,0.62)';
+    ctx.shadowBlur = Math.round(10 * u);
+    ctx.shadowOffsetY = Math.round(3 * u);
+
+    /* 1) 브랜드 + LIVE 인증 뱃지 */
+    ctx.font = '900 ' + brandSize + 'px ' + CAM_FONT;
+    var brandTxt = '💪 pooshe-up';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(brandTxt, pad, yBrand);
+    var bw1 = ctx.measureText(brandTxt).width;
+    var pillSize = Math.round(24 * u);
+    ctx.font = '900 ' + pillSize + 'px ' + CAM_FONT;
+    var pillTxt = 'LIVE 인증';
+    var pw = ctx.measureText(pillTxt).width + Math.round(22 * u);
+    var ph = Math.round(42 * u);
+    var px = pad + bw1 + Math.round(14 * u);
+    var py = yBrand - brandSize * 0.36 - ph / 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = Math.round(6 * u);
+    ctx.fillStyle = '#d9f24a';
+    camRoundRect(ctx, px, py, pw, ph, Math.round(10 * u));
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#111b16';
+    ctx.shadowColor = 'transparent';
+    ctx.fillText(pillTxt, px + Math.round(11 * u), py + ph / 2 + pillSize * 0.36);
+    ctx.shadowColor = 'rgba(0,0,0,0.62)';
+
+    /* 2) 촬영 일시 (실시간 타임스탬프) */
+    ctx.font = '900 ' + tsSize + 'px ' + CAM_FONT;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(info.stamp, pad, yTs);
+
+    /* 3) 오늘의 포즈 제목 */
+    var pre = '오늘의 포즈';
+    var preSize = Math.round(28 * u);
+    ctx.font = '900 ' + preSize + 'px ' + CAM_FONT;
+    ctx.fillStyle = '#d9f24a';
+    ctx.fillText(pre, pad, yTitle);
+    var preW = ctx.measureText(pre).width;
+    var sepW = Math.round(14 * u);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillText('·', pad + preW + sepW, yTitle);
+    var titleX = pad + preW + sepW + ctx.measureText('·').width + sepW;
+    if (info.title) {
+      ctx.font = '800 ' + titleSize + 'px ' + CAM_FONT;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(camFitText(ctx, info.title, maxW - (titleX - pad)), titleX, yTitle);
+    }
+
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+  }
+
+  function camShowResult(blob, name) {
+    camStop();
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} }
+    camResultBlob = blob;
+    camResultName = name;
+    camResultUrl = URL.createObjectURL(blob);
+    camResultImg.src = camResultUrl;
+    camSave.href = camResultUrl;
+    camSave.setAttribute('download', name);
+    camStage.hidden = true;
+    camResultStage.hidden = false;
+  }
+
+  function camCapture() {
+    if (camBusy || !camStream) return;
+    var v = camVideo;
+    if (!v.videoWidth || !v.videoHeight || v.readyState < 2) {
+      showToast('카메라 화면이 아직 준비되지 않았어요. 잠시 후 다시 눌러 주세요');
+      return;
+    }
+    camBusy = true;
+    camShutter.disabled = true;
+    /* 셔터 플래시 연출 */
+    camFlash.classList.remove('go');
+    void camFlash.offsetWidth;
+    camFlash.classList.add('go');
+    setTimeout(function () { camFlash.classList.remove('go'); }, 400);
+
+    var now = new Date();
+    var W = 1080, H = 1440;
+    var vw = v.videoWidth, vh = v.videoHeight;
+    var ar = W / H, sw, sh, sx, sy;
+    /* 미리보기(3:4)와 똑같이 가운데 크롭 */
+    if (vw / vh > ar) { sh = vh; sw = vh * ar; sx = (vw - sw) / 2; sy = 0; }
+    else { sw = vw; sh = vw / ar; sx = 0; sy = (vh - sh) / 2; }
+
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0b100d';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (camMirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
+    ctx.restore();
+
+    var title = (document.getElementById('poseTitle').textContent || '').replace(/\s+/g, ' ').trim();
+    camDrawWatermark(ctx, W, H, { stamp: camStampText(now), title: title });
+
+    var name = 'pooshe-up-' + camFileStamp(now) + '.jpg';
+    canvas.toBlob(function (blob) {
+      camBusy = false;
+      if (!blob) {
+        camShutter.disabled = false;
+        showToast('촬영을 저장하지 못했어요. 다시 시도해 주세요');
+        return;
+      }
+      camShowResult(blob, name);
+    }, 'image/jpeg', 0.92);
+  }
+
+  function camOpenModal() {
+    camOpen = true;
+    camBusy = false;
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
+    camResultImg.removeAttribute('src');
+    camResultStage.hidden = true;
+    camStage.hidden = false;
+    camOverlay.hidden = false;
+    document.body.classList.add('cam-open');
+    camFacing = 'user';
+    camMirror = true;
+    camApplyMirror();
+    camStart();
+    try { camClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function camCloseModal() {
+    camOpen = false;
+    camBusy = false;
+    camStop();
+    camOverlay.hidden = true;
+    document.body.classList.remove('cam-open');
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
+    camResultImg.removeAttribute('src');
+    camResultStage.hidden = true;
+    camStage.hidden = false;
+    camStatus.hidden = true;
+    camFlash.classList.remove('go');
+    try { shootBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  shootBtn.addEventListener('click', camOpenModal);
+  camClose.addEventListener('click', camCloseModal);
+  camOverlay.addEventListener('click', function (e) { if (e.target === camOverlay) camCloseModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && camOpen) camCloseModal(); });
+  camRetry.addEventListener('click', camStart);
+  camShutter.addEventListener('click', camCapture);
+  camFlip.addEventListener('click', function () {
+    if (camFlip.disabled) return;
+    camFacing = camFacing === 'user' ? 'environment' : 'user';
+    camStart();
+  });
+  camRetake.addEventListener('click', function () {
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
+    camResultImg.removeAttribute('src');
+    camResultStage.hidden = true;
+    camStage.hidden = false;
+    camStart();
+  });
+  camSave.addEventListener('click', function (e) {
+    if (!camResultBlob) { e.preventDefault(); return; }
+    showToast('💾 저장을 시작했어요 · 길게 눌러 사진에 바로 저장할 수도 있어요');
+  });
+  camShare.addEventListener('click', function () {
+    if (!camResultBlob) return;
+    var file = null;
+    try { file = new File([camResultBlob], camResultName, { type: 'image/jpeg' }); } catch (e) {}
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({
+        files: [file],
+        title: '💪 pooshe-up 인증샷',
+        text: '💪 pooshe-up(푸쉬업) 오늘의 인증 포즈 인증샷!'
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('공유가 되지 않았어요. 저장하기로 저장한 뒤 카톡에 보내 주세요');
+      });
+      return;
+    }
+    showToast('이 브라우저는 사진 바로 공유가 안 돼요. 저장하기로 저장한 뒤 카톡에 보내 주세요');
+  });
+  /* ==== 실시간 인증샷 촬영 끝 ==== */
 })();
 </script>
 </body>
