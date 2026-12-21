@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>[테스트] pooshe-up (푸쉬업) · 오늘의 인증 포즈 · 2026년 12월 21일</title>
 <meta name="theme-color" content="#111b16">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="description" content="[테스트] 💪 pooshe-up(푸쉬업) 운동방 오늘의 인증 포즈 — 매일 아침 6시(KST)에 새로운 포즈로 업데이트됩니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="pooshe-up (푸쉬업)">
@@ -81,7 +84,11 @@
     font-size:14px;font-weight:900;letter-spacing:-.3px;
     box-shadow:0 8px 18px rgba(17,27,22,.20);
   }
-  .brand .brand-emoji{font-size:13px;line-height:1;transform:translateY(.5px)}
+  .brand .brand-logo{
+    flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+    background:var(--lime);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;
+  }
+  .brand .brand-logo img{display:block;width:15px;height:auto}
   .brand .brand-kr{
     font-size:10.5px;font-weight:900;letter-spacing:0;color:#0d150d;
     background:var(--lime);border-radius:6px;padding:2.5px 6px;line-height:1.2;
@@ -180,6 +187,8 @@
     display:block;margin-bottom:3px;
     font-size:12px;font-weight:900;letter-spacing:-.3px;color:var(--brand);
   }
+  footer .footer-logo{display:inline-flex;vertical-align:-1px;margin-right:4px}
+  footer .footer-logo img{display:block;width:18px;height:auto}
   footer .brand-line .kr{
     display:inline-block;font-size:10px;font-weight:900;letter-spacing:0;color:#0d150d;
     background:var(--lime);border-radius:4px;padding:1px 5px;margin-left:2px;transform:translateY(-1px);
@@ -531,8 +540,22 @@
   .cam-nick-input:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
   .cam-nick.is-error .cam-nick-input{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.16);animation:nickShake .28s ease}
   @keyframes nickShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-  .cam-nick-msg{margin:6px 2px 0;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px}
+  .cam-nick-msg{margin:6px 2px 0;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px;line-height:1.5;word-break:keep-all}
   .cam-nick-msg[hidden]{display:none}
+  /* 멤버 닉네임 자동완성 추천 칩 — 옆으로 스크롤해 골라 누른다 */
+  .cam-nick-chips{
+    display:flex;gap:5px;margin:8px 0 0;padding:1px 1px 3px;overflow-x:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .cam-nick-chips::-webkit-scrollbar{display:none}
+  .cam-nick-chips[hidden]{display:none}
+  .cam-nick-chip{
+    flex:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+    background:#fafaf5;color:var(--ink);font:inherit;font-size:12px;font-weight:800;
+    letter-spacing:-.2px;line-height:1.2;white-space:nowrap;cursor:pointer;
+  }
+  .cam-nick-chip:active{transform:scale(.96)}
+  .cam-nick-chip.is-picked{background:var(--brand);color:#fff;border-color:var(--brand)}
   /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
 
   /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (라이트박스) ==== */
@@ -641,7 +664,17 @@
     position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
     margin:0 0 11px;
   }
-  .notice-banner-title{margin:0;font-size:17px;line-height:1.3;font-weight:900;letter-spacing:-.5px;color:#fff}
+  .notice-banner-title{
+    margin:0;display:flex;align-items:center;gap:8px;
+    font-size:17px;line-height:1.3;font-weight:900;letter-spacing:-.5px;color:#fff;
+  }
+  .notice-logo-badge{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    height:28px;padding:0 8px;border-radius:9px;
+    background:rgba(255,255,255,.10);border:1px solid rgba(217,242,74,.42);
+    box-shadow:0 4px 10px rgba(0,0,0,.28);
+  }
+  .notice-logo-badge img{display:block;width:24px;height:auto}
   .notice-must{
     flex:none;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;
     background:var(--lime);color:#0d150d;font-size:10.5px;font-weight:900;letter-spacing:-.1px;line-height:1.3;white-space:nowrap;
@@ -734,7 +767,9 @@
   }
   @media (max-width:360px){
     .notice-banner{padding:15px 13px 14px;border-radius:18px}
-    .notice-banner-title{font-size:15.5px}
+    .notice-banner-title{font-size:15.5px;gap:6px}
+    .notice-logo-badge{height:25px;padding:0 7px}
+    .notice-logo-badge img{width:21px}
     .notice-banner-body p{font-size:12px}
     .notice-card{padding:11px 12px 12px}
     .notice-h2{font-size:14px}
@@ -872,6 +907,7 @@
     .card{background:var(--card);border-color:rgba(255,255,255,.07);box-shadow:0 24px 58px rgba(0,0,0,.55)}
     .card::before{background:linear-gradient(90deg,#1d2a22 0%,#1d2a22 40%,var(--lime) 40%,var(--lime) 100%)}
     .brand{background:var(--lime);color:#0d150d;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+    .brand .brand-logo{background:#0d150d;box-shadow:none}
     .brand .brand-kr{background:#0d150d;color:var(--lime)}
     .date{background:rgba(255,255,255,.05);color:var(--ink-soft);border-color:rgba(255,255,255,.09)}
     .kicker{color:#8fa398}
@@ -928,6 +964,8 @@
     .cam-nick-input::placeholder{color:#7f9389}
     .cam-nick-msg{color:#ff8a8a}
     .cam-nick.is-error .cam-nick-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+    .cam-nick-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+    .cam-nick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:var(--lime)}
     .admin-pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
     .admin-pill.is-on{background:var(--lime);color:#0d150d;border-color:var(--lime)}
     .admin-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
@@ -979,7 +1017,7 @@
   <div class="top">
     <div class="brand-row">
       <p class="brand">
-        <span class="brand-emoji">💪</span><span>pooshe-up</span><span class="brand-kr">푸쉬업</span>
+        <picture class="brand-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png"><img src="logo.png" alt="pooshe-up 로고" width="15" height="8"></picture><span>pooshe-up</span><span class="brand-kr">푸쉬업</span>
       </p>
       <!-- TEST 배지: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
       <span class="test-badge" aria-label="테스트용 사이트">TEST</span>
@@ -989,10 +1027,10 @@
 
   <!-- 테스트 사이트 전용: 4페이지 탭 (본 사이트 반영 시 이 블록 제거) -->
   <nav class="tabs" role="tablist" aria-label="페이지 전환">
+    <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지</a>
+    <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버</a>
     <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 포즈</a>
     <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 현황</a>
-    <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버</a>
-    <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지</a>
   </nav>
 
   <div class="page" id="posePage" role="tabpanel" aria-labelledby="tabPose">
@@ -1077,7 +1115,7 @@
   <div class="page" id="noticePage" role="tabpanel" aria-labelledby="tabNotice" hidden>
     <section class="notice-banner" aria-labelledby="noticeBannerTitle">
       <div class="notice-banner-top">
-        <h1 class="notice-banner-title" id="noticeBannerTitle">🏋️ pooshe-up 운동방 공지 🏋️</h1>
+        <h1 class="notice-banner-title" id="noticeBannerTitle"><span class="notice-logo-badge"><img src="logo-light.png" alt="" width="24" height="13"></span>pooshe-up 운동방 공지</h1>
         <span class="notice-must">★ 공지 필독 ★</span>
       </div>
       <div class="notice-banner-body">
@@ -1209,7 +1247,7 @@
   <footer>
     <!-- TEST 안내: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
     <span class="test-note">🧪 테스트용 페이지 — 여기서 바꾼 내용은 본 사이트에 반영되지 않아요</span>
-    <span class="brand-line">💪 pooshe-up <span class="kr">푸쉬업</span> 운동방 전용 · 매일 아침 6시(KST) 업데이트</span>
+    <span class="brand-line"><picture class="footer-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png"><img src="logo.png" alt="" width="18" height="10"></picture>pooshe-up <span class="kr">푸쉬업</span> 운동방 전용 · 매일 아침 6시(KST) 업데이트</span>
     최소 3개월간 같은 포즈 없음<br>
     모든 포즈는 한 손에 스마트폰을 들고 셀카를 찍는 상황 기준이에요
   </footer>
@@ -1247,8 +1285,10 @@
       <img class="cam-result-img" id="camResultImg" alt="실시간 인증 워터마크가 합성된 인증샷">
       <p class="cam-tip">닉네임을 넣고 올리면 이번 주 현황판에 인증 횟수와 사진이 함께 올라가요</p>
       <div class="cam-nick" id="camNickWrap">
-        <label class="cam-nick-label" for="camNickname">🙋 닉네임 <span>· 운동 현황판에 이 이름으로 표시돼요</span></label>
-        <input class="cam-nick-input" id="camNickname" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 광호">
+        <label class="cam-nick-label" for="camNickname">🙋 닉네임 <span>· 멤버 목록에 등록된 닉네임과 같아야 저장돼요</span></label>
+        <input class="cam-nick-input" id="camNickname" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 융쾅" list="camNickList" aria-describedby="camNickMsg">
+        <datalist id="camNickList"></datalist>
+        <div class="cam-nick-chips" id="camNickChips" role="group" aria-label="멤버 닉네임 빠른 선택" hidden></div>
         <p class="cam-nick-msg" id="camNickMsg" role="alert" hidden>닉네임을 입력해 주세요!</p>
       </div>
       <div class="cam-actions">
@@ -1561,7 +1601,16 @@
   var camNickWrap = document.getElementById('camNickWrap');
   var camNickname = document.getElementById('camNickname');
   var camNickMsg = document.getElementById('camNickMsg');
+  var camNickListEl = document.getElementById('camNickList');
+  var camNickChipsEl = document.getElementById('camNickChips');
   var shootBtn = document.getElementById('shootBtn');
+
+  /* 워터마크용 로고 — 로드에 실패해도 촬영·저장에는 지장이 없도록 onerror를 비워 둔다. */
+  var CAM_LOGO = new Image();
+  var camLogoReady = false;
+  CAM_LOGO.onload = function () { camLogoReady = !!(CAM_LOGO.naturalWidth && CAM_LOGO.naturalHeight); };
+  CAM_LOGO.onerror = function () { camLogoReady = false; };
+  CAM_LOGO.src = 'logo.png';
 
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
   var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
@@ -1764,12 +1813,45 @@
     ctx.shadowBlur = Math.round(10 * u);
     ctx.shadowOffsetY = Math.round(3 * u);
 
-    /* 1) 브랜드 + LIVE 인증 뱃지 */
+    /* 1) 로고 마크 + 브랜드 + LIVE 인증 뱃지 */
     ctx.font = '900 ' + brandSize + 'px ' + CAM_FONT;
-    var brandTxt = '💪 pooshe-up';
+    var brandTxt = 'pooshe-up';
+    var brandX = pad;
+    if (camLogoReady) {
+      /* 어두운 워터마크 바탕에서도 선명하게 — 라임 원배지 안에 로고를 그린다. */
+      try {
+        var chip = Math.round(brandSize * 1.22);
+        var chipCx = pad + chip / 2;
+        var chipCy = yBrand - brandSize * 0.34;
+        var logoRatio = CAM_LOGO.naturalHeight / CAM_LOGO.naturalWidth;
+        var lw = chip * 0.74, lh = lw * logoRatio;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = Math.round(6 * u);
+        ctx.shadowOffsetY = Math.round(2 * u);
+        ctx.fillStyle = '#d9f24a';
+        ctx.beginPath();
+        ctx.arc(chipCx, chipCy, chip / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.drawImage(CAM_LOGO, chipCx - lw / 2, chipCy - lh / 2, lw, lh);
+        ctx.restore();
+        ctx.shadowColor = 'rgba(0,0,0,0.62)';
+        ctx.shadowBlur = Math.round(10 * u);
+        ctx.shadowOffsetY = Math.round(3 * u);
+        brandX = pad + chip + Math.round(12 * u);
+      } catch (e) {
+        brandTxt = '💪 pooshe-up';
+        brandX = pad;
+      }
+    } else {
+      brandTxt = '💪 pooshe-up';
+    }
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(brandTxt, pad, yBrand);
-    var bw1 = ctx.measureText(brandTxt).width;
+    ctx.fillText(brandTxt, brandX, yBrand);
+    var bw1 = (brandX - pad) + ctx.measureText(brandTxt).width;
     var pillSize = Math.round(24 * u);
     ctx.font = '900 ' + pillSize + 'px ' + CAM_FONT;
     var pillTxt = 'LIVE 인증';
@@ -1909,7 +1991,10 @@
       if (!currentNick()) camNickname.value = loadSavedNick();
       camNickWrap.classList.remove('is-error');
       camNickMsg.hidden = true;
+      syncNickChipPicked();
     } catch (e) {}
+    /* 최신 멤버 목록으로 닉네임 자동완성 추천을 갱신해 둔다 */
+    fetchMembersFresh(6000);
     camStart();
     try { camClose.focus({ preventScroll: true }); } catch (e) {}
   }
@@ -1954,13 +2039,13 @@
   });
 
   /* 결과 화면 버튼 상태 */
-  function camSetUploadBusy(b) {
+  function camSetUploadBusy(b, label) {
     camUploadBusy = !!b;
     camUpload.disabled = !!b;
     camShare.disabled = !!b;
     camRetake.disabled = !!b;
     camSave.classList.toggle('is-wait', !!b);
-    camUpload.textContent = b ? '⏳ 올리는 중…' : '🚀 사이트에 인증 올리기';
+    camUpload.textContent = b ? (label || '⏳ 올리는 중…') : '🚀 사이트에 인증 올리기';
   }
 
   /* 보조 버튼: 내 폰에 저장 (작은 링크) */
@@ -1970,27 +2055,44 @@
   });
 
   /* 메인 버튼: 🚀 사이트에 인증 올리기 —
-     닉네임 + 워터마크 사진(480×640 JPEG Data URL)을 Firebase에 PUT 하고
+     업로드 직전에 최신 members.json을 확인해 입력한 닉네임이 현재 멤버 목록의
+     공식 닉네임과 일치(trim + 대소문자 무시)할 때만 멤버 목록의 닉네임으로 정규화해
+     워터마크 사진(480×640 JPEG Data URL)과 함께 Firebase에 PUT 하고,
      모달을 닫은 뒤 2페이지 현황판(#status)으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
   camUpload.addEventListener('click', function () {
     if (!camResultBlob || camUploadBusy) return;
-    var nick = handleResultNickname();
-    if (!nick) return;
+    var rawNick = currentNick();
+    if (!rawNick) { nickRequired(); return; }
+    clearNickError();
     if (!camUploadPhoto) {
       showToast('사진을 준비하지 못했어요 · 다시 찍어 주세요', 2400);
       return;
     }
-    camSetUploadBusy(true);
-    uploadCheckin(nick, camUploadPhoto, camUploadTitle).then(function (res) {
-      camSetUploadBusy(false);
-      if (!res || !res.ok) {
-        showToast('사진을 올리지 못했어요 · 잠시 후 다시 시도해 주세요', 2800);
+    camSetUploadBusy(true, '⏳ 멤버 확인 중…');
+    fetchMembersFresh(6000).then(function (list) {
+      var member = findMemberByNick(list, rawNick);
+      if (!member) {
+        camSetUploadBusy(false);
+        nickNotMember();
         return;
       }
-      camCloseModal();
-      goStatusAfterUpload();
-      showToast("✅ '" + nick + "'님 인증 사진이 올라갔어요!"
-        + (res.count > 0 ? ' (이번 주 ' + res.count + '회)' : ''), 3200);
+      var nick = String(member.name).trim();
+      /* 멤버 목록의 공식 닉네임으로 정규화해 저장한다. (예: ' 톰 ' → '톰') */
+      camNickname.value = nick;
+      saveNick(nick);
+      syncNickChipPicked();
+      camSetUploadBusy(true, '⏳ 올리는 중…');
+      return uploadCheckin(nick, camUploadPhoto, camUploadTitle).then(function (res) {
+        camSetUploadBusy(false);
+        if (!res || !res.ok) {
+          showToast('사진을 올리지 못했어요 · 잠시 후 다시 시도해 주세요', 2800);
+          return;
+        }
+        camCloseModal();
+        goStatusAfterUpload();
+        showToast("✅ '" + nick + "'님 인증 사진이 올라갔어요!"
+          + (res.count > 0 ? ' (이번 주 ' + res.count + '회)' : ''), 3200);
+      });
     });
   });
 
@@ -2117,6 +2219,8 @@
   }
   function currentNick() { return String(camNickname.value || '').trim(); }
 
+  var NICK_NOT_MEMBER_MSG = "등록된 멤버 닉네임만 인증할 수 있어요. '멤버' 탭에서 닉네임을 확인해 주세요.";
+
   function clearNickError() {
     camNickWrap.classList.remove('is-error');
     camNickMsg.hidden = true;
@@ -2125,18 +2229,117 @@
     camNickWrap.classList.remove('is-error');
     void camNickWrap.offsetWidth; /* 쉐이크 애니메이션 재시작 */
     camNickWrap.classList.add('is-error');
+    camNickMsg.textContent = '닉네임을 입력해 주세요!';
     camNickMsg.hidden = false;
     try { camNickname.focus(); } catch (e) {}
     showToast('닉네임을 입력해 주세요!');
   }
-  function handleResultNickname() {
-    var nick = currentNick();
-    if (!nick) { nickRequired(); return null; }
-    clearNickError();
-    saveNick(nick);
-    return nick;
+  function nickNotMember() {
+    camNickWrap.classList.remove('is-error');
+    void camNickWrap.offsetWidth;
+    camNickWrap.classList.add('is-error');
+    camNickMsg.textContent = NICK_NOT_MEMBER_MSG;
+    camNickMsg.hidden = false;
+    try { camNickname.focus(); } catch (e) {}
+    showToast(NICK_NOT_MEMBER_MSG, 3600);
   }
+
+  /* ---- 멤버 닉네임 자동완성 추천 (datalist + 빠른 선택 칩) ---- */
+  function memberNameList(list) {
+    var out = [], seen = {};
+    (list || []).forEach(function (m) {
+      var nm = String(m && m.name != null ? m.name : '').trim();
+      if (!nm) return;
+      var k = nm.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push(nm);
+    });
+    return out;
+  }
+  function syncNickChipPicked() {
+    if (!camNickChipsEl) return;
+    var cur = currentNick().toLowerCase();
+    var chips = camNickChipsEl.querySelectorAll('.cam-nick-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var nm = String(chips[i].getAttribute('data-name') || '').toLowerCase();
+      chips[i].classList.toggle('is-picked', !!cur && nm === cur);
+    }
+  }
+  function renderNickSuggestions(list) {
+    var src = list || (membersState && membersState.length ? membersState : defaultMembersCopy());
+    var names = memberNameList(src);
+    if (camNickListEl) {
+      camNickListEl.textContent = '';
+      names.forEach(function (nm) {
+        var opt = document.createElement('option');
+        opt.value = nm;
+        camNickListEl.appendChild(opt);
+      });
+    }
+    if (camNickChipsEl) {
+      camNickChipsEl.textContent = '';
+      names.forEach(function (nm) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cam-nick-chip';
+        b.textContent = nm;
+        b.setAttribute('data-name', nm);
+        b.setAttribute('aria-label', nm + ' 닉네임 선택');
+        b.addEventListener('click', function () {
+          camNickname.value = nm;
+          saveNick(nm);
+          clearNickError();
+          syncNickChipPicked();
+          try { camNickname.focus({ preventScroll: true }); } catch (e) {}
+        });
+        camNickChipsEl.appendChild(b);
+      });
+      camNickChipsEl.hidden = !names.length;
+      syncNickChipPicked();
+    }
+  }
+
+  /* 입력한 닉네임을 멤버 목록과 대소문자 무시 + 앞뒤 공백 제거로 비교해 공식 멤버를 찾는다. */
+  function findMemberByNick(list, raw) {
+    var want = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!want) return null;
+    var arr = list || [];
+    for (var i = 0; i < arr.length; i++) {
+      var nm = String(arr[i] && arr[i].name != null ? arr[i].name : '').trim();
+      if (nm.toLowerCase() === want) return arr[i];
+    }
+    return null;
+  }
+
+  /* 업로드 직전 최신 /pooshe-up-test/members.json 확인 —
+     있으면 그 목록을(없거나 비었으면 DEFAULT_MEMBERS를) 돌려준다.
+     네트워크 오류 시에는 마지막으로 알고 있는 멤버 목록으로 대신한다. */
+  function fetchMembersFresh(timeoutMs) {
+    return fetchJson(MEMBERS_URL + '?t=' + Date.now(), { cache: 'no-store' }, timeoutMs || 6000).then(function (j) {
+      var remote = normalizeMembers(j);
+      if (remote.length) {
+        var sig = membersSig(remote);
+        if (sig !== membersLastSig || !membersState) {
+          membersState = remote;
+          membersLastSig = sig;
+          renderMembers();
+        }
+        renderNickSuggestions(remote);
+        return remote;
+      }
+      var fb = defaultMembersCopy();
+      renderNickSuggestions(fb);
+      return fb;
+    }, function () {
+      var fb = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+      renderNickSuggestions(fb);
+      return fb;
+    });
+  }
+
   camNickname.addEventListener('input', function () {
+    syncNickChipPicked();
     if (currentNick()) {
       if (camNickWrap.classList.contains('is-error')) clearNickError();
       saveNick(currentNick());
@@ -3527,6 +3730,7 @@
         membersLastSig = sig;
         renderMembers();
       }
+      renderNickSuggestions(list);
       setMembersUpdated(false);
     }, function () {
       if (reqId !== membersReqId) return;
@@ -3564,6 +3768,7 @@
       membersState = saved;
       membersLastSig = membersSig(saved);
       renderMembers();
+      renderNickSuggestions(saved);
       setMembersUpdated(false);
       return true;
     }, function () { return false; });
@@ -3738,6 +3943,9 @@
   membersState = defaultMembersCopy();
   membersLastSig = membersSig(membersState);
   renderMembers();
+  renderNickSuggestions(membersState);
+  /* 첫 화면이 포즈 탭이어도 닉네임 자동완성 추천은 최신 members.json 기준으로 채워 둔다. */
+  fetchMembersFresh();
 
   showPage(currentPage());
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 끝 ==== */
