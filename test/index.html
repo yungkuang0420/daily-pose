@@ -336,6 +336,7 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   .week-range{margin:-5px 0 14px;font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:-.25px}
+  .week-cutoff{margin:-10px 0 14px;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;opacity:.85}
   .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
   .sum-card{
     position:relative;overflow:hidden;padding:14px 14px 13px;border-radius:16px;
@@ -1068,6 +1069,7 @@
     </div>
     <h1>이번 주 <em>운동 현황</em></h1>
     <p class="week-range" id="weekRange">2026년 12월 4주차 · 12.21(월) ~ 12.27(일)</p>
+    <p class="week-cutoff" id="weekCutoff">🌙 하루·한 주 기준은 새벽 6시(KST)예요 · 새벽 6시 전에는 전날로 쳐요</p>
 
     <div class="summary">
       <div class="sum-card">
@@ -1248,6 +1250,7 @@
     <!-- TEST 안내: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
     <span class="test-note">🧪 테스트용 페이지 — 여기서 바꾼 내용은 본 사이트에 반영되지 않아요</span>
     <span class="brand-line"><picture class="footer-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png"><img src="logo.png" alt="" width="18" height="10"></picture>pooshe-up <span class="kr">푸쉬업</span> 운동방 전용 · 매일 아침 6시(KST) 업데이트</span>
+    하루·한 주 인증 기준은 새벽 6시(KST)예요<br>
     최소 3개월간 같은 포즈 없음<br>
     모든 포즈는 한 손에 스마트폰을 들고 셀카를 찍는 상황 기준이에요
   </footer>
@@ -1283,7 +1286,7 @@
 
     <div id="camResultStage" hidden>
       <img class="cam-result-img" id="camResultImg" alt="실시간 인증 워터마크가 합성된 인증샷">
-      <p class="cam-tip">닉네임을 넣고 올리면 이번 주 현황판에 인증 횟수와 사진이 함께 올라가요</p>
+      <p class="cam-tip">닉네임을 넣고 올리면 이번 주 현황판에 인증 횟수와 사진이 함께 올라가요 · 하루 기준은 새벽 6시(KST)예요</p>
       <div class="cam-nick" id="camNickWrap">
         <label class="cam-nick-label" for="camNickname">🙋 닉네임 <span>· 멤버 목록에 등록된 닉네임과 같아야 저장돼요</span></label>
         <input class="cam-nick-input" id="camNickname" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 융쾅" list="camNickList" aria-describedby="camNickMsg">
@@ -1449,6 +1452,12 @@
   var SITE_BASE = 'https://yungkuang0420.github.io/daily-pose/';
   /* ==== 테스트 사이트 전용 끝 ==== */
 
+  /* 운동방 하루·주간 기준 — 새벽 6시(KST).
+     어떤 시각 d가 속한 운동방 날짜는 (d - 6시간)의 KST 날짜 = (d + 3시간)의 UTC 날짜다.
+     예: 12-22 00:30 KST → 12-21(월), 12-22 06:00 KST → 12-22(화).
+     실시간 카메라 워터마크·파일명의 촬영 시각(camStampText·camFileStamp)은 실제 시계 시각(KST) 그대로 쓴다. */
+  var WORKDAY_OFFSET_MS = (9 - 6) * 3600 * 1000; /* KST(+9h) − 6시간 */
+
   /* 다음 6시(KST)까지 남은 시간 */
   var out = document.getElementById('next');
   function kst(d) { return new Date(d.getTime() + 9 * 3600 * 1000); }
@@ -1471,8 +1480,9 @@
   function kstParts(d) {
     return new Date(d.getTime() + 9 * 3600 * 1000);
   }
+  /* 오늘 포즈 탐색에 쓰는 운동방 날짜 키 — 이 함수도 새벽 6시 기준 날짜를 돌려준다 */
   function kstISO(d) {
-    var n = kstParts(d);
+    var n = new Date((d || new Date()).getTime() + WORKDAY_OFFSET_MS);
     return n.getUTCFullYear() + '-' + String(n.getUTCMonth() + 1).padStart(2, '0') + '-' + String(n.getUTCDate()).padStart(2, '0');
   }
   /* 설명 HTML 허용 범위 — <strong class="pose-point">(빨간 굵게)와 <b>만 통과시키고
@@ -2118,19 +2128,21 @@
 
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 (2페이지) ====
      Firebase Realtime DB의 전용 하위 경로(/pooshe-up-test)만 사용한다.
-       checkins/{weekKey(월요일 KST)}/{safeUserKey}/{dateKey(KST)}.json =
+       checkins/{weekKey(운동방 주 시작 월요일)}/{safeUserKey}/{dateKey(운동방 날짜)}.json =
          { nickname, ts, poseTitle, photo(480×640 JPEG Data URL) }
-       goals/{weekKey(월요일 KST)}.json = { goal: 4, reason: null, updatedAt }   (없으면 기본 4회)
+         · weekKey·dateKey 모두 새벽 6시(KST) 기준으로 바뀐다 (06:00 전에는 전날로 침)
+       goals/{weekKey(운동방 주 시작 월요일)}.json = { goal: 4, reason: null, updatedAt }   (없으면 기본 4회)
          · goal 이 4회가 아니면 reason(수정 사유)을 함께 저장하고 현황판 목표 옆에 (사유)로 표시
-       meta/{weekKey(월요일 KST)}.json = { v: Date.now() }   (인증·목표가 바뀔 때마다 갱신하는 가벼운 신호)
+       meta/{weekKey(운동방 주 시작 월요일)}.json = { v: Date.now() }   (인증·목표가 바뀔 때마다 갱신하는 가벼운 신호)
      같은 날 같은 닉네임으로 다시 올려도 dateKey가 하나라 덮어쓰기(사진만 최신본, 이번 주 횟수는 하루 1회). */
   var FB_ROOT = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
   var NICK_STORE_KEY = 'poosheup_test_nickname';
   var WEEKDAY_KR = ['일', '월', '화', '수', '목', '금', '토'];
   var DAY_MS = 24 * 3600 * 1000;
 
+  /* 새벽 6시(KST) 기준 — 06:00 전에는 전날로 친다. (d - 6h)의 KST 날짜 = (d + 3h)의 UTC 날짜 */
   function kstDayMs(d) {
-    var n = new Date((d || new Date()).getTime() + 9 * 3600 * 1000);
+    var n = new Date((d || new Date()).getTime() + WORKDAY_OFFSET_MS);
     return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate());
   }
   function isoFromMs(ms) {
@@ -2167,6 +2179,7 @@
     var s = days[0], e = days[6];
     return {
       key: isoFromMs(startMs),
+      today: isoFromMs(todayMs),
       year: y, month: m + 1, weekNo: weekNo, days: days,
       label: y + '년 ' + (m + 1) + '월 ' + weekNo + '주차 · '
         + (+s.iso.slice(5, 7)) + '.' + s.iso.slice(8, 10) + '(' + s.label + ') ~ '
@@ -2455,7 +2468,8 @@
   var statusReqId = 0;
   var lastStatusKey = '';
   var lastMetaV = null;      /* 마지막으로 확인한 meta/{weekKey}.v — 아직 받은 적 없으면 null */
-  var lastStatusWeek = '';   /* 마지막으로 현황을 받아온 주(월요일 KST) 키 */
+  var lastStatusWeek = '';   /* 마지막으로 현황을 받아온 주(새벽 6시 기준 월요일) 키 */
+  var lastStatusDay = '';    /* 마지막으로 현황을 그린 운동방 날짜(새벽 6시 기준) — 06:00을 넘기면 ‘오늘’ 표시를 다시 그린다 */
   var DEFAULT_GOAL = 4;
   var currentGoal = DEFAULT_GOAL;
   var currentGoalReason = ''; /* 이번 주 목표가 4회가 아닐 때 함께 저장된 수정 사유 */
@@ -3297,13 +3311,14 @@
         var goal = gs.goal;
         var reason = gs.reason;
         /* 인증 사진(Base64)이 들어 있어 데이터가 크므로, 내용·목표·사유가 그대로면 DOM을 다시 그리지 않는다(이미지 깜빡임 방지). */
-        var raw = info.key + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + loadSavedNick();
+        var raw = info.key + '|' + info.today + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + loadSavedNick();
         if (raw !== lastStatusKey) {
           lastStatusKey = raw;
           renderStatus(data, info, goal, reason);
         }
         lastMetaV = metaSignal(res[2]);
         lastStatusWeek = info.key;
+        lastStatusDay = info.today;
         setUpdatedText();
       });
   }
@@ -3320,7 +3335,7 @@
     statusRefresh.disabled = true;
     statusRefresh.classList.add('spin');
     var metaReq = fetchJson(metaUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000);
-    var full = force === true || info.key !== lastStatusWeek || lastMetaV === null;
+    var full = force === true || info.key !== lastStatusWeek || info.today !== lastStatusDay || lastMetaV === null;
     var work;
     if (full) {
       work = fetchStatusFull(info, reqId, metaReq.then(function (m) { return m; }, function () { return undefined; }));
