@@ -743,6 +743,9 @@
     font-size:13.5px;font-weight:900;letter-spacing:-.2px;line-height:1.35;color:var(--ink);
     font-variant-numeric:tabular-nums;word-break:break-all;
   }
+  .notice-share-box{margin:0}
+  .notice-share-info{flex:1 1 170px}
+  .notice-share-url{font-size:12.5px;font-weight:800;letter-spacing:-.15px;line-height:1.4}
   .notice-copy{
     flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
     padding:9px 12px;border-radius:11px;border:1.5px solid rgba(168,198,42,.75);
@@ -808,6 +811,7 @@
     .notice-kakao-txt{font-size:12.5px}
     .notice-app-lead,.notice-app-os,.notice-app-steps li{font-size:12px}
     .notice-key{padding:1px 5px}
+    .notice-share-url{font-size:12px}
     .notice-outro{font-size:12.5px;padding:12px}
   }
   /* ==== 📋 공지·회칙 끝 ==== */
@@ -1270,6 +1274,20 @@
       </div>
     </section>
 
+    <section class="notice-sec" aria-labelledby="noticeSec6">
+      <h2 class="notice-h2" id="noticeSec6"><span class="notice-num">6</span>🔗 운동방 사이트 공유</h2>
+      <div class="notice-card">
+        <div class="notice-account notice-share-box">
+          <div class="notice-account-info notice-share-info">
+            <span class="notice-account-label">운동방 사이트 주소</span>
+            <span class="notice-account-num notice-share-url" id="shareSiteUrl">https://yungkuang0420.github.io/daily-pose/</span>
+          </div>
+          <button class="notice-copy" type="button" id="copySiteBtn" data-copy="https://yungkuang0420.github.io/daily-pose/" data-toast="🔗 운동방 사이트 링크를 복사했어요" aria-label="운동방 사이트 링크 복사">📋 링크 복사</button>
+        </div>
+        <p class="notice-note">📋 링크 복사 후 카톡·문자에 붙여넣으면 운동방 친구들에게 바로 공유할 수 있어요.</p>
+      </div>
+    </section>
+
     <p class="notice-outro">💪 즐겁게 운동하고, 서로 배려하며 오래오래 득근합시다!</p>
   </div><!-- /noticePage -->
 
@@ -1497,6 +1515,8 @@
   var TITLE_PREFIX = '';
   var IMG_PREFIX = '';
   var SITE_BASE = 'https://yungkuang0420.github.io/daily-pose/';
+  /* 공지 탭 맨 아래 '운동방 사이트 공유'에 표시·복사할 주소 — 테스트 사이트는 /test/ 주소를 쓴다 */
+  var SITE_SHARE_URL = TEST ? SITE_BASE + 'test/' : SITE_BASE;
 
   /* 운동방 하루·주간 기준 — 새벽 6시(KST).
      어떤 시각 d가 속한 운동방 날짜는 (d - 6시간)의 KST 날짜 = (d + 3시간)의 UTC 날짜다.
@@ -1583,27 +1603,40 @@
     document.title = pageTitle(ymd);
     document.documentElement.setAttribute('data-pose-date', p.date);
   }
-  try {
-    fetch('poses-history.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || !Array.isArray(j.poses) || !j.poses.length) return;
-        var today = kstISO(new Date());
-        var past = j.poses.filter(function (p) { return p.date <= today; });
-        var p = past[past.length - 1];
-        if (!p) return;
-        /* 날짜가 같아도 정적 스냅샷과 JSON 설명이 어긋나 있으면(캐시된 옛 페이지 등) 다시 그린다. */
-        var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
-        if (
-          p.date === document.documentElement.getAttribute('data-pose-date') &&
-          norm(document.getElementById('poseTitle').textContent) === norm(p.title) &&
-          norm(document.getElementById('poseDesc').innerHTML) === norm(descHTML(p.description)) &&
-          document.querySelector('.photo img').getAttribute('src') === imgSrc(p)
-        ) return;
-        render(p);
-      })
-      .catch(function () {});
-  } catch (e) {}
+  /* 오늘 포즈 동기화 — 페이지 처음 열 때는 한 번 확인하고(캐시된 옛 페이지 보정),
+     그 뒤에는 📸 포즈 탭을 열거나 화면으로 돌아왔을 때 오늘 운동방 날짜(kstISO, 새벽 6시 기준)가
+     화면의 data-pose-date와 다를 때만 poses-history.json을 다시 읽는다. 같은 날이면 재요청 0건. */
+  var poseSyncBusy = false;
+  function syncTodayPose(onlyIfDateChanged) {
+    var today = kstISO(new Date());
+    if (onlyIfDateChanged && today === document.documentElement.getAttribute('data-pose-date')) return;
+    if (poseSyncBusy) return;
+    poseSyncBusy = true;
+    var done = function () { poseSyncBusy = false; };
+    try {
+      fetch('poses-history.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j || !Array.isArray(j.poses) || !j.poses.length) return;
+          var nowToday = kstISO(new Date());
+          var past = j.poses.filter(function (p) { return p.date <= nowToday; });
+          var p = past[past.length - 1];
+          if (!p) return;
+          /* 날짜가 같아도 정적 스냅샷과 JSON 설명이 어긋나 있으면(캐시된 옛 페이지 등) 다시 그린다. */
+          var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim(); };
+          if (
+            p.date === document.documentElement.getAttribute('data-pose-date') &&
+            norm(document.getElementById('poseTitle').textContent) === norm(p.title) &&
+            norm(document.getElementById('poseDesc').innerHTML) === norm(descHTML(p.description)) &&
+            document.querySelector('.photo img').getAttribute('src') === imgSrc(p)
+          ) return;
+          render(p);
+        })
+        .catch(function () {})
+        .then(done, done);
+    } catch (e) { done(); }
+  }
+  syncTodayPose(false);
 
   /* 공유 — 운동방 이름(pooshe-up / 푸쉬업)이 문구에 그대로 들어간다 */
   var btn = document.getElementById('shareBtn');
@@ -2254,7 +2287,7 @@
     return FB_ROOT + '/meta/' + encodeURIComponent(weekKey) + '.json';
   }
   /* 인증 업로드·목표 저장이 성공했을 때만 meta/{weekKey}.json = { v: Date.now() } 를 갱신한다.
-     현황 페이지는 1분마다 이 작은 노드만 확인하고, v가 바뀐 경우에만 큰 인증 데이터를 다시 받는다.
+     현황 페이지는 탭을 열거나 화면으로 돌아왔을 때 이 작은 노드만 확인하고, v가 바뀐 경우에만 큰 인증 데이터를 다시 받는다.
      보조 쓰기라서 실패해도 원래 작업(업로드·목표 저장)의 성공 여부는 바꾸지 않는다. */
   function bumpMeta(weekKey) {
     var v = Date.now();
@@ -2509,7 +2542,6 @@
   var lightboxSave = document.getElementById('lightboxSave');
   var lightboxClose = document.getElementById('lightboxClose');
 
-  var statusTimer = null;
   var statusLoading = false;
   var statusReqId = 0;
   var lastStatusKey = '';
@@ -3334,7 +3366,7 @@
     var hh = String(n.getHours()).padStart(2, '0');
     var mm = String(n.getMinutes()).padStart(2, '0');
     var ss = String(n.getSeconds()).padStart(2, '0');
-    statusUpdated.textContent = '마지막 업데이트 ' + hh + ':' + mm + ':' + ss + ' · 1분마다 자동 갱신';
+    statusUpdated.textContent = '마지막 확인 ' + hh + ':' + mm + ':' + ss + ' · 탭 열 때 변경 확인';
   }
 
   function metaSignal(m) {
@@ -3370,8 +3402,8 @@
   }
 
   /* force === true: 수동 새로고침·처음 진입·주차 변경 → checkins·goals·meta 모두 다시 받는다.
-     force !== true(1분 자동 새로고침): meta/{weekKey}.json 만 먼저 확인해서
-     v가 마지막 값과 같으면 checkins·goals를 다시 받지 않고 시각 표시만 갱신한다. */
+     force !== true(탭 열기·화면 복귀 확인): meta/{weekKey}.json 만 먼저 확인해서
+     v가 마지막 값과 같으면 checkins·goals를 다시 받지 않고 확인 시각만 갱신한다. */
   function loadStatus(force) {
     if (statusLoading) return;
     statusLoading = true;
@@ -3410,17 +3442,6 @@
       });
   }
 
-  function startStatusPolling() {
-    if (statusTimer) return;
-    statusTimer = setInterval(function () {
-      if (document.hidden) return;
-      if (currentPage() === 'status') loadStatus(false);
-    }, 60000);
-  }
-  function stopStatusPolling() {
-    if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
-  }
-
   var currentView = 'pose';
   function showPage(page) {
     var isStatus = page === 'status';
@@ -3437,23 +3458,32 @@
     tabNotice.setAttribute('aria-selected', isNotice ? 'true' : 'false');
     if (isStatus) {
       closeLightbox();
-      stopMembersPolling();
       weekRangeEl.textContent = weekInfo(new Date()).label;
       statusEmpty.hidden = true;
-      startStatusPolling();
-      statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 읽는다 */
-      loadStatus(true);
+      statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 확인한다 */
+      loadStatus(false); /* meta 확인만 — v가 바뀐 경우에만 checkins·goals를 다시 받는다 */
     } else if (isMembers) {
       closeLightbox();
-      stopStatusPolling();
-      startMembersPolling();
-      loadMembers(false);
+      loadMembers(false); /* meta/members.json 확인만 — 바뀐 경우에만 members.json을 다시 받는다 */
     } else {
       closeLightbox();
-      stopStatusPolling();
-      stopMembersPolling();
+      /* 📸 포즈 탭: 오늘 운동방 날짜(새벽 6시 기준)가 화면의 data-pose-date와 다를 때만 다시 읽는다 */
+      if (page === 'pose') syncTodayPose(true);
     }
   }
+  /* 화면으로 다시 돌아왔을 때 — 보던 탭만 가볍게 변경 확인.
+     visibilitychange 가 짧은 간격에 겹쳐 들어와도 3초 쿨다운으로 1번만 요청한다. */
+  var lastVisibleCheckAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    var now = Date.now();
+    if (now - lastVisibleCheckAt < 3000) return;
+    lastVisibleCheckAt = now;
+    var page = currentPage();
+    if (page === 'status') loadStatus(false);
+    else if (page === 'members') loadMembers(false);
+    else if (page === 'pose') syncTodayPose(true);
+  });
   /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
   function goStatusAfterUpload() {
     try { history.replaceState(null, '', '#status'); } catch (e) { location.hash = '#status'; }
@@ -3470,7 +3500,7 @@
   statusRefresh.addEventListener('click', function () {
     statusRefresh.classList.remove('spin');
     void statusRefresh.offsetWidth;
-    statusLoading = false; /* 자동 갱신이 걸려 있어도 수동 새로고침은 바로 */
+    statusLoading = false; /* 확인 요청이 걸려 있어도 수동 새로고침은 바로 */
     loadStatus(true);
   });
   /* ---- 📋 공지·회칙: 벌금 계좌·카카오톡 아이디 복사 ---- */
@@ -3491,6 +3521,15 @@
         if (ok) resolve(); else reject(new Error('copy failed'));
       } catch (e) { reject(e); }
     });
+  }
+  /* 공지 맨 아래 '운동방 사이트 공유' 주소·복사 버튼 값 설정 (테스트 사이트는 /test/ 주소) */
+  var shareSiteUrlEl = document.getElementById('shareSiteUrl');
+  var copySiteBtn = document.getElementById('copySiteBtn');
+  if (shareSiteUrlEl) shareSiteUrlEl.textContent = SITE_SHARE_URL;
+  if (copySiteBtn) {
+    copySiteBtn.setAttribute('data-copy', SITE_SHARE_URL);
+    copySiteBtn.setAttribute('data-toast', '🔗 운동방 사이트 링크를 복사했어요');
+    copySiteBtn.setAttribute('aria-label', '운동방 사이트 링크 복사');
   }
   Array.prototype.forEach.call(document.querySelectorAll('.notice-copy[data-copy]'), function (b) {
     b.addEventListener('click', function () {
@@ -3513,6 +3552,8 @@
      저장 형식: { updatedAt: Date.now(), members: [{ id, name, year, area, note, admin }] }
      방장은 항상 맨 위, 나머지는 출생연도 오름차순(81 → 00) · 같은 해는 가나다/알파벳순 · 나이 미표기는 맨 아래. */
   var MEMBERS_URL = FB_ROOT + '/members.json';
+  /* 멤버 추가·수정·삭제 때 갱신하는 가벼운 변경 신호 — 탭을 열 때 이 값이 바뀐 경우에만 members.json을 다시 받는다 */
+  var MEMBERS_META_URL = FB_ROOT + '/meta/members.json';
   var DEFAULT_MEMBERS = [
     { id: 'd01', name: '융쾅', year: '90', area: '서울', note: '', admin: true },
     { id: 'd02', name: '알렌', year: '81', area: '건대', note: '' },
@@ -3575,7 +3616,7 @@
   var membersLastSig = '';
   var membersLoading = false;
   var membersReqId = 0;
-  var membersTimer = null;
+  var lastMembersMetaV = null; /* 마지막으로 확인한 meta/members.json 의 v */
   var memberModalOpen = false, memberEditingId = null, memberSaving = false, memberReturnFocus = null;
   var memberDeleteArmed = false, memberDeleteTimer = null;
 
@@ -3774,42 +3815,47 @@
     var hh = String(n.getHours()).padStart(2, '0');
     var mm = String(n.getMinutes()).padStart(2, '0');
     var ss = String(n.getSeconds()).padStart(2, '0');
-    membersUpdatedEl.textContent = '마지막 업데이트 ' + hh + ':' + mm + ':' + ss + ' · 1분마다 자동 갱신';
+    membersUpdatedEl.textContent = '마지막 확인 ' + hh + ':' + mm + ':' + ss + ' · 탭 열 때 변경 확인';
   }
 
+  /* members.json 변경 감지 — 탭을 열거나 화면으로 돌아왔을 때만 확인한다(주기적 폴링 없음).
+     meta/members.json 의 v 가 지난번과 같으면 members.json 은 다시 받지 않고,
+     받은 경우에도 내용 해시(membersSig)가 바뀔 때만 화면을 다시 그린다. */
   function loadMembers(force) {
     if (membersLoading) return;
     membersLoading = true;
     var reqId = ++membersReqId;
-    fetchJson(MEMBERS_URL + '?t=' + Date.now(), { cache: 'no-store' }, 8000).then(function (j) {
+    var metaP = fetchJson(MEMBERS_META_URL + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(metaSignal, function () { return null; });
+    metaP.then(function (mv) {
       if (reqId !== membersReqId) return;
-      var remote = normalizeMembers(j);
-      var list = remote.length ? remote : defaultMembersCopy();
-      var sig = membersSig(list);
-      if (sig !== membersLastSig || force === true) {
-        membersState = list;
-        membersLastSig = sig;
-        renderMembers();
+      if (force !== true && mv !== null && mv === lastMembersMetaV) {
+        /* 바뀐 것이 없으면 가벼운 meta 확인만으로 끝 — members.json 은 다시 받지 않는다. */
+        setMembersUpdated(false);
+        return;
       }
-      renderNickSuggestions(list);
-      setMembersUpdated(false);
-    }, function () {
-      if (reqId !== membersReqId) return;
-      if (!membersState) { membersState = defaultMembersCopy(); renderMembers(); }
-      setMembersUpdated(true);
+      return fetchJson(MEMBERS_URL + '?t=' + Date.now(), { cache: 'no-store' }, 8000).then(function (j) {
+        if (reqId !== membersReqId) return;
+        var remote = normalizeMembers(j);
+        var list = remote.length ? remote : defaultMembersCopy();
+        var sig = membersSig(list);
+        if (sig !== membersLastSig || force === true) {
+          membersState = list;
+          membersLastSig = sig;
+          renderMembers();
+        }
+        renderNickSuggestions(list);
+        setMembersUpdated(false);
+        if (reqId === membersReqId) lastMembersMetaV = mv;
+      }, function () {
+        if (reqId !== membersReqId) return;
+        if (!membersState) { membersState = defaultMembersCopy(); renderMembers(); }
+        setMembersUpdated(true);
+        lastMembersMetaV = null; /* 실패했으니 다음 확인 때는 members.json을 다시 받는다 */
+      });
     }).then(function () {
       if (reqId === membersReqId) membersLoading = false;
     });
-  }
-  function startMembersPolling() {
-    if (membersTimer) return;
-    membersTimer = setInterval(function () {
-      if (document.hidden) return;
-      if (currentPage() === 'members') loadMembers(false);
-    }, 60000);
-  }
-  function stopMembersPolling() {
-    if (membersTimer) { clearInterval(membersTimer); membersTimer = null; }
   }
   /* 방장 저장 — members.json 이 비어 있던 경우에도 현재 목록(기본 27명 또는 불러온 목록) 전체를 기반으로 통째로 저장 */
   function persistMembers(nextList) {
@@ -3831,7 +3877,20 @@
       renderMembers();
       renderNickSuggestions(saved);
       setMembersUpdated(false);
-      return true;
+      /* 다른 접속자가 다음에 탭을 열 때 meta/members.json 의 v가 달라져 members.json을 다시 받도록 신호를 남긴다(보조 쓰기, 실패해도 저장 성공 유지). */
+      var newV = Date.now();
+      return fetchJson(MEMBERS_META_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ v: newV }),
+        cache: 'no-store'
+      }, 6000).then(function () {
+        lastMembersMetaV = newV;
+        return true;
+      }, function () {
+        lastMembersMetaV = null; /* 신호를 못 남겼으면 다음 확인 때 members.json을 통째로 다시 비교한다 */
+        return true;
+      });
     }, function () { return false; });
   }
 
