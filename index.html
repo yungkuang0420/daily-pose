@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>pooshe-up (푸쉬업) · 오늘의 인증 포즈 · 2026년 12월 21일</title>
 <meta name="theme-color" content="#111b16">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="description" content="💪 pooshe-up(푸쉬업) 운동방 오늘의 인증 포즈 — 매일 아침 6시(KST)에 새로운 포즈로 업데이트됩니다.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="pooshe-up (푸쉬업)">
@@ -81,7 +84,11 @@
     font-size:14px;font-weight:900;letter-spacing:-.3px;
     box-shadow:0 8px 18px rgba(17,27,22,.20);
   }
-  .brand .brand-emoji{font-size:13px;line-height:1;transform:translateY(.5px)}
+  .brand .brand-logo{
+    flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+    background:var(--lime);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;
+  }
+  .brand .brand-logo img{display:block;width:15px;height:auto}
   .brand .brand-kr{
     font-size:10.5px;font-weight:900;letter-spacing:0;color:#0d150d;
     background:var(--lime);border-radius:6px;padding:2.5px 6px;line-height:1.2;
@@ -90,6 +97,7 @@
     margin:0;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.25px;
     background:#fafaf5;border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap;
   }
+  .brand-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
   .kicker-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px}
   .kicker{
@@ -170,13 +178,15 @@
     display:block;margin-bottom:3px;
     font-size:12px;font-weight:900;letter-spacing:-.3px;color:var(--brand);
   }
+  footer .footer-logo{display:inline-flex;vertical-align:-1px;margin-right:4px}
+  footer .footer-logo img{display:block;width:18px;height:auto}
   footer .brand-line .kr{
     display:inline-block;font-size:10px;font-weight:900;letter-spacing:0;color:#0d150d;
     background:var(--lime);border-radius:4px;padding:1px 5px;margin-left:2px;transform:translateY(-1px);
   }
 
   .toast{
-    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:5;
+    position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));z-index:80;
     transform:translate(-50%,14px);opacity:0;pointer-events:none;
     background:rgba(17,27,22,.94);color:#fff;font-size:13px;font-weight:700;
     padding:10px 16px;border-radius:12px;transition:opacity .22s ease, transform .22s ease;
@@ -184,8 +194,712 @@
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
+  /* ==== 실시간 인증샷 촬영 + 워터마크 ==== */
+  .shoot{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;margin-top:18px;padding:15px 16px;
+    font:inherit;font-size:15px;font-weight:900;letter-spacing:-.35px;color:#111b16;
+    background:linear-gradient(135deg,#e6fb74 0%,var(--lime) 55%,#c8e53a 100%);
+    border:1px solid rgba(168,198,42,.55);border-radius:16px;cursor:pointer;
+    box-shadow:0 12px 24px rgba(168,198,42,.28), inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .shoot:active{transform:scale(.985);box-shadow:0 6px 14px rgba(168,198,42,.28)}
+  .shoot + .share{margin-top:10px}
+  .shoot-note{margin:8px 0 0;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.15px}
+
+  body.cam-open{overflow:hidden}
+  .cam-overlay{
+    position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+    background:rgba(6,10,8,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .cam-overlay[hidden]{display:none}
+  .cam-sheet{
+    width:100%;max-width:430px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--card);color:var(--ink);
+    border-radius:24px;padding:14px 14px 16px;
+    border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);
+    animation:camPop .22s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes camPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+  .cam-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+  .cam-title{margin:0;display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+  .cam-title::before{content:"";width:14px;height:3px;border-radius:2px;background:var(--lime);box-shadow:0 0 0 1px rgba(168,198,42,.35) inset}
+  .cam-close{
+    width:34px;height:34px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:50%;background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:15px;font-weight:900;line-height:1;cursor:pointer;
+  }
+  .cam-close:active{transform:scale(.94)}
+  .cam-view{
+    position:relative;width:min(100%,calc(56vh * 3 / 4));aspect-ratio:3/4;margin:0 auto;
+    background:#0b100d;border-radius:18px;overflow:hidden;border:1px solid rgba(17,27,22,.10);
+  }
+  .cam-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .cam-view.is-mirror video{transform:scaleX(-1)}
+  .cam-live{
+    position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;
+    padding:5px 9px;border-radius:999px;background:rgba(17,27,22,.72);color:#fff;
+    font-size:10.5px;font-weight:900;letter-spacing:.1em;line-height:1;
+  }
+  .cam-live::before{content:"";width:6px;height:6px;border-radius:50%;background:#ef4444;animation:camBlink 1.2s ease-in-out infinite}
+  @keyframes camBlink{0%,100%{opacity:1}50%{opacity:.25}}
+  .cam-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
+  .cam-flash.go{animation:camFlash .32s ease-out}
+  @keyframes camFlash{0%{opacity:0}18%{opacity:.9}100%{opacity:0}}
+  .cam-status{
+    position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;
+    padding:22px;text-align:center;background:rgba(8,13,10,.90);color:#eef4ef;
+  }
+  .cam-status[hidden]{display:none}
+  .cam-status-title{margin:0 0 6px;font-size:14.5px;font-weight:900;letter-spacing:-.25px;color:#fff}
+  .cam-status-sub{margin:0;font-size:12.5px;font-weight:700;line-height:1.7;color:#c5d3cb;letter-spacing:-.1px}
+  .cam-status .cam-btn{margin-top:14px}
+  .cam-tip{margin:9px 4px 0;text-align:center;font-size:11.5px;font-weight:700;line-height:1.55;color:var(--ink-soft);letter-spacing:-.15px}
+  .cam-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:0 4px}
+  .cam-flip{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:108px;
+    padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+  }
+  .cam-flip:active{transform:scale(.96)}
+  .cam-flip:disabled{opacity:.45}
+  .cam-side{min-width:108px}
+  .cam-shutter{
+    width:70px;height:70px;flex:none;padding:5px;border-radius:50%;cursor:pointer;
+    border:3px solid var(--ink);background:transparent;display:grid;place-items:center;
+    transition:transform .1s ease;
+  }
+  .cam-shutter::before{content:"";width:100%;height:100%;border-radius:50%;background:var(--lime);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
+  .cam-shutter:active{transform:scale(.93)}
+  .cam-shutter:disabled{opacity:.35;cursor:default}
+  .cam-result-img{
+    display:block;width:min(100%,calc(56vh * 3 / 4));height:auto;margin:0 auto;
+    border-radius:18px;border:1px solid rgba(17,27,22,.10);background:#0b100d;
+  }
+  .cam-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .cam-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:14px 12px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;
+    font-family:inherit;font-size:14px;font-weight:900;letter-spacing:-.3px;line-height:1.2;
+    transition:transform .12s ease;
+  }
+  .cam-btn:active{transform:scale(.97)}
+  .cam-btn-primary{color:#fff;background:linear-gradient(135deg,var(--brand-2) 0%,var(--brand) 62%,#0a110d 100%);box-shadow:0 10px 20px rgba(17,27,22,.22)}
+  .cam-btn-secondary{color:var(--ink);background:#fafaf5;border:1px solid var(--line)}
+  .cam-btn-ghost{grid-column:1/-1;color:var(--ink-soft);background:transparent;border:1px solid var(--line)}
+  .cam-btn-small{margin-left:auto;margin-right:auto;padding:10px 16px;font-size:12.5px}
+  /* 결과 화면 메인 버튼: 사이트에 인증 올리기 */
+  .cam-btn-upload{grid-column:1/-1;padding:16px 12px;font-size:15.5px}
+  .cam-btn[disabled]{opacity:.55;cursor:default;transform:none}
+  .cam-save-mini{
+    display:block;width:max-content;margin:10px auto 0;padding:6px 10px;border-radius:8px;
+    font-size:12px;font-weight:800;letter-spacing:-.15px;color:var(--ink-soft);text-decoration:underline;
+    text-underline-offset:2px;cursor:pointer;
+  }
+  .cam-save-mini:active{transform:scale(.96)}
+  .cam-save-mini.is-wait{opacity:.45;pointer-events:none}
+  /* ==== 실시간 인증샷 촬영 끝 ==== */
+
+  /* ==== 탭 · 이번 주 운동 현황 (2페이지) ==== */
+  .tabs{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 18px;padding:4px;
+    background:#f4f4ec;border:1px solid var(--line);border-radius:14px;
+  }
+  .tab{
+    display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;
+    padding:11px 3px;border-radius:10px;text-decoration:none;line-height:1.2;
+    font-size:12px;font-weight:900;letter-spacing:-.35px;color:var(--ink-soft);white-space:nowrap;
+    transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+  }
+  .tab[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(17,27,22,.18)}
+  .page[hidden]{display:none}
+
+  .refresh-btn{
+    display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;
+    border:1px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+  }
+  .refresh-btn:active{transform:scale(.96)}
+  .refresh-btn:disabled{opacity:.6;cursor:default}
+  .refresh-btn.spin .ico{display:inline-block;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .week-range{margin:-5px 0 14px;font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:-.25px}
+  .week-cutoff{margin:-10px 0 14px;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;opacity:.85}
+  .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .sum-card{
+    position:relative;overflow:hidden;padding:14px 14px 13px;border-radius:16px;
+    background:#fafaf5;border:1px solid var(--line);
+  }
+  .sum-card::after{
+    content:"";position:absolute;right:-16px;top:-16px;width:58px;height:58px;border-radius:50%;
+    background:var(--lime-soft);pointer-events:none;
+  }
+  .sum-label{display:block;margin-bottom:5px;font-size:11px;font-weight:800;letter-spacing:-.1px;color:var(--ink-soft)}
+  .sum-value{position:relative;font-size:26px;font-weight:900;letter-spacing:-.8px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sum-unit{margin-left:2px;font-size:12px;font-weight:800;color:var(--ink-soft)}
+
+  /* 이번 주 목표 카드 + ✏️ 목표 수정 버튼 */
+  .sum-card-goal{
+    grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 14px 12px;
+  }
+  .sum-goal-info{position:relative;z-index:1;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:2px;min-width:0}
+  .sum-goal-info .sum-label{flex-basis:100%;margin-bottom:3px}
+  .sum-card-goal .sum-value{font-size:23px}
+  /* 목표 횟수 옆에 조그맣게 붙는 수정 사유 (4회가 아닐 때만) — 길면 말줄임표, 좁으면 다음 줄로 */
+  .goal-reason-tag{
+    flex:0 1 auto;min-width:0;max-width:100%;margin-left:4px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:12px;font-weight:800;letter-spacing:-.2px;line-height:1.25;color:var(--ink-soft);
+  }
+  .goal-reason-tag[hidden]{display:none}
+  /* 이번 주 목표 횟수는 빨간색으로 강조 (라이트 #dc2626 / 다크 #ff7a7a = --pose-red) */
+  .sum-card-goal::after{background:rgba(220,38,38,.08)}
+  .sum-card-goal .sum-value,
+  .sum-card-goal .sum-unit{color:var(--pose-red)}
+  .sum-card-goal .sum-unit{font-weight:900}
+  .goal-edit-btn{
+    position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:4px;
+    padding:8px 11px;border-radius:999px;border:1.5px solid rgba(17,27,22,.16);background:#fff;
+    color:var(--ink);font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.25px;cursor:pointer;
+    white-space:nowrap;
+  }
+  .goal-edit-btn:active{transform:scale(.96)}
+
+  /* 이번 주 인증현황 — 30명도 한눈에 보는 컴팩트 목록 (닉네임 · N / 목표회 · 월~일 점) */
+  .member-headrow{
+    display:grid;grid-template-columns:minmax(0,1fr) auto 98px;gap:6px;align-items:center;
+    padding:0 9px;margin:0 0 4px;
+  }
+  .member-headrow[hidden]{display:none}
+  .member-days-head{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+  .wk{font-size:9.5px;font-weight:800;color:var(--ink-soft);letter-spacing:0}
+  .wk.is-today{color:var(--ink);font-weight:900}
+  .member-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .member{
+    display:grid;grid-template-columns:minmax(0,1fr) auto 98px;align-items:center;gap:6px;
+    padding:7px 9px;border-radius:11px;background:#fafaf5;border:1px solid var(--line);
+  }
+  .member.is-me{border-color:rgba(168,198,42,.9);background:rgba(217,242,74,.16);box-shadow:0 0 0 2px rgba(217,242,74,.22)}
+  .member-name{
+    display:inline-flex;align-items:center;gap:4px;min-width:0;
+    font-size:13px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.25;
+  }
+  .member-name-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .me-badge{
+    flex:none;display:inline-flex;align-items:center;padding:1px 4px;border-radius:5px;
+    background:var(--brand);color:#fff;font-size:9px;font-weight:900;letter-spacing:0;line-height:1.35;
+  }
+  .member-score{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;max-width:156px}
+  .count-text{flex:none;font-size:11px;font-weight:900;color:var(--ink);letter-spacing:-.25px}
+  .member.is-done .count-text{color:#3f6212}
+  .done-badge{
+    flex:none;display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:999px;
+    background:var(--lime);border:1px solid rgba(168,198,42,.85);color:#0d150d;
+    font-size:9px;font-weight:900;letter-spacing:-.15px;line-height:1.25;
+    box-shadow:0 2px 6px rgba(168,198,42,.30);
+  }
+  /* 횟수 옆에 괄호로 조그맣게 붙는 불인정 사유 — 길면 말줄임표 */
+  .rej-reason{
+    flex:0 1 auto;min-width:0;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:11px;font-weight:700;letter-spacing:-.2px;line-height:1.25;color:#b91c1c;
+  }
+  .member-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+  .day-check{
+    display:grid;place-items:center;width:100%;aspect-ratio:1/1;padding:0;
+    border-radius:50%;background:rgba(17,27,22,.07);border:1px solid transparent;
+    color:transparent;font-family:inherit;font-size:8.5px;font-weight:900;line-height:1;
+  }
+  .day-check.on{
+    background:var(--lime);border-color:rgba(168,198,42,.7);color:#0d150d;
+  }
+  .day-check.is-today{border-color:rgba(17,27,22,.28)}
+  .day-check.on.is-today{border-color:rgba(168,198,42,.95);box-shadow:0 2px 5px rgba(168,198,42,.28)}
+  .day-check.day-has-photo{cursor:pointer;border-color:rgba(168,198,42,.85)}
+  .day-check.day-has-photo:active{transform:scale(.9)}
+  /* 🚫 방장 불인정(반려) — 요일 점 빨간 ✕ · 불인정 배지 · 방장 잠금 버튼 */
+  .day-check.rejected{
+    background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.78);color:#dc2626;
+  }
+  .day-check.rejected.is-today{box-shadow:0 0 0 1.5px rgba(220,38,38,.32)}
+  .status-tools{display:inline-flex;align-items:center;gap:6px;flex:none}
+  .admin-pill{
+    display:inline-flex;align-items:center;gap:4px;padding:7px 10px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;white-space:nowrap;
+  }
+  .admin-pill:active{transform:scale(.96)}
+  .admin-pill.is-on{background:var(--brand);color:var(--lime);border-color:var(--brand)}
+  /* 🔑 방장 인증 · 🚫 불인정 사유 입력 창 (goal-modal 양식 재사용, 라이트박스 위에 뜨도록 z-index↑) */
+  .goal-overlay.admin-overlay{z-index:90}
+  .admin-input{
+    display:block;width:100%;margin:0 0 8px;padding:13px 14px;border-radius:13px;
+    border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:20px;font-weight:900;letter-spacing:.32em;text-align:center;outline:none;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  .admin-input::placeholder{letter-spacing:.1em;font-size:13.5px;font-weight:800;color:#9aa8a0}
+  .admin-input:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
+  .admin-sheet.is-error .admin-input{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.16);animation:nickShake .28s ease}
+  .admin-msg{margin:0 2px 12px;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px}
+  .admin-msg[hidden]{display:none}
+  .reject-who{margin:0 0 8px;font-size:12px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px}
+  .reject-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .reject-chip{
+    padding:8px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.2px;cursor:pointer;
+  }
+  .reject-chip:active{transform:scale(.96)}
+  .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
+  .reject-note{margin:8px 2px 0;font-size:10.5px;font-weight:700;line-height:1.55;color:var(--ink-soft);letter-spacing:-.1px}
+  .goal-btn-danger{background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 8px 16px rgba(220,38,38,.25)}
+
+  /* ✏️ 이번 주 목표 횟수 설정 창 */
+  .goal-overlay{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    padding:16px;background:rgba(6,10,8,.74);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .goal-overlay[hidden]{display:none}
+  .goal-sheet{
+    width:100%;max-width:360px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--card);color:var(--ink);
+    border-radius:22px;padding:16px 16px 15px;border:1px solid var(--line);
+    box-shadow:0 24px 60px rgba(0,0,0,.5);animation:camPop .2s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .goal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:5px}
+  .goal-title{margin:0;font-size:15px;font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+  .goal-sub{margin:0 0 12px;font-size:11.5px;font-weight:700;line-height:1.55;color:var(--ink-soft);letter-spacing:-.15px}
+  .goal-options{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px}
+  .goal-opt{
+    padding:11px 2px;border-radius:12px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.3px;line-height:1.1;cursor:pointer;
+    font-variant-numeric:tabular-nums;
+  }
+  .goal-opt:active{transform:scale(.96)}
+  .goal-opt[aria-checked="true"]{
+    background:var(--lime);color:#0d150d;border-color:rgba(168,198,42,.95);
+    box-shadow:0 6px 14px rgba(168,198,42,.32);
+  }
+  /* ✏️ 목표 수정 사유 — 4회가 아닐 때만 보이는 입력란 */
+  .goal-reason{margin:0 0 12px;padding:10px 11px 11px;border-radius:14px;border:1.5px solid var(--line);background:#fafaf5}
+  .goal-reason[hidden]{display:none}
+  .goal-reason-label{display:block;margin:0 0 7px;font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
+  .goal-reason-label span{font-weight:700;color:var(--ink-soft)}
+  .goal-reason-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+  .goal-chip{
+    padding:7px 10px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;
+  }
+  .goal-chip:active{transform:scale(.96)}
+  .goal-chip[aria-pressed="true"]{background:var(--lime);border-color:rgba(168,198,42,.95);color:#0d150d}
+  .goal-reason .cam-nick-input{padding:11px 12px}
+  .goal-reason .admin-msg{margin:6px 2px 0}
+  .goal-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:8px}
+  .goal-btn{
+    padding:12px 10px;border-radius:13px;border:1.5px solid var(--line);
+    font:inherit;font-size:13.5px;font-weight:900;letter-spacing:-.3px;cursor:pointer;
+  }
+  .goal-btn:active{transform:scale(.97)}
+  .goal-btn:disabled{opacity:.55;cursor:default}
+  .goal-btn-secondary{background:#fafaf5;color:var(--ink)}
+  .goal-btn-primary{
+    background:linear-gradient(135deg,#e6fb74 0%,var(--lime) 55%,#c8e53a 100%);color:#0d150d;
+    border-color:rgba(168,198,42,.65);box-shadow:0 8px 16px rgba(168,198,42,.25);
+  }
+
+  .empty{
+    margin:4px 0 2px;padding:24px 16px 20px;border-radius:18px;
+    border:1.5px dashed rgba(17,27,22,.18);background:#fafaf5;text-align:center;
+  }
+  .empty p{margin:0 0 14px;font-size:13.5px;font-weight:700;line-height:1.7;color:var(--ink-soft);letter-spacing:-.2px}
+  .empty .shoot{margin-top:0;text-decoration:none}
+  .status-updated{margin:12px 0 0;text-align:center;font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px}
+
+  /* 결과 화면 닉네임 입력 */
+  .cam-nick{margin:12px 2px 0}
+  .cam-nick-label{display:block;margin:0 0 6px;font-size:12px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
+  .cam-nick-label span{font-weight:700;color:var(--ink-soft)}
+  .cam-nick-input{
+    display:block;width:100%;padding:12px 13px;border-radius:13px;
+    border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:16px;font-weight:800;letter-spacing:-.2px;outline:none;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  .cam-nick-input::placeholder{color:#9aa8a0;font-weight:700}
+  .cam-nick-input:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
+  .cam-nick.is-error .cam-nick-input{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.16);animation:nickShake .28s ease}
+  @keyframes nickShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .cam-nick-msg{margin:6px 2px 0;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px;line-height:1.5;word-break:keep-all}
+  .cam-nick-msg[hidden]{display:none}
+  /* 멤버 닉네임 자동완성 추천 칩 — 옆으로 스크롤해 골라 누른다 */
+  .cam-nick-chips{
+    display:flex;gap:5px;margin:8px 0 0;padding:1px 1px 3px;overflow-x:auto;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .cam-nick-chips::-webkit-scrollbar{display:none}
+  .cam-nick-chips[hidden]{display:none}
+  .cam-nick-chip{
+    flex:none;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+    background:#fafaf5;color:var(--ink);font:inherit;font-size:12px;font-weight:800;
+    letter-spacing:-.2px;line-height:1.2;white-space:nowrap;cursor:pointer;
+  }
+  .cam-nick-chip:active{transform:scale(.96)}
+  .cam-nick-chip.is-picked{background:var(--brand);color:#fff;border-color:var(--brand)}
+  /* ==== 탭 · 이번 주 운동 현황 끝 ==== */
+
+  /* ==== 인증샷 피드 · 크게 보기 (라이트박스) ==== */
+  .feed{margin-top:18px}
+  .feed[hidden]{display:none}
+  .feed-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 9px}
+  .feed-title{margin:0;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:900;letter-spacing:-.3px;color:var(--ink)}
+  .feed-count{font-size:11.5px;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  /* 30명용 가로 6열 소형 썸네일 그리드 */
+  .feed-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+  .feed-item{
+    position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:9px;overflow:hidden;
+    background:#0b100d;cursor:pointer;text-align:left;font:inherit;aspect-ratio:3/4;
+    box-shadow:0 3px 8px rgba(17,27,22,.10);
+  }
+  .feed-item:active{transform:scale(.96)}
+  .feed-item img{display:block;width:100%;height:100%;object-fit:cover}
+  .feed-item::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 58%,rgba(6,11,9,.84) 100%);pointer-events:none}
+  .feed-meta{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:4px 3px 2px;text-align:center;pointer-events:none}
+  .feed-nick{
+    display:block;font-size:9px;line-height:1.25;font-weight:800;color:#fff;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.65);
+  }
+  .feed-empty{margin:0;padding:16px 14px;border-radius:14px;border:1.5px dashed rgba(17,27,22,.18);background:#fafaf5;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.65;letter-spacing:-.15px}
+  .feed-empty[hidden]{display:none}
+  body.lb-open{overflow:hidden}
+  .lightbox{
+    position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    background:rgba(4,8,6,.93);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  }
+  .lightbox[hidden]{display:none}
+  .lightbox-panel{position:relative;width:100%;max-width:430px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;gap:10px;animation:camPop .2s cubic-bezier(.2,.8,.2,1) both}
+  .lightbox-img{
+    display:block;width:auto;max-width:100%;height:auto;max-height:min(64vh,calc(92vw * 4 / 3));
+    aspect-ratio:3/4;object-fit:contain;border-radius:18px;border:1px solid rgba(255,255,255,.14);
+    background:#0b100d;box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .lightbox-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .lightbox-title{margin:0;font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:#c5d3cb}
+  .lightbox-close{
+    flex:none;width:36px;height:36px;display:grid;place-items:center;
+    border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(17,27,22,.82);color:#fff;
+    font:inherit;font-size:14px;font-weight:900;line-height:1;cursor:pointer;
+  }
+  .lightbox-close:active{transform:scale(.94)}
+  .lightbox-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+  .lightbox-cap{margin:0;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .lightbox-nick{font-size:14.5px;font-weight:900;color:#fff;letter-spacing:-.25px;overflow-wrap:anywhere}
+  .lightbox-when{font-size:11.5px;font-weight:700;color:#c5d3cb;letter-spacing:-.1px;line-height:1.45}
+  .lightbox-save{
+    flex:none;display:inline-flex;align-items:center;gap:5px;padding:10px 13px;border-radius:12px;
+    background:#d9f24a;color:#111b16;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:-.2px;
+  }
+  .lightbox-save:active{transform:scale(.96)}
+  /* 🚫 불인정 사진 — 피드 썸네일 어둡게 + 빨간 '불인정' 배지 */
+  .feed-item.is-rejected img{filter:grayscale(.45) brightness(.52)}
+  .feed-item.is-rejected{border-color:rgba(220,38,38,.55)}
+  .feed-item.is-rejected::after{background:linear-gradient(180deg,rgba(127,29,29,.36) 0%,rgba(6,11,9,.90) 100%)}
+  .feed-rej-badge{
+    position:absolute;top:3px;left:3px;z-index:2;display:inline-flex;align-items:center;
+    padding:1px 4px;border-radius:4px;background:#dc2626;color:#fff;
+    font-size:8px;font-weight:900;letter-spacing:-.1px;line-height:1.45;
+    box-shadow:0 2px 5px rgba(0,0,0,.45);
+  }
+  /* 라이트박스 불인정 사유 박스 · 방장 컨트롤 */
+  .lightbox-img.is-rejected{filter:grayscale(.4) brightness(.55);border-color:rgba(220,38,38,.6)}
+  .lightbox-reject{
+    width:100%;padding:10px 12px;border-radius:12px;
+    background:rgba(220,38,38,.16);border:1.5px solid rgba(220,38,38,.65);color:#fecaca;
+    text-align:left;word-break:break-word;
+  }
+  .lightbox-reject[hidden]{display:none}
+  .lightbox-reject .lr-label{display:block;font-size:11px;font-weight:900;color:#f87171;letter-spacing:-.1px;margin-bottom:2px}
+  .lightbox-reject .lr-reason{display:block;font-size:14px;font-weight:900;color:#fff;letter-spacing:-.2px;line-height:1.4}
+  .lightbox-reject .lr-when{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#fca5a5}
+  .lightbox-reject .lr-when[hidden]{display:none}
+  .lightbox-admin{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lb-admin-state{flex:1 1 auto;min-width:74px;font-size:10.5px;font-weight:800;color:#c5d3cb;letter-spacing:-.1px}
+  .lb-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:11px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.24);
+    background:rgba(17,27,22,.86);color:#fff;font:inherit;font-size:12px;font-weight:900;
+    letter-spacing:-.25px;cursor:pointer;white-space:nowrap;
+  }
+  .lb-btn[hidden]{display:none}
+  .lb-btn:active{transform:scale(.97)}
+  .lb-btn:disabled{opacity:.55;cursor:default;transform:none}
+  .lb-btn.lb-btn-admin{border-color:rgba(217,242,74,.55);color:#d9f24a}
+  .lb-btn.lb-btn-reject{flex:1 1 auto;border-color:rgba(248,113,113,.75);background:#b91c1c;color:#fff;box-shadow:0 8px 18px rgba(185,28,28,.35)}
+  .lb-btn.lb-btn-restore{flex:1 1 auto;border-color:rgba(217,242,74,.7);background:#d9f24a;color:#0d150d;box-shadow:0 8px 18px rgba(168,198,42,.30)}
+  /* ==== 인증샷 피드 · 크게 보기 끝 ==== */
+
+  /* ==== 📋 공지·회칙 (3페이지) ==== */
+  .notice-banner{
+    position:relative;overflow:hidden;margin:0 0 18px;padding:17px 16px 16px;border-radius:20px;
+    background:linear-gradient(140deg,#22352a 0%,#111b16 62%,#0a120e 100%);
+    color:#fff;border:1px solid rgba(17,27,22,.10);
+    box-shadow:0 14px 28px rgba(17,27,22,.20);
+  }
+  .notice-banner::after{
+    content:"";position:absolute;right:-30px;top:-34px;z-index:0;width:120px;height:120px;border-radius:50%;
+    background:rgba(217,242,74,.16);pointer-events:none;
+  }
+  .notice-banner-top{
+    position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin:0 0 11px;
+  }
+  .notice-banner-title{
+    margin:0;display:flex;align-items:center;gap:8px;
+    font-size:17px;line-height:1.3;font-weight:900;letter-spacing:-.5px;color:#fff;
+  }
+  .notice-logo-badge{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    height:28px;padding:0 8px;border-radius:9px;
+    background:rgba(255,255,255,.10);border:1px solid rgba(217,242,74,.42);
+    box-shadow:0 4px 10px rgba(0,0,0,.28);
+  }
+  .notice-logo-badge img{display:block;width:24px;height:auto}
+  .notice-must{
+    flex:none;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;
+    background:var(--lime);color:#0d150d;font-size:10.5px;font-weight:900;letter-spacing:-.1px;line-height:1.3;white-space:nowrap;
+  }
+  .notice-banner-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px}
+  .notice-banner-body p{margin:0;font-size:12.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;color:#dfe9e3;word-break:keep-all}
+  .notice-banner-body strong{color:var(--lime);font-weight:900}
+  .notice-banner-body .notice-love{margin-top:2px;color:#fff;font-weight:900}
+
+  .notice-sec{margin:0 0 18px}
+  .notice-h2{
+    display:flex;align-items:center;gap:8px;margin:0 0 9px;
+    font-size:15px;font-weight:900;letter-spacing:-.4px;line-height:1.3;color:var(--ink);
+  }
+  .notice-num{
+    flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:8px;
+    background:var(--brand);color:#fff;font-size:12px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .notice-card{
+    margin:0 0 8px;padding:12px 14px 13px;border-radius:16px;
+    background:#fafaf5;border:1px solid var(--line);
+  }
+  .notice-card:last-child{margin-bottom:0}
+  .notice-h3{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin:0 0 8px;
+    font-size:13px;font-weight:900;letter-spacing:-.3px;line-height:1.4;color:var(--ink);
+  }
+  .notice-tri{font-size:10px;color:#7fa10a;transform:translateY(-1px)}
+  .notice-sub{font-size:11.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.2px}
+  .notice-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .notice-list li{
+    position:relative;padding-left:13px;
+    font-size:12.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-list li::before{
+    content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;
+    background:var(--lime);box-shadow:0 0 0 1px rgba(120,145,20,.55);
+  }
+  .notice-kv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .notice-kv li{
+    font-size:12.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-kv .nk{
+    font-weight:900;color:var(--ink);
+    background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.55) 62%);
+  }
+  .notice-note{
+    margin:9px 0 0;padding:7px 9px;border-radius:9px;
+    background:var(--lime-soft);border:1px solid rgba(168,198,42,.35);
+    font-size:11.5px;font-weight:900;line-height:1.45;letter-spacing:-.15px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-fine{
+    margin:0 0 8px;font-size:13px;font-weight:800;line-height:1.5;letter-spacing:-.25px;color:var(--ink);
+  }
+  .notice-fine strong{
+    display:inline-block;margin-left:2px;padding:1px 8px;border-radius:8px;
+    background:rgba(220,38,38,.10);border:1px solid rgba(220,38,38,.28);
+    color:var(--pose-red);font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.35;
+  }
+  .notice-account{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin:10px 0 0;padding:10px 11px;border-radius:13px;
+    background:#fff;border:1.5px solid rgba(168,198,42,.55);
+  }
+  .notice-account-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .notice-account-label{font-size:10.5px;font-weight:900;letter-spacing:.02em;color:var(--ink-soft)}
+  .notice-account-num{
+    font-size:13.5px;font-weight:900;letter-spacing:-.2px;line-height:1.35;color:var(--ink);
+    font-variant-numeric:tabular-nums;word-break:break-all;
+  }
+  .notice-copy{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:9px 12px;border-radius:11px;border:1.5px solid rgba(168,198,42,.75);
+    background:var(--brand);color:var(--lime);font:inherit;font-size:12px;font-weight:900;
+    letter-spacing:-.25px;line-height:1.2;cursor:pointer;white-space:nowrap;
+    box-shadow:0 6px 12px rgba(17,27,22,.14);
+    transition:transform .12s ease,background .15s ease;
+  }
+  .notice-copy:active{transform:scale(.96)}
+  .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
+  .notice-copy-mini{padding:6px 10px;font-size:11px;border-radius:9px;box-shadow:none}
+  .notice-kakao{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .notice-kakao-txt{font-size:13px;font-weight:800;line-height:1.5;letter-spacing:-.25px;color:var(--ink);word-break:keep-all}
+  .notice-kakao-txt .nk{font-weight:900;background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.55) 62%)}
+  .notice-kakao + .notice-list{margin-top:10px}
+  .notice-app-lead{
+    margin:0 0 11px;font-size:12.5px;font-weight:800;line-height:1.55;letter-spacing:-.2px;
+    color:var(--ink);word-break:keep-all;
+  }
+  .notice-app-lead strong{
+    font-weight:900;background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.55) 62%);
+  }
+  .notice-app-row + .notice-app-row{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line)}
+  .notice-app-os{
+    display:flex;align-items:center;gap:6px;margin:0 0 7px;
+    font-size:12.5px;font-weight:900;letter-spacing:-.25px;line-height:1.4;color:var(--ink);
+  }
+  .notice-app-ico{font-size:14px;line-height:1}
+  .notice-app-steps{
+    list-style:none;counter-reset:appstep;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;
+  }
+  .notice-app-steps li{
+    counter-increment:appstep;position:relative;padding-left:22px;
+    font-size:12.5px;font-weight:700;line-height:1.6;letter-spacing:-.2px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-app-steps li::before{
+    content:counter(appstep);position:absolute;left:0;top:.24em;
+    display:grid;place-items:center;width:16px;height:16px;border-radius:50%;
+    background:var(--brand);color:var(--lime);font-size:10px;font-weight:900;line-height:1;
+  }
+  .notice-key{
+    display:inline-block;padding:1px 6px;border-radius:6px;
+    background:var(--lime-soft);border:1px solid rgba(168,198,42,.45);
+    font-weight:900;color:var(--ink);line-height:1.4;white-space:nowrap;
+  }
+  .notice-app .notice-note{margin-top:11px}
+  .notice-outro{
+    margin:20px 0 0;padding:13px 14px;border-radius:16px;text-align:center;
+    background:var(--lime-soft);border:1px solid rgba(168,198,42,.45);
+    font-size:13px;font-weight:900;line-height:1.5;letter-spacing:-.3px;color:var(--ink);word-break:keep-all;
+  }
+  @media (max-width:360px){
+    .notice-banner{padding:15px 13px 14px;border-radius:18px}
+    .notice-banner-title{font-size:15.5px;gap:6px}
+    .notice-logo-badge{height:25px;padding:0 7px}
+    .notice-logo-badge img{width:21px}
+    .notice-banner-body p{font-size:12px}
+    .notice-card{padding:11px 12px 12px}
+    .notice-h2{font-size:14px}
+    .notice-list li,.notice-kv li{font-size:12px}
+    .notice-copy{padding:8px 10px;font-size:11.5px}
+    .notice-copy-mini{padding:5px 8px;font-size:10.5px}
+    .notice-kakao-txt{font-size:12.5px}
+    .notice-app-lead,.notice-app-os,.notice-app-steps li{font-size:12px}
+    .notice-key{padding:1px 5px}
+    .notice-outro{font-size:12.5px;padding:12px}
+  }
+  /* ==== 📋 공지·회칙 끝 ==== */
+
+  /* ==== 👥 멤버 현황 (4페이지) ==== */
+  .ml-add-btn{
+    display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:999px;
+    border:1.5px solid rgba(168,198,42,.85);background:var(--lime);color:#0d150d;
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.25px;cursor:pointer;white-space:nowrap;
+    box-shadow:0 6px 14px rgba(168,198,42,.22);
+  }
+  .ml-add-btn:active{transform:scale(.96)}
+  .ml-add-btn[hidden]{display:none}
+  .ml-bar{display:flex;align-items:center;gap:8px;margin:-6px 0 12px}
+  .ml-count{flex:none;margin:0;font-size:12.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.2px;white-space:nowrap}
+  .ml-count strong{font-size:19px;font-weight:900;color:var(--ink);letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:0 1px}
+  .ml-search{
+    flex:1 1 auto;width:100%;min-width:0;padding:8px 12px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:16px;font-weight:700;letter-spacing:-.2px;outline:none;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  .ml-search::placeholder{color:#9aa8a0;font-weight:700}
+  .ml-search:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
+  .ml-hint{margin:-4px 2px 9px;font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px}
+  .ml-hint[hidden]{display:none}
+  .ml-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .ml-row{
+    display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;
+    border-radius:12px;background:#fafaf5;border:1px solid var(--line);
+  }
+  .ml-row.is-admin{
+    background:linear-gradient(90deg,rgba(217,242,74,.26) 0%,#fafaf5 58%);
+    border-color:rgba(168,198,42,.58);
+  }
+  .ml-avatar{
+    flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+    background:var(--av-bg,#e2e8f0);color:var(--av-fg,#334155);border:1px solid rgba(17,27,22,.10);
+    font-size:13px;font-weight:900;letter-spacing:0;line-height:1;user-select:none;
+  }
+  .ml-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px}
+  .ml-name{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:13.5px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.25;
+  }
+  .ml-badge{
+    flex:none;display:inline-flex;align-items:center;max-width:84px;padding:2px 6px;
+    border-radius:999px;font-size:10px;font-weight:900;letter-spacing:-.1px;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .ml-badge-admin{background:var(--lime);color:#0d150d;border:1px solid rgba(168,198,42,.85)}
+  .ml-badge-note{background:rgba(17,27,22,.07);color:var(--ink);border:1px solid var(--line)}
+  .ml-meta{
+    flex:none;white-space:nowrap;font-size:11.5px;font-weight:800;color:var(--ink-soft);
+    letter-spacing:-.25px;font-variant-numeric:tabular-nums;
+  }
+  .ml-edit{
+    flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:9px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:12px;line-height:1;cursor:pointer;
+  }
+  .ml-edit:active{transform:scale(.94)}
+  .ml-edit[hidden]{display:none}
+  .ml-empty{margin-top:2px}
+  .ml-empty[hidden]{display:none}
+  .ml-empty p{margin:0}
+  .ml-form{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+  .ml-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .ml-field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ml-label{font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
+  .ml-label em{font-style:normal;color:#dc2626}
+  .ml-label small{margin-left:3px;font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+  .ml-field .cam-nick-input{padding:11px 12px}
+  .ml-actions{display:flex;align-items:center;gap:8px;margin-top:2px}
+  .ml-actions .goal-btn{flex:1 1 0;min-width:0;white-space:nowrap}
+  .ml-actions .ml-delete{flex:0 0 auto;padding-left:12px;padding-right:12px;font-size:12.5px}
+  .ml-actions .ml-delete.is-armed{background:#7f1d1d;border-color:#7f1d1d;box-shadow:0 8px 16px rgba(127,29,29,.3)}
+  .ml-actions .goal-btn[hidden]{display:none}
+  /* ==== 👥 멤버 현황 끝 ==== */
+
   @media (max-width:360px){
     .card{padding:24px 16px 18px;border-radius:24px}
+    .tab{font-size:11px;padding:10px 2px;gap:2px}
+    .ml-row{padding:6px 7px;gap:6px}
+    .ml-avatar{width:30px;height:30px;font-size:12.5px}
+    .ml-name{font-size:13px}
+    .ml-meta{font-size:11px}
+    .ml-edit{width:26px;height:26px}
+    .ml-add-btn{padding:7px 9px;font-size:11px}
+    .ml-search{padding:7px 10px}
+    .ml-field-row{gap:6px}
+    .member{padding:6px 7px;gap:4px}
+    .member-headrow{padding:0 7px;gap:4px}
+    .member-name{font-size:12.5px}
+    .member-score{gap:3px;max-width:132px}
+    .rej-reason{max-width:84px}
+    .goal-reason-tag{font-size:11.5px;margin-left:3px}
+    .sum-value{font-size:23px}
     h1{font-size:22px}
     .brand{font-size:13px;padding:6px 9px 6px 8px;gap:6px}
     .brand .brand-kr{font-size:10px;padding:2px 5px}
@@ -193,6 +907,9 @@
     .kicker{font-size:10px;letter-spacing:.1em}
     .badge{font-size:10.5px;padding:3px 7px}
     .share{font-size:14px;padding:14px 12px}
+    .shoot{font-size:14px;padding:14px 12px}
+    .cam-flip,.cam-side{min-width:96px}
+    .cam-shutter{width:64px;height:64px}
   }
   @media (prefers-color-scheme:dark){
     :root{
@@ -215,6 +932,7 @@
     .card{background:var(--card);border-color:rgba(255,255,255,.07);box-shadow:0 24px 58px rgba(0,0,0,.55)}
     .card::before{background:linear-gradient(90deg,#1d2a22 0%,#1d2a22 40%,var(--lime) 40%,var(--lime) 100%)}
     .brand{background:var(--lime);color:#0d150d;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+    .brand .brand-logo{background:#0d150d;box-shadow:none}
     .brand .brand-kr{background:#0d150d;color:var(--lime)}
     .date{background:rgba(255,255,255,.05);color:var(--ink-soft);border-color:rgba(255,255,255,.09)}
     .kicker{color:#8fa398}
@@ -233,18 +951,111 @@
     footer .brand-line{color:var(--lime)}
     footer .brand-line .kr{background:var(--lime);color:#0d150d}
     .toast{background:rgba(238,244,239,.95);color:#0d150d}
+    /* ==== 실시간 인증샷 촬영 (다크 모드) ==== */
+    .cam-close{background:rgba(255,255,255,.06);color:var(--ink);border-color:rgba(255,255,255,.09)}
+    .cam-flip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+    .cam-btn-primary{color:#0d150d;background:linear-gradient(135deg,#e3fa5e 0%,var(--lime) 55%,#bcdc2f 100%);box-shadow:0 10px 20px rgba(0,0,0,.45)}
+    .cam-btn-secondary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+    .cam-result-img,.cam-view{border-color:rgba(255,255,255,.08)}
+    /* ==== 실시간 인증샷 촬영 끝 ==== */
+    /* ==== 탭 · 이번 주 운동 현황 (다크 모드) ==== */
+    .tabs{background:rgba(255,255,255,.05)}
+    .tab[aria-selected="true"]{background:var(--lime);color:#0d150d;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+    .refresh-btn{background:rgba(255,255,255,.06)}
+    .sum-card,.member,.empty{background:rgba(255,255,255,.045)}
+    .sum-card-goal::after{background:rgba(255,122,122,.14)}
+    .sum-card-goal .sum-value,
+    .sum-card-goal .sum-unit{color:var(--pose-red)}
+    .me-badge{background:var(--lime);color:#0d150d}
+    .member.is-me{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.75);box-shadow:0 0 0 2px rgba(217,242,74,.16)}
+    .member.is-done .count-text{color:#d9f24a}
+    .day-check{background:rgba(255,255,255,.08)}
+    .day-check.is-today{border-color:rgba(255,255,255,.30)}
+    .day-check.on{background:var(--lime);border-color:rgba(217,242,74,.8);color:#0d150d}
+    .goal-edit-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+    .goal-opt{background:rgba(255,255,255,.06)}
+    .goal-opt[aria-checked="true"]{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9)}
+    .goal-reason{background:rgba(255,255,255,.045)}
+    .goal-chip{background:rgba(255,255,255,.06)}
+    .goal-chip[aria-pressed="true"]{background:var(--lime);border-color:rgba(217,242,74,.9);color:#0d150d}
+    .goal-btn-secondary{background:rgba(255,255,255,.06)}
+    .empty{border-color:rgba(255,255,255,.16)}
+    .cam-nick-label span{color:var(--ink-soft)}
+    .cam-nick-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+    .cam-nick-input::placeholder{color:#7f9389}
+    .cam-nick-msg{color:#ff8a8a}
+    .cam-nick.is-error .cam-nick-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+    .cam-nick-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+    .cam-nick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:var(--lime)}
+    .admin-pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+    .admin-pill.is-on{background:var(--lime);color:#0d150d;border-color:var(--lime)}
+    .admin-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+    .admin-input::placeholder{color:#7f9389}
+    .admin-msg{color:#ff8a8a}
+    .admin-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+    .reject-chip{background:rgba(255,255,255,.06)}
+    .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
+    .day-check.rejected{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
+    .rej-reason{color:#ff9c9c}
+    /* ==== 탭 · 이번 주 운동 현황 끝 ==== */
+    /* ==== 인증샷 피드 · 크게 보기 (다크 모드) ==== */
+    .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
+    .feed-item{border-color:rgba(255,255,255,.09)}
+    .lightbox-reject{background:rgba(220,38,38,.24);border-color:rgba(255,122,122,.66);color:#ffd4d4}
+    .lightbox-reject .lr-label,.lightbox-reject .lr-when{color:#ff9c9c}
+    .lb-btn{background:rgba(255,255,255,.08)}
+    .lb-btn.lb-btn-reject{background:#b91c1c}
+    .lb-btn.lb-btn-restore{background:#d9f24a}
+    /* ==== 인증샷 피드 · 크게 보기 끝 ==== */
+    /* ==== 📋 공지·회칙 (다크 모드) ==== */
+    .notice-banner{border-color:rgba(217,242,74,.26);box-shadow:0 14px 28px rgba(0,0,0,.5)}
+    .notice-num{background:var(--lime);color:#0d150d}
+    .notice-tri{color:var(--lime)}
+    .notice-card{background:rgba(255,255,255,.045)}
+    .notice-list li::before{box-shadow:none}
+    .notice-kv .nk,.notice-kakao-txt .nk{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
+    .notice-note{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.30);color:#e9f7b0}
+    .notice-fine strong{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.45)}
+    .notice-account{background:rgba(255,255,255,.05);border-color:rgba(217,242,74,.50)}
+    .notice-copy{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9);box-shadow:0 6px 12px rgba(0,0,0,.4)}
+    .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
+    .notice-outro{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32)}
+    .notice-app-lead strong{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
+    .notice-app-steps li::before{background:var(--lime);color:#0d150d}
+    .notice-key{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32);color:#e9f7b0}
+    /* ==== 📋 공지·회칙 끝 ==== */
+    /* ==== 👥 멤버 현황 (다크 모드) ==== */
+    .ml-row{background:rgba(255,255,255,.045)}
+    .ml-row.is-admin{background:linear-gradient(90deg,rgba(217,242,74,.15) 0%,rgba(255,255,255,.045) 62%);border-color:rgba(217,242,74,.46)}
+    .ml-search{background:rgba(255,255,255,.06)}
+    .ml-search::placeholder{color:#7f9389}
+    .ml-edit{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+    .ml-badge-note{background:rgba(255,255,255,.09)}
+    .ml-avatar{border-color:rgba(255,255,255,.14)}
+    /* ==== 👥 멤버 현황 끝 ==== */
   }
 </style>
 </head>
 <body>
 <main class="card">
   <div class="top">
-    <p class="brand">
-      <span class="brand-emoji">💪</span><span>pooshe-up</span><span class="brand-kr">푸쉬업</span>
-    </p>
+    <div class="brand-row">
+      <p class="brand">
+        <picture class="brand-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png"><img src="logo.png" alt="pooshe-up 로고" width="15" height="8"></picture><span>pooshe-up</span><span class="brand-kr">푸쉬업</span>
+      </p>
+    </div>
     <p class="date" id="poseDate">2026년 12월 21일 월요일</p>
   </div>
 
+  <!-- 4페이지 탭 -->
+  <nav class="tabs" role="tablist" aria-label="페이지 전환">
+    <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지</a>
+    <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버</a>
+    <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 포즈</a>
+    <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 현황</a>
+  </nav>
+
+  <div class="page" id="posePage" role="tabpanel" aria-labelledby="tabPose">
   <div class="kicker-row">
     <p class="kicker">오늘의 인증 포즈</p>
     <span class="badge" id="poseBadge">색깔 미션</span>
@@ -260,20 +1071,433 @@
     컵이든, 노트든, 과일이든 <strong class="pose-point">초록색이면 무엇이든 OK!</strong> 물건을 얼굴 옆이나 가슴 앞에 <strong class="pose-point">자랑하듯 들고 밝게 웃으면</strong> 오늘 인증 완료!
   </p>
 
+  <button class="shoot" type="button" id="shootBtn">📸 실시간 인증샷 찍기</button>
+  <p class="shoot-note">카메라로 바로 찍으면 촬영 시각·오늘의 포즈가 워터마크로 박혀요</p>
+
   <button class="share" type="button" id="shareBtn">💪 pooshe-up 운동방에 공유하기</button>
 
   <p class="next" id="next">다음 포즈까지 <strong>--:--:--</strong></p>
+  </div><!-- /posePage -->
+
+  <!-- 두 번째 페이지 — 이번 주 운동 현황 -->
+  <div class="page" id="statusPage" role="tabpanel" aria-labelledby="tabStatus" hidden>
+    <div class="kicker-row">
+      <p class="kicker">이번 주 운동 현황</p>
+      <span class="status-tools">
+        <button class="admin-pill" type="button" id="adminPill" aria-pressed="false" title="방장 불인정 기능 잠금/해제">🔒 방장</button>
+        <button class="refresh-btn" type="button" id="statusRefresh" aria-label="현황 새로고침"><span class="ico">🔄</span><span>새로고침</span></button>
+      </span>
+    </div>
+    <h1>이번 주 <em>운동 현황</em></h1>
+    <p class="week-range" id="weekRange">2026년 12월 4주차 · 12.21(월) ~ 12.27(일)</p>
+    <p class="week-cutoff" id="weekCutoff">🌙 하루·한 주 기준은 새벽 6시(KST)예요 · 새벽 6시 전에는 전날로 쳐요</p>
+
+    <div class="summary">
+      <div class="sum-card">
+        <span class="sum-label">참여 인원</span>
+        <span class="sum-value" id="sumPeople">0</span><span class="sum-unit">명</span>
+      </div>
+      <div class="sum-card">
+        <span class="sum-label">목표 달성 인원</span>
+        <span class="sum-value" id="sumGoalDone">0</span><span class="sum-unit">명</span>
+      </div>
+      <div class="sum-card sum-card-goal">
+        <div class="sum-goal-info">
+          <span class="sum-label">이번 주 목표</span>
+          <span class="sum-value" id="sumGoal">4</span><span class="sum-unit">회</span>
+          <span class="goal-reason-tag" id="sumGoalReason" hidden></span>
+        </div>
+        <button class="goal-edit-btn" type="button" id="goalEditBtn" aria-haspopup="dialog">✏️ 목표 수정</button>
+      </div>
+    </div>
+
+    <div class="empty" id="statusEmpty" hidden>
+      <p>아직 이번 주 첫 인증자가 없어요!<br>첫 번째 페이지에서 인증샷을 찍고 사이트에 올려 보세요 💪</p>
+      <a class="shoot" id="goPoseBtn" href="#pose">📸 인증샷 찍으러 가기</a>
+    </div>
+
+    <div class="member-headrow" id="memberHead" hidden aria-hidden="true">
+      <span></span><span></span>
+      <div class="member-days-head" id="memberDaysHead"></div>
+    </div>
+    <ul class="member-list" id="memberList" aria-live="polite"></ul>
+
+    <!-- 이번 주 인증샷 피드 -->
+    <section class="feed" id="photoFeed" hidden aria-labelledby="feedTitle">
+      <div class="feed-head">
+        <h2 class="feed-title" id="feedTitle">📸 이번 주 인증샷 피드</h2>
+        <span class="feed-count" id="feedCount"></span>
+      </div>
+      <div class="feed-grid" id="feedGrid"></div>
+      <p class="feed-empty" id="feedEmpty" hidden>아직 올라온 인증 사진이 없어요.<br>인증샷을 찍어 사이트에 올리면 여기에 모여요 📸</p>
+    </section>
+    <p class="status-updated" id="statusUpdated">현황을 불러오는 중…</p>
+  </div><!-- /statusPage -->
+
+  <!-- 세 번째 페이지 — 📋 공지·회칙 -->
+  <div class="page" id="noticePage" role="tabpanel" aria-labelledby="tabNotice" hidden>
+    <section class="notice-banner" aria-labelledby="noticeBannerTitle">
+      <div class="notice-banner-top">
+        <h1 class="notice-banner-title" id="noticeBannerTitle"><span class="notice-logo-badge"><img src="logo-light.png" alt="" width="24" height="13"></span>pooshe-up 운동방 공지</h1>
+        <span class="notice-must">★ 공지 필독 ★</span>
+      </div>
+      <div class="notice-banner-body">
+        <p>운동을 통한 동기부여가 목적이지만, <strong>서로의 약속과 배려는 필수!</strong></p>
+        <p>불편하게 하는 자, 배려 없는 자, 남미새 = <strong>ㅃ2👋</strong></p>
+        <p>예외는 최소화하고 스케줄과 건강은 미리미리 관리합시다.</p>
+        <p class="notice-love">모두 건강하게 득근하시어 이뻐지세요♥</p>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec1">
+      <h2 class="notice-h2" id="noticeSec1"><span class="notice-num">1</span>운동 및 인증 규칙</h2>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 기본 인증</h3>
+        <ul class="notice-list">
+          <li>주 4회 헬스장 인증 (새벽 6시 기준)</li>
+          <li>포즈 인증 필수 (얼굴 노출 자유)</li>
+          <li>인증 시 닉네임 / 횟수 기재</li>
+          <li>포즈 인정 여부는 방장이 판단</li>
+        </ul>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 대체 인증 <span class="notice-sub">(주 1회, 중복 불가)</span></h3>
+        <ul class="notice-kv">
+          <li><span class="nk">홈트</span> : 동영상 인증</li>
+          <li><span class="nk">야근</span> : 8시간 근무 이후 회사에서 포즈 인증</li>
+          <li><span class="nk">여행</span> : 2만 보 + 포즈 및 날짜 인증</li>
+          <li><span class="nk">기타 운동</span> : 조깅, 자전거 등 날짜 및 앱 인증</li>
+          <li><span class="nk">동아리 활동</span> : 춤, 배드민턴, 볼링 등</li>
+        </ul>
+        <p class="notice-note">※ 대체 인증도 포즈 및 활동 인증 필수</p>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 인증 횟수 차감 및 혜택</h3>
+        <ul class="notice-kv">
+          <li><span class="nk">평일 공휴일</span> : 1일당 1회 차감</li>
+          <li><span class="nk">예비군</span> : 1회</li>
+          <li><span class="nk">동원·동미참</span> : 2회 차감 (민방위 제외)</li>
+          <li><span class="nk">생일 주간</span> : 1회 차감 (해당 주 월요일 공지 필수)</li>
+          <li><span class="nk">해외출장</span> : 방장과 별도 협의 (국내출장 제외)</li>
+          <li><span class="nk">주 7회 헬스장 인증</span> : 차주 2회 면제</li>
+        </ul>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 장기 미인증 및 휴식</h3>
+        <ul class="notice-list">
+          <li>연속 4주 미인증 시 자동 탈퇴</li>
+          <li>6주 이상 휴식 필요 시 퇴장 후 재가입</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec2">
+      <h2 class="notice-h2" id="noticeSec2"><span class="notice-num">2</span>벌금 규정</h2>
+      <div class="notice-card">
+        <p class="notice-fine">주간 인증 횟수 미달 시 <strong>10,000원</strong></p>
+        <ul class="notice-list">
+          <li>특이사항은 방장과 사전 협의 후 단톡방 공지</li>
+        </ul>
+        <div class="notice-account">
+          <div class="notice-account-info">
+            <span class="notice-account-label">벌금 계좌</span>
+            <span class="notice-account-num"><strong>카카오뱅크</strong> 3333101321614</span>
+          </div>
+          <button class="notice-copy" type="button" id="copyAccountBtn" data-copy="3333101321614" data-toast="🏦 카카오뱅크 3333101321614 계좌번호를 복사했어요">📋 계좌 복사</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec3">
+      <h2 class="notice-h2" id="noticeSec3"><span class="notice-num">3</span>정모 및 이벤트</h2>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 정모</h3>
+        <ul class="notice-list">
+          <li>2개월에 1회 진행 (벌금 사용)</li>
+          <li>전월 투표를 통해 일정 확정</li>
+          <li>정모 진행 월 기준 활동 회원만 참석 가능</li>
+        </ul>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 이벤트</h3>
+        <ul class="notice-list">
+          <li>정모가 없는 달에 진행</li>
+          <li>공금 상황에 따라 규모 결정</li>
+          <li>전체 인원의 1/3 이상 당첨 목표</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec4">
+      <h2 class="notice-h2" id="noticeSec4"><span class="notice-num">4</span>가입 안내</h2>
+      <div class="notice-card">
+        <div class="notice-kakao">
+          <span class="notice-kakao-txt">가입 문의 : 카카오톡(<strong class="nk">yungkuang</strong>)</span>
+          <button class="notice-copy notice-copy-mini" type="button" id="copyKakaoBtn" data-copy="yungkuang" data-toast="💬 카카오톡 아이디(yungkuang)를 복사했어요" aria-label="카카오톡 아이디 yungkuang 복사">📋 복사</button>
+        </div>
+        <ul class="notice-list">
+          <li>인스타그램 계정 팔로우 필수</li>
+          <li>가입 전 기존 멤버 공유</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec5">
+      <h2 class="notice-h2" id="noticeSec5"><span class="notice-num">5</span>📲 홈 화면에 앱처럼 추가하기</h2>
+      <div class="notice-card notice-app">
+        <p class="notice-app-lead">홈 화면에 추가해 두면 매번 링크를 찾지 않고 <strong>바로 앱처럼</strong> 열어 이용할 수 있어요.</p>
+        <div class="notice-app-row">
+          <h3 class="notice-app-os"><span class="notice-app-ico" aria-hidden="true">🍎</span>아이폰</h3>
+          <ol class="notice-app-steps">
+            <li>카톡 등 인앱 메뉴(<span class="notice-key">⋯</span> 또는 공유) → <span class="notice-key">Safari로 열기</span></li>
+            <li>아래쪽 공유(<span class="notice-key">↑</span>) → <span class="notice-key">홈 화면에 추가</span></li>
+          </ol>
+        </div>
+        <div class="notice-app-row">
+          <h3 class="notice-app-os"><span class="notice-app-ico" aria-hidden="true">🤖</span>갤럭시</h3>
+          <ol class="notice-app-steps">
+            <li>오른쪽/아래 메뉴(<span class="notice-key">⋮</span> 또는 <span class="notice-key">⋯</span>) → <span class="notice-key">연동 앱</span> 옵션에서 <span class="notice-key">홈 화면에 추가</span></li>
+            <li>또는 <span class="notice-key">다른 브라우저로 열기</span> → 삼성 인터넷/Chrome → 메뉴에서 <span class="notice-key">홈 화면에 추가</span></li>
+          </ol>
+        </div>
+        <p class="notice-note">※ 이미 Safari·삼성 인터넷·Chrome으로 열고 있다면 공유/메뉴의 ‘홈 화면에 추가’만 누르면 돼요.</p>
+      </div>
+    </section>
+
+    <p class="notice-outro">💪 즐겁게 운동하고, 서로 배려하며 오래오래 득근합시다!</p>
+  </div><!-- /noticePage -->
+
+  <!-- 네 번째 페이지 — 👥 멤버 현황 -->
+  <div class="page" id="membersPage" role="tabpanel" aria-labelledby="tabMembers" hidden>
+    <div class="kicker-row">
+      <p class="kicker">우리 운동방 멤버</p>
+      <span class="status-tools">
+        <button class="admin-pill" type="button" id="membersAdminPill" aria-pressed="false" title="멤버 관리 잠금/해제">🔒 방장</button>
+        <button class="ml-add-btn" type="button" id="membersAddBtn" hidden>➕ 멤버 추가</button>
+      </span>
+    </div>
+    <h1>👥 <em>멤버 현황</em></h1>
+    <div class="ml-bar">
+      <p class="ml-count" id="membersCount">총 <strong id="membersCountNum">27</strong>명</p>
+      <input class="ml-search" id="membersSearch" type="search" placeholder="🔎 닉네임·지역 검색" autocomplete="off" aria-label="멤버 닉네임 또는 지역 검색">
+    </div>
+    <p class="ml-hint" id="membersHint" hidden></p>
+    <ul class="ml-list" id="membersList" aria-live="polite"></ul>
+    <div class="empty ml-empty" id="membersEmpty" hidden>
+      <p id="membersEmptyTxt">조건에 맞는 멤버가 없어요.</p>
+    </div>
+    <p class="status-updated" id="membersUpdated">멤버 목록을 불러오는 중…</p>
+  </div><!-- /membersPage -->
 
   <footer>
-    <span class="brand-line">💪 pooshe-up <span class="kr">푸쉬업</span> 운동방 전용 · 매일 아침 6시(KST) 업데이트</span>
+    <span class="brand-line"><picture class="footer-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png"><img src="logo.png" alt="" width="18" height="10"></picture>pooshe-up <span class="kr">푸쉬업</span> 운동방 전용 · 매일 아침 6시(KST) 업데이트</span>
+    하루·한 주 인증 기준은 새벽 6시(KST)예요<br>
     최소 3개월간 같은 포즈 없음<br>
     모든 포즈는 한 손에 스마트폰을 들고 셀카를 찍는 상황 기준이에요
   </footer>
 </main>
+<!-- 실시간 인증샷 촬영 모달 -->
+<div class="cam-overlay" id="camOverlay" hidden>
+  <section class="cam-sheet" role="dialog" aria-modal="true" aria-labelledby="camTitle">
+    <div class="cam-head">
+      <p class="cam-title" id="camTitle">📸 실시간 인증샷</p>
+      <button class="cam-close" type="button" id="camClose" aria-label="촬영 닫기">✕</button>
+    </div>
+
+    <div id="camStage">
+      <div class="cam-view" id="camView">
+        <video id="camVideo" playsinline autoplay muted></video>
+        <span class="cam-live">LIVE</span>
+        <div class="cam-flash" id="camFlash"></div>
+        <div class="cam-status" id="camStatus" hidden>
+          <div>
+            <p class="cam-status-title" id="camStatusTitle"></p>
+            <p class="cam-status-sub" id="camStatusSub"></p>
+            <button class="cam-btn cam-btn-secondary cam-btn-small" id="camRetry" type="button" hidden>다시 시도</button>
+          </div>
+        </div>
+      </div>
+      <div class="cam-controls">
+        <button class="cam-flip" type="button" id="camFlip">🔄 카메라 전환</button>
+        <button class="cam-shutter" type="button" id="camShutter" aria-label="촬영" disabled></button>
+        <span class="cam-side" aria-hidden="true"></span>
+      </div>
+      <p class="cam-tip">지금 이 순간 카메라로만 촬영돼요 · 워터마크가 박힌 인증샷이 사이트 현황판에 올라가요</p>
+    </div>
+
+    <div id="camResultStage" hidden>
+      <img class="cam-result-img" id="camResultImg" alt="실시간 인증 워터마크가 합성된 인증샷">
+      <p class="cam-tip">닉네임을 넣고 올리면 이번 주 현황판에 인증 횟수와 사진이 함께 올라가요 · 하루 기준은 새벽 6시(KST)예요</p>
+      <div class="cam-nick" id="camNickWrap">
+        <label class="cam-nick-label" for="camNickname">🙋 닉네임 <span>· 멤버 목록에 등록된 닉네임과 같아야 저장돼요</span></label>
+        <input class="cam-nick-input" id="camNickname" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 융쾅" list="camNickList" aria-describedby="camNickMsg">
+        <datalist id="camNickList"></datalist>
+        <div class="cam-nick-chips" id="camNickChips" role="group" aria-label="멤버 닉네임 빠른 선택" hidden></div>
+        <p class="cam-nick-msg" id="camNickMsg" role="alert" hidden>닉네임을 입력해 주세요!</p>
+      </div>
+      <div class="cam-actions">
+        <button class="cam-btn cam-btn-primary cam-btn-upload" type="button" id="camUpload">🚀 사이트에 인증 올리기</button>
+        <button class="cam-btn cam-btn-secondary" type="button" id="camShare">📤 공유하기</button>
+        <button class="cam-btn cam-btn-secondary" type="button" id="camRetake">🔄 다시 찍기</button>
+      </div>
+      <a class="cam-save-mini" id="camSave" href="#" download>💾 내 폰에 저장</a>
+    </div>
+  </section>
+</div>
+<!-- 인증샷 크게 보기 (라이트박스) -->
+<div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightboxNick">
+    <div class="lightbox-top">
+      <p class="lightbox-title">📸 인증샷 크게 보기</p>
+      <button class="lightbox-close" type="button" id="lightboxClose" aria-label="크게 보기 닫기">✕</button>
+    </div>
+    <img class="lightbox-img" id="lightboxImg" alt="인증샷 크게 보기">
+    <!-- 불인정 사진이면 빨간 사유 박스 표시 -->
+    <div class="lightbox-reject" id="lightboxReject" role="note" hidden>
+      <span class="lr-label">🚫 불인정 · 사유</span>
+      <span class="lr-reason" id="lightboxRejectReason"></span>
+      <span class="lr-when" id="lightboxRejectWhen" hidden></span>
+    </div>
+    <div class="lightbox-bar">
+      <p class="lightbox-cap">
+        <span class="lightbox-nick" id="lightboxNick"></span>
+        <span class="lightbox-when" id="lightboxWhen"></span>
+      </p>
+      <a class="lightbox-save" id="lightboxSave" href="#" download>💾 내 폰에 저장</a>
+    </div>
+    <!-- 방장 컨트롤 (불인정 처리 · 인정 복구) -->
+    <div class="lightbox-admin" id="lightboxAdmin">
+      <span class="lb-admin-state" id="lightboxAdminState">🔒 방장 잠금</span>
+      <button class="lb-btn lb-btn-admin" type="button" id="lbAdminBtn">🔑 방장</button>
+      <button class="lb-btn lb-btn-reject" type="button" id="lbRejectBtn">🚫 불인정 처리</button>
+      <button class="lb-btn lb-btn-restore" type="button" id="lbRestoreBtn" hidden>↩️ 인정으로 복구</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast">링크를 복사했어요</div>
+<!-- ✏️ 이번 주 목표 횟수 설정 창 -->
+<div class="goal-overlay" id="goalModal" hidden>
+  <div class="goal-sheet" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="goalModalTitle">✏️ 이번 주 목표 횟수</p>
+      <button class="cam-close" type="button" id="goalClose" aria-label="목표 수정 닫기">✕</button>
+    </div>
+    <p class="goal-sub" id="goalModalSub">이번 주 모두에게 함께 적용돼요</p>
+    <div class="goal-options" id="goalOptions" role="radiogroup" aria-label="이번 주 목표 횟수 1회부터 7회">
+      <button class="goal-opt" type="button" role="radio" aria-checked="false" data-goal="1">1회</button>
+      <button class="goal-opt" type="button" role="radio" aria-checked="false" data-goal="2">2회</button>
+      <button class="goal-opt" type="button" role="radio" aria-checked="false" data-goal="3">3회</button>
+      <button class="goal-opt" type="button" role="radio" aria-checked="false" data-goal="4">4회</button>
+      <button class="goal-opt" type="button" role="radio" aria-checked="false" data-goal="5">5회</button>
+      <button class="goal-opt" type="button" role="radio" aria-checked="false" data-goal="6">6회</button>
+      <button class="goal-opt" type="button" role="radio" aria-checked="false" data-goal="7">7회</button>
+    </div>
+    <div class="goal-reason" id="goalReasonWrap" hidden>
+      <label class="goal-reason-label" for="goalReasonInput">✏️ 수정 사유 <span>· 목표 옆에 조그맣게 보여요</span></label>
+      <div class="goal-reason-chips" id="goalReasonChips" role="group" aria-label="빠른 수정 사유">
+        <button class="goal-chip" type="button" data-reason="공휴일/연휴" aria-pressed="false">공휴일/연휴</button>
+        <button class="goal-chip" type="button" data-reason="연말 주간" aria-pressed="false">연말 주간</button>
+        <button class="goal-chip" type="button" data-reason="특별 미션" aria-pressed="false">특별 미션</button>
+      </div>
+      <input class="cam-nick-input" id="goalReasonInput" type="text" maxlength="40" autocomplete="off" placeholder="예: 크리스마스 주간" aria-label="목표 수정 사유">
+      <p class="admin-msg" id="goalReasonMsg" role="alert" hidden></p>
+    </div>
+    <div class="goal-actions">
+      <button class="goal-btn goal-btn-secondary" type="button" id="goalCancel">취소</button>
+      <button class="goal-btn goal-btn-primary" type="button" id="goalSave">저장</button>
+    </div>
+  </div>
+</div>
+<!-- 🔑 방장 인증 (6자리 암호) 창 -->
+<div class="goal-overlay admin-overlay" id="adminModal" hidden>
+  <div class="goal-sheet admin-sheet" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="adminModalTitle">🔑 방장 인증</p>
+      <button class="cam-close" type="button" id="adminClose" aria-label="방장 인증 닫기">✕</button>
+    </div>
+    <p class="goal-sub" id="adminModalSub">방장 암호 6자리를 입력해 주세요 · 이 탭에서만 방장 모드가 유지돼요</p>
+    <input class="admin-input" id="adminPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="6자리 숫자" aria-label="방장 암호 6자리">
+    <p class="admin-msg" id="adminMsg" role="alert" hidden></p>
+    <div class="goal-actions">
+      <button class="goal-btn goal-btn-secondary" type="button" id="adminCancel">취소</button>
+      <button class="goal-btn goal-btn-primary" type="button" id="adminOk">확인</button>
+    </div>
+  </div>
+</div>
+<!-- 🚫 불인정 사유 입력 창 -->
+<div class="goal-overlay admin-overlay" id="rejectModal" hidden>
+  <div class="goal-sheet" id="rejectSheet" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="rejectModalTitle">🚫 인증 불인정</p>
+      <button class="cam-close" type="button" id="rejectClose" aria-label="불인정 닫기">✕</button>
+    </div>
+    <p class="reject-who" id="rejectWho"></p>
+    <p class="goal-sub" id="rejectSub">사유를 선택하거나 직접 입력해 주세요</p>
+    <div class="reject-chips" id="rejectChips" role="group" aria-label="빠른 사유">
+      <button class="reject-chip" type="button" data-reason="포즈 다름" aria-pressed="false">포즈 다름</button>
+      <button class="reject-chip" type="button" data-reason="워터마크 없음" aria-pressed="false">워터마크 없음</button>
+      <button class="reject-chip" type="button" data-reason="식별 불가" aria-pressed="false">식별 불가</button>
+    </div>
+    <input class="cam-nick-input" id="rejectReasonInput" type="text" maxlength="60" autocomplete="off" placeholder="사유 직접 입력 (예: 오늘 포즈가 아님)" aria-label="불인정 사유">
+    <p class="admin-msg" id="rejectMsg" role="alert" hidden></p>
+    <div class="goal-actions" style="margin-top:12px">
+      <button class="goal-btn goal-btn-secondary" type="button" id="rejectCancel">취소</button>
+      <button class="goal-btn goal-btn-danger" type="button" id="rejectConfirm">🚫 불인정 확정</button>
+    </div>
+    <p class="reject-note">확정하면 이 인증은 이번 주 횟수에서 빠지고 피드에 ‘불인정’으로 표시돼요. 같은 날 다시 올리면 새 사진이 자동으로 인정돼요.</p>
+  </div>
+</div>
+<!-- 👥 멤버 추가·수정 창 -->
+<div class="goal-overlay admin-overlay" id="memberModal" hidden>
+  <div class="goal-sheet" id="memberSheet" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="memberModalTitle">➕ 멤버 추가</p>
+      <button class="cam-close" type="button" id="memberClose" aria-label="멤버 편집 닫기">✕</button>
+    </div>
+    <p class="goal-sub" id="memberModalSub">추가하면 접속 중인 모두에게 바로 공유돼요</p>
+    <div class="ml-form">
+      <label class="ml-field">
+        <span class="ml-label">닉네임 <em>*</em></span>
+        <input class="cam-nick-input" id="memberNameInput" type="text" maxlength="20" autocomplete="off" placeholder="예: 홍길동">
+      </label>
+      <div class="ml-field-row">
+        <label class="ml-field">
+          <span class="ml-label">출생연도</span>
+          <input class="cam-nick-input" id="memberYearInput" type="text" maxlength="8" autocomplete="off" placeholder="90, 00, -">
+        </label>
+        <label class="ml-field">
+          <span class="ml-label">지역</span>
+          <input class="cam-nick-input" id="memberAreaInput" type="text" maxlength="14" autocomplete="off" placeholder="예: 서울">
+        </label>
+      </div>
+      <label class="ml-field">
+        <span class="ml-label">메모 <small>선택 · 이름 옆 배지</small></span>
+        <input class="cam-nick-input" id="memberNoteInput" type="text" maxlength="12" autocomplete="off" placeholder="예: 🍀, 벌크">
+      </label>
+    </div>
+    <p class="admin-msg" id="memberMsg" role="alert" hidden></p>
+    <div class="ml-actions">
+      <button class="goal-btn goal-btn-danger ml-delete" type="button" id="memberDelete" hidden>삭제</button>
+      <button class="goal-btn goal-btn-secondary" type="button" id="memberCancel">취소</button>
+      <button class="goal-btn goal-btn-primary" type="button" id="memberSave">저장</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function () {
+  /* 본 사이트 설정 — test/index.html 은 같은 코드에서 TEST=true 로 배지·접두어·경로만 바꿔 쓴다 */
+  var TEST = false;
+  var TITLE_PREFIX = '';
+  var IMG_PREFIX = '';
+  var SITE_BASE = 'https://yungkuang0420.github.io/daily-pose/';
+
+  /* 운동방 하루·주간 기준 — 새벽 6시(KST).
+     어떤 시각 d가 속한 운동방 날짜는 (d - 6시간)의 KST 날짜 = (d + 3시간)의 UTC 날짜다.
+     예: 12-22 00:30 KST → 12-21(월), 12-22 06:00 KST → 12-22(화).
+     실시간 카메라 워터마크·파일명의 촬영 시각(camStampText·camFileStamp)은 실제 시계 시각(KST) 그대로 쓴다. */
+  var WORKDAY_OFFSET_MS = (9 - 6) * 3600 * 1000; /* KST(+9h) − 6시간 */
+
   /* 다음 6시(KST)까지 남은 시간 */
   var out = document.getElementById('next');
   function kst(d) { return new Date(d.getTime() + 9 * 3600 * 1000); }
@@ -296,8 +1520,9 @@
   function kstParts(d) {
     return new Date(d.getTime() + 9 * 3600 * 1000);
   }
+  /* 오늘 포즈 탐색에 쓰는 운동방 날짜 키 — 이 함수도 새벽 6시 기준 날짜를 돌려준다 */
   function kstISO(d) {
-    var n = kstParts(d);
+    var n = new Date((d || new Date()).getTime() + WORKDAY_OFFSET_MS);
     return n.getUTCFullYear() + '-' + String(n.getUTCMonth() + 1).padStart(2, '0') + '-' + String(n.getUTCDate()).padStart(2, '0');
   }
   /* 설명 HTML 허용 범위 — <strong class="pose-point">(빨간 굵게)와 <b>만 통과시키고
@@ -322,10 +1547,14 @@
   }
   function imgSrc(p) {
     /* 같은 날짜에 이미지를 교체한 경우가 있으므로 image_v가 있으면 그 값을 캐시 키로 쓴다. */
-    return p.image + '?v=' + (p.image_v || p.date.replace(/-/g, ''));
+    return IMG_PREFIX + p.image + '?v=' + (p.image_v || p.date.replace(/-/g, ''));
+  }
+  function imgAbs(p) {
+    /* 공유 메타태그용 절대 주소 — 이미지는 본 사이트 poses/ 폴더를 그대로 가리킨다. */
+    return SITE_BASE + p.image + '?v=' + (p.image_v || p.date.replace(/-/g, ''));
   }
   function pageTitle(ymd) {
-    return 'pooshe-up (푸쉬업) · 오늘의 인증 포즈 · ' + ymd[0] + '년 ' + (+ymd[1]) + '월 ' + (+ymd[2]) + '일';
+    return TITLE_PREFIX + 'pooshe-up (푸쉬업) · 오늘의 인증 포즈 · ' + ymd[0] + '년 ' + (+ymd[1]) + '월 ' + (+ymd[2]) + '일';
   }
   function render(p) {
     var ymd = p.date.split('-');
@@ -342,9 +1571,9 @@
     desc.innerHTML = descHTML(p.description);
     desc.style.whiteSpace = 'pre-line';
     var og = document.querySelector('meta[property="og:image"]');
-    if (og) og.setAttribute('content', 'https://yungkuang0420.github.io/daily-pose/' + imgSrc(p));
+    if (og) og.setAttribute('content', imgAbs(p));
     var tw = document.querySelector('meta[name="twitter:image"]');
-    if (tw) tw.setAttribute('content', 'https://yungkuang0420.github.io/daily-pose/' + imgSrc(p));
+    if (tw) tw.setAttribute('content', imgAbs(p));
     document.title = pageTitle(ymd);
     document.documentElement.setAttribute('data-pose-date', p.date);
   }
@@ -373,16 +1602,17 @@
   /* 공유 — 운동방 이름(pooshe-up / 푸쉬업)이 문구에 그대로 들어간다 */
   var btn = document.getElementById('shareBtn');
   var toast = document.getElementById('toast');
-  var SHARE_TITLE = 'pooshe-up (푸쉬업) · 오늘의 인증 포즈';
-  function showToast(msg) {
+  var SHARE_TITLE = TITLE_PREFIX + 'pooshe-up (푸쉬업) · 오늘의 인증 포즈';
+  function showToast(msg, ms) {
     toast.textContent = msg; toast.classList.add('show');
-    setTimeout(function () { toast.classList.remove('show'); }, 1800);
+    if (showToast._t) clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { toast.classList.remove('show'); }, ms || 1800);
   }
   btn.addEventListener('click', function () {
     var t = (document.getElementById('poseTitle').textContent || '오늘의 포즈').trim();
     var data = {
       title: SHARE_TITLE,
-      text: '💪 pooshe-up(푸쉬업) 오늘의 인증 포즈: ' + t + ' 🏋️',
+      text: TITLE_PREFIX + '💪 pooshe-up(푸쉬업) 오늘의 인증 포즈: ' + t + ' 🏋️',
       url: location.href.split('#')[0]
     };
     if (navigator.share) {
@@ -395,6 +1625,2385 @@
         .catch(function () { showToast(data.url); });
     } else { showToast(data.url); }
   });
+
+  /* ==== 실시간 인증샷 촬영 + 워터마크 ====
+     카메라 스트림(getUserMedia)으로만 촬영하고, 촬영 순간의 프레임 위에
+     촬영 일시·브랜드·오늘의 포즈 제목을 캔버스로 합성해 워터마크를 박는다.
+     전면 카메라는 미리보기와 저장본 모두 좌우 반전하되 워터마크 글씨는 정방향. */
+  var camOverlay = document.getElementById('camOverlay');
+  var camStage = document.getElementById('camStage');
+  var camResultStage = document.getElementById('camResultStage');
+  var camView = document.getElementById('camView');
+  var camVideo = document.getElementById('camVideo');
+  var camFlip = document.getElementById('camFlip');
+  var camShutter = document.getElementById('camShutter');
+  var camClose = document.getElementById('camClose');
+  var camRetry = document.getElementById('camRetry');
+  var camStatus = document.getElementById('camStatus');
+  var camStatusTitle = document.getElementById('camStatusTitle');
+  var camStatusSub = document.getElementById('camStatusSub');
+  var camFlash = document.getElementById('camFlash');
+  var camResultImg = document.getElementById('camResultImg');
+  var camSave = document.getElementById('camSave');
+  var camShare = document.getElementById('camShare');
+  var camRetake = document.getElementById('camRetake');
+  var camUpload = document.getElementById('camUpload');
+  var camNickWrap = document.getElementById('camNickWrap');
+  var camNickname = document.getElementById('camNickname');
+  var camNickMsg = document.getElementById('camNickMsg');
+  var camNickListEl = document.getElementById('camNickList');
+  var camNickChipsEl = document.getElementById('camNickChips');
+  var shootBtn = document.getElementById('shootBtn');
+
+  /* 워터마크용 로고 — 로드에 실패해도 촬영·저장에는 지장이 없도록 onerror를 비워 둔다. */
+  var CAM_LOGO = new Image();
+  var camLogoReady = false;
+  CAM_LOGO.onload = function () { camLogoReady = !!(CAM_LOGO.naturalWidth && CAM_LOGO.naturalHeight); };
+  CAM_LOGO.onerror = function () { camLogoReady = false; };
+  CAM_LOGO.src = 'logo.png';
+
+  var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
+  var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
+  var camResultBlob = null, camResultUrl = null, camResultName = '';
+  /* 업로드용으로 압축한 촬영본(480×640 JPEG q0.68 Data URL, 약 35~55KB)과 그 때의 포즈 제목 */
+  var camUploadPhoto = '', camUploadTitle = '', camUploadBusy = false;
+  var UPLOAD_W = 480, UPLOAD_H = 640, UPLOAD_Q = 0.68;
+
+  function camPad2(n) { return String(n).padStart(2, '0'); }
+  function camStampText(d) {
+    return d.getFullYear() + '.' + camPad2(d.getMonth() + 1) + '.' + camPad2(d.getDate()) + ' '
+      + camPad2(d.getHours()) + ':' + camPad2(d.getMinutes()) + ':' + camPad2(d.getSeconds());
+  }
+  function camFileStamp(d) {
+    return d.getFullYear() + '-' + camPad2(d.getMonth() + 1) + '-' + camPad2(d.getDate())
+      + '-' + camPad2(d.getHours()) + camPad2(d.getMinutes()) + camPad2(d.getSeconds());
+  }
+  function camIsKakao() { return /KAKAOTALK/i.test(navigator.userAgent || ''); }
+  function camKakaoHint() {
+    return '카카오톡 안에서는 카메라가 막힐 수 있어요. 오른쪽 위 ⋯ 버튼을 눌러 "다른 브라우저로 열기"로 Safari나 Chrome에서 열어 주세요.';
+  }
+
+  function camSetStatus(title, sub, retry) {
+    camStatusTitle.textContent = title || '';
+    camStatusSub.textContent = sub || '';
+    camStatusSub.hidden = !sub;
+    camRetry.hidden = !retry;
+    camStatus.hidden = false;
+  }
+  function camHideStatus() { camStatus.hidden = true; }
+
+  function camStop() {
+    if (camStream) {
+      try { camStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    }
+    camStream = null;
+    try { camVideo.pause(); } catch (e) {}
+    camVideo.srcObject = null;
+    camShutter.disabled = true;
+  }
+
+  function camApplyMirror() { camView.classList.toggle('is-mirror', !!camMirror); }
+
+  function camErrorInfo(err) {
+    var name = (err && err.name) || '';
+    if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+      return {
+        title: '카메라 권한이 필요해요',
+        sub: camIsKakao() ? camKakaoHint()
+          : '주소창 옆 카메라 아이콘(또는 기기 설정)에서 카메라를 허용해 주세요. 그래도 안 되면 Safari / Chrome 브라우저에서 열어 주세요.'
+      };
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+      return { title: '카메라를 찾을 수 없어요', sub: '카메라가 있는 기기에서 다시 시도해 주세요.' };
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+      return { title: '카메라를 쓸 수 없어요', sub: '다른 앱이 카메라를 쓰고 있을 수 있어요. 그 앱을 닫고 다시 시도해 주세요.' };
+    }
+    return { title: '카메라를 열 수 없어요', sub: '카메라 권한을 허용하거나 Safari / Chrome 브라우저에서 열어 주세요.' };
+  }
+
+  function camStart() {
+    camStop();
+    camShutter.disabled = true;
+    camFlip.disabled = true;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
+      camSetStatus(
+        '이 브라우저에서는 카메라를 열 수 없어요',
+        camIsKakao() ? camKakaoHint() : '카메라 권한을 허용하거나 Safari / Chrome 브라우저에서 열어 주세요.',
+        false
+      );
+      return;
+    }
+    camSetStatus('카메라를 준비하고 있어요…', '카메라 권한을 묻는 창이 뜨면 허용을 눌러 주세요.', false);
+    var constraints = {
+      audio: false,
+      video: {
+        facingMode: { ideal: camFacing },
+        width: { ideal: 1920 },
+        height: { ideal: 1440 }
+      }
+    };
+    var req;
+    try { req = navigator.mediaDevices.getUserMedia(constraints); }
+    catch (e) { var info0 = camErrorInfo(e); camSetStatus(info0.title, info0.sub, true); return; }
+    req.then(function (stream) {
+      if (!camOpen) {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        return;
+      }
+      camStream = stream;
+      var actual = camFacing;
+      try {
+        var tr = stream.getVideoTracks()[0];
+        var st = tr && tr.getSettings ? tr.getSettings() : {};
+        if (st.facingMode) actual = st.facingMode;
+      } catch (e) {}
+      camMirror = actual !== 'environment';
+      camApplyMirror();
+      var ready = false;
+      function onReady() {
+        if (ready) return;
+        ready = true;
+        camHideStatus();
+        camFlip.disabled = false;
+        camShutter.disabled = false;
+      }
+      camVideo.onloadedmetadata = onReady;
+      camVideo.onplaying = onReady;
+      stream.getVideoTracks().forEach(function (t) {
+        t.onended = function () {
+          if (camOpen && camStream === stream) {
+            camShutter.disabled = true;
+            camSetStatus('카메라가 꺼졌어요', '다시 시도해 주세요.', true);
+          }
+        };
+      });
+      camVideo.srcObject = stream;
+      var pr = camVideo.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    }).catch(function (err) {
+      if (!camOpen) return;
+      var info = camErrorInfo(err);
+      camSetStatus(info.title, info.sub, true);
+      camFlip.disabled = false;
+    });
+  }
+
+  /* 둥근 사각형 경로 (roundRect 미지원 브라우저 대비) */
+  function camRoundRect(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function camFitText(ctx, text, maxW) {
+    if (ctx.measureText(text).width <= maxW) return text;
+    var t = text;
+    while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t.replace(/\s+$/, '') + '…';
+  }
+
+  /* 촬영본 위에 인증 워터마크 합성 — 영상(좌우 반전 포함)을 다 그린 뒤 맨 마지막에 정방향으로 그린다. */
+  function camDrawWatermark(ctx, W, H, info) {
+    var u = W / 1080;
+    var pad = Math.round(46 * u);
+
+    /* 하단: 글씨가 읽히도록 반투명 그라데이션 바 */
+    var gh = Math.round(H * 0.38);
+    var g = ctx.createLinearGradient(0, H - gh, 0, H);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.42, 'rgba(6,11,9,0.50)');
+    g.addColorStop(1, 'rgba(6,11,9,0.88)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, H - gh, W, gh);
+    /* 상단: LIVE 배지가 읽히도록 살짝만 */
+    var gt = ctx.createLinearGradient(0, 0, 0, Math.round(H * 0.16));
+    gt.addColorStop(0, 'rgba(0,0,0,0.38)');
+    gt.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gt;
+    ctx.fillRect(0, 0, W, Math.round(H * 0.16));
+
+    /* 우상단 LIVE 배지 */
+    var liveSize = Math.round(26 * u);
+    ctx.font = '900 ' + liveSize + 'px ' + CAM_FONT;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    var dotR = Math.round(6 * u);
+    var liveW = ctx.measureText('LIVE').width;
+    var bh = Math.round(50 * u), bpad = Math.round(20 * u), gap = Math.round(10 * u);
+    var bw = bpad * 2 + dotR * 2 + gap + liveW;
+    var bx = W - pad - bw, by = pad + Math.round(6 * u);
+    ctx.fillStyle = 'rgba(17,27,22,0.74)';
+    camRoundRect(ctx, bx, by, bw, bh, bh / 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(bx + bpad + dotR, by + bh / 2, dotR, 0, Math.PI * 2);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('LIVE', bx + bpad + dotR * 2 + gap, by + bh / 2 + Math.round(2 * u));
+
+    /* 하단 텍스트 블록 — 아래에서 위로 쌓는다 */
+    var titleSize = Math.round(35 * u);
+    var tsSize = Math.round(58 * u);
+    var brandSize = Math.round(36 * u);
+    var yTitle = H - pad;
+    var yTs = yTitle - Math.round(titleSize * 1.12) - Math.round(20 * u);
+    var yBrand = yTs - Math.round(tsSize * 0.94) - Math.round(30 * u);
+    var maxW = W - pad * 2;
+
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.shadowColor = 'rgba(0,0,0,0.62)';
+    ctx.shadowBlur = Math.round(10 * u);
+    ctx.shadowOffsetY = Math.round(3 * u);
+
+    /* 1) 로고 마크 + 브랜드 + LIVE 인증 뱃지 */
+    ctx.font = '900 ' + brandSize + 'px ' + CAM_FONT;
+    var brandTxt = 'pooshe-up';
+    var brandX = pad;
+    if (camLogoReady) {
+      /* 어두운 워터마크 바탕에서도 선명하게 — 라임 원배지 안에 로고를 그린다. */
+      try {
+        var chip = Math.round(brandSize * 1.22);
+        var chipCx = pad + chip / 2;
+        var chipCy = yBrand - brandSize * 0.34;
+        var logoRatio = CAM_LOGO.naturalHeight / CAM_LOGO.naturalWidth;
+        var lw = chip * 0.74, lh = lw * logoRatio;
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = Math.round(6 * u);
+        ctx.shadowOffsetY = Math.round(2 * u);
+        ctx.fillStyle = '#d9f24a';
+        ctx.beginPath();
+        ctx.arc(chipCx, chipCy, chip / 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        ctx.shadowOffsetY = 0;
+        ctx.drawImage(CAM_LOGO, chipCx - lw / 2, chipCy - lh / 2, lw, lh);
+        ctx.restore();
+        ctx.shadowColor = 'rgba(0,0,0,0.62)';
+        ctx.shadowBlur = Math.round(10 * u);
+        ctx.shadowOffsetY = Math.round(3 * u);
+        brandX = pad + chip + Math.round(12 * u);
+      } catch (e) {
+        brandTxt = '💪 pooshe-up';
+        brandX = pad;
+      }
+    } else {
+      brandTxt = '💪 pooshe-up';
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(brandTxt, brandX, yBrand);
+    var bw1 = (brandX - pad) + ctx.measureText(brandTxt).width;
+    var pillSize = Math.round(24 * u);
+    ctx.font = '900 ' + pillSize + 'px ' + CAM_FONT;
+    var pillTxt = 'LIVE 인증';
+    var pw = ctx.measureText(pillTxt).width + Math.round(22 * u);
+    var ph = Math.round(42 * u);
+    var px = pad + bw1 + Math.round(14 * u);
+    var py = yBrand - brandSize * 0.36 - ph / 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = Math.round(6 * u);
+    ctx.fillStyle = '#d9f24a';
+    camRoundRect(ctx, px, py, pw, ph, Math.round(10 * u));
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#111b16';
+    ctx.shadowColor = 'transparent';
+    ctx.fillText(pillTxt, px + Math.round(11 * u), py + ph / 2 + pillSize * 0.36);
+    ctx.shadowColor = 'rgba(0,0,0,0.62)';
+
+    /* 2) 촬영 일시 (실시간 타임스탬프) */
+    ctx.font = '900 ' + tsSize + 'px ' + CAM_FONT;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(info.stamp, pad, yTs);
+
+    /* 3) 오늘의 포즈 제목 */
+    var pre = '오늘의 포즈';
+    var preSize = Math.round(28 * u);
+    ctx.font = '900 ' + preSize + 'px ' + CAM_FONT;
+    ctx.fillStyle = '#d9f24a';
+    ctx.fillText(pre, pad, yTitle);
+    var preW = ctx.measureText(pre).width;
+    var sepW = Math.round(14 * u);
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    ctx.fillText('·', pad + preW + sepW, yTitle);
+    var titleX = pad + preW + sepW + ctx.measureText('·').width + sepW;
+    if (info.title) {
+      ctx.font = '800 ' + titleSize + 'px ' + CAM_FONT;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(camFitText(ctx, info.title, maxW - (titleX - pad)), titleX, yTitle);
+    }
+
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+  }
+
+  function camShowResult(blob, name) {
+    camStop();
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} }
+    camResultBlob = blob;
+    camResultName = name;
+    camResultUrl = URL.createObjectURL(blob);
+    camResultImg.src = camResultUrl;
+    camSave.href = camResultUrl;
+    camSave.setAttribute('download', name);
+    camStage.hidden = true;
+    camResultStage.hidden = false;
+  }
+
+  /* 촬영 순간의 프레임을 W×H 캔버스로 그리고 워터마크까지 박아 돌려준다. */
+  function camComposeFrame(W, H, now, title) {
+    var v = camVideo;
+    var vw = v.videoWidth, vh = v.videoHeight;
+    var ar = W / H, sw, sh, sx, sy;
+    /* 미리보기(3:4)와 똑같이 가운데 크롭 */
+    if (vw / vh > ar) { sh = vh; sw = vh * ar; sx = (vw - sw) / 2; sy = 0; }
+    else { sw = vw; sh = vw / ar; sx = 0; sy = (vh - sh) / 2; }
+
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0b100d';
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (camMirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
+    ctx.restore();
+    camDrawWatermark(ctx, W, H, { stamp: camStampText(now), title: title });
+    return canvas;
+  }
+
+  function camCapture() {
+    if (camBusy || !camStream) return;
+    var v = camVideo;
+    if (!v.videoWidth || !v.videoHeight || v.readyState < 2) {
+      showToast('카메라 화면이 아직 준비되지 않았어요. 잠시 후 다시 눌러 주세요');
+      return;
+    }
+    camBusy = true;
+    camShutter.disabled = true;
+    /* 셔터 플래시 연출 */
+    camFlash.classList.remove('go');
+    void camFlash.offsetWidth;
+    camFlash.classList.add('go');
+    setTimeout(function () { camFlash.classList.remove('go'); }, 400);
+
+    var now = new Date();
+    var title = (document.getElementById('poseTitle').textContent || '').replace(/\s+/g, ' ').trim();
+
+    /* 미리보기·내 폰 저장·공유용 원본 (1080×1440 q0.92) */
+    var canvas = camComposeFrame(1080, 1440, now, title);
+
+    /* 사이트 업로드용 — 가로 480 × 세로 640, JPEG quality 0.68 로 가볍게 압축한 Data URL (Firebase 무료 트래픽·용량 절약) */
+    try {
+      camUploadPhoto = camComposeFrame(UPLOAD_W, UPLOAD_H, now, title).toDataURL('image/jpeg', UPLOAD_Q);
+    } catch (e) { camUploadPhoto = ''; }
+    camUploadTitle = title;
+
+    var name = 'pooshe-up-' + camFileStamp(now) + '.jpg';
+    canvas.toBlob(function (blob) {
+      camBusy = false;
+      if (!blob) {
+        camShutter.disabled = false;
+        showToast('촬영을 저장하지 못했어요. 다시 시도해 주세요');
+        return;
+      }
+      camShowResult(blob, name);
+    }, 'image/jpeg', 0.92);
+  }
+
+  function camOpenModal() {
+    camOpen = true;
+    camBusy = false;
+    camUploadPhoto = ''; camUploadTitle = ''; camUploadBusy = false;
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
+    camResultImg.removeAttribute('src');
+    camResultStage.hidden = true;
+    camStage.hidden = false;
+    camOverlay.hidden = false;
+    document.body.classList.add('cam-open');
+    camFacing = 'user';
+    camMirror = true;
+    camApplyMirror();
+    /* 마지막에 입력했던 닉네임을 자동으로 채워 둔다 */
+    try {
+      if (!currentNick()) camNickname.value = loadSavedNick();
+      camNickWrap.classList.remove('is-error');
+      camNickMsg.hidden = true;
+      syncNickChipPicked();
+    } catch (e) {}
+    /* 최신 멤버 목록으로 닉네임 자동완성 추천을 갱신해 둔다 */
+    fetchMembersFresh(6000);
+    camStart();
+    try { camClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function camCloseModal() {
+    camOpen = false;
+    camBusy = false;
+    camUploadPhoto = ''; camUploadTitle = ''; camUploadBusy = false;
+    camStop();
+    camOverlay.hidden = true;
+    document.body.classList.remove('cam-open');
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
+    camResultImg.removeAttribute('src');
+    camResultStage.hidden = true;
+    camStage.hidden = false;
+    camStatus.hidden = true;
+    camFlash.classList.remove('go');
+    try { shootBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  shootBtn.addEventListener('click', camOpenModal);
+  camClose.addEventListener('click', camCloseModal);
+  camOverlay.addEventListener('click', function (e) { if (e.target === camOverlay) camCloseModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && camOpen) camCloseModal(); });
+  camRetry.addEventListener('click', camStart);
+  camShutter.addEventListener('click', camCapture);
+  camFlip.addEventListener('click', function () {
+    if (camFlip.disabled) return;
+    camFacing = camFacing === 'user' ? 'environment' : 'user';
+    camStart();
+  });
+  camRetake.addEventListener('click', function () {
+    if (camUploadBusy) return;
+    camUploadPhoto = ''; camUploadTitle = '';
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
+    camResultImg.removeAttribute('src');
+    camResultStage.hidden = true;
+    camStage.hidden = false;
+    camStart();
+  });
+
+  /* 결과 화면 버튼 상태 */
+  function camSetUploadBusy(b, label) {
+    camUploadBusy = !!b;
+    camUpload.disabled = !!b;
+    camShare.disabled = !!b;
+    camRetake.disabled = !!b;
+    camSave.classList.toggle('is-wait', !!b);
+    camUpload.textContent = b ? (label || '⏳ 올리는 중…') : '🚀 사이트에 인증 올리기';
+  }
+
+  /* 보조 버튼: 내 폰에 저장 (작은 링크) */
+  camSave.addEventListener('click', function (e) {
+    if (!camResultBlob || camUploadBusy) { e.preventDefault(); return; }
+    showToast('💾 내 폰에 저장을 시작했어요', 1800);
+  });
+
+  /* 메인 버튼: 🚀 사이트에 인증 올리기 —
+     업로드 직전에 최신 members.json을 확인해 입력한 닉네임이 현재 멤버 목록의
+     공식 닉네임과 일치(trim + 대소문자 무시)할 때만 멤버 목록의 닉네임으로 정규화해
+     워터마크 사진(480×640 JPEG Data URL)과 함께 Firebase에 PUT 하고,
+     모달을 닫은 뒤 2페이지 현황판(#status)으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
+  camUpload.addEventListener('click', function () {
+    if (!camResultBlob || camUploadBusy) return;
+    var rawNick = currentNick();
+    if (!rawNick) { nickRequired(); return; }
+    clearNickError();
+    if (!camUploadPhoto) {
+      showToast('사진을 준비하지 못했어요 · 다시 찍어 주세요', 2400);
+      return;
+    }
+    camSetUploadBusy(true, '⏳ 멤버 확인 중…');
+    fetchMembersFresh(6000).then(function (list) {
+      var member = findMemberByNick(list, rawNick);
+      if (!member) {
+        camSetUploadBusy(false);
+        nickNotMember();
+        return;
+      }
+      var nick = String(member.name).trim();
+      /* 멤버 목록의 공식 닉네임으로 정규화해 저장한다. (예: ' 톰 ' → '톰') */
+      camNickname.value = nick;
+      saveNick(nick);
+      syncNickChipPicked();
+      camSetUploadBusy(true, '⏳ 올리는 중…');
+      return uploadCheckin(nick, camUploadPhoto, camUploadTitle).then(function (res) {
+        camSetUploadBusy(false);
+        if (!res || !res.ok) {
+          showToast('사진을 올리지 못했어요 · 잠시 후 다시 시도해 주세요', 2800);
+          return;
+        }
+        camCloseModal();
+        goStatusAfterUpload();
+        showToast("✅ '" + nick + "'님 인증 사진이 올라갔어요!"
+          + (res.count > 0 ? ' (이번 주 ' + res.count + '회)' : ''), 3200);
+      });
+    });
+  });
+
+  /* 보조 버튼: 공유하기 — 인증 등록은 '사이트에 인증 올리기'에서만 한다. */
+  camShare.addEventListener('click', function () {
+    if (!camResultBlob || camUploadBusy) return;
+    var file = null;
+    try { file = new File([camResultBlob], camResultName, { type: 'image/jpeg' }); } catch (e) {}
+    if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({
+        files: [file],
+        title: '💪 pooshe-up 인증샷',
+        text: '💪 pooshe-up(푸쉬업) 오늘의 인증 포즈 인증샷!'
+      }).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast('공유가 되지 않았어요 · 내 폰에 저장한 사진을 보내 주세요', 2400);
+      });
+      return;
+    }
+    showToast('이 브라우저는 사진 바로 공유가 안 돼요 · 내 폰에 저장한 뒤 보내 주세요', 2400);
+  });
+  /* ==== 실시간 인증샷 촬영 끝 ==== */
+
+  /* ==== 닉네임 기반 실시간 운동 현황 (2페이지) ====
+     Firebase Realtime DB의 전용 하위 경로(/pooshe-up)만 사용한다.
+       checkins/{weekKey(운동방 주 시작 월요일)}/{safeUserKey}/{dateKey(운동방 날짜)}.json =
+         { nickname, ts, poseTitle, photo(480×640 JPEG Data URL) }
+         · weekKey·dateKey 모두 새벽 6시(KST) 기준으로 바뀐다 (06:00 전에는 전날로 침)
+       goals/{weekKey(운동방 주 시작 월요일)}.json = { goal: 4, reason: null, updatedAt }   (없으면 기본 4회)
+         · goal 이 4회가 아니면 reason(수정 사유)을 함께 저장하고 현황판 목표 옆에 (사유)로 표시
+       meta/{weekKey(운동방 주 시작 월요일)}.json = { v: Date.now() }   (인증·목표가 바뀔 때마다 갱신하는 가벼운 신호)
+     같은 날 같은 닉네임으로 다시 올려도 dateKey가 하나라 덮어쓰기(사진만 최신본, 이번 주 횟수는 하루 1회). */
+  var FB_ROOT = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up';
+  var NICK_STORE_KEY = 'poosheup_nickname';
+  var WEEKDAY_KR = ['일', '월', '화', '수', '목', '금', '토'];
+  var DAY_MS = 24 * 3600 * 1000;
+
+  /* 새벽 6시(KST) 기준 — 06:00 전에는 전날로 친다. (d - 6h)의 KST 날짜 = (d + 3h)의 UTC 날짜 */
+  function kstDayMs(d) {
+    var n = new Date((d || new Date()).getTime() + WORKDAY_OFFSET_MS);
+    return Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate());
+  }
+  function isoFromMs(ms) {
+    var n = new Date(ms);
+    return n.getUTCFullYear() + '-' + String(n.getUTCMonth() + 1).padStart(2, '0') + '-' + String(n.getUTCDate()).padStart(2, '0');
+  }
+  function kstTodayISO(d) { return isoFromMs(kstDayMs(d)); }
+  function kstWeekStartMs(d) {
+    var day = kstDayMs(d);
+    var wd = new Date(day).getUTCDay();  /* 0=일 … 6=토 */
+    var back = (wd + 6) % 7;             /* 월요일까지 되돌아갈 일수 */
+    return day - back * DAY_MS;
+  }
+  function kstWeekStartISO(d) { return isoFromMs(kstWeekStartMs(d)); }
+  function weekInfo(d) {
+    var startMs = kstWeekStartMs(d);
+    var todayMs = kstDayMs(d);
+    var days = [];
+    for (var i = 0; i < 7; i++) {
+      var ms = startMs + i * DAY_MS;
+      days.push({
+        iso: isoFromMs(ms),
+        label: WEEKDAY_KR[new Date(ms).getUTCDay()],
+        num: new Date(ms).getUTCDate(),
+        isToday: ms === todayMs
+      });
+    }
+    /* 주차: 그 주의 목요일이 속한 달을 기준으로, 1일이 들어간 주를 1주차로 센다. */
+    var th = new Date(startMs + 3 * DAY_MS);
+    var y = th.getUTCFullYear(), m = th.getUTCMonth();
+    var firstMs = Date.UTC(y, m, 1);
+    var firstWeekMon = firstMs - ((new Date(firstMs).getUTCDay() + 6) % 7) * DAY_MS;
+    var weekNo = Math.floor((startMs - firstWeekMon) / (7 * DAY_MS)) + 1;
+    var s = days[0], e = days[6];
+    return {
+      key: isoFromMs(startMs),
+      today: isoFromMs(todayMs),
+      year: y, month: m + 1, weekNo: weekNo, days: days,
+      label: y + '년 ' + (m + 1) + '월 ' + weekNo + '주차 · '
+        + (+s.iso.slice(5, 7)) + '.' + s.iso.slice(8, 10) + '(' + s.label + ') ~ '
+        + (+e.iso.slice(5, 7)) + '.' + e.iso.slice(8, 10) + '(' + e.label + ')'
+    };
+  }
+
+  /* Firebase 키에 쓸 수 없는 문자(. # $ [ ] /)는 encodeURIComponent로 퍼센트 인코딩하고
+     '.'만 %2E로 바꾼 안전 키. URL 경로에 넣을 때는 '%'가 다시 해석되지 않도록
+     encodeURIComponent를 한 번 더 감싼다(dbUserPath). */
+  function safeUserKey(nickname) {
+    return encodeURIComponent(String(nickname == null ? '' : nickname).trim()).replace(/\./g, '%2E');
+  }
+  function dbUserPath(nickname) { return encodeURIComponent(safeUserKey(nickname)); }
+  function nicknameFromKey(key) {
+    try { return decodeURIComponent(key); } catch (e) { return key; }
+  }
+  function checkinUrl(weekKey, nickname, dateKey) {
+    return FB_ROOT + '/checkins/' + encodeURIComponent(weekKey) + '/' + dbUserPath(nickname)
+      + (dateKey ? '/' + encodeURIComponent(dateKey) : '') + '.json';
+  }
+  function goalUrl(weekKey) {
+    return FB_ROOT + '/goals/' + encodeURIComponent(weekKey) + '.json';
+  }
+  function metaUrl(weekKey) {
+    return FB_ROOT + '/meta/' + encodeURIComponent(weekKey) + '.json';
+  }
+  /* 인증 업로드·목표 저장이 성공했을 때만 meta/{weekKey}.json = { v: Date.now() } 를 갱신한다.
+     현황 페이지는 1분마다 이 작은 노드만 확인하고, v가 바뀐 경우에만 큰 인증 데이터를 다시 받는다.
+     보조 쓰기라서 실패해도 원래 작업(업로드·목표 저장)의 성공 여부는 바꾸지 않는다. */
+  function bumpMeta(weekKey) {
+    var v = Date.now();
+    return fetchJson(metaUrl(weekKey), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ v: v }),
+      cache: 'no-store'
+    }, 6000).then(function (d) {
+      return (d && d.v != null && isFinite(+d.v)) ? +d.v : v;
+    }, function () { return null; });
+  }
+
+  function loadSavedNick() {
+    try { return (localStorage.getItem(NICK_STORE_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+  function saveNick(n) {
+    n = String(n || '').trim();
+    if (!n) return;
+    try { localStorage.setItem(NICK_STORE_KEY, n); } catch (e) {}
+  }
+  function currentNick() { return String(camNickname.value || '').trim(); }
+
+  var NICK_NOT_MEMBER_MSG = "등록된 멤버 닉네임만 인증할 수 있어요. '멤버' 탭에서 닉네임을 확인해 주세요.";
+
+  function clearNickError() {
+    camNickWrap.classList.remove('is-error');
+    camNickMsg.hidden = true;
+  }
+  function nickRequired() {
+    camNickWrap.classList.remove('is-error');
+    void camNickWrap.offsetWidth; /* 쉐이크 애니메이션 재시작 */
+    camNickWrap.classList.add('is-error');
+    camNickMsg.textContent = '닉네임을 입력해 주세요!';
+    camNickMsg.hidden = false;
+    try { camNickname.focus(); } catch (e) {}
+    showToast('닉네임을 입력해 주세요!');
+  }
+  function nickNotMember() {
+    camNickWrap.classList.remove('is-error');
+    void camNickWrap.offsetWidth;
+    camNickWrap.classList.add('is-error');
+    camNickMsg.textContent = NICK_NOT_MEMBER_MSG;
+    camNickMsg.hidden = false;
+    try { camNickname.focus(); } catch (e) {}
+    showToast(NICK_NOT_MEMBER_MSG, 3600);
+  }
+
+  /* ---- 멤버 닉네임 자동완성 추천 (datalist + 빠른 선택 칩) ---- */
+  function memberNameList(list) {
+    var out = [], seen = {};
+    (list || []).forEach(function (m) {
+      var nm = String(m && m.name != null ? m.name : '').trim();
+      if (!nm) return;
+      var k = nm.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push(nm);
+    });
+    return out;
+  }
+  function syncNickChipPicked() {
+    if (!camNickChipsEl) return;
+    var cur = currentNick().toLowerCase();
+    var chips = camNickChipsEl.querySelectorAll('.cam-nick-chip');
+    for (var i = 0; i < chips.length; i++) {
+      var nm = String(chips[i].getAttribute('data-name') || '').toLowerCase();
+      chips[i].classList.toggle('is-picked', !!cur && nm === cur);
+    }
+  }
+  function renderNickSuggestions(list) {
+    var src = list || (membersState && membersState.length ? membersState : defaultMembersCopy());
+    var names = memberNameList(src);
+    if (camNickListEl) {
+      camNickListEl.textContent = '';
+      names.forEach(function (nm) {
+        var opt = document.createElement('option');
+        opt.value = nm;
+        camNickListEl.appendChild(opt);
+      });
+    }
+    if (camNickChipsEl) {
+      camNickChipsEl.textContent = '';
+      names.forEach(function (nm) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cam-nick-chip';
+        b.textContent = nm;
+        b.setAttribute('data-name', nm);
+        b.setAttribute('aria-label', nm + ' 닉네임 선택');
+        b.addEventListener('click', function () {
+          camNickname.value = nm;
+          saveNick(nm);
+          clearNickError();
+          syncNickChipPicked();
+          try { camNickname.focus({ preventScroll: true }); } catch (e) {}
+        });
+        camNickChipsEl.appendChild(b);
+      });
+      camNickChipsEl.hidden = !names.length;
+      syncNickChipPicked();
+    }
+  }
+
+  /* 입력한 닉네임을 멤버 목록과 대소문자 무시 + 앞뒤 공백 제거로 비교해 공식 멤버를 찾는다. */
+  function findMemberByNick(list, raw) {
+    var want = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!want) return null;
+    var arr = list || [];
+    for (var i = 0; i < arr.length; i++) {
+      var nm = String(arr[i] && arr[i].name != null ? arr[i].name : '').trim();
+      if (nm.toLowerCase() === want) return arr[i];
+    }
+    return null;
+  }
+
+  /* 업로드 직전 최신 /pooshe-up/members.json 확인 —
+     있으면 그 목록을(없거나 비었으면 DEFAULT_MEMBERS를) 돌려준다.
+     네트워크 오류 시에는 마지막으로 알고 있는 멤버 목록으로 대신한다. */
+  function fetchMembersFresh(timeoutMs) {
+    return fetchJson(MEMBERS_URL + '?t=' + Date.now(), { cache: 'no-store' }, timeoutMs || 6000).then(function (j) {
+      var remote = normalizeMembers(j);
+      if (remote.length) {
+        var sig = membersSig(remote);
+        if (sig !== membersLastSig || !membersState) {
+          membersState = remote;
+          membersLastSig = sig;
+          renderMembers();
+        }
+        renderNickSuggestions(remote);
+        return remote;
+      }
+      var fb = defaultMembersCopy();
+      renderNickSuggestions(fb);
+      return fb;
+    }, function () {
+      var fb = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+      renderNickSuggestions(fb);
+      return fb;
+    });
+  }
+
+  camNickname.addEventListener('input', function () {
+    syncNickChipPicked();
+    if (currentNick()) {
+      if (camNickWrap.classList.contains('is-error')) clearNickError();
+      saveNick(currentNick());
+    }
+  });
+
+  function fetchJson(url, opts, timeoutMs) {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; reject(new Error('timeout')); }
+      }, timeoutMs || 8000);
+      fetch(url, opts).then(function (r) {
+        if (done) return;
+        if (!r.ok) { done = true; clearTimeout(timer); reject(new Error('HTTP ' + r.status)); return; }
+        r.json().then(function (j) {
+          if (!done) { done = true; clearTimeout(timer); resolve(j); }
+        }, function (err) {
+          if (!done) { done = true; clearTimeout(timer); reject(err); }
+        });
+      }, function (err) {
+        if (!done) { done = true; clearTimeout(timer); reject(err); }
+      });
+    });
+  }
+
+  /* 오늘 날짜(dateKey)로 PUT — 같은 날 다시 올려도 덮어써서 사진은 최신본으로 바뀌고, 이번 주 횟수는 하루 1회 유지 */
+  function uploadCheckin(nick, photo, poseTitle) {
+    var now = new Date();
+    var weekKey = kstWeekStartISO(now);
+    var dateKey = kstTodayISO(now);
+    var payload = {
+      nickname: nick,
+      ts: Date.now(),
+      poseTitle: String(poseTitle || '').replace(/\s+/g, ' ').trim(),
+      photo: photo
+    };
+    return fetchJson(checkinUrl(weekKey, nick, dateKey), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      cache: 'no-store'
+    }, 15000).then(function () {
+      /* 인증이 올라갔다는 신호를 meta에 남긴다(보조 쓰기, 실패해도 업로드 성공 유지).
+         현황 페이지로 바로 이동해도 이 값이 저장된 뒤에 끝나도록 기다리고, 실패는 삼킨다. */
+      var metaReq = bumpMeta(weekKey);
+      /* 이번 주 인증 횟수(날짜 키 개수)를 다시 읽어 토스트로 알린다. 읽기만 실패하면 0을 돌려주고 업로드 성공은 유지. */
+      return fetchJson(checkinUrl(weekKey, nick) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
+        .then(function (data) {
+          /* 이번 주 인증 횟수 — 방장이 불인정(rejected:true)한 날은 빼고 센다. */
+          var n = 0;
+          if (data && typeof data === 'object') {
+            Object.keys(data).forEach(function (dk) {
+              var e = data[dk];
+              if (!(e && e.rejected === true)) n++;
+            });
+          }
+          return metaReq.then(function () { return { ok: true, count: n }; });
+        }, function () {
+          return metaReq.then(function () { return { ok: true, count: 0 }; });
+        });
+    }).catch(function () {
+      return { ok: false, count: 0 };
+    });
+  }
+
+  /* ---- 2페이지: 이번 주 운동 현황 ---- */
+  var posePage = document.getElementById('posePage');
+  var statusPage = document.getElementById('statusPage');
+  var noticePage = document.getElementById('noticePage');
+  var membersPage = document.getElementById('membersPage');
+  var tabPose = document.getElementById('tabPose');
+  var tabStatus = document.getElementById('tabStatus');
+  var tabMembers = document.getElementById('tabMembers');
+  var tabNotice = document.getElementById('tabNotice');
+  var weekRangeEl = document.getElementById('weekRange');
+  var sumPeopleEl = document.getElementById('sumPeople');
+  var sumGoalDoneEl = document.getElementById('sumGoalDone');
+  var sumGoalEl = document.getElementById('sumGoal');
+  var sumGoalReasonEl = document.getElementById('sumGoalReason');
+  var goalEditBtn = document.getElementById('goalEditBtn');
+  var goalModal = document.getElementById('goalModal');
+  var goalClose = document.getElementById('goalClose');
+  var goalCancel = document.getElementById('goalCancel');
+  var goalSave = document.getElementById('goalSave');
+  var goalOptions = document.getElementById('goalOptions');
+  var goalModalSub = document.getElementById('goalModalSub');
+  var goalOpts = Array.prototype.slice.call(goalOptions.querySelectorAll('.goal-opt'));
+  var goalReasonWrap = document.getElementById('goalReasonWrap');
+  var goalReasonChipsEl = document.getElementById('goalReasonChips');
+  var goalReasonInput = document.getElementById('goalReasonInput');
+  var goalReasonMsg = document.getElementById('goalReasonMsg');
+  var goalReasonChips = Array.prototype.slice.call(goalReasonChipsEl.querySelectorAll('.goal-chip'));
+  var memberHead = document.getElementById('memberHead');
+  var memberDaysHead = document.getElementById('memberDaysHead');
+  var statusEmpty = document.getElementById('statusEmpty');
+  var memberList = document.getElementById('memberList');
+  var statusUpdated = document.getElementById('statusUpdated');
+  var statusRefresh = document.getElementById('statusRefresh');
+  var photoFeed = document.getElementById('photoFeed');
+  var feedGrid = document.getElementById('feedGrid');
+  var feedCount = document.getElementById('feedCount');
+  var feedEmpty = document.getElementById('feedEmpty');
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxNick = document.getElementById('lightboxNick');
+  var lightboxWhen = document.getElementById('lightboxWhen');
+  var lightboxSave = document.getElementById('lightboxSave');
+  var lightboxClose = document.getElementById('lightboxClose');
+
+  var statusTimer = null;
+  var statusLoading = false;
+  var statusReqId = 0;
+  var lastStatusKey = '';
+  var lastMetaV = null;      /* 마지막으로 확인한 meta/{weekKey}.v — 아직 받은 적 없으면 null */
+  var lastStatusWeek = '';   /* 마지막으로 현황을 받아온 주(새벽 6시 기준 월요일) 키 */
+  var lastStatusDay = '';    /* 마지막으로 현황을 그린 운동방 날짜(새벽 6시 기준) — 06:00을 넘기면 ‘오늘’ 표시를 다시 그린다 */
+  var DEFAULT_GOAL = 4;
+  var currentGoal = DEFAULT_GOAL;
+  var currentGoalReason = ''; /* 이번 주 목표가 4회가 아닐 때 함께 저장된 수정 사유 */
+  var lastGoalCounts = null; /* 마지막으로 그린 멤버별 이번 주 인증 횟수 — 목표 변경 시 달성 인원 즉시 재계산용 */
+
+  /* ---- 이번 주 목표 횟수 (기본 4회, 1~7회) ---- */
+  function normalizeGoal(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) return DEFAULT_GOAL;
+    if (n < 1) return 1;
+    if (n > 7) return 7;
+    return n;
+  }
+  function normalizeGoalReason(v) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  }
+  function goalFromData(d) {
+    if (d && typeof d === 'object' && d.goal != null) return normalizeGoal(d.goal);
+    return DEFAULT_GOAL;
+  }
+  function goalStateFromData(d) {
+    return {
+      goal: goalFromData(d),
+      reason: (d && typeof d === 'object' && d.reason != null) ? normalizeGoalReason(d.reason) : ''
+    };
+  }
+  function renderGoalDone(goal) {
+    if (!sumGoalDoneEl || !lastGoalCounts) return;
+    var done = 0;
+    for (var i = 0; i < lastGoalCounts.length; i++) {
+      if (lastGoalCounts[i] >= goal) done++;
+    }
+    sumGoalDoneEl.textContent = String(done);
+  }
+  function renderGoalValue(goal, reason) {
+    currentGoal = goal;
+    /* 4회면 사유를 표시하지 않고, 4회가 아니면서 저장된 사유가 있을 때만 횟수 옆에 (사유)를 붙인다 */
+    var r = goal !== DEFAULT_GOAL ? normalizeGoalReason(reason) : '';
+    currentGoalReason = r;
+    sumGoalEl.textContent = String(goal);
+    if (sumGoalReasonEl) {
+      if (r) {
+        sumGoalReasonEl.textContent = '(' + r + ')';
+        sumGoalReasonEl.title = '목표 수정 사유: ' + r;
+        sumGoalReasonEl.hidden = false;
+      } else {
+        sumGoalReasonEl.textContent = '';
+        sumGoalReasonEl.removeAttribute('title');
+        sumGoalReasonEl.hidden = true;
+      }
+    }
+    renderGoalDone(goal);
+  }
+
+  /* ---- 인증샷 크게 보기 (라이트박스) ---- */
+  var lightboxOpen = false, lightboxReturnFocus = null, lightboxPhoto = null;
+  function openLightbox(p) {
+    if (!p || !p.photo) return;
+    lightboxReturnFocus = document.activeElement;
+    lightboxPhoto = p;
+    lightboxImg.src = p.photo;
+    lightboxImg.alt = p.nick + '님 인증샷';
+    lightboxNick.textContent = p.nick;
+    var when = photoWhenText(p);
+    if (p.poseTitle) when += (when ? ' · ' : '') + p.poseTitle;
+    lightboxWhen.textContent = when;
+    var fn = 'pooshe-up-' + (p.dateKey || kstTodayISO(new Date()))
+      + (p.ts ? '-' + kstTimeHM(p.ts).replace(':', '') : '') + '.jpg';
+    lightboxSave.href = p.photo;
+    lightboxSave.setAttribute('download', fn);
+    syncLightboxRejectUI();
+    lightbox.hidden = false;
+    lightboxOpen = true;
+    document.body.classList.add('lb-open');
+    try { lightboxClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeLightbox() {
+    if (!lightboxOpen) return;
+    lightboxOpen = false;
+    lightbox.hidden = true;
+    lightboxPhoto = null;
+    refreshBodyLock();
+    lightboxImg.removeAttribute('src');
+    try {
+      if (lightboxReturnFocus && lightboxReturnFocus.focus && document.body.contains(lightboxReturnFocus)) {
+        lightboxReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    lightboxReturnFocus = null;
+  }
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (memberModalOpen) { closeMemberModal(); return; }
+    if (rejectModalOpen) { closeRejectModal(); return; }
+    if (adminModalOpen) { closeAdminModal(); return; }
+    if (goalModalOpen) { closeGoalModal(); return; }
+    if (lightboxOpen) closeLightbox();
+  });
+
+  /* ---- ✏️ 이번 주 목표 횟수 설정 창 ---- */
+  var goalModalOpen = false, goalReturnFocus = null, goalSelected = DEFAULT_GOAL, goalSaving = false;
+  function syncGoalReasonChips() {
+    var v = normalizeGoalReason(goalReasonInput.value);
+    goalReasonChips.forEach(function (c) {
+      c.setAttribute('aria-pressed', c.getAttribute('data-reason') === v ? 'true' : 'false');
+    });
+  }
+  /* 4회(기본값)면 사유 입력란을 숨기고 비활성화해 사유 없이 바로 저장, 그 외 횟수면 보여주고 입력받는다 */
+  function syncGoalReasonUI() {
+    var need = goalSelected !== DEFAULT_GOAL;
+    goalReasonWrap.hidden = !need;
+    goalReasonInput.disabled = !need;
+    goalReasonMsg.hidden = true;
+    if (need) syncGoalReasonChips();
+  }
+  function setGoalSelection(n) {
+    goalSelected = normalizeGoal(n);
+    goalOpts.forEach(function (o) {
+      o.setAttribute('aria-checked', +o.getAttribute('data-goal') === goalSelected ? 'true' : 'false');
+    });
+    syncGoalReasonUI();
+  }
+  function openGoalModal() {
+    goalReturnFocus = document.activeElement;
+    goalModalSub.textContent = weekInfo(new Date()).label + ' · 바꾸면 접속 중인 모두에게 바로 적용돼요';
+    goalReasonInput.value = currentGoalReason || ''; /* 이미 저장된 사유가 있으면 미리 채운다 */
+    setGoalSelection(currentGoal);
+    goalSaving = false;
+    goalSave.disabled = false;
+    goalSave.textContent = '저장';
+    goalModal.hidden = false;
+    goalModalOpen = true;
+    document.body.classList.add('lb-open');
+    try { goalOpts[goalSelected - 1].focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeGoalModal() {
+    if (!goalModalOpen || goalSaving) return;
+    goalModalOpen = false;
+    goalModal.hidden = true;
+    document.body.classList.remove('lb-open');
+    try {
+      if (goalReturnFocus && goalReturnFocus.focus && document.body.contains(goalReturnFocus)) {
+        goalReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    goalReturnFocus = null;
+  }
+  /* 이번 주 목표 수정도 방장 전용 — 잠겨 있으면 방장 인증 뒤 바로 목표 수정 창을 연다 */
+  goalEditBtn.addEventListener('click', function () { requireAdmin(openGoalModal); });
+  goalClose.addEventListener('click', closeGoalModal);
+  goalCancel.addEventListener('click', closeGoalModal);
+  goalModal.addEventListener('click', function (e) { if (e.target === goalModal) closeGoalModal(); });
+  goalOpts.forEach(function (o) {
+    o.addEventListener('click', function () { setGoalSelection(+o.getAttribute('data-goal')); });
+    o.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      var dir = (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ? -1 : 1;
+      var next = ((goalSelected - 1 + dir + 7) % 7) + 1;
+      setGoalSelection(next);
+      try { goalOpts[next - 1].focus({ preventScroll: true }); } catch (err) {}
+    });
+  });
+  goalReasonChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var r = c.getAttribute('data-reason') || '';
+      if (normalizeGoalReason(goalReasonInput.value) === r) goalReasonInput.value = '';
+      else goalReasonInput.value = r;
+      goalReasonMsg.hidden = true;
+      syncGoalReasonChips();
+      try { goalReasonInput.focus({ preventScroll: true }); } catch (e) {}
+    });
+  });
+  goalReasonInput.addEventListener('input', function () {
+    if (!goalReasonMsg.hidden) goalReasonMsg.hidden = true;
+    syncGoalReasonChips();
+  });
+  goalReasonInput.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.isComposing || e.keyCode === 229) return; /* 한글 조합 중 Enter는 무시 */
+    e.preventDefault();
+    goalSave.click();
+  });
+  goalSave.addEventListener('click', function () {
+    if (goalSaving) return;
+    var n = normalizeGoal(goalSelected);
+    var reason = '';
+    if (n !== DEFAULT_GOAL) {
+      reason = normalizeGoalReason(goalReasonInput.value);
+      if (!reason) {
+        goalReasonMsg.textContent = '4회가 아닌 ' + n + '회로 바꾸려면 수정 사유를 입력해 주세요';
+        goalReasonMsg.hidden = false;
+        try { goalReasonInput.focus(); } catch (e) {}
+        return;
+      }
+    }
+    var info = weekInfo(new Date());
+    goalSaving = true;
+    goalSave.disabled = true;
+    goalSave.textContent = '⏳ 저장 중…';
+    fetchJson(goalUrl(info.key), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ goal: n, reason: n === DEFAULT_GOAL ? null : reason, updatedAt: Date.now() }),
+      cache: 'no-store'
+    }, 10000).then(function () {
+      goalSaving = false;
+      goalModalOpen = false;
+      goalModal.hidden = true;
+      document.body.classList.remove('lb-open');
+      try {
+        if (goalReturnFocus && goalReturnFocus.focus && document.body.contains(goalReturnFocus)) {
+          goalReturnFocus.focus({ preventScroll: true });
+        }
+      } catch (e) {}
+      goalReturnFocus = null;
+      renderGoalValue(n, n === DEFAULT_GOAL ? '' : reason);
+      showToast('이번 주 목표를 ' + n + '회로 바꿨어요', 2400);
+      /* 목표가 바뀐 신호(meta)를 남긴 뒤 강제로 다시 그린다. 다른 접속자는 다음 자동 확인에서 이 신호를 보고 갱신한다. */
+      bumpMeta(info.key).then(function () {
+        lastStatusKey = ''; /* 새 목표로 바로 다시 그린다 */
+        statusLoading = false;
+        loadStatus(true);
+      });
+    }).catch(function () {
+      goalSaving = false;
+      goalSave.disabled = false;
+      goalSave.textContent = '저장';
+      showToast('목표를 저장하지 못했어요 · 잠시 후 다시 시도해 주세요', 2600);
+    });
+  });
+
+
+  /* ==== 🔑 방장 인증 · 🚫 불인정(반려)·복구 ====
+     방장 암호는 소스에 평문으로 두지 않는다. 솔트("poosheup-admin:" + 6자리)를
+     SHA-256 해시한 값과 비교하고, 방장 인증 상태는 sessionStorage(탭/세션 동안)에만 유지한다.
+     checkins/{weekKey}/{safeUserKey}/{dateKey}.json 에 rejected/rejectReason/rejectedAt 를 PATCH 로 쓰고
+     meta/{weekKey}.json = { v: Date.now() } 를 함께 갱신해 다른 접속자 화면도 다음 확인 때 반영되게 한다.
+     같은 날 새로 업로드(PUT)하면 새 사진이 기존 필드를 덮어써 자동으로 정상 인정 상태가 된다. */
+  var ADMIN_HASH = '927858de880f34d0b245baa70113af64fcdffc8a065fda905be73b7670d54826';
+  var ADMIN_SALT = 'poosheup-admin:';
+  var ADMIN_SESSION_KEY = 'poosheup_admin';
+  var adminOn = false;
+  try { adminOn = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) {}
+
+  var adminPill = document.getElementById('adminPill');
+  var lbAdminBtn = document.getElementById('lbAdminBtn');
+  var lightboxAdminState = document.getElementById('lightboxAdminState');
+  var lbRejectBtn = document.getElementById('lbRejectBtn');
+  var lbRestoreBtn = document.getElementById('lbRestoreBtn');
+  var lightboxReject = document.getElementById('lightboxReject');
+  var lightboxRejectReason = document.getElementById('lightboxRejectReason');
+  var lightboxRejectWhen = document.getElementById('lightboxRejectWhen');
+  var adminModal = document.getElementById('adminModal');
+  var adminSheet = document.getElementById('adminSheet');
+  var adminClose = document.getElementById('adminClose');
+  var adminCancel = document.getElementById('adminCancel');
+  var adminOk = document.getElementById('adminOk');
+  var adminPin = document.getElementById('adminPin');
+  var adminMsg = document.getElementById('adminMsg');
+  var rejectModalEl = document.getElementById('rejectModal');
+  var rejectClose = document.getElementById('rejectClose');
+  var rejectCancel = document.getElementById('rejectCancel');
+  var rejectConfirm = document.getElementById('rejectConfirm');
+  var rejectReasonInput = document.getElementById('rejectReasonInput');
+  var rejectMsg = document.getElementById('rejectMsg');
+  var rejectWho = document.getElementById('rejectWho');
+  var rejectChips = Array.prototype.slice.call(document.querySelectorAll('.reject-chip'));
+  var adminModalOpen = false, adminBusy = false, adminAfterOk = null, adminReturnFocus = null;
+  var rejectModalOpen = false, rejectBusy = false, rejectPhoto = null, rejectReturnFocus = null;
+
+  /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
+  function refreshBodyLock() {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen) {
+      document.body.classList.remove('lb-open');
+    }
+  }
+
+  function sha256Hex(text) {
+    var data = new TextEncoder().encode(text);
+    return crypto.subtle.digest('SHA-256', data).then(function (buf) {
+      var a = new Uint8Array(buf), s = '';
+      for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+      return s;
+    });
+  }
+  function adminCheckPin(pin) {
+    pin = String(pin == null ? '' : pin).replace(/\D/g, '');
+    if (pin.length !== 6) return Promise.resolve(false);
+    if (!(window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined')) return Promise.resolve(false);
+    return sha256Hex(ADMIN_SALT + pin).then(function (hex) { return hex === ADMIN_HASH; }, function () { return false; });
+  }
+  function adminSet(on) {
+    adminOn = !!on;
+    try {
+      if (adminOn) sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+      else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch (e) {}
+    syncAdminUI();
+  }
+  function syncAdminUI() {
+    adminPill.textContent = adminOn ? '🔓 방장 ON' : '🔒 방장';
+    adminPill.classList.toggle('is-on', adminOn);
+    adminPill.setAttribute('aria-pressed', adminOn ? 'true' : 'false');
+    adminPill.title = adminOn ? '방장 모드 켜짐 · 눌러서 잠그기' : '방장 불인정 기능 잠금 · 눌러서 방장 인증';
+    lbAdminBtn.textContent = adminOn ? '🔓 방장 잠금' : '🔑 방장';
+    lightboxAdminState.textContent = adminOn ? '🔓 방장 모드' : '🔒 방장 잠금';
+    if (typeof syncMembersAdminUI === 'function') syncMembersAdminUI();
+  }
+  /* 라이트박스 안의 불인정 사유 박스 · 불인정/복구 버튼을 현재 사진 상태에 맞춘다 */
+  function syncLightboxRejectUI() {
+    var p = lightboxPhoto;
+    var rej = !!(p && p.rejected);
+    lightboxImg.classList.toggle('is-rejected', rej);
+    if (rej) {
+      lightboxReject.hidden = false;
+      lightboxRejectReason.textContent = p.rejectReason || '사유 없음';
+      var wt = p.rejectedAt ? ('불인정 시각 ' + kstTimeHM(p.rejectedAt)) : '';
+      lightboxRejectWhen.textContent = wt;
+      lightboxRejectWhen.hidden = !wt;
+    } else {
+      lightboxReject.hidden = true;
+      lightboxRejectReason.textContent = '';
+      lightboxRejectWhen.textContent = '';
+      lightboxRejectWhen.hidden = true;
+    }
+    lbRejectBtn.hidden = rej;
+    lbRestoreBtn.hidden = !rej;
+  }
+
+  /* ---- 🔑 방장 암호 입력창 ---- */
+  function openAdminModal(afterOk) {
+    if (adminModalOpen) return;
+    adminReturnFocus = document.activeElement;
+    adminAfterOk = typeof afterOk === 'function' ? afterOk : null;
+    adminPin.value = '';
+    adminMsg.hidden = true;
+    adminSheet.classList.remove('is-error');
+    adminBusy = false;
+    adminOk.disabled = false;
+    adminOk.textContent = '확인';
+    adminModal.hidden = false;
+    adminModalOpen = true;
+    document.body.classList.add('lb-open');
+    try { adminPin.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function adminPinFail(msg) {
+    adminMsg.textContent = msg;
+    adminMsg.hidden = false;
+    adminSheet.classList.remove('is-error');
+    void adminSheet.offsetWidth;
+    adminSheet.classList.add('is-error');
+    try { adminPin.focus(); adminPin.select(); } catch (e) {}
+  }
+  function closeAdminModal() {
+    if (!adminModalOpen || adminBusy) return;
+    adminModalOpen = false;
+    adminModal.hidden = true;
+    adminAfterOk = null;
+    adminPin.value = '';
+    refreshBodyLock();
+    try {
+      if (adminReturnFocus && adminReturnFocus.focus && document.body.contains(adminReturnFocus)) {
+        adminReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    adminReturnFocus = null;
+  }
+  function adminSubmitPin() {
+    if (adminBusy || !adminModalOpen) return;
+    var pin = String(adminPin.value || '').replace(/\D/g, '');
+    if (pin.length !== 6) { adminPinFail('6자리 숫자를 입력해 주세요'); return; }
+    adminBusy = true;
+    adminOk.disabled = true;
+    adminOk.textContent = '⏳ 확인 중…';
+    adminCheckPin(pin).then(function (ok) {
+      adminBusy = false;
+      adminOk.disabled = false;
+      adminOk.textContent = '확인';
+      if (!adminModalOpen) return;
+      if (!ok) { adminPinFail('방장 암호가 맞지 않아요'); return; }
+      adminModalOpen = false;
+      adminModal.hidden = true;
+      adminPin.value = '';
+      refreshBodyLock();
+      adminSet(true);
+      showToast('🔓 방장 모드로 전환했어요', 1800);
+      var cb = adminAfterOk;
+      adminAfterOk = null;
+      if (cb) { try { cb(); } catch (e) {} }
+    });
+  }
+  adminOk.addEventListener('click', adminSubmitPin);
+  adminCancel.addEventListener('click', closeAdminModal);
+  adminClose.addEventListener('click', closeAdminModal);
+  adminModal.addEventListener('click', function (e) { if (e.target === adminModal) closeAdminModal(); });
+  adminPin.addEventListener('input', function () {
+    var digits = String(adminPin.value || '').replace(/\D/g, '').slice(0, 6);
+    if (digits !== adminPin.value) adminPin.value = digits;
+    if (!adminMsg.hidden) { adminMsg.hidden = true; adminSheet.classList.remove('is-error'); }
+  });
+  adminPin.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); adminSubmitPin(); }
+  });
+
+  /* 방장 인증 전이면 암호 확인 뒤 바로 이어서 진행 */
+  function requireAdmin(next) {
+    if (adminOn) { if (next) next(); return; }
+    openAdminModal(next);
+  }
+  adminPill.addEventListener('click', function () {
+    if (adminOn) { adminSet(false); showToast('🔒 방장 모드를 잠갔어요', 1800); }
+    else openAdminModal(null);
+  });
+  lbAdminBtn.addEventListener('click', function () {
+    if (adminOn) { adminSet(false); showToast('🔒 방장 모드를 잠갔어요', 1800); }
+    else openAdminModal(null);
+  });
+  lbRejectBtn.addEventListener('click', function () {
+    requireAdmin(function () { if (lightboxPhoto) openRejectModal(lightboxPhoto); });
+  });
+  lbRestoreBtn.addEventListener('click', function () {
+    requireAdmin(function () { restoreFromLightbox(); });
+  });
+
+  /* ---- 🚫 불인정 사유 입력창 ---- */
+  function syncRejectChips() {
+    var v = String(rejectReasonInput.value || '').trim();
+    rejectChips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-reason') === v ? 'true' : 'false'); });
+  }
+  function openRejectModal(p) {
+    if (!p || rejectModalOpen) return;
+    rejectPhoto = p;
+    rejectReturnFocus = document.activeElement;
+    rejectReasonInput.value = '';
+    rejectMsg.hidden = true;
+    rejectBusy = false;
+    rejectConfirm.disabled = false;
+    rejectConfirm.textContent = '🚫 불인정 확정';
+    rejectWho.textContent = p.nick + '님 · ' + photoWhenText(p) + ' 인증샷';
+    syncRejectChips();
+    rejectModalEl.hidden = false;
+    rejectModalOpen = true;
+    document.body.classList.add('lb-open');
+    try { rejectReasonInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeRejectModal() {
+    if (!rejectModalOpen || rejectBusy) return;
+    rejectModalOpen = false;
+    rejectModalEl.hidden = true;
+    rejectPhoto = null;
+    refreshBodyLock();
+    try {
+      if (rejectReturnFocus && rejectReturnFocus.focus && document.body.contains(rejectReturnFocus)) {
+        rejectReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    rejectReturnFocus = null;
+  }
+  rejectChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var r = c.getAttribute('data-reason') || '';
+      if (String(rejectReasonInput.value || '').trim() === r) rejectReasonInput.value = '';
+      else rejectReasonInput.value = r;
+      rejectMsg.hidden = true;
+      syncRejectChips();
+      try { rejectReasonInput.focus({ preventScroll: true }); } catch (e) {}
+    });
+  });
+  rejectReasonInput.addEventListener('input', function () {
+    if (!rejectMsg.hidden) rejectMsg.hidden = true;
+    syncRejectChips();
+  });
+  rejectClose.addEventListener('click', closeRejectModal);
+  rejectCancel.addEventListener('click', closeRejectModal);
+  rejectModalEl.addEventListener('click', function (e) { if (e.target === rejectModalEl) closeRejectModal(); });
+
+  function checkinEntryUrl(weekKey, uk, dateKey) {
+    return FB_ROOT + '/checkins/' + encodeURIComponent(weekKey) + '/' + encodeURIComponent(uk) + '/' + encodeURIComponent(dateKey) + '.json';
+  }
+  /* 불인정 PATCH { rejected:true, rejectReason, rejectedAt } 또는 복구 PATCH { null, null, null } → meta 도 갱신 */
+  function setCheckinRejected(weekKey, uk, dateKey, rejected, reason) {
+    var body = rejected
+      ? { rejected: true, rejectReason: String(reason || '').trim() || '사유 없음', rejectedAt: Date.now() }
+      : { rejected: null, rejectReason: null, rejectedAt: null };
+    return fetchJson(checkinEntryUrl(weekKey, uk, dateKey), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }, 12000).then(function () {
+      return bumpMeta(weekKey).then(function () { return { ok: true }; }, function () { return { ok: true }; });
+    }).catch(function () { return { ok: false }; });
+  }
+  function reloadStatusAfterReview() {
+    lastStatusKey = '';  /* 내용이 바뀌었으니 DOM을 확실히 다시 그린다 */
+    lastMetaV = null;
+    statusLoading = false;
+    loadStatus(true);
+  }
+  rejectConfirm.addEventListener('click', function () {
+    if (rejectBusy || !rejectPhoto) return;
+    var reason = String(rejectReasonInput.value || '').replace(/\s+/g, ' ').trim();
+    if (!reason) {
+      rejectMsg.textContent = '사유를 입력하거나 위에서 하나를 골라 주세요';
+      rejectMsg.hidden = false;
+      try { rejectReasonInput.focus(); } catch (e) {}
+      return;
+    }
+    var p = rejectPhoto;
+    rejectBusy = true;
+    rejectConfirm.disabled = true;
+    rejectConfirm.textContent = '⏳ 처리 중…';
+    rejectMsg.hidden = true;
+    setCheckinRejected(p.weekKey, p.uk, p.dateKey, true, reason).then(function (res) {
+      rejectBusy = false;
+      rejectConfirm.disabled = false;
+      rejectConfirm.textContent = '🚫 불인정 확정';
+      if (!res || !res.ok) {
+        rejectMsg.textContent = '처리하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        rejectMsg.hidden = false;
+        return;
+      }
+      rejectModalOpen = false;
+      rejectModalEl.hidden = true;
+      rejectPhoto = null;
+      refreshBodyLock();
+      showToast("🚫 '" + p.nick + "'님 " + dateKeyLabel(p.dateKey) + ' 인증을 불인정 처리했어요', 2800);
+      reloadStatusAfterReview();
+    });
+  });
+  function restoreFromLightbox() {
+    var p = lightboxPhoto;
+    if (!p || !p.rejected) return;
+    lbRestoreBtn.disabled = true;
+    setCheckinRejected(p.weekKey, p.uk, p.dateKey, false, '').then(function (res) {
+      lbRestoreBtn.disabled = false;
+      if (!res || !res.ok) { showToast('복구하지 못했어요 · 잠시 후 다시 시도해 주세요', 2600); return; }
+      showToast("↩️ '" + p.nick + "'님 " + dateKeyLabel(p.dateKey) + ' 인증을 인정으로 복구했어요', 2800);
+      reloadStatusAfterReview();
+    });
+  }
+  syncAdminUI();
+
+  function kstTimeHM(ts) {
+    var n = new Date(+ts + 9 * 3600 * 1000);
+    return String(n.getUTCHours()).padStart(2, '0') + ':' + String(n.getUTCMinutes()).padStart(2, '0');
+  }
+  function dateKeyLabel(dateKey) {
+    var p = String(dateKey || '').split('-');
+    if (p.length !== 3) return String(dateKey || '');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return (+p[1]) + '.' + p[2] + '(' + WEEKDAY_KR[d.getUTCDay()] + ')';
+  }
+  function photoWhenText(p) {
+    var s = p.dateKey ? dateKeyLabel(p.dateKey) : '';
+    if (p.ts) s += (s ? ' ' : '') + kstTimeHM(p.ts);
+    return s;
+  }
+  function buildFeedItem(p) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'feed-item' + (p.rejected ? ' is-rejected' : '');
+    btn.setAttribute('aria-label', p.nick + '님 ' + photoWhenText(p) + (p.rejected ? ' 불인정 인증샷 사유 크게 보기' : ' 인증샷 크게 보기'));
+    var img = document.createElement('img');
+    img.src = p.photo;
+    img.alt = p.nick + '님 인증샷' + (p.rejected ? ' (불인정)' : '');
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    var meta = document.createElement('span');
+    meta.className = 'feed-meta';
+    var nk = document.createElement('span');
+    nk.className = 'feed-nick';
+    nk.textContent = p.nick;
+    meta.appendChild(nk);
+    btn.appendChild(img);
+    if (p.rejected) {
+      /* 불인정된 사진은 썸네일 위에 빨간 '불인정' 배지를 띄워 정상 인증과 구분한다 */
+      var rb = document.createElement('span');
+      rb.className = 'feed-rej-badge';
+      rb.textContent = '불인정';
+      btn.appendChild(rb);
+    }
+    btn.appendChild(meta);
+    btn.addEventListener('click', function () { openLightbox(p); });
+    return btn;
+  }
+
+  function currentPage() {
+    if (location.hash === '#notice') return 'notice';
+    if (location.hash === '#members') return 'members';
+    if (location.hash === '#status') return 'status';
+    if (location.hash === '#pose' || location.hash === '#today') return 'pose';
+    try {
+      var pg = new URLSearchParams(location.search).get('page');
+      if (pg === 'notice') return 'notice';
+      if (pg === 'members') return 'members';
+      if (pg === 'status') return 'status';
+    } catch (e) {}
+    return 'pose';
+  }
+
+  function renderStatus(data, info, goal, reason) {
+    var days = info.days;
+    goal = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
+    renderGoalValue(goal, reason);
+    var dayMap = {};
+    days.forEach(function (d) { dayMap[d.iso] = true; });
+    var map = (data && typeof data === 'object') ? data : {};
+    var members = [];
+    var photos = [];
+    Object.keys(map).forEach(function (uk) {
+      var entries = map[uk];
+      if (!entries || typeof entries !== 'object') return;
+      var nick = '', count = 0, latest = 0, checked = {}, rejectedDays = {}, rejectedReasons = [], entriesByDay = {}, total = 0;
+      Object.keys(entries).forEach(function (dk) {
+        if (!dayMap[dk]) return;
+        var e = entries[dk];
+        if (!e || typeof e !== 'object') return;
+        total++;
+        if (e.nickname) nick = String(e.nickname);
+        if (e.ts && +e.ts > latest) latest = +e.ts;
+        entriesByDay[dk] = e;
+        if (e.rejected === true) {
+          /* 방장이 불인정(반려)한 날 — 이번 주 횟수에서 빼고 빨간 ✕로 따로 표시한다 */
+          rejectedDays[dk] = true;
+          rejectedReasons.push(String(e.rejectReason || '').trim() || '사유 없음');
+        } else {
+          checked[dk] = true;
+          count++;
+        }
+      });
+      /* 불인정만 남은 멤버(0 / 4회)도 목록에서 사라지지 않도록 전체 기록 수(total)로 판단 */
+      if (!total) return;
+      if (!nick) nick = nicknameFromKey(uk);
+      members.push({
+        key: uk, nick: nick, count: count, rejectedCount: Object.keys(rejectedDays).length,
+        rejectedReasons: rejectedReasons,
+        latest: latest, checked: checked, rejectedDays: rejectedDays, entries: entriesByDay
+      });
+      Object.keys(entriesByDay).forEach(function (dk) {
+        var e = entriesByDay[dk];
+        if (typeof e.photo === 'string' && e.photo.indexOf('data:image/') === 0) {
+          var rej = e.rejected === true;
+          photos.push({
+            uk: uk, nick: nick, dateKey: dk, ts: +e.ts || 0, photo: e.photo,
+            poseTitle: e.poseTitle ? String(e.poseTitle) : '',
+            weekKey: info.key, rejected: rej,
+            rejectReason: rej ? String(e.rejectReason || '') : '',
+            rejectedAt: rej && e.rejectedAt ? +e.rejectedAt : 0
+          });
+        }
+      });
+    });
+    /* 이번 주 인증 횟수 내림차순 → 최근 인증 시각 내림차순 → 닉네임 가나다순 */
+    members.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      if (b.latest !== a.latest) return b.latest - a.latest;
+      return a.nick.localeCompare(b.nick, 'ko');
+    });
+    sumPeopleEl.textContent = String(members.length);
+    lastGoalCounts = members.map(function (m) { return m.count; });
+    renderGoalDone(goal);
+
+    var myNick = loadSavedNick();
+    var myKey = myNick ? safeUserKey(myNick) : '';
+
+    memberList.textContent = '';
+    feedGrid.textContent = '';
+
+    /* 컴팩트 현황 목록 위 요일 머리글 (월~일) */
+    memberDaysHead.textContent = '';
+    days.forEach(function (d) {
+      var w = document.createElement('span');
+      w.className = 'wk' + (d.isToday ? ' is-today' : '');
+      w.textContent = d.label;
+      memberDaysHead.appendChild(w);
+    });
+
+    if (!members.length) {
+      memberHead.hidden = true;
+      statusEmpty.hidden = false;
+      photoFeed.hidden = true;
+      closeLightbox();
+      return;
+    }
+    memberHead.hidden = false;
+    statusEmpty.hidden = true;
+
+    /* 멤버·날짜별 인증 사진 조회용 */
+    var photoByUserDay = {};
+    photos.forEach(function (p) { photoByUserDay[p.uk + '|' + p.dateKey] = p; });
+
+    members.forEach(function (m) {
+      var isMe = !!myKey && m.key === myKey;
+      var isDone = m.count >= goal;
+      var li = document.createElement('li');
+      li.className = 'member' + (isMe ? ' is-me' : '') + (isDone ? ' is-done' : '');
+
+      var name = document.createElement('span');
+      name.className = 'member-name';
+      var nameTxt = document.createElement('span');
+      nameTxt.className = 'member-name-txt';
+      nameTxt.textContent = m.nick;
+      name.appendChild(nameTxt);
+      if (isMe) {
+        var me = document.createElement('span');
+        me.className = 'me-badge';
+        me.textContent = '나';
+        name.appendChild(me);
+      }
+
+      var score = document.createElement('span');
+      score.className = 'member-score';
+      var ct = document.createElement('span');
+      ct.className = 'count-text';
+      ct.textContent = m.count + ' / ' + goal + '회';
+      score.appendChild(ct);
+      if (m.rejectedReasons && m.rejectedReasons.length) {
+        /* 횟수 바로 옆에 불인정 사유를 괄호로 조그맣게 — 여러 건이면 첫 사유 + '외 N' */
+        var reasonLabel = m.rejectedReasons[0];
+        if (m.rejectedReasons.length > 1) reasonLabel += ' 외 ' + (m.rejectedReasons.length - 1);
+        var rejReason = document.createElement('span');
+        rejReason.className = 'rej-reason';
+        rejReason.textContent = '(' + reasonLabel + ')';
+        rejReason.title = '불인정 사유: ' + m.rejectedReasons.join(', ') + ' (이번 주 횟수에서 제외)';
+        score.appendChild(rejReason);
+      }
+      if (isDone) {
+        var doneBadge = document.createElement('span');
+        doneBadge.className = 'done-badge';
+        doneBadge.textContent = '✅ 달성';
+        doneBadge.title = '이번 주 목표 ' + goal + '회 달성!';
+        score.appendChild(doneBadge);
+      }
+
+      var row = document.createElement('div');
+      row.className = 'member-days';
+      days.forEach(function (d) {
+        var isRej = !!m.rejectedDays[d.iso];
+        var on = !isRej && !!m.checked[d.iso];
+        var photo = photoByUserDay[m.key + '|' + d.iso];
+        var chk;
+        if (isRej) {
+          /* 불인정된 요일 점 — 빨간 ✕, 누르면 사진과 사유를 크게 본다 */
+          if (photo) {
+            chk = document.createElement('button');
+            chk.type = 'button';
+            chk.className = 'day-check day-has-photo rejected' + (d.isToday ? ' is-today' : '');
+            chk.setAttribute('aria-label', m.nick + '님 ' + d.label + '요일 불인정 사진과 사유 보기');
+            chk.title = '불인정 — 사유 보기';
+            chk.addEventListener('click', function () { openLightbox(photo); });
+          } else {
+            chk = document.createElement('span');
+            chk.className = 'day-check rejected' + (d.isToday ? ' is-today' : '');
+            chk.setAttribute('aria-label', d.label + '요일 불인정');
+          }
+          chk.textContent = '✕';
+        } else if (photo) {
+          /* 인증한 요일 점(✓)을 누르면 그날 올린 사진을 크게 본다 */
+          chk = document.createElement('button');
+          chk.type = 'button';
+          chk.className = 'day-check day-has-photo' + (on ? ' on' : '') + (d.isToday ? ' is-today' : '');
+          chk.setAttribute('aria-label', m.nick + '님 ' + d.label + '요일 인증 사진 크게 보기');
+          chk.title = '인증 사진 보기';
+          chk.addEventListener('click', function () { openLightbox(photo); });
+          chk.textContent = on ? '✓' : '';
+        } else {
+          chk = document.createElement('span');
+          chk.className = 'day-check' + (on ? ' on' : '') + (d.isToday ? ' is-today' : '');
+          chk.setAttribute('aria-label', d.label + '요일 ' + (on ? '인증 완료' : '미인증'));
+          chk.textContent = on ? '✓' : '';
+        }
+        row.appendChild(chk);
+      });
+
+      li.appendChild(name);
+      li.appendChild(score);
+      li.appendChild(row);
+      memberList.appendChild(li);
+    });
+
+    /* 📸 이번 주 인증샷 피드 — 최신 올린 순 */
+    photos.sort(function (a, b) {
+      if (b.ts !== a.ts) return b.ts - a.ts;
+      if (a.dateKey !== b.dateKey) return a.dateKey < b.dateKey ? 1 : -1;
+      return a.nick.localeCompare(b.nick, 'ko');
+    });
+    /* 라이트박스가 열려 있으면 다시 그린 최신 사진 객체로 갱신(불인정/복구 직후 사유 박스·버튼 동기화) */
+    if (lightboxOpen && lightboxPhoto) {
+      var lbCur = null;
+      for (var lbi = 0; lbi < photos.length; lbi++) {
+        if (photos[lbi].uk === lightboxPhoto.uk && photos[lbi].dateKey === lightboxPhoto.dateKey) { lbCur = photos[lbi]; break; }
+      }
+      if (lbCur) { lightboxPhoto = lbCur; syncLightboxRejectUI(); }
+      else { closeLightbox(); }
+    }
+    photoFeed.hidden = false;
+    var rejTotal = 0;
+    photos.forEach(function (p) { if (p.rejected) rejTotal++; });
+    feedCount.textContent = photos.length + '장' + (rejTotal ? ' · 불인정 ' + rejTotal : '');
+    if (!photos.length) {
+      feedEmpty.hidden = false;
+      return;
+    }
+    feedEmpty.hidden = true;
+    photos.forEach(function (p) {
+      feedGrid.appendChild(buildFeedItem(p));
+    });
+  }
+
+  function setUpdatedText() {
+    var n = new Date();
+    var hh = String(n.getHours()).padStart(2, '0');
+    var mm = String(n.getMinutes()).padStart(2, '0');
+    var ss = String(n.getSeconds()).padStart(2, '0');
+    statusUpdated.textContent = '마지막 업데이트 ' + hh + ':' + mm + ':' + ss + ' · 1분마다 자동 갱신';
+  }
+
+  function metaSignal(m) {
+    if (m && typeof m === 'object' && m.v != null && isFinite(+m.v)) return +m.v;
+    return null;
+  }
+
+  /* checkins·goals 를 받아 화면을 그리고, 함께 받은 meta.v 를 lastMetaV 에 저장한다. */
+  function fetchStatusFull(info, reqId, metaP) {
+    var checkinsReq = fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(info.key) + '.json?t=' + Date.now(),
+      { cache: 'no-store' }, 8000);
+    /* 이번 주 목표 횟수·수정 사유 — 없으면 기본 4회, 읽기 실패 시에는 직전에 보이던 값을 유지 */
+    var goalReq = fetchJson(goalUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(goalStateFromData, function () { return null; });
+    return Promise.all([checkinsReq, goalReq, metaP])
+      .then(function (res) {
+        if (reqId !== statusReqId) return;
+        var data = res[0];
+        var gs = res[1] == null ? { goal: currentGoal, reason: currentGoalReason } : res[1];
+        var goal = gs.goal;
+        var reason = gs.reason;
+        /* 인증 사진(Base64)이 들어 있어 데이터가 크므로, 내용·목표·사유가 그대로면 DOM을 다시 그리지 않는다(이미지 깜빡임 방지). */
+        var raw = info.key + '|' + info.today + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + loadSavedNick();
+        if (raw !== lastStatusKey) {
+          lastStatusKey = raw;
+          renderStatus(data, info, goal, reason);
+        }
+        lastMetaV = metaSignal(res[2]);
+        lastStatusWeek = info.key;
+        lastStatusDay = info.today;
+        setUpdatedText();
+      });
+  }
+
+  /* force === true: 수동 새로고침·처음 진입·주차 변경 → checkins·goals·meta 모두 다시 받는다.
+     force !== true(1분 자동 새로고침): meta/{weekKey}.json 만 먼저 확인해서
+     v가 마지막 값과 같으면 checkins·goals를 다시 받지 않고 시각 표시만 갱신한다. */
+  function loadStatus(force) {
+    if (statusLoading) return;
+    statusLoading = true;
+    var reqId = ++statusReqId;
+    var info = weekInfo(new Date());
+    weekRangeEl.textContent = info.label;
+    statusRefresh.disabled = true;
+    statusRefresh.classList.add('spin');
+    var metaReq = fetchJson(metaUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000);
+    var full = force === true || info.key !== lastStatusWeek || info.today !== lastStatusDay || lastMetaV === null;
+    var work;
+    if (full) {
+      work = fetchStatusFull(info, reqId, metaReq.then(function (m) { return m; }, function () { return undefined; }));
+    } else {
+      work = metaReq.then(function (m) {
+        if (reqId !== statusReqId) return;
+        var mv = metaSignal(m);
+        if (mv !== null && mv === lastMetaV) {
+          /* 바뀐 것이 없으면 가벼운 meta 확인만으로 끝 — 큰 인증 데이터는 다시 받지 않는다. */
+          setUpdatedText();
+          return;
+        }
+        return fetchStatusFull(info, reqId, Promise.resolve(m));
+      });
+    }
+    work
+      .catch(function () {
+        if (reqId !== statusReqId) return;
+        statusUpdated.textContent = '현황을 불러오지 못했어요 · 잠시 후 다시 시도합니다';
+      })
+      .then(function () {
+        if (reqId !== statusReqId) return;
+        statusLoading = false;
+        statusRefresh.disabled = false;
+        statusRefresh.classList.remove('spin');
+      });
+  }
+
+  function startStatusPolling() {
+    if (statusTimer) return;
+    statusTimer = setInterval(function () {
+      if (document.hidden) return;
+      if (currentPage() === 'status') loadStatus(false);
+    }, 60000);
+  }
+  function stopStatusPolling() {
+    if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  }
+
+  var currentView = 'pose';
+  function showPage(page) {
+    var isStatus = page === 'status';
+    var isMembers = page === 'members';
+    var isNotice = page === 'notice';
+    currentView = page;
+    posePage.hidden = page !== 'pose';
+    statusPage.hidden = !isStatus;
+    membersPage.hidden = !isMembers;
+    noticePage.hidden = !isNotice;
+    tabPose.setAttribute('aria-selected', page === 'pose' ? 'true' : 'false');
+    tabStatus.setAttribute('aria-selected', isStatus ? 'true' : 'false');
+    tabMembers.setAttribute('aria-selected', isMembers ? 'true' : 'false');
+    tabNotice.setAttribute('aria-selected', isNotice ? 'true' : 'false');
+    if (isStatus) {
+      closeLightbox();
+      stopMembersPolling();
+      weekRangeEl.textContent = weekInfo(new Date()).label;
+      statusEmpty.hidden = true;
+      startStatusPolling();
+      statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 읽는다 */
+      loadStatus(true);
+    } else if (isMembers) {
+      closeLightbox();
+      stopStatusPolling();
+      startMembersPolling();
+      loadMembers(false);
+    } else {
+      closeLightbox();
+      stopStatusPolling();
+      stopMembersPolling();
+    }
+  }
+  /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
+  function goStatusAfterUpload() {
+    try { history.replaceState(null, '', '#status'); } catch (e) { location.hash = '#status'; }
+    showPage('status');
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  window.addEventListener('hashchange', function () {
+    var next = currentPage();
+    if (next !== currentView) {
+      showPage(next);
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+  });
+  statusRefresh.addEventListener('click', function () {
+    statusRefresh.classList.remove('spin');
+    void statusRefresh.offsetWidth;
+    statusLoading = false; /* 자동 갱신이 걸려 있어도 수동 새로고침은 바로 */
+    loadStatus(true);
+  });
+  /* ---- 📋 공지·회칙: 벌금 계좌·카카오톡 아이디 복사 ---- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.notice-copy[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var val = b.getAttribute('data-copy') || '';
+      var okMsg = b.getAttribute('data-toast') || '복사했어요';
+      copyText(val).then(function () {
+        showToast(okMsg, 2600);
+        b.classList.add('is-copied');
+        if (b._ct) clearTimeout(b._ct);
+        b._ct = setTimeout(function () { b.classList.remove('is-copied'); }, 2000);
+      }, function () {
+        showToast(val);
+      });
+    });
+  });
+
+  /* ==== 👥 멤버 현황 (4페이지) ====
+     Firebase /pooshe-up/members.json 이 비어 있으면 아래 기본 27명(DEFAULT_MEMBERS)을 보여주고,
+     방장이 멤버를 추가·수정·삭제할 때만 통째로 저장한다(첫 저장은 기본 27명 기반).
+     저장 형식: { updatedAt: Date.now(), members: [{ id, name, year, area, note, admin }] }
+     방장은 항상 맨 위, 나머지는 출생연도 오름차순(81 → 00) · 같은 해는 가나다/알파벳순 · 나이 미표기는 맨 아래. */
+  var MEMBERS_URL = FB_ROOT + '/members.json';
+  var DEFAULT_MEMBERS = [
+    { id: 'd01', name: '융쾅', year: '90', area: '서울', note: '', admin: true },
+    { id: 'd02', name: '알렌', year: '81', area: '건대', note: '' },
+    { id: 'd03', name: '버터', year: '85', area: '일산', note: '🍀' },
+    { id: 'd04', name: 'Gil', year: '85', area: '서울', note: '벌크' },
+    { id: 'd05', name: '크림', year: '86', area: '수원', note: '' },
+    { id: 'd06', name: '토라', year: '86', area: '양재', note: '' },
+    { id: 'd07', name: '토할', year: '86', area: '서울', note: '' },
+    { id: 'd08', name: 'John(주언)', year: '86', area: '안양', note: '' },
+    { id: 'd09', name: '라이언', year: '87', area: '서울', note: '' },
+    { id: 'd10', name: '공늘보', year: '88', area: '용인', note: '' },
+    { id: 'd11', name: '지오', year: '89', area: '서울', note: '' },
+    { id: 'd12', name: '유성', year: '90', area: '서울', note: '' },
+    { id: 'd13', name: 'Tom', year: '90', area: '서울', note: '' },
+    { id: 'd14', name: '네모', year: '92', area: '서울', note: '' },
+    { id: 'd15', name: '이하랑', year: '92', area: '사당', note: '' },
+    { id: 'd16', name: '강준', year: '93', area: '강동', note: '' },
+    { id: 'd17', name: '김우앙', year: '93', area: '하남', note: '' },
+    { id: 'd18', name: '추추', year: '93', area: '서울', note: '' },
+    { id: 'd19', name: '승키', year: '94', area: '서울', note: '' },
+    { id: 'd20', name: '준', year: '94', area: '구리', note: '' },
+    { id: 'd21', name: '인사', year: '95', area: '서울', note: '' },
+    { id: 'd22', name: '타투', year: '95', area: '대전', note: '' },
+    { id: 'd23', name: '헨도', year: '97', area: '서울', note: '' },
+    { id: 'd24', name: '팡', year: '98', area: '광명', note: '' },
+    { id: 'd25', name: '땡구', year: '00', area: '서울', note: '' },
+    { id: 'd26', name: '테루', year: '(80-3)', area: 'catcity', note: '🐈' },
+    { id: 'd27', name: '쏘', year: '-', area: '영등포', note: '' }
+  ];
+  /* 이니셜 아바타 색상 — 연한 배경 + 진한 글자 조합 */
+  var AVATAR_PALETTE = [
+    ['#dbeafe', '#1d4ed8'], ['#dcfce7', '#166534'], ['#fef3c7', '#92400e'], ['#fce7f3', '#9d174d'],
+    ['#ede9fe', '#5b21b6'], ['#cffafe', '#155e75'], ['#ffedd5', '#9a3412'], ['#e0e7ff', '#3730a3'],
+    ['#f1f5f9', '#334155'], ['#fae8ff', '#86198f']
+  ];
+  var membersListEl = document.getElementById('membersList');
+  var membersCountNumEl = document.getElementById('membersCountNum');
+  var membersSearchEl = document.getElementById('membersSearch');
+  var membersHintEl = document.getElementById('membersHint');
+  var membersEmpty = document.getElementById('membersEmpty');
+  var membersEmptyTxt = document.getElementById('membersEmptyTxt');
+  var membersUpdatedEl = document.getElementById('membersUpdated');
+  var memberModal = document.getElementById('memberModal');
+  var memberSheet = document.getElementById('memberSheet');
+  var memberModalTitle = document.getElementById('memberModalTitle');
+  var memberModalSub = document.getElementById('memberModalSub');
+  var memberClose = document.getElementById('memberClose');
+  var memberCancel = document.getElementById('memberCancel');
+  var memberSave = document.getElementById('memberSave');
+  var memberDelete = document.getElementById('memberDelete');
+  var memberMsg = document.getElementById('memberMsg');
+  var memberNameInput = document.getElementById('memberNameInput');
+  var memberYearInput = document.getElementById('memberYearInput');
+  var memberAreaInput = document.getElementById('memberAreaInput');
+  var memberNoteInput = document.getElementById('memberNoteInput');
+  var membersAddBtnEl = document.getElementById('membersAddBtn');
+  var membersAdminPillEl = document.getElementById('membersAdminPill');
+
+  var membersState = null;
+  var membersLastSig = '';
+  var membersLoading = false;
+  var membersReqId = 0;
+  var membersTimer = null;
+  var memberModalOpen = false, memberEditingId = null, memberSaving = false, memberReturnFocus = null;
+  var memberDeleteArmed = false, memberDeleteTimer = null;
+
+  function toMemberArray(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      return Object.keys(v).sort(function (a, b) {
+        return (+a - +b) || String(a).localeCompare(String(b));
+      }).map(function (k) { return v[k]; });
+    }
+    return null;
+  }
+  function normalizeMembers(raw) {
+    var arr = null;
+    if (Array.isArray(raw)) arr = raw;
+    else if (raw && typeof raw === 'object' && raw.members != null) arr = toMemberArray(raw.members);
+    if (!arr) return [];
+    var out = [];
+    arr.forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      var name = String(m.name == null ? '' : m.name).replace(/\s+/g, ' ').trim();
+      if (!name) return;
+      out.push({
+        id: String(m.id || ('x' + out.length)),
+        name: name,
+        year: String(m.year == null ? '' : m.year).replace(/\s+/g, ' ').trim(),
+        area: String(m.area == null ? '' : m.area).replace(/\s+/g, ' ').trim(),
+        note: String(m.note == null ? '' : m.note).replace(/\s+/g, ' ').trim(),
+        admin: m.admin === true,
+        _ord: out.length
+      });
+    });
+    return out;
+  }
+  function defaultMembersCopy() { return normalizeMembers(DEFAULT_MEMBERS); }
+  function membersSig(list) {
+    return JSON.stringify((list || []).map(function (m) {
+      return [m.id, m.name, m.year, m.area, m.note, m.admin === true];
+    }));
+  }
+
+  /* ---- 정렬: 방장 고정 → 출생연도 빠른 순(81 → 00) → 같은 해는 한글 가나다·영문 알파벳순 → 나이 미표기는 맨 아래 ---- */
+  function memberBirthSort(m) {
+    var y = String(m && m.year != null ? m.year : '').trim();
+    if (!/^\d{2}$/.test(y) && !/^\d{4}$/.test(y)) return null;
+    var n = parseInt(y, 10);
+    if (y.length === 2) n += (n >= 50 ? 1900 : 2000);
+    return n;
+  }
+  function memberNameGroup(name) {
+    var ch = String(name || '').trim().charAt(0);
+    return /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch) ? 0 : 1; /* 한글 먼저, 영문 다음 */
+  }
+  function compareMemberNames(a, b) {
+    var ga = memberNameGroup(a), gb = memberNameGroup(b);
+    if (ga !== gb) return ga - gb;
+    return String(a).localeCompare(String(b), ga === 0 ? 'ko' : 'en', { sensitivity: 'base', numeric: true });
+  }
+  function sortedMembers(list) {
+    return (list || []).slice().sort(function (a, b) {
+      var aa = a.admin === true, ba = b.admin === true;
+      if (aa !== ba) return ba ? 1 : -1;
+      if (aa && ba) return compareMemberNames(a.name, b.name);
+      var ya = memberBirthSort(a), yb = memberBirthSort(b);
+      if (ya !== null && yb !== null && ya !== yb) return ya - yb;
+      if (ya === null && yb !== null) return 1;
+      if (ya !== null && yb === null) return -1;
+      if (ya === null && yb === null) return (a._ord || 0) - (b._ord || 0);
+      var nc = compareMemberNames(a.name, b.name);
+      if (nc !== 0) return nc;
+      return (a._ord || 0) - (b._ord || 0);
+    });
+  }
+  function memberBirthLabel(year) {
+    var y = String(year == null ? '' : year).trim();
+    if (/^\d{4}$/.test(y)) y = y.slice(2);
+    if (/^\d{2}$/.test(y)) return y + '년생';
+    if (!y || y === '-') return '나이 미정';
+    return y;
+  }
+  function memberMetaText(m) {
+    var area = String(m && m.area != null ? m.area : '').trim();
+    return memberBirthLabel(m && m.year) + (area ? ' · ' + area : '');
+  }
+  function avatarChar(name) {
+    var s = String(name || '').trim();
+    if (!s) return '?';
+    var chars = Array.from ? Array.from(s) : [s.charAt(0)];
+    var first = chars[0] || '?';
+    return /[a-z]/.test(first) ? first.toUpperCase() : first;
+  }
+  function avatarColors(name) {
+    var s = String(name || ''), h = 2166136261;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return AVATAR_PALETTE[(h >>> 0) % AVATAR_PALETTE.length];
+  }
+
+  function syncMembersAdminUI() {
+    var pill = document.getElementById('membersAdminPill');
+    if (pill) {
+      pill.textContent = adminOn ? '🔓 방장 ON' : '🔒 방장';
+      pill.classList.toggle('is-on', adminOn);
+      pill.setAttribute('aria-pressed', adminOn ? 'true' : 'false');
+      pill.title = adminOn ? '방장 모드 켜짐 · 눌러서 잠그기' : '멤버 추가·수정 잠금 · 눌러서 방장 인증';
+    }
+    var addBtn = document.getElementById('membersAddBtn');
+    if (addBtn) addBtn.hidden = !adminOn;
+    var edits = document.querySelectorAll('#membersList .ml-edit');
+    for (var i = 0; i < edits.length; i++) edits[i].hidden = !adminOn;
+  }
+
+  function renderMembers() {
+    var all = membersState || defaultMembersCopy();
+    var q = String(membersSearchEl.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    var sorted = sortedMembers(all);
+    var shown = sorted.filter(function (m) {
+      if (!q) return true;
+      return (m.name + ' ' + m.area + ' ' + m.year + ' ' + m.note).toLowerCase().indexOf(q) !== -1;
+    });
+    membersCountNumEl.textContent = String(all.length);
+    membersListEl.textContent = '';
+    membersHintEl.hidden = true;
+    if (q) {
+      membersHintEl.textContent = "'" + String(membersSearchEl.value || '').trim() + "' 검색 결과 " + shown.length + '명';
+      membersHintEl.hidden = false;
+    }
+    if (!shown.length) {
+      membersEmptyTxt.textContent = q ? '검색 결과가 없어요 · 다른 닉네임이나 지역으로 찾아보세요' : '아직 등록된 멤버가 없어요';
+      membersEmpty.hidden = false;
+      syncMembersAdminUI();
+      return;
+    }
+    membersEmpty.hidden = true;
+    shown.forEach(function (m) {
+      var li = document.createElement('li');
+      li.className = 'ml-row' + (m.admin ? ' is-admin' : '');
+      li.setAttribute('data-id', m.id);
+
+      var av = document.createElement('span');
+      av.className = 'ml-avatar';
+      av.setAttribute('aria-hidden', 'true');
+      var colors = avatarColors(m.name);
+      av.style.setProperty('--av-bg', colors[0]);
+      av.style.setProperty('--av-fg', colors[1]);
+      av.textContent = avatarChar(m.name);
+
+      var main = document.createElement('span');
+      main.className = 'ml-main';
+      var nm = document.createElement('span');
+      nm.className = 'ml-name';
+      nm.textContent = m.name;
+      nm.title = m.name;
+      main.appendChild(nm);
+      if (m.admin) {
+        var bd = document.createElement('span');
+        bd.className = 'ml-badge ml-badge-admin';
+        bd.textContent = '👑 방장';
+        main.appendChild(bd);
+      }
+      if (m.note) {
+        var nt = document.createElement('span');
+        nt.className = 'ml-badge ml-badge-note';
+        nt.textContent = m.note;
+        nt.title = '메모: ' + m.note;
+        main.appendChild(nt);
+      }
+
+      var meta = document.createElement('span');
+      meta.className = 'ml-meta';
+      meta.textContent = memberMetaText(m);
+
+      var ed = document.createElement('button');
+      ed.type = 'button';
+      ed.className = 'ml-edit';
+      ed.textContent = '✏️';
+      ed.setAttribute('aria-label', m.name + ' 멤버 수정');
+      ed.title = '멤버 수정';
+      ed.hidden = !adminOn;
+      ed.addEventListener('click', function () { requireAdmin(function () { openMemberModal(m); }); });
+
+      li.appendChild(av);
+      li.appendChild(main);
+      li.appendChild(meta);
+      li.appendChild(ed);
+      membersListEl.appendChild(li);
+    });
+    syncMembersAdminUI();
+  }
+
+  function setMembersUpdated(failed) {
+    if (failed) { membersUpdatedEl.textContent = '목록을 불러오지 못했어요 · 잠시 후 다시 시도합니다'; return; }
+    var n = new Date();
+    var hh = String(n.getHours()).padStart(2, '0');
+    var mm = String(n.getMinutes()).padStart(2, '0');
+    var ss = String(n.getSeconds()).padStart(2, '0');
+    membersUpdatedEl.textContent = '마지막 업데이트 ' + hh + ':' + mm + ':' + ss + ' · 1분마다 자동 갱신';
+  }
+
+  function loadMembers(force) {
+    if (membersLoading) return;
+    membersLoading = true;
+    var reqId = ++membersReqId;
+    fetchJson(MEMBERS_URL + '?t=' + Date.now(), { cache: 'no-store' }, 8000).then(function (j) {
+      if (reqId !== membersReqId) return;
+      var remote = normalizeMembers(j);
+      var list = remote.length ? remote : defaultMembersCopy();
+      var sig = membersSig(list);
+      if (sig !== membersLastSig || force === true) {
+        membersState = list;
+        membersLastSig = sig;
+        renderMembers();
+      }
+      renderNickSuggestions(list);
+      setMembersUpdated(false);
+    }, function () {
+      if (reqId !== membersReqId) return;
+      if (!membersState) { membersState = defaultMembersCopy(); renderMembers(); }
+      setMembersUpdated(true);
+    }).then(function () {
+      if (reqId === membersReqId) membersLoading = false;
+    });
+  }
+  function startMembersPolling() {
+    if (membersTimer) return;
+    membersTimer = setInterval(function () {
+      if (document.hidden) return;
+      if (currentPage() === 'members') loadMembers(false);
+    }, 60000);
+  }
+  function stopMembersPolling() {
+    if (membersTimer) { clearInterval(membersTimer); membersTimer = null; }
+  }
+  /* 방장 저장 — members.json 이 비어 있던 경우에도 현재 목록(기본 27명 또는 불러온 목록) 전체를 기반으로 통째로 저장 */
+  function persistMembers(nextList) {
+    var payload = {
+      updatedAt: Date.now(),
+      members: (nextList || []).map(function (m) {
+        return { id: m.id, name: m.name, year: m.year, area: m.area, note: m.note, admin: m.admin === true };
+      })
+    };
+    return fetchJson(MEMBERS_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      cache: 'no-store'
+    }, 12000).then(function () {
+      var saved = normalizeMembers(payload);
+      membersState = saved;
+      membersLastSig = membersSig(saved);
+      renderMembers();
+      renderNickSuggestions(saved);
+      setMembersUpdated(false);
+      return true;
+    }, function () { return false; });
+  }
+
+  /* ---- 👥 멤버 추가·수정·삭제 창 ---- */
+  function resetMemberDeleteBtn() {
+    memberDeleteArmed = false;
+    if (memberDeleteTimer) { clearTimeout(memberDeleteTimer); memberDeleteTimer = null; }
+    memberDelete.textContent = '삭제';
+    memberDelete.classList.remove('is-armed');
+    memberDelete.disabled = false;
+  }
+  function openMemberModal(m) {
+    if (memberModalOpen) return;
+    memberEditingId = m ? m.id : null;
+    memberReturnFocus = document.activeElement;
+    memberModalTitle.textContent = m ? '✏️ 멤버 수정' : '➕ 멤버 추가';
+    memberModalSub.textContent = m ? '내용을 바꾸면 접속 중인 모두에게 바로 공유돼요' : '추가하면 접속 중인 모두에게 바로 공유돼요';
+    memberNameInput.value = m ? m.name : '';
+    memberYearInput.value = m ? (m.year || '') : '';
+    memberAreaInput.value = m ? (m.area || '') : '';
+    memberNoteInput.value = m ? (m.note || '') : '';
+    memberMsg.hidden = true;
+    resetMemberDeleteBtn();
+    memberDelete.hidden = !(m && !m.admin);
+    memberSaving = false;
+    memberSave.disabled = false;
+    memberSave.textContent = '저장';
+    memberModal.hidden = false;
+    memberModalOpen = true;
+    document.body.classList.add('lb-open');
+    try { memberNameInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeMemberModal() {
+    if (!memberModalOpen || memberSaving) return;
+    memberModalOpen = false;
+    memberModal.hidden = true;
+    memberEditingId = null;
+    resetMemberDeleteBtn();
+    refreshBodyLock();
+    try {
+      if (memberReturnFocus && memberReturnFocus.focus && document.body.contains(memberReturnFocus)) {
+        memberReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    memberReturnFocus = null;
+  }
+  function memberInputClean(el) {
+    return String(el.value || '').replace(/\s+/g, ' ').trim();
+  }
+  function clearMemberMsg() { if (!memberMsg.hidden) memberMsg.hidden = true; }
+  [memberNameInput, memberYearInput, memberAreaInput, memberNoteInput].forEach(function (el) {
+    el.addEventListener('input', clearMemberMsg);
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      if (e.isComposing || e.keyCode === 229) return; /* 한글 조합 중 Enter는 무시 */
+      e.preventDefault();
+      memberSave.click();
+    });
+  });
+  memberSave.addEventListener('click', function () {
+    if (memberSaving || !memberModalOpen) return;
+    var name = memberInputClean(memberNameInput);
+    var year = memberInputClean(memberYearInput);
+    var area = memberInputClean(memberAreaInput);
+    var note = memberInputClean(memberNoteInput);
+    if (!name) {
+      memberMsg.textContent = '닉네임을 입력해 주세요';
+      memberMsg.hidden = false;
+      try { memberNameInput.focus(); } catch (e) {}
+      return;
+    }
+    if (/^\d{4}$/.test(year)) year = year.slice(2);
+    var base = membersState ? membersState.slice() : defaultMembersCopy();
+    var dup = base.some(function (m) {
+      return m.id !== memberEditingId && m.name.toLowerCase() === name.toLowerCase();
+    });
+    if (dup) {
+      memberMsg.textContent = "'" + name + "' 닉네임이 이미 있어요";
+      memberMsg.hidden = false;
+      try { memberNameInput.focus(); } catch (e) {}
+      return;
+    }
+    var wasEdit = !!memberEditingId;
+    var next;
+    if (wasEdit) {
+      next = base.map(function (m) {
+        if (m.id !== memberEditingId) return m;
+        return { id: m.id, name: name, year: year, area: area, note: note, admin: m.admin === true };
+      });
+      if (!next.some(function (m) { return m.id === memberEditingId; })) {
+        memberMsg.textContent = '수정할 멤버를 찾지 못했어요 · 창을 다시 열어 주세요';
+        memberMsg.hidden = false;
+        return;
+      }
+    } else {
+      next = base.concat([{
+        id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: name, year: year, area: area, note: note, admin: false
+      }]);
+    }
+    memberSaving = true;
+    memberSave.disabled = true;
+    memberDelete.disabled = true;
+    memberSave.textContent = '⏳ 저장 중…';
+    memberMsg.hidden = true;
+    persistMembers(next).then(function (ok) {
+      if (!ok) {
+        memberSaving = false;
+        memberSave.disabled = false;
+        memberDelete.disabled = false;
+        memberSave.textContent = '저장';
+        memberMsg.textContent = '저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        memberMsg.hidden = false;
+        return;
+      }
+      memberSaving = false;
+      memberDelete.disabled = false;
+      closeMemberModal();
+      showToast((wasEdit ? '✏️ ' : '➕ ') + name + (wasEdit ? ' 멤버 정보를 수정했어요' : ' 멤버를 추가했어요'), 2400);
+    });
+  });
+  memberDelete.addEventListener('click', function () {
+    if (!memberEditingId || memberSaving) return;
+    if (!memberDeleteArmed) {
+      memberDeleteArmed = true;
+      memberDelete.textContent = '정말 삭제?';
+      memberDelete.classList.add('is-armed');
+      if (memberDeleteTimer) clearTimeout(memberDeleteTimer);
+      memberDeleteTimer = setTimeout(resetMemberDeleteBtn, 8000);
+      return;
+    }
+    var base = membersState ? membersState.slice() : defaultMembersCopy();
+    var victim = null;
+    for (var i = 0; i < base.length; i++) if (base[i].id === memberEditingId) { victim = base[i]; break; }
+    if (!victim || victim.admin) return;
+    var victimName = victim.name;
+    var next = base.filter(function (m) { return m.id !== memberEditingId; });
+    resetMemberDeleteBtn();
+    memberSaving = true;
+    memberSave.disabled = true;
+    memberDelete.disabled = true;
+    memberDelete.textContent = '⏳ 삭제 중…';
+    memberMsg.hidden = true;
+    persistMembers(next).then(function (ok) {
+      if (!ok) {
+        memberSaving = false;
+        memberSave.disabled = false;
+        resetMemberDeleteBtn();
+        memberMsg.textContent = '삭제하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        memberMsg.hidden = false;
+        return;
+      }
+      memberSaving = false;
+      closeMemberModal();
+      showToast("🗑️ '" + victimName + "' 멤버를 삭제했어요", 2400);
+    });
+  });
+  memberClose.addEventListener('click', closeMemberModal);
+  memberCancel.addEventListener('click', closeMemberModal);
+  memberModal.addEventListener('click', function (e) { if (e.target === memberModal) closeMemberModal(); });
+  membersAddBtnEl.addEventListener('click', function () {
+    requireAdmin(function () { openMemberModal(null); });
+  });
+  membersAdminPillEl.addEventListener('click', function () {
+    if (adminOn) { adminSet(false); showToast('🔒 방장 모드를 잠갔어요', 1800); }
+    else openAdminModal(null);
+  });
+  membersSearchEl.addEventListener('input', renderMembers);
+
+  membersState = defaultMembersCopy();
+  membersLastSig = membersSig(membersState);
+  renderMembers();
+  renderNickSuggestions(membersState);
+  /* 첫 화면이 포즈 탭이어도 닉네임 자동완성 추천은 최신 members.json 기준으로 채워 둔다. */
+  fetchMembersFresh();
+
+  showPage(currentPage());
+  /* ==== 닉네임 기반 실시간 운동 현황 끝 ==== */
 })();
 </script>
 </body>
