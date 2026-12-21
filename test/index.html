@@ -348,6 +348,11 @@
   .sum-goal-info{position:relative;z-index:1;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:2px}
   .sum-goal-info .sum-label{flex-basis:100%;margin-bottom:3px}
   .sum-card-goal .sum-value{font-size:23px}
+  /* 이번 주 목표 횟수는 빨간색으로 강조 (라이트 #dc2626 / 다크 #ff7a7a = --pose-red) */
+  .sum-card-goal::after{background:rgba(220,38,38,.08)}
+  .sum-card-goal .sum-value,
+  .sum-card-goal .sum-unit{color:var(--pose-red)}
+  .sum-card-goal .sum-unit{font-weight:900}
   .goal-edit-btn{
     position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:4px;
     padding:8px 11px;border-radius:999px;border:1.5px solid rgba(17,27,22,.16);background:#fff;
@@ -595,6 +600,9 @@
     .tab[aria-selected="true"]{background:var(--lime);color:#0d150d;box-shadow:0 6px 14px rgba(0,0,0,.45)}
     .refresh-btn{background:rgba(255,255,255,.06)}
     .sum-card,.member,.empty{background:rgba(255,255,255,.045)}
+    .sum-card-goal::after{background:rgba(255,122,122,.14)}
+    .sum-card-goal .sum-value,
+    .sum-card-goal .sum-unit{color:var(--pose-red)}
     .me-badge{background:var(--lime);color:#0d150d}
     .member.is-me{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.75);box-shadow:0 0 0 2px rgba(217,242,74,.16)}
     .member.is-done .count-text{color:#d9f24a}
@@ -677,8 +685,8 @@
         <span class="sum-value" id="sumPeople">0</span><span class="sum-unit">명</span>
       </div>
       <div class="sum-card">
-        <span class="sum-label">총 인증 횟수</span>
-        <span class="sum-value" id="sumTotal">0</span><span class="sum-unit">회</span>
+        <span class="sum-label">목표 달성 인원</span>
+        <span class="sum-value" id="sumGoalDone">0</span><span class="sum-unit">명</span>
       </div>
       <div class="sum-card sum-card-goal">
         <div class="sum-goal-info">
@@ -1588,7 +1596,7 @@
   var tabStatus = document.getElementById('tabStatus');
   var weekRangeEl = document.getElementById('weekRange');
   var sumPeopleEl = document.getElementById('sumPeople');
-  var sumTotalEl = document.getElementById('sumTotal');
+  var sumGoalDoneEl = document.getElementById('sumGoalDone');
   var sumGoalEl = document.getElementById('sumGoal');
   var goalEditBtn = document.getElementById('goalEditBtn');
   var goalModal = document.getElementById('goalModal');
@@ -1621,6 +1629,7 @@
   var lastStatusKey = '';
   var DEFAULT_GOAL = 4;
   var currentGoal = DEFAULT_GOAL;
+  var lastGoalCounts = null; /* 마지막으로 그린 멤버별 이번 주 인증 횟수 — 목표 변경 시 달성 인원 즉시 재계산용 */
 
   /* ---- 이번 주 목표 횟수 (기본 4회, 1~7회) ---- */
   function normalizeGoal(v) {
@@ -1634,9 +1643,18 @@
     if (d && typeof d === 'object' && d.goal != null) return normalizeGoal(d.goal);
     return DEFAULT_GOAL;
   }
+  function renderGoalDone(goal) {
+    if (!sumGoalDoneEl || !lastGoalCounts) return;
+    var done = 0;
+    for (var i = 0; i < lastGoalCounts.length; i++) {
+      if (lastGoalCounts[i] >= goal) done++;
+    }
+    sumGoalDoneEl.textContent = String(done);
+  }
   function renderGoalValue(goal) {
     currentGoal = goal;
     sumGoalEl.textContent = String(goal);
+    renderGoalDone(goal);
   }
 
   /* ---- 인증샷 크게 보기 (라이트박스) ---- */
@@ -1853,10 +1871,9 @@
       if (b.latest !== a.latest) return b.latest - a.latest;
       return a.nick.localeCompare(b.nick, 'ko');
     });
-    var total = 0;
-    members.forEach(function (m) { total += m.count; });
     sumPeopleEl.textContent = String(members.length);
-    sumTotalEl.textContent = String(total);
+    lastGoalCounts = members.map(function (m) { return m.count; });
+    renderGoalDone(goal);
 
     var myNick = loadSavedNick();
     var myKey = myNick ? safeUserKey(myNick) : '';
