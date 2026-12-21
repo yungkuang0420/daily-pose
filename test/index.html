@@ -3064,10 +3064,10 @@
       var val = b.getAttribute('data-copy') || '';
       var okMsg = b.getAttribute('data-toast') || '복사했어요';
       copyText(val).then(function () {
-        showToast(okMsg);
+        showToast(okMsg, 2600);
         b.classList.add('is-copied');
         if (b._ct) clearTimeout(b._ct);
-        b._ct = setTimeout(function () { b.classList.remove('is-copied'); }, 1400);
+        b._ct = setTimeout(function () { b.classList.remove('is-copied'); }, 2000);
       }, function () {
         showToast(val);
       });
