@@ -982,9 +982,9 @@
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
   var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
   var camResultBlob = null, camResultUrl = null, camResultName = '';
-  /* 업로드용으로 압축한 촬영본(720×960 JPEG q0.72 Data URL)과 그 때의 포즈 제목 */
+  /* 업로드용으로 압축한 촬영본(480×640 JPEG q0.68 Data URL, 약 35~55KB)과 그 때의 포즈 제목 */
   var camUploadPhoto = '', camUploadTitle = '', camUploadBusy = false;
-  var UPLOAD_W = 720, UPLOAD_H = 960, UPLOAD_Q = 0.72;
+  var UPLOAD_W = 480, UPLOAD_H = 640, UPLOAD_Q = 0.68;
 
   function camPad2(n) { return String(n).padStart(2, '0'); }
   function camStampText(d) {
@@ -1288,7 +1288,7 @@
     /* 미리보기·내 폰 저장·공유용 원본 (1080×1440 q0.92) */
     var canvas = camComposeFrame(1080, 1440, now, title);
 
-    /* 사이트 업로드용 — 가로 720 × 세로 960, JPEG quality 0.72 로 가볍게 압축한 Data URL */
+    /* 사이트 업로드용 — 가로 480 × 세로 640, JPEG quality 0.68 로 가볍게 압축한 Data URL (Firebase 무료 트래픽·용량 절약) */
     try {
       camUploadPhoto = camComposeFrame(UPLOAD_W, UPLOAD_H, now, title).toDataURL('image/jpeg', UPLOAD_Q);
     } catch (e) { camUploadPhoto = ''; }
@@ -1386,7 +1386,7 @@
   });
 
   /* 메인 버튼: 🚀 사이트에 인증 올리기 —
-     닉네임 + 워터마크 사진(720×960 JPEG Data URL)을 Firebase에 PUT 하고
+     닉네임 + 워터마크 사진(480×640 JPEG Data URL)을 Firebase에 PUT 하고
      모달을 닫은 뒤 2페이지 현황판(#status)으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
   camUpload.addEventListener('click', function () {
     if (!camResultBlob || camUploadBusy) return;
@@ -1433,8 +1433,9 @@
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 (2페이지) ====
      Firebase Realtime DB의 전용 하위 경로(/pooshe-up-test)만 사용한다.
        checkins/{weekKey(월요일 KST)}/{safeUserKey}/{dateKey(KST)}.json =
-         { nickname, ts, poseTitle, photo(720×960 JPEG Data URL) }
+         { nickname, ts, poseTitle, photo(480×640 JPEG Data URL) }
        goals/{weekKey(월요일 KST)}.json = { goal: 4 }   (없으면 기본 4회)
+       meta/{weekKey(월요일 KST)}.json = { v: Date.now() }   (인증·목표가 바뀔 때마다 갱신하는 가벼운 신호)
      같은 날 같은 닉네임으로 다시 올려도 dateKey가 하나라 덮어쓰기(사진만 최신본, 이번 주 횟수는 하루 1회). */
   var FB_ROOT = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
   var NICK_STORE_KEY = 'poosheup_test_nickname';
@@ -1502,6 +1503,23 @@
   }
   function goalUrl(weekKey) {
     return FB_ROOT + '/goals/' + encodeURIComponent(weekKey) + '.json';
+  }
+  function metaUrl(weekKey) {
+    return FB_ROOT + '/meta/' + encodeURIComponent(weekKey) + '.json';
+  }
+  /* 인증 업로드·목표 저장이 성공했을 때만 meta/{weekKey}.json = { v: Date.now() } 를 갱신한다.
+     현황 페이지는 1분마다 이 작은 노드만 확인하고, v가 바뀐 경우에만 큰 인증 데이터를 다시 받는다.
+     보조 쓰기라서 실패해도 원래 작업(업로드·목표 저장)의 성공 여부는 바꾸지 않는다. */
+  function bumpMeta(weekKey) {
+    var v = Date.now();
+    return fetchJson(metaUrl(weekKey), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ v: v }),
+      cache: 'no-store'
+    }, 6000).then(function (d) {
+      return (d && d.v != null && isFinite(+d.v)) ? +d.v : v;
+    }, function () { return null; });
   }
 
   function loadSavedNick() {
@@ -1577,13 +1595,17 @@
       body: JSON.stringify(payload),
       cache: 'no-store'
     }, 15000).then(function () {
+      /* 인증이 올라갔다는 신호를 meta에 남긴다(보조 쓰기, 실패해도 업로드 성공 유지).
+         현황 페이지로 바로 이동해도 이 값이 저장된 뒤에 끝나도록 기다리고, 실패는 삼킨다. */
+      var metaReq = bumpMeta(weekKey);
       /* 이번 주 인증 횟수(날짜 키 개수)를 다시 읽어 토스트로 알린다. 읽기만 실패하면 0을 돌려주고 업로드 성공은 유지. */
       return fetchJson(checkinUrl(weekKey, nick) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
         .then(function (data) {
           var n = (data && typeof data === 'object') ? Object.keys(data).length : 0;
-          return { ok: true, count: n };
-        })
-        .catch(function () { return { ok: true, count: 0 }; });
+          return metaReq.then(function () { return { ok: true, count: n }; });
+        }, function () {
+          return metaReq.then(function () { return { ok: true, count: 0 }; });
+        });
     }).catch(function () {
       return { ok: false, count: 0 };
     });
@@ -1627,6 +1649,8 @@
   var statusLoading = false;
   var statusReqId = 0;
   var lastStatusKey = '';
+  var lastMetaV = null;      /* 마지막으로 확인한 meta/{weekKey}.v — 아직 받은 적 없으면 null */
+  var lastStatusWeek = '';   /* 마지막으로 현황을 받아온 주(월요일 KST) 키 */
   var DEFAULT_GOAL = 4;
   var currentGoal = DEFAULT_GOAL;
   var lastGoalCounts = null; /* 마지막으로 그린 멤버별 이번 주 인증 횟수 — 목표 변경 시 달성 인원 즉시 재계산용 */
@@ -1770,9 +1794,12 @@
       goalReturnFocus = null;
       renderGoalValue(n);
       showToast('이번 주 목표를 ' + n + '회로 바꿨어요', 2400);
-      lastStatusKey = ''; /* 새 목표로 바로 다시 그린다 */
-      statusLoading = false;
-      loadStatus();
+      /* 목표가 바뀐 신호(meta)를 남긴 뒤 강제로 다시 그린다. 다른 접속자는 다음 자동 확인에서 이 신호를 보고 갱신한다. */
+      bumpMeta(info.key).then(function () {
+        lastStatusKey = ''; /* 새 목표로 바로 다시 그린다 */
+        statusLoading = false;
+        loadStatus(true);
+      });
     }).catch(function () {
       goalSaving = false;
       goalSave.disabled = false;
@@ -1989,23 +2016,22 @@
     var hh = String(n.getHours()).padStart(2, '0');
     var mm = String(n.getMinutes()).padStart(2, '0');
     var ss = String(n.getSeconds()).padStart(2, '0');
-    statusUpdated.textContent = '마지막 업데이트 ' + hh + ':' + mm + ':' + ss + ' · 5초마다 자동 갱신';
+    statusUpdated.textContent = '마지막 업데이트 ' + hh + ':' + mm + ':' + ss + ' · 1분마다 자동 갱신';
   }
 
-  function loadStatus() {
-    if (statusLoading) return;
-    statusLoading = true;
-    var reqId = ++statusReqId;
-    var info = weekInfo(new Date());
-    weekRangeEl.textContent = info.label;
-    statusRefresh.disabled = true;
-    statusRefresh.classList.add('spin');
+  function metaSignal(m) {
+    if (m && typeof m === 'object' && m.v != null && isFinite(+m.v)) return +m.v;
+    return null;
+  }
+
+  /* checkins·goals 를 받아 화면을 그리고, 함께 받은 meta.v 를 lastMetaV 에 저장한다. */
+  function fetchStatusFull(info, reqId, metaP) {
     var checkinsReq = fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(info.key) + '.json?t=' + Date.now(),
       { cache: 'no-store' }, 8000);
     /* 이번 주 목표 횟수 — 값이 없으면 기본 4회, 읽기 실패 시에는 직전에 보이던 값을 유지 */
     var goalReq = fetchJson(goalUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
       .then(goalFromData, function () { return null; });
-    Promise.all([checkinsReq, goalReq])
+    return Promise.all([checkinsReq, goalReq, metaP])
       .then(function (res) {
         if (reqId !== statusReqId) return;
         var data = res[0];
@@ -2016,8 +2042,41 @@
           lastStatusKey = raw;
           renderStatus(data, info, goal);
         }
+        lastMetaV = metaSignal(res[2]);
+        lastStatusWeek = info.key;
         setUpdatedText();
-      })
+      });
+  }
+
+  /* force === true: 수동 새로고침·처음 진입·주차 변경 → checkins·goals·meta 모두 다시 받는다.
+     force !== true(1분 자동 새로고침): meta/{weekKey}.json 만 먼저 확인해서
+     v가 마지막 값과 같으면 checkins·goals를 다시 받지 않고 시각 표시만 갱신한다. */
+  function loadStatus(force) {
+    if (statusLoading) return;
+    statusLoading = true;
+    var reqId = ++statusReqId;
+    var info = weekInfo(new Date());
+    weekRangeEl.textContent = info.label;
+    statusRefresh.disabled = true;
+    statusRefresh.classList.add('spin');
+    var metaReq = fetchJson(metaUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000);
+    var full = force === true || info.key !== lastStatusWeek || lastMetaV === null;
+    var work;
+    if (full) {
+      work = fetchStatusFull(info, reqId, metaReq.then(function (m) { return m; }, function () { return undefined; }));
+    } else {
+      work = metaReq.then(function (m) {
+        if (reqId !== statusReqId) return;
+        var mv = metaSignal(m);
+        if (mv !== null && mv === lastMetaV) {
+          /* 바뀐 것이 없으면 가벼운 meta 확인만으로 끝 — 큰 인증 데이터는 다시 받지 않는다. */
+          setUpdatedText();
+          return;
+        }
+        return fetchStatusFull(info, reqId, Promise.resolve(m));
+      });
+    }
+    work
       .catch(function () {
         if (reqId !== statusReqId) return;
         statusUpdated.textContent = '현황을 불러오지 못했어요 · 잠시 후 다시 시도합니다';
@@ -2034,8 +2093,8 @@
     if (statusTimer) return;
     statusTimer = setInterval(function () {
       if (document.hidden) return;
-      if (currentPage() === 'status') loadStatus();
-    }, 5000);
+      if (currentPage() === 'status') loadStatus(false);
+    }, 60000);
   }
   function stopStatusPolling() {
     if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
@@ -2054,7 +2113,7 @@
       statusEmpty.hidden = true;
       startStatusPolling();
       statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 읽는다 */
-      loadStatus();
+      loadStatus(true);
     } else {
       closeLightbox();
       stopStatusPolling();
@@ -2077,7 +2136,7 @@
     statusRefresh.classList.remove('spin');
     void statusRefresh.offsetWidth;
     statusLoading = false; /* 자동 갱신이 걸려 있어도 수동 새로고침은 바로 */
-    loadStatus();
+    loadStatus(true);
   });
   showPage(currentPage());
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 끝 ==== */
