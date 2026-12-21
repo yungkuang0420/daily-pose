@@ -385,14 +385,19 @@
     flex:none;display:inline-flex;align-items:center;padding:1px 4px;border-radius:5px;
     background:var(--brand);color:#fff;font-size:9px;font-weight:900;letter-spacing:0;line-height:1.35;
   }
-  .member-score{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .count-text{font-size:11px;font-weight:900;color:var(--ink);letter-spacing:-.25px}
+  .member-score{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;max-width:156px}
+  .count-text{flex:none;font-size:11px;font-weight:900;color:var(--ink);letter-spacing:-.25px}
   .member.is-done .count-text{color:#3f6212}
   .done-badge{
-    display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:999px;
+    flex:none;display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:999px;
     background:var(--lime);border:1px solid rgba(168,198,42,.85);color:#0d150d;
     font-size:9px;font-weight:900;letter-spacing:-.15px;line-height:1.25;
     box-shadow:0 2px 6px rgba(168,198,42,.30);
+  }
+  /* 횟수 옆에 괄호로 조그맣게 붙는 불인정 사유 — 길면 말줄임표 */
+  .rej-reason{
+    flex:0 1 auto;min-width:0;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:11px;font-weight:700;letter-spacing:-.2px;line-height:1.25;color:#b91c1c;
   }
   .member-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
   .day-check{
@@ -412,11 +417,6 @@
     background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.78);color:#dc2626;
   }
   .day-check.rejected.is-today{box-shadow:0 0 0 1.5px rgba(220,38,38,.32)}
-  .rej-badge{
-    display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:999px;
-    background:rgba(220,38,38,.10);border:1px solid rgba(220,38,38,.42);color:#b91c1c;
-    font-size:9px;font-weight:900;letter-spacing:-.15px;line-height:1.25;white-space:nowrap;
-  }
   .status-tools{display:inline-flex;align-items:center;gap:6px;flex:none}
   .admin-pill{
     display:inline-flex;align-items:center;gap:4px;padding:7px 10px;border-radius:999px;
@@ -610,6 +610,8 @@
     .member{padding:6px 7px;gap:4px}
     .member-headrow{padding:0 7px;gap:4px}
     .member-name{font-size:12.5px}
+    .member-score{gap:3px;max-width:132px}
+    .rej-reason{max-width:76px}
     .sum-value{font-size:23px}
     h1{font-size:22px}
     .brand{font-size:13px;padding:6px 9px 6px 8px;gap:6px}
@@ -705,7 +707,7 @@
     .reject-chip{background:rgba(255,255,255,.06)}
     .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
     .day-check.rejected{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
-    .rej-badge{background:rgba(255,122,122,.14);border-color:rgba(255,122,122,.5);color:#ff9c9c}
+    .rej-reason{color:#ff9c9c}
     /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
     /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (다크 모드) ==== */
     .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
@@ -1913,7 +1915,8 @@
     } catch (e) {}
     goalReturnFocus = null;
   }
-  goalEditBtn.addEventListener('click', openGoalModal);
+  /* 이번 주 목표 수정도 방장 전용 — 잠겨 있으면 방장 인증 뒤 바로 목표 수정 창을 연다 */
+  goalEditBtn.addEventListener('click', function () { requireAdmin(openGoalModal); });
   goalClose.addEventListener('click', closeGoalModal);
   goalCancel.addEventListener('click', closeGoalModal);
   goalModal.addEventListener('click', function (e) { if (e.target === goalModal) closeGoalModal(); });
@@ -2343,7 +2346,7 @@
     Object.keys(map).forEach(function (uk) {
       var entries = map[uk];
       if (!entries || typeof entries !== 'object') return;
-      var nick = '', count = 0, latest = 0, checked = {}, rejectedDays = {}, entriesByDay = {}, total = 0;
+      var nick = '', count = 0, latest = 0, checked = {}, rejectedDays = {}, rejectedReasons = [], entriesByDay = {}, total = 0;
       Object.keys(entries).forEach(function (dk) {
         if (!dayMap[dk]) return;
         var e = entries[dk];
@@ -2355,6 +2358,7 @@
         if (e.rejected === true) {
           /* 방장이 불인정(반려)한 날 — 이번 주 횟수에서 빼고 빨간 ✕로 따로 표시한다 */
           rejectedDays[dk] = true;
+          rejectedReasons.push(String(e.rejectReason || '').trim() || '사유 없음');
         } else {
           checked[dk] = true;
           count++;
@@ -2365,6 +2369,7 @@
       if (!nick) nick = nicknameFromKey(uk);
       members.push({
         key: uk, nick: nick, count: count, rejectedCount: Object.keys(rejectedDays).length,
+        rejectedReasons: rejectedReasons,
         latest: latest, checked: checked, rejectedDays: rejectedDays, entries: entriesByDay
       });
       Object.keys(entriesByDay).forEach(function (dk) {
@@ -2441,17 +2446,20 @@
 
       var score = document.createElement('span');
       score.className = 'member-score';
-      if (m.rejectedCount > 0) {
-        var rejBadge = document.createElement('span');
-        rejBadge.className = 'rej-badge';
-        rejBadge.textContent = '🚫 불인정 ' + m.rejectedCount;
-        rejBadge.title = '방장이 불인정한 인증 ' + m.rejectedCount + '건 (이번 주 횟수에서 제외)';
-        score.appendChild(rejBadge);
-      }
       var ct = document.createElement('span');
       ct.className = 'count-text';
       ct.textContent = m.count + ' / ' + goal + '회';
       score.appendChild(ct);
+      if (m.rejectedReasons && m.rejectedReasons.length) {
+        /* 횟수 바로 옆에 불인정 사유를 괄호로 조그맣게 — 여러 건이면 첫 사유 + '외 N' */
+        var reasonLabel = m.rejectedReasons[0];
+        if (m.rejectedReasons.length > 1) reasonLabel += ' 외 ' + (m.rejectedReasons.length - 1);
+        var rejReason = document.createElement('span');
+        rejReason.className = 'rej-reason';
+        rejReason.textContent = '(' + reasonLabel + ')';
+        rejReason.title = '불인정 사유: ' + m.rejectedReasons.join(', ') + ' (이번 주 횟수에서 제외)';
+        score.appendChild(rejReason);
+      }
       if (isDone) {
         var doneBadge = document.createElement('span');
         doneBadge.className = 'done-badge';
