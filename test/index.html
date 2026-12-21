@@ -304,13 +304,13 @@
 
   /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 (2페이지) ==== */
   .tabs{
-    display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 18px;padding:4px;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 18px;padding:4px;
     background:#f4f4ec;border:1px solid var(--line);border-radius:14px;
   }
   .tab{
-    display:flex;align-items:center;justify-content:center;gap:5px;
-    padding:11px 8px;border-radius:10px;text-decoration:none;line-height:1.2;
-    font-size:12.5px;font-weight:900;letter-spacing:-.3px;color:var(--ink-soft);
+    display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;
+    padding:11px 5px;border-radius:10px;text-decoration:none;line-height:1.2;
+    font-size:12px;font-weight:900;letter-spacing:-.35px;color:var(--ink-soft);white-space:nowrap;
     transition:background .15s ease,color .15s ease,box-shadow .15s ease;
   }
   .tab[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(17,27,22,.18)}
@@ -626,9 +626,129 @@
   .lb-btn.lb-btn-restore{flex:1 1 auto;border-color:rgba(217,242,74,.7);background:#d9f24a;color:#0d150d;box-shadow:0 8px 18px rgba(168,198,42,.30)}
   /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
 
+  /* ==== 테스트 사이트 전용 — 📋 공지·회칙 (3페이지) ==== */
+  .notice-banner{
+    position:relative;overflow:hidden;margin:0 0 18px;padding:17px 16px 16px;border-radius:20px;
+    background:linear-gradient(140deg,#22352a 0%,#111b16 62%,#0a120e 100%);
+    color:#fff;border:1px solid rgba(17,27,22,.10);
+    box-shadow:0 14px 28px rgba(17,27,22,.20);
+  }
+  .notice-banner::after{
+    content:"";position:absolute;right:-30px;top:-34px;z-index:0;width:120px;height:120px;border-radius:50%;
+    background:rgba(217,242,74,.16);pointer-events:none;
+  }
+  .notice-banner-top{
+    position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin:0 0 11px;
+  }
+  .notice-banner-title{margin:0;font-size:17px;line-height:1.3;font-weight:900;letter-spacing:-.5px;color:#fff}
+  .notice-must{
+    flex:none;display:inline-flex;align-items:center;padding:4px 9px;border-radius:999px;
+    background:var(--lime);color:#0d150d;font-size:10.5px;font-weight:900;letter-spacing:-.1px;line-height:1.3;white-space:nowrap;
+  }
+  .notice-banner-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px}
+  .notice-banner-body p{margin:0;font-size:12.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;color:#dfe9e3;word-break:keep-all}
+  .notice-banner-body strong{color:var(--lime);font-weight:900}
+  .notice-banner-body .notice-love{margin-top:2px;color:#fff;font-weight:900}
+
+  .notice-sec{margin:0 0 18px}
+  .notice-h2{
+    display:flex;align-items:center;gap:8px;margin:0 0 9px;
+    font-size:15px;font-weight:900;letter-spacing:-.4px;line-height:1.3;color:var(--ink);
+  }
+  .notice-num{
+    flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:8px;
+    background:var(--brand);color:#fff;font-size:12px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .notice-card{
+    margin:0 0 8px;padding:12px 14px 13px;border-radius:16px;
+    background:#fafaf5;border:1px solid var(--line);
+  }
+  .notice-card:last-child{margin-bottom:0}
+  .notice-h3{
+    display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;margin:0 0 8px;
+    font-size:13px;font-weight:900;letter-spacing:-.3px;line-height:1.4;color:var(--ink);
+  }
+  .notice-tri{font-size:10px;color:#7fa10a;transform:translateY(-1px)}
+  .notice-sub{font-size:11.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.2px}
+  .notice-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .notice-list li{
+    position:relative;padding-left:13px;
+    font-size:12.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-list li::before{
+    content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;
+    background:var(--lime);box-shadow:0 0 0 1px rgba(120,145,20,.55);
+  }
+  .notice-kv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .notice-kv li{
+    font-size:12.5px;font-weight:700;line-height:1.55;letter-spacing:-.2px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-kv .nk{
+    font-weight:900;color:var(--ink);
+    background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.55) 62%);
+  }
+  .notice-note{
+    margin:9px 0 0;padding:7px 9px;border-radius:9px;
+    background:var(--lime-soft);border:1px solid rgba(168,198,42,.35);
+    font-size:11.5px;font-weight:900;line-height:1.45;letter-spacing:-.15px;color:var(--ink);word-break:keep-all;
+  }
+  .notice-fine{
+    margin:0 0 8px;font-size:13px;font-weight:800;line-height:1.5;letter-spacing:-.25px;color:var(--ink);
+  }
+  .notice-fine strong{
+    display:inline-block;margin-left:2px;padding:1px 8px;border-radius:8px;
+    background:rgba(220,38,38,.10);border:1px solid rgba(220,38,38,.28);
+    color:var(--pose-red);font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.35;
+  }
+  .notice-account{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    margin:10px 0 0;padding:10px 11px;border-radius:13px;
+    background:#fff;border:1.5px solid rgba(168,198,42,.55);
+  }
+  .notice-account-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .notice-account-label{font-size:10.5px;font-weight:900;letter-spacing:.02em;color:var(--ink-soft)}
+  .notice-account-num{
+    font-size:13.5px;font-weight:900;letter-spacing:-.2px;line-height:1.35;color:var(--ink);
+    font-variant-numeric:tabular-nums;word-break:break-all;
+  }
+  .notice-copy{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:9px 12px;border-radius:11px;border:1.5px solid rgba(168,198,42,.75);
+    background:var(--brand);color:var(--lime);font:inherit;font-size:12px;font-weight:900;
+    letter-spacing:-.25px;line-height:1.2;cursor:pointer;white-space:nowrap;
+    box-shadow:0 6px 12px rgba(17,27,22,.14);
+    transition:transform .12s ease,background .15s ease;
+  }
+  .notice-copy:active{transform:scale(.96)}
+  .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
+  .notice-copy-mini{padding:6px 10px;font-size:11px;border-radius:9px;box-shadow:none}
+  .notice-kakao{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .notice-kakao-txt{font-size:13px;font-weight:800;line-height:1.5;letter-spacing:-.25px;color:var(--ink);word-break:keep-all}
+  .notice-kakao-txt .nk{font-weight:900;background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.55) 62%)}
+  .notice-kakao + .notice-list{margin-top:10px}
+  .notice-outro{
+    margin:20px 0 0;padding:13px 14px;border-radius:16px;text-align:center;
+    background:var(--lime-soft);border:1px solid rgba(168,198,42,.45);
+    font-size:13px;font-weight:900;line-height:1.5;letter-spacing:-.3px;color:var(--ink);word-break:keep-all;
+  }
+  @media (max-width:360px){
+    .notice-banner{padding:15px 13px 14px;border-radius:18px}
+    .notice-banner-title{font-size:15.5px}
+    .notice-banner-body p{font-size:12px}
+    .notice-card{padding:11px 12px 12px}
+    .notice-h2{font-size:14px}
+    .notice-list li,.notice-kv li{font-size:12px}
+    .notice-copy{padding:8px 10px;font-size:11.5px}
+    .notice-copy-mini{padding:5px 8px;font-size:10.5px}
+    .notice-kakao-txt{font-size:12.5px}
+    .notice-outro{font-size:12.5px;padding:12px}
+  }
+  /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
+
   @media (max-width:360px){
     .card{padding:24px 16px 18px;border-radius:24px}
-    .tab{font-size:11px;padding:10px 4px;gap:3px}
+    .tab{font-size:11px;padding:10px 3px;gap:3px}
     .member{padding:6px 7px;gap:4px}
     .member-headrow{padding:0 7px;gap:4px}
     .member-name{font-size:12.5px}
@@ -744,6 +864,20 @@
     .lb-btn.lb-btn-reject{background:#b91c1c}
     .lb-btn.lb-btn-restore{background:#d9f24a}
     /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
+    /* ==== 테스트 사이트 전용 — 📋 공지·회칙 (다크 모드) ==== */
+    .notice-banner{border-color:rgba(217,242,74,.26);box-shadow:0 14px 28px rgba(0,0,0,.5)}
+    .notice-num{background:var(--lime);color:#0d150d}
+    .notice-tri{color:var(--lime)}
+    .notice-card{background:rgba(255,255,255,.045)}
+    .notice-list li::before{box-shadow:none}
+    .notice-kv .nk,.notice-kakao-txt .nk{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
+    .notice-note{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.30);color:#e9f7b0}
+    .notice-fine strong{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.45)}
+    .notice-account{background:rgba(255,255,255,.05);border-color:rgba(217,242,74,.50)}
+    .notice-copy{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9);box-shadow:0 6px 12px rgba(0,0,0,.4)}
+    .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
+    .notice-outro{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32)}
+    /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
   }
 </style>
 </head>
@@ -760,10 +894,11 @@
     <p class="date" id="poseDate">2026년 12월 21일 월요일</p>
   </div>
 
-  <!-- 테스트 사이트 전용: 2페이지 탭 (본 사이트 반영 시 이 블록 제거) -->
+  <!-- 테스트 사이트 전용: 3페이지 탭 (본 사이트 반영 시 이 블록 제거) -->
   <nav class="tabs" role="tablist" aria-label="페이지 전환">
     <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 오늘의 포즈</a>
-    <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 이번 주 운동 현황</a>
+    <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 운동 현황</a>
+    <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지·회칙</a>
   </nav>
 
   <div class="page" id="posePage" role="tabpanel" aria-labelledby="tabPose">
@@ -843,6 +978,117 @@
     </section>
     <p class="status-updated" id="statusUpdated">현황을 불러오는 중…</p>
   </div><!-- /statusPage -->
+
+  <!-- 테스트 사이트 전용: 세 번째 페이지 — 📋 공지·회칙 -->
+  <div class="page" id="noticePage" role="tabpanel" aria-labelledby="tabNotice" hidden>
+    <section class="notice-banner" aria-labelledby="noticeBannerTitle">
+      <div class="notice-banner-top">
+        <h1 class="notice-banner-title" id="noticeBannerTitle">🏋️ pooshe-up 운동방 공지 🏋️</h1>
+        <span class="notice-must">★ 공지 필독 ★</span>
+      </div>
+      <div class="notice-banner-body">
+        <p>운동을 통한 동기부여가 목적이지만, <strong>서로의 약속과 배려는 필수!</strong></p>
+        <p>불편하게 하는 자, 배려 없는 자, 남미새 = <strong>ㅃ2👋</strong></p>
+        <p>예외는 최소화하고 스케줄과 건강은 미리미리 관리합시다.</p>
+        <p class="notice-love">모두 건강하게 득근하시어 이뻐지세요♥</p>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec1">
+      <h2 class="notice-h2" id="noticeSec1"><span class="notice-num">1</span>운동 및 인증 규칙</h2>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 기본 인증</h3>
+        <ul class="notice-list">
+          <li>주 4회 헬스장 인증 (새벽 6시 기준)</li>
+          <li>포즈 인증 필수 (얼굴 노출 자유)</li>
+          <li>인증 시 닉네임 / 횟수 기재</li>
+          <li>포즈 인정 여부는 방장이 판단</li>
+        </ul>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 대체 인증 <span class="notice-sub">(주 1회, 중복 불가)</span></h3>
+        <ul class="notice-kv">
+          <li><span class="nk">홈트</span> : 동영상 인증</li>
+          <li><span class="nk">야근</span> : 8시간 근무 이후 회사에서 포즈 인증</li>
+          <li><span class="nk">여행</span> : 2만 보 + 포즈 및 날짜 인증</li>
+          <li><span class="nk">기타 운동</span> : 조깅, 자전거 등 날짜 및 앱 인증</li>
+          <li><span class="nk">동아리 활동</span> : 춤, 배드민턴, 볼링 등</li>
+        </ul>
+        <p class="notice-note">※ 대체 인증도 포즈 및 활동 인증 필수</p>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 인증 횟수 차감 및 혜택</h3>
+        <ul class="notice-kv">
+          <li><span class="nk">평일 공휴일</span> : 1일당 1회 차감</li>
+          <li><span class="nk">예비군</span> : 1회</li>
+          <li><span class="nk">동원·동미참</span> : 2회 차감 (민방위 제외)</li>
+          <li><span class="nk">생일 주간</span> : 1회 차감 (해당 주 월요일 공지 필수)</li>
+          <li><span class="nk">해외출장</span> : 방장과 별도 협의 (국내출장 제외)</li>
+          <li><span class="nk">주 7회 헬스장 인증</span> : 차주 2회 면제</li>
+        </ul>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 장기 미인증 및 휴식</h3>
+        <ul class="notice-list">
+          <li>연속 4주 미인증 시 자동 탈퇴</li>
+          <li>6주 이상 휴식 필요 시 퇴장 후 재가입</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec2">
+      <h2 class="notice-h2" id="noticeSec2"><span class="notice-num">2</span>벌금 규정</h2>
+      <div class="notice-card">
+        <p class="notice-fine">주간 인증 횟수 미달 시 <strong>10,000원</strong></p>
+        <ul class="notice-list">
+          <li>특이사항은 방장과 사전 협의 후 단톡방 공지</li>
+        </ul>
+        <div class="notice-account">
+          <div class="notice-account-info">
+            <span class="notice-account-label">벌금 계좌</span>
+            <span class="notice-account-num"><strong>카카오뱅크</strong> 3333101321614</span>
+          </div>
+          <button class="notice-copy" type="button" id="copyAccountBtn" data-copy="3333101321614" data-toast="🏦 카카오뱅크 3333101321614 계좌번호를 복사했어요">📋 계좌 복사</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec3">
+      <h2 class="notice-h2" id="noticeSec3"><span class="notice-num">3</span>정모 및 이벤트</h2>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 정모</h3>
+        <ul class="notice-list">
+          <li>2개월에 1회 진행 (벌금 사용)</li>
+          <li>전월 투표를 통해 일정 확정</li>
+          <li>정모 진행 월 기준 활동 회원만 참석 가능</li>
+        </ul>
+      </div>
+      <div class="notice-card">
+        <h3 class="notice-h3"><span class="notice-tri">▶</span> 이벤트</h3>
+        <ul class="notice-list">
+          <li>정모가 없는 달에 진행</li>
+          <li>공금 상황에 따라 규모 결정</li>
+          <li>전체 인원의 1/3 이상 당첨 목표</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="notice-sec" aria-labelledby="noticeSec4">
+      <h2 class="notice-h2" id="noticeSec4"><span class="notice-num">4</span>가입 안내</h2>
+      <div class="notice-card">
+        <div class="notice-kakao">
+          <span class="notice-kakao-txt">가입 문의 : 카카오톡(<strong class="nk">yungkuang</strong>)</span>
+          <button class="notice-copy notice-copy-mini" type="button" id="copyKakaoBtn" data-copy="yungkuang" data-toast="💬 카카오톡 아이디(yungkuang)를 복사했어요" aria-label="카카오톡 아이디 yungkuang 복사">📋 복사</button>
+        </div>
+        <ul class="notice-list">
+          <li>인스타그램 계정 팔로우 필수</li>
+          <li>가입 전 기존 멤버 공유</li>
+        </ul>
+      </div>
+    </section>
+
+    <p class="notice-outro">💪 즐겁게 운동하고, 서로 배려하며 오래오래 득근합시다!</p>
+  </div><!-- /noticePage -->
 
   <footer>
     <!-- TEST 안내: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
@@ -1808,8 +2054,10 @@
   /* ---- 2페이지: 이번 주 운동 현황 ---- */
   var posePage = document.getElementById('posePage');
   var statusPage = document.getElementById('statusPage');
+  var noticePage = document.getElementById('noticePage');
   var tabPose = document.getElementById('tabPose');
   var tabStatus = document.getElementById('tabStatus');
+  var tabNotice = document.getElementById('tabNotice');
   var weekRangeEl = document.getElementById('weekRange');
   var sumPeopleEl = document.getElementById('sumPeople');
   var sumGoalDoneEl = document.getElementById('sumGoalDone');
@@ -2440,10 +2688,13 @@
   }
 
   function currentPage() {
+    if (location.hash === '#notice') return 'notice';
     if (location.hash === '#status') return 'status';
-    if (location.hash === '#pose') return 'pose';
+    if (location.hash === '#pose' || location.hash === '#today') return 'pose';
     try {
-      if (new URLSearchParams(location.search).get('page') === 'status') return 'status';
+      var pg = new URLSearchParams(location.search).get('page');
+      if (pg === 'notice') return 'notice';
+      if (pg === 'status') return 'status';
     } catch (e) {}
     return 'pose';
   }
@@ -2751,11 +3002,14 @@
   var currentView = 'pose';
   function showPage(page) {
     var isStatus = page === 'status';
+    var isNotice = page === 'notice';
     currentView = page;
-    posePage.hidden = isStatus;
+    posePage.hidden = page !== 'pose';
     statusPage.hidden = !isStatus;
-    tabPose.setAttribute('aria-selected', isStatus ? 'false' : 'true');
+    noticePage.hidden = !isNotice;
+    tabPose.setAttribute('aria-selected', page === 'pose' ? 'true' : 'false');
     tabStatus.setAttribute('aria-selected', isStatus ? 'true' : 'false');
+    tabNotice.setAttribute('aria-selected', isNotice ? 'true' : 'false');
     if (isStatus) {
       weekRangeEl.textContent = weekInfo(new Date()).label;
       statusEmpty.hidden = true;
@@ -2786,6 +3040,40 @@
     statusLoading = false; /* 자동 갱신이 걸려 있어도 수동 새로고침은 바로 */
     loadStatus(true);
   });
+  /* ---- 📋 공지·회칙: 벌금 계좌·카카오톡 아이디 복사 ---- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) resolve(); else reject(new Error('copy failed'));
+      } catch (e) { reject(e); }
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.notice-copy[data-copy]'), function (b) {
+    b.addEventListener('click', function () {
+      var val = b.getAttribute('data-copy') || '';
+      var okMsg = b.getAttribute('data-toast') || '복사했어요';
+      copyText(val).then(function () {
+        showToast(okMsg);
+        b.classList.add('is-copied');
+        if (b._ct) clearTimeout(b._ct);
+        b._ct = setTimeout(function () { b.classList.remove('is-copied'); }, 1400);
+      }, function () {
+        showToast(val);
+      });
+    });
+  });
+
   showPage(currentPage());
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 끝 ==== */
 })();
