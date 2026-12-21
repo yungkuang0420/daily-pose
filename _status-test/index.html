@@ -2214,6 +2214,8 @@
           if (addKind === "personal") {
             document.getElementById("personalTitleInput").value = "";
             document.getElementById("personalMemoInput").value = "";
+            // 방금 적은(또는 수정한) 개인 일정의 상태 그룹이 펼쳐진 채로 보이게
+            expandedStatusGroups.add(normalizeStatus(selectedStatus));
           } else {
             document.getElementById("noticeTitleInput").value = "";
             document.getElementById("noticeMemoInput").value = "";
