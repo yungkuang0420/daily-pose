@@ -407,6 +407,47 @@
   .day-check.on.is-today{border-color:rgba(168,198,42,.95);box-shadow:0 2px 5px rgba(168,198,42,.28)}
   .day-check.day-has-photo{cursor:pointer;border-color:rgba(168,198,42,.85)}
   .day-check.day-has-photo:active{transform:scale(.9)}
+  /* 🚫 방장 불인정(반려) — 요일 점 빨간 ✕ · 불인정 배지 · 방장 잠금 버튼 */
+  .day-check.rejected{
+    background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.78);color:#dc2626;
+  }
+  .day-check.rejected.is-today{box-shadow:0 0 0 1.5px rgba(220,38,38,.32)}
+  .rej-badge{
+    display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:999px;
+    background:rgba(220,38,38,.10);border:1px solid rgba(220,38,38,.42);color:#b91c1c;
+    font-size:9px;font-weight:900;letter-spacing:-.15px;line-height:1.25;white-space:nowrap;
+  }
+  .status-tools{display:inline-flex;align-items:center;gap:6px;flex:none}
+  .admin-pill{
+    display:inline-flex;align-items:center;gap:4px;padding:7px 10px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.2px;cursor:pointer;white-space:nowrap;
+  }
+  .admin-pill:active{transform:scale(.96)}
+  .admin-pill.is-on{background:var(--brand);color:var(--lime);border-color:var(--brand)}
+  /* 🔑 방장 인증 · 🚫 불인정 사유 입력 창 (goal-modal 양식 재사용, 라이트박스 위에 뜨도록 z-index↑) */
+  .goal-overlay.admin-overlay{z-index:90}
+  .admin-input{
+    display:block;width:100%;margin:0 0 8px;padding:13px 14px;border-radius:13px;
+    border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:20px;font-weight:900;letter-spacing:.32em;text-align:center;outline:none;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  .admin-input::placeholder{letter-spacing:.1em;font-size:13.5px;font-weight:800;color:#9aa8a0}
+  .admin-input:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
+  .admin-sheet.is-error .admin-input{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.16);animation:nickShake .28s ease}
+  .admin-msg{margin:0 2px 12px;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px}
+  .admin-msg[hidden]{display:none}
+  .reject-who{margin:0 0 8px;font-size:12px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px}
+  .reject-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .reject-chip{
+    padding:8px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.2px;cursor:pointer;
+  }
+  .reject-chip:active{transform:scale(.96)}
+  .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
+  .reject-note{margin:8px 2px 0;font-size:10.5px;font-weight:700;line-height:1.55;color:var(--ink-soft);letter-spacing:-.1px}
+  .goal-btn-danger{background:#dc2626;border-color:#dc2626;color:#fff;box-shadow:0 8px 16px rgba(220,38,38,.25)}
 
   /* ✏️ 이번 주 목표 횟수 설정 창 */
   .goal-overlay{
@@ -502,7 +543,7 @@
     background:rgba(4,8,6,.93);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
   }
   .lightbox[hidden]{display:none}
-  .lightbox-panel{position:relative;width:100%;max-width:430px;display:flex;flex-direction:column;align-items:center;gap:10px;animation:camPop .2s cubic-bezier(.2,.8,.2,1) both}
+  .lightbox-panel{position:relative;width:100%;max-width:430px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;gap:10px;animation:camPop .2s cubic-bezier(.2,.8,.2,1) both}
   .lightbox-img{
     display:block;width:auto;max-width:100%;height:auto;max-height:min(64vh,calc(92vw * 4 / 3));
     aspect-ratio:3/4;object-fit:contain;border-radius:18px;border:1px solid rgba(255,255,255,.14);
@@ -525,6 +566,42 @@
     background:#d9f24a;color:#111b16;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:-.2px;
   }
   .lightbox-save:active{transform:scale(.96)}
+  /* 🚫 불인정 사진 — 피드 썸네일 어둡게 + 빨간 '불인정' 배지 */
+  .feed-item.is-rejected img{filter:grayscale(.45) brightness(.52)}
+  .feed-item.is-rejected{border-color:rgba(220,38,38,.55)}
+  .feed-item.is-rejected::after{background:linear-gradient(180deg,rgba(127,29,29,.36) 0%,rgba(6,11,9,.90) 100%)}
+  .feed-rej-badge{
+    position:absolute;top:3px;left:3px;z-index:2;display:inline-flex;align-items:center;
+    padding:1px 4px;border-radius:4px;background:#dc2626;color:#fff;
+    font-size:8px;font-weight:900;letter-spacing:-.1px;line-height:1.45;
+    box-shadow:0 2px 5px rgba(0,0,0,.45);
+  }
+  /* 라이트박스 불인정 사유 박스 · 방장 컨트롤 */
+  .lightbox-img.is-rejected{filter:grayscale(.4) brightness(.55);border-color:rgba(220,38,38,.6)}
+  .lightbox-reject{
+    width:100%;padding:10px 12px;border-radius:12px;
+    background:rgba(220,38,38,.16);border:1.5px solid rgba(220,38,38,.65);color:#fecaca;
+    text-align:left;word-break:break-word;
+  }
+  .lightbox-reject[hidden]{display:none}
+  .lightbox-reject .lr-label{display:block;font-size:11px;font-weight:900;color:#f87171;letter-spacing:-.1px;margin-bottom:2px}
+  .lightbox-reject .lr-reason{display:block;font-size:14px;font-weight:900;color:#fff;letter-spacing:-.2px;line-height:1.4}
+  .lightbox-reject .lr-when{display:block;margin-top:3px;font-size:10.5px;font-weight:700;color:#fca5a5}
+  .lightbox-reject .lr-when[hidden]{display:none}
+  .lightbox-admin{width:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .lb-admin-state{flex:1 1 auto;min-width:74px;font-size:10.5px;font-weight:800;color:#c5d3cb;letter-spacing:-.1px}
+  .lb-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:11px 12px;border-radius:12px;border:1.5px solid rgba(255,255,255,.24);
+    background:rgba(17,27,22,.86);color:#fff;font:inherit;font-size:12px;font-weight:900;
+    letter-spacing:-.25px;cursor:pointer;white-space:nowrap;
+  }
+  .lb-btn[hidden]{display:none}
+  .lb-btn:active{transform:scale(.97)}
+  .lb-btn:disabled{opacity:.55;cursor:default;transform:none}
+  .lb-btn.lb-btn-admin{border-color:rgba(217,242,74,.55);color:#d9f24a}
+  .lb-btn.lb-btn-reject{flex:1 1 auto;border-color:rgba(248,113,113,.75);background:#b91c1c;color:#fff;box-shadow:0 8px 18px rgba(185,28,28,.35)}
+  .lb-btn.lb-btn-restore{flex:1 1 auto;border-color:rgba(217,242,74,.7);background:#d9f24a;color:#0d150d;box-shadow:0 8px 18px rgba(168,198,42,.30)}
   /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
 
   @media (max-width:360px){
@@ -619,10 +696,25 @@
     .cam-nick-input::placeholder{color:#7f9389}
     .cam-nick-msg{color:#ff8a8a}
     .cam-nick.is-error .cam-nick-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+    .admin-pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+    .admin-pill.is-on{background:var(--lime);color:#0d150d;border-color:var(--lime)}
+    .admin-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+    .admin-input::placeholder{color:#7f9389}
+    .admin-msg{color:#ff8a8a}
+    .admin-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+    .reject-chip{background:rgba(255,255,255,.06)}
+    .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
+    .day-check.rejected{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
+    .rej-badge{background:rgba(255,122,122,.14);border-color:rgba(255,122,122,.5);color:#ff9c9c}
     /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
     /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (다크 모드) ==== */
     .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
     .feed-item{border-color:rgba(255,255,255,.09)}
+    .lightbox-reject{background:rgba(220,38,38,.24);border-color:rgba(255,122,122,.66);color:#ffd4d4}
+    .lightbox-reject .lr-label,.lightbox-reject .lr-when{color:#ff9c9c}
+    .lb-btn{background:rgba(255,255,255,.08)}
+    .lb-btn.lb-btn-reject{background:#b91c1c}
+    .lb-btn.lb-btn-restore{background:#d9f24a}
     /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
   }
 </style>
@@ -674,7 +766,10 @@
   <div class="page" id="statusPage" role="tabpanel" aria-labelledby="tabStatus" hidden>
     <div class="kicker-row">
       <p class="kicker">이번 주 운동 현황</p>
-      <button class="refresh-btn" type="button" id="statusRefresh" aria-label="현황 새로고침"><span class="ico">🔄</span><span>새로고침</span></button>
+      <span class="status-tools">
+        <button class="admin-pill" type="button" id="adminPill" aria-pressed="false" title="방장 불인정 기능 잠금/해제">🔒 방장</button>
+        <button class="refresh-btn" type="button" id="statusRefresh" aria-label="현황 새로고침"><span class="ico">🔄</span><span>새로고침</span></button>
+      </span>
     </div>
     <h1>이번 주 <em>운동 현황</em></h1>
     <p class="week-range" id="weekRange">2026년 12월 4주차 · 12.21(월) ~ 12.27(일)</p>
@@ -782,12 +877,25 @@
       <button class="lightbox-close" type="button" id="lightboxClose" aria-label="크게 보기 닫기">✕</button>
     </div>
     <img class="lightbox-img" id="lightboxImg" alt="인증샷 크게 보기">
+    <!-- 테스트 사이트 전용: 불인정 사진이면 빨간 사유 박스 표시 -->
+    <div class="lightbox-reject" id="lightboxReject" role="note" hidden>
+      <span class="lr-label">🚫 불인정 · 사유</span>
+      <span class="lr-reason" id="lightboxRejectReason"></span>
+      <span class="lr-when" id="lightboxRejectWhen" hidden></span>
+    </div>
     <div class="lightbox-bar">
       <p class="lightbox-cap">
         <span class="lightbox-nick" id="lightboxNick"></span>
         <span class="lightbox-when" id="lightboxWhen"></span>
       </p>
       <a class="lightbox-save" id="lightboxSave" href="#" download>💾 내 폰에 저장</a>
+    </div>
+    <!-- 테스트 사이트 전용: 방장 컨트롤 (불인정 처리 · 인정 복구) -->
+    <div class="lightbox-admin" id="lightboxAdmin">
+      <span class="lb-admin-state" id="lightboxAdminState">🔒 방장 잠금</span>
+      <button class="lb-btn lb-btn-admin" type="button" id="lbAdminBtn">🔑 방장</button>
+      <button class="lb-btn lb-btn-reject" type="button" id="lbRejectBtn">🚫 불인정 처리</button>
+      <button class="lb-btn lb-btn-restore" type="button" id="lbRestoreBtn" hidden>↩️ 인정으로 복구</button>
     </div>
   </div>
 </div>
@@ -813,6 +921,45 @@
       <button class="goal-btn goal-btn-secondary" type="button" id="goalCancel">취소</button>
       <button class="goal-btn goal-btn-primary" type="button" id="goalSave">저장</button>
     </div>
+  </div>
+</div>
+<!-- 테스트 사이트 전용: 🔑 방장 인증 (6자리 암호) 창 -->
+<div class="goal-overlay admin-overlay" id="adminModal" hidden>
+  <div class="goal-sheet admin-sheet" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="adminModalTitle">🔑 방장 인증</p>
+      <button class="cam-close" type="button" id="adminClose" aria-label="방장 인증 닫기">✕</button>
+    </div>
+    <p class="goal-sub" id="adminModalSub">방장 암호 6자리를 입력해 주세요 · 이 탭에서만 방장 모드가 유지돼요</p>
+    <input class="admin-input" id="adminPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="6자리 숫자" aria-label="방장 암호 6자리">
+    <p class="admin-msg" id="adminMsg" role="alert" hidden></p>
+    <div class="goal-actions">
+      <button class="goal-btn goal-btn-secondary" type="button" id="adminCancel">취소</button>
+      <button class="goal-btn goal-btn-primary" type="button" id="adminOk">확인</button>
+    </div>
+  </div>
+</div>
+<!-- 테스트 사이트 전용: 🚫 불인정 사유 입력 창 -->
+<div class="goal-overlay admin-overlay" id="rejectModal" hidden>
+  <div class="goal-sheet" id="rejectSheet" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="rejectModalTitle">🚫 인증 불인정</p>
+      <button class="cam-close" type="button" id="rejectClose" aria-label="불인정 닫기">✕</button>
+    </div>
+    <p class="reject-who" id="rejectWho"></p>
+    <p class="goal-sub" id="rejectSub">사유를 선택하거나 직접 입력해 주세요</p>
+    <div class="reject-chips" id="rejectChips" role="group" aria-label="빠른 사유">
+      <button class="reject-chip" type="button" data-reason="포즈 다름" aria-pressed="false">포즈 다름</button>
+      <button class="reject-chip" type="button" data-reason="워터마크 없음" aria-pressed="false">워터마크 없음</button>
+      <button class="reject-chip" type="button" data-reason="식별 불가" aria-pressed="false">식별 불가</button>
+    </div>
+    <input class="cam-nick-input" id="rejectReasonInput" type="text" maxlength="60" autocomplete="off" placeholder="사유 직접 입력 (예: 오늘 포즈가 아님)" aria-label="불인정 사유">
+    <p class="admin-msg" id="rejectMsg" role="alert" hidden></p>
+    <div class="goal-actions" style="margin-top:12px">
+      <button class="goal-btn goal-btn-secondary" type="button" id="rejectCancel">취소</button>
+      <button class="goal-btn goal-btn-danger" type="button" id="rejectConfirm">🚫 불인정 확정</button>
+    </div>
+    <p class="reject-note">확정하면 이 인증은 이번 주 횟수에서 빠지고 피드에 ‘불인정’으로 표시돼요. 같은 날 다시 올리면 새 사진이 자동으로 인정돼요.</p>
   </div>
 </div>
 
@@ -1601,7 +1748,14 @@
       /* 이번 주 인증 횟수(날짜 키 개수)를 다시 읽어 토스트로 알린다. 읽기만 실패하면 0을 돌려주고 업로드 성공은 유지. */
       return fetchJson(checkinUrl(weekKey, nick) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
         .then(function (data) {
-          var n = (data && typeof data === 'object') ? Object.keys(data).length : 0;
+          /* 이번 주 인증 횟수 — 방장이 불인정(rejected:true)한 날은 빼고 센다. */
+          var n = 0;
+          if (data && typeof data === 'object') {
+            Object.keys(data).forEach(function (dk) {
+              var e = data[dk];
+              if (!(e && e.rejected === true)) n++;
+            });
+          }
           return metaReq.then(function () { return { ok: true, count: n }; });
         }, function () {
           return metaReq.then(function () { return { ok: true, count: 0 }; });
@@ -1682,10 +1836,11 @@
   }
 
   /* ---- 인증샷 크게 보기 (라이트박스) ---- */
-  var lightboxOpen = false, lightboxReturnFocus = null;
+  var lightboxOpen = false, lightboxReturnFocus = null, lightboxPhoto = null;
   function openLightbox(p) {
     if (!p || !p.photo) return;
     lightboxReturnFocus = document.activeElement;
+    lightboxPhoto = p;
     lightboxImg.src = p.photo;
     lightboxImg.alt = p.nick + '님 인증샷';
     lightboxNick.textContent = p.nick;
@@ -1696,6 +1851,7 @@
       + (p.ts ? '-' + kstTimeHM(p.ts).replace(':', '') : '') + '.jpg';
     lightboxSave.href = p.photo;
     lightboxSave.setAttribute('download', fn);
+    syncLightboxRejectUI();
     lightbox.hidden = false;
     lightboxOpen = true;
     document.body.classList.add('lb-open');
@@ -1705,7 +1861,8 @@
     if (!lightboxOpen) return;
     lightboxOpen = false;
     lightbox.hidden = true;
-    document.body.classList.remove('lb-open');
+    lightboxPhoto = null;
+    refreshBodyLock();
     lightboxImg.removeAttribute('src');
     try {
       if (lightboxReturnFocus && lightboxReturnFocus.focus && document.body.contains(lightboxReturnFocus)) {
@@ -1718,6 +1875,8 @@
   lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (rejectModalOpen) { closeRejectModal(); return; }
+    if (adminModalOpen) { closeAdminModal(); return; }
     if (goalModalOpen) { closeGoalModal(); return; }
     if (lightboxOpen) closeLightbox();
   });
@@ -1809,6 +1968,316 @@
   });
 
 
+  /* ==== 테스트 사이트 전용 — 🔑 방장 인증 · 🚫 불인정(반려)·복구 ====
+     방장 암호는 소스에 평문으로 두지 않는다. 솔트("poosheup-admin:" + 6자리)를
+     SHA-256 해시한 값과 비교하고, 방장 인증 상태는 sessionStorage(탭/세션 동안)에만 유지한다.
+     checkins/{weekKey}/{safeUserKey}/{dateKey}.json 에 rejected/rejectReason/rejectedAt 를 PATCH 로 쓰고
+     meta/{weekKey}.json = { v: Date.now() } 를 함께 갱신해 다른 접속자 화면도 다음 확인 때 반영되게 한다.
+     같은 날 새로 업로드(PUT)하면 새 사진이 기존 필드를 덮어써 자동으로 정상 인정 상태가 된다. */
+  var ADMIN_HASH = '927858de880f34d0b245baa70113af64fcdffc8a065fda905be73b7670d54826';
+  var ADMIN_SALT = 'poosheup-admin:';
+  var ADMIN_SESSION_KEY = 'poosheup_test_admin';
+  var adminOn = false;
+  try { adminOn = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) {}
+
+  var adminPill = document.getElementById('adminPill');
+  var lbAdminBtn = document.getElementById('lbAdminBtn');
+  var lightboxAdminState = document.getElementById('lightboxAdminState');
+  var lbRejectBtn = document.getElementById('lbRejectBtn');
+  var lbRestoreBtn = document.getElementById('lbRestoreBtn');
+  var lightboxReject = document.getElementById('lightboxReject');
+  var lightboxRejectReason = document.getElementById('lightboxRejectReason');
+  var lightboxRejectWhen = document.getElementById('lightboxRejectWhen');
+  var adminModal = document.getElementById('adminModal');
+  var adminSheet = document.getElementById('adminSheet');
+  var adminClose = document.getElementById('adminClose');
+  var adminCancel = document.getElementById('adminCancel');
+  var adminOk = document.getElementById('adminOk');
+  var adminPin = document.getElementById('adminPin');
+  var adminMsg = document.getElementById('adminMsg');
+  var rejectModalEl = document.getElementById('rejectModal');
+  var rejectClose = document.getElementById('rejectClose');
+  var rejectCancel = document.getElementById('rejectCancel');
+  var rejectConfirm = document.getElementById('rejectConfirm');
+  var rejectReasonInput = document.getElementById('rejectReasonInput');
+  var rejectMsg = document.getElementById('rejectMsg');
+  var rejectWho = document.getElementById('rejectWho');
+  var rejectChips = Array.prototype.slice.call(document.querySelectorAll('.reject-chip'));
+  var adminModalOpen = false, adminBusy = false, adminAfterOk = null, adminReturnFocus = null;
+  var rejectModalOpen = false, rejectBusy = false, rejectPhoto = null, rejectReturnFocus = null;
+
+  /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
+  function refreshBodyLock() {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen) {
+      document.body.classList.remove('lb-open');
+    }
+  }
+
+  function sha256Hex(text) {
+    var data = new TextEncoder().encode(text);
+    return crypto.subtle.digest('SHA-256', data).then(function (buf) {
+      var a = new Uint8Array(buf), s = '';
+      for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+      return s;
+    });
+  }
+  function adminCheckPin(pin) {
+    pin = String(pin == null ? '' : pin).replace(/\D/g, '');
+    if (pin.length !== 6) return Promise.resolve(false);
+    if (!(window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined')) return Promise.resolve(false);
+    return sha256Hex(ADMIN_SALT + pin).then(function (hex) { return hex === ADMIN_HASH; }, function () { return false; });
+  }
+  function adminSet(on) {
+    adminOn = !!on;
+    try {
+      if (adminOn) sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+      else sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    } catch (e) {}
+    syncAdminUI();
+  }
+  function syncAdminUI() {
+    adminPill.textContent = adminOn ? '🔓 방장 ON' : '🔒 방장';
+    adminPill.classList.toggle('is-on', adminOn);
+    adminPill.setAttribute('aria-pressed', adminOn ? 'true' : 'false');
+    adminPill.title = adminOn ? '방장 모드 켜짐 · 눌러서 잠그기' : '방장 불인정 기능 잠금 · 눌러서 방장 인증';
+    lbAdminBtn.textContent = adminOn ? '🔓 방장 잠금' : '🔑 방장';
+    lightboxAdminState.textContent = adminOn ? '🔓 방장 모드' : '🔒 방장 잠금';
+  }
+  /* 라이트박스 안의 불인정 사유 박스 · 불인정/복구 버튼을 현재 사진 상태에 맞춘다 */
+  function syncLightboxRejectUI() {
+    var p = lightboxPhoto;
+    var rej = !!(p && p.rejected);
+    lightboxImg.classList.toggle('is-rejected', rej);
+    if (rej) {
+      lightboxReject.hidden = false;
+      lightboxRejectReason.textContent = p.rejectReason || '사유 없음';
+      var wt = p.rejectedAt ? ('불인정 시각 ' + kstTimeHM(p.rejectedAt)) : '';
+      lightboxRejectWhen.textContent = wt;
+      lightboxRejectWhen.hidden = !wt;
+    } else {
+      lightboxReject.hidden = true;
+      lightboxRejectReason.textContent = '';
+      lightboxRejectWhen.textContent = '';
+      lightboxRejectWhen.hidden = true;
+    }
+    lbRejectBtn.hidden = rej;
+    lbRestoreBtn.hidden = !rej;
+  }
+
+  /* ---- 🔑 방장 암호 입력창 ---- */
+  function openAdminModal(afterOk) {
+    if (adminModalOpen) return;
+    adminReturnFocus = document.activeElement;
+    adminAfterOk = typeof afterOk === 'function' ? afterOk : null;
+    adminPin.value = '';
+    adminMsg.hidden = true;
+    adminSheet.classList.remove('is-error');
+    adminBusy = false;
+    adminOk.disabled = false;
+    adminOk.textContent = '확인';
+    adminModal.hidden = false;
+    adminModalOpen = true;
+    document.body.classList.add('lb-open');
+    try { adminPin.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function adminPinFail(msg) {
+    adminMsg.textContent = msg;
+    adminMsg.hidden = false;
+    adminSheet.classList.remove('is-error');
+    void adminSheet.offsetWidth;
+    adminSheet.classList.add('is-error');
+    try { adminPin.focus(); adminPin.select(); } catch (e) {}
+  }
+  function closeAdminModal() {
+    if (!adminModalOpen || adminBusy) return;
+    adminModalOpen = false;
+    adminModal.hidden = true;
+    adminAfterOk = null;
+    adminPin.value = '';
+    refreshBodyLock();
+    try {
+      if (adminReturnFocus && adminReturnFocus.focus && document.body.contains(adminReturnFocus)) {
+        adminReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    adminReturnFocus = null;
+  }
+  function adminSubmitPin() {
+    if (adminBusy || !adminModalOpen) return;
+    var pin = String(adminPin.value || '').replace(/\D/g, '');
+    if (pin.length !== 6) { adminPinFail('6자리 숫자를 입력해 주세요'); return; }
+    adminBusy = true;
+    adminOk.disabled = true;
+    adminOk.textContent = '⏳ 확인 중…';
+    adminCheckPin(pin).then(function (ok) {
+      adminBusy = false;
+      adminOk.disabled = false;
+      adminOk.textContent = '확인';
+      if (!adminModalOpen) return;
+      if (!ok) { adminPinFail('방장 암호가 맞지 않아요'); return; }
+      adminModalOpen = false;
+      adminModal.hidden = true;
+      adminPin.value = '';
+      refreshBodyLock();
+      adminSet(true);
+      showToast('🔓 방장 모드로 전환했어요', 1800);
+      var cb = adminAfterOk;
+      adminAfterOk = null;
+      if (cb) { try { cb(); } catch (e) {} }
+    });
+  }
+  adminOk.addEventListener('click', adminSubmitPin);
+  adminCancel.addEventListener('click', closeAdminModal);
+  adminClose.addEventListener('click', closeAdminModal);
+  adminModal.addEventListener('click', function (e) { if (e.target === adminModal) closeAdminModal(); });
+  adminPin.addEventListener('input', function () {
+    var digits = String(adminPin.value || '').replace(/\D/g, '').slice(0, 6);
+    if (digits !== adminPin.value) adminPin.value = digits;
+    if (!adminMsg.hidden) { adminMsg.hidden = true; adminSheet.classList.remove('is-error'); }
+  });
+  adminPin.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); adminSubmitPin(); }
+  });
+
+  /* 방장 인증 전이면 암호 확인 뒤 바로 이어서 진행 */
+  function requireAdmin(next) {
+    if (adminOn) { if (next) next(); return; }
+    openAdminModal(next);
+  }
+  adminPill.addEventListener('click', function () {
+    if (adminOn) { adminSet(false); showToast('🔒 방장 모드를 잠갔어요', 1800); }
+    else openAdminModal(null);
+  });
+  lbAdminBtn.addEventListener('click', function () {
+    if (adminOn) { adminSet(false); showToast('🔒 방장 모드를 잠갔어요', 1800); }
+    else openAdminModal(null);
+  });
+  lbRejectBtn.addEventListener('click', function () {
+    requireAdmin(function () { if (lightboxPhoto) openRejectModal(lightboxPhoto); });
+  });
+  lbRestoreBtn.addEventListener('click', function () {
+    requireAdmin(function () { restoreFromLightbox(); });
+  });
+
+  /* ---- 🚫 불인정 사유 입력창 ---- */
+  function syncRejectChips() {
+    var v = String(rejectReasonInput.value || '').trim();
+    rejectChips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-reason') === v ? 'true' : 'false'); });
+  }
+  function openRejectModal(p) {
+    if (!p || rejectModalOpen) return;
+    rejectPhoto = p;
+    rejectReturnFocus = document.activeElement;
+    rejectReasonInput.value = '';
+    rejectMsg.hidden = true;
+    rejectBusy = false;
+    rejectConfirm.disabled = false;
+    rejectConfirm.textContent = '🚫 불인정 확정';
+    rejectWho.textContent = p.nick + '님 · ' + photoWhenText(p) + ' 인증샷';
+    syncRejectChips();
+    rejectModalEl.hidden = false;
+    rejectModalOpen = true;
+    document.body.classList.add('lb-open');
+    try { rejectReasonInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeRejectModal() {
+    if (!rejectModalOpen || rejectBusy) return;
+    rejectModalOpen = false;
+    rejectModalEl.hidden = true;
+    rejectPhoto = null;
+    refreshBodyLock();
+    try {
+      if (rejectReturnFocus && rejectReturnFocus.focus && document.body.contains(rejectReturnFocus)) {
+        rejectReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    rejectReturnFocus = null;
+  }
+  rejectChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var r = c.getAttribute('data-reason') || '';
+      if (String(rejectReasonInput.value || '').trim() === r) rejectReasonInput.value = '';
+      else rejectReasonInput.value = r;
+      rejectMsg.hidden = true;
+      syncRejectChips();
+      try { rejectReasonInput.focus({ preventScroll: true }); } catch (e) {}
+    });
+  });
+  rejectReasonInput.addEventListener('input', function () {
+    if (!rejectMsg.hidden) rejectMsg.hidden = true;
+    syncRejectChips();
+  });
+  rejectClose.addEventListener('click', closeRejectModal);
+  rejectCancel.addEventListener('click', closeRejectModal);
+  rejectModalEl.addEventListener('click', function (e) { if (e.target === rejectModalEl) closeRejectModal(); });
+
+  function checkinEntryUrl(weekKey, uk, dateKey) {
+    return FB_ROOT + '/checkins/' + encodeURIComponent(weekKey) + '/' + encodeURIComponent(uk) + '/' + encodeURIComponent(dateKey) + '.json';
+  }
+  /* 불인정 PATCH { rejected:true, rejectReason, rejectedAt } 또는 복구 PATCH { null, null, null } → meta 도 갱신 */
+  function setCheckinRejected(weekKey, uk, dateKey, rejected, reason) {
+    var body = rejected
+      ? { rejected: true, rejectReason: String(reason || '').trim() || '사유 없음', rejectedAt: Date.now() }
+      : { rejected: null, rejectReason: null, rejectedAt: null };
+    return fetchJson(checkinEntryUrl(weekKey, uk, dateKey), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }, 12000).then(function () {
+      return bumpMeta(weekKey).then(function () { return { ok: true }; }, function () { return { ok: true }; });
+    }).catch(function () { return { ok: false }; });
+  }
+  function reloadStatusAfterReview() {
+    lastStatusKey = '';  /* 내용이 바뀌었으니 DOM을 확실히 다시 그린다 */
+    lastMetaV = null;
+    statusLoading = false;
+    loadStatus(true);
+  }
+  rejectConfirm.addEventListener('click', function () {
+    if (rejectBusy || !rejectPhoto) return;
+    var reason = String(rejectReasonInput.value || '').replace(/\s+/g, ' ').trim();
+    if (!reason) {
+      rejectMsg.textContent = '사유를 입력하거나 위에서 하나를 골라 주세요';
+      rejectMsg.hidden = false;
+      try { rejectReasonInput.focus(); } catch (e) {}
+      return;
+    }
+    var p = rejectPhoto;
+    rejectBusy = true;
+    rejectConfirm.disabled = true;
+    rejectConfirm.textContent = '⏳ 처리 중…';
+    rejectMsg.hidden = true;
+    setCheckinRejected(p.weekKey, p.uk, p.dateKey, true, reason).then(function (res) {
+      rejectBusy = false;
+      rejectConfirm.disabled = false;
+      rejectConfirm.textContent = '🚫 불인정 확정';
+      if (!res || !res.ok) {
+        rejectMsg.textContent = '처리하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        rejectMsg.hidden = false;
+        return;
+      }
+      rejectModalOpen = false;
+      rejectModalEl.hidden = true;
+      rejectPhoto = null;
+      refreshBodyLock();
+      showToast("🚫 '" + p.nick + "'님 " + dateKeyLabel(p.dateKey) + ' 인증을 불인정 처리했어요', 2800);
+      reloadStatusAfterReview();
+    });
+  });
+  function restoreFromLightbox() {
+    var p = lightboxPhoto;
+    if (!p || !p.rejected) return;
+    lbRestoreBtn.disabled = true;
+    setCheckinRejected(p.weekKey, p.uk, p.dateKey, false, '').then(function (res) {
+      lbRestoreBtn.disabled = false;
+      if (!res || !res.ok) { showToast('복구하지 못했어요 · 잠시 후 다시 시도해 주세요', 2600); return; }
+      showToast("↩️ '" + p.nick + "'님 " + dateKeyLabel(p.dateKey) + ' 인증을 인정으로 복구했어요', 2800);
+      reloadStatusAfterReview();
+    });
+  }
+  syncAdminUI();
+
   function kstTimeHM(ts) {
     var n = new Date(+ts + 9 * 3600 * 1000);
     return String(n.getUTCHours()).padStart(2, '0') + ':' + String(n.getUTCMinutes()).padStart(2, '0');
@@ -1827,11 +2296,11 @@
   function buildFeedItem(p) {
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'feed-item';
-    btn.setAttribute('aria-label', p.nick + '님 ' + photoWhenText(p) + ' 인증샷 크게 보기');
+    btn.className = 'feed-item' + (p.rejected ? ' is-rejected' : '');
+    btn.setAttribute('aria-label', p.nick + '님 ' + photoWhenText(p) + (p.rejected ? ' 불인정 인증샷 사유 크게 보기' : ' 인증샷 크게 보기'));
     var img = document.createElement('img');
     img.src = p.photo;
-    img.alt = p.nick + '님 인증샷';
+    img.alt = p.nick + '님 인증샷' + (p.rejected ? ' (불인정)' : '');
     img.loading = 'lazy';
     img.decoding = 'async';
     var meta = document.createElement('span');
@@ -1841,6 +2310,13 @@
     nk.textContent = p.nick;
     meta.appendChild(nk);
     btn.appendChild(img);
+    if (p.rejected) {
+      /* 불인정된 사진은 썸네일 위에 빨간 '불인정' 배지를 띄워 정상 인증과 구분한다 */
+      var rb = document.createElement('span');
+      rb.className = 'feed-rej-badge';
+      rb.textContent = '불인정';
+      btn.appendChild(rb);
+    }
     btn.appendChild(meta);
     btn.addEventListener('click', function () { openLightbox(p); });
     return btn;
@@ -1867,27 +2343,40 @@
     Object.keys(map).forEach(function (uk) {
       var entries = map[uk];
       if (!entries || typeof entries !== 'object') return;
-      var nick = '', count = 0, latest = 0, checked = {}, entriesByDay = {};
+      var nick = '', count = 0, latest = 0, checked = {}, rejectedDays = {}, entriesByDay = {}, total = 0;
       Object.keys(entries).forEach(function (dk) {
         if (!dayMap[dk]) return;
         var e = entries[dk];
-        checked[dk] = true;
-        count++;
-        if (e && typeof e === 'object') {
-          if (e.nickname) nick = String(e.nickname);
-          if (e.ts && +e.ts > latest) latest = +e.ts;
-          entriesByDay[dk] = e;
+        if (!e || typeof e !== 'object') return;
+        total++;
+        if (e.nickname) nick = String(e.nickname);
+        if (e.ts && +e.ts > latest) latest = +e.ts;
+        entriesByDay[dk] = e;
+        if (e.rejected === true) {
+          /* 방장이 불인정(반려)한 날 — 이번 주 횟수에서 빼고 빨간 ✕로 따로 표시한다 */
+          rejectedDays[dk] = true;
+        } else {
+          checked[dk] = true;
+          count++;
         }
       });
-      if (!count) return;
+      /* 불인정만 남은 멤버(0 / 4회)도 목록에서 사라지지 않도록 전체 기록 수(total)로 판단 */
+      if (!total) return;
       if (!nick) nick = nicknameFromKey(uk);
-      members.push({ key: uk, nick: nick, count: count, latest: latest, checked: checked, entries: entriesByDay });
+      members.push({
+        key: uk, nick: nick, count: count, rejectedCount: Object.keys(rejectedDays).length,
+        latest: latest, checked: checked, rejectedDays: rejectedDays, entries: entriesByDay
+      });
       Object.keys(entriesByDay).forEach(function (dk) {
         var e = entriesByDay[dk];
         if (typeof e.photo === 'string' && e.photo.indexOf('data:image/') === 0) {
+          var rej = e.rejected === true;
           photos.push({
             uk: uk, nick: nick, dateKey: dk, ts: +e.ts || 0, photo: e.photo,
-            poseTitle: e.poseTitle ? String(e.poseTitle) : ''
+            poseTitle: e.poseTitle ? String(e.poseTitle) : '',
+            weekKey: info.key, rejected: rej,
+            rejectReason: rej ? String(e.rejectReason || '') : '',
+            rejectedAt: rej && e.rejectedAt ? +e.rejectedAt : 0
           });
         }
       });
@@ -1952,6 +2441,13 @@
 
       var score = document.createElement('span');
       score.className = 'member-score';
+      if (m.rejectedCount > 0) {
+        var rejBadge = document.createElement('span');
+        rejBadge.className = 'rej-badge';
+        rejBadge.textContent = '🚫 불인정 ' + m.rejectedCount;
+        rejBadge.title = '방장이 불인정한 인증 ' + m.rejectedCount + '건 (이번 주 횟수에서 제외)';
+        score.appendChild(rejBadge);
+      }
       var ct = document.createElement('span');
       ct.className = 'count-text';
       ct.textContent = m.count + ' / ' + goal + '회';
@@ -1967,10 +2463,26 @@
       var row = document.createElement('div');
       row.className = 'member-days';
       days.forEach(function (d) {
-        var on = !!m.checked[d.iso];
+        var isRej = !!m.rejectedDays[d.iso];
+        var on = !isRej && !!m.checked[d.iso];
         var photo = photoByUserDay[m.key + '|' + d.iso];
         var chk;
-        if (photo) {
+        if (isRej) {
+          /* 불인정된 요일 점 — 빨간 ✕, 누르면 사진과 사유를 크게 본다 */
+          if (photo) {
+            chk = document.createElement('button');
+            chk.type = 'button';
+            chk.className = 'day-check day-has-photo rejected' + (d.isToday ? ' is-today' : '');
+            chk.setAttribute('aria-label', m.nick + '님 ' + d.label + '요일 불인정 사진과 사유 보기');
+            chk.title = '불인정 — 사유 보기';
+            chk.addEventListener('click', function () { openLightbox(photo); });
+          } else {
+            chk = document.createElement('span');
+            chk.className = 'day-check rejected' + (d.isToday ? ' is-today' : '');
+            chk.setAttribute('aria-label', d.label + '요일 불인정');
+          }
+          chk.textContent = '✕';
+        } else if (photo) {
           /* 인증한 요일 점(✓)을 누르면 그날 올린 사진을 크게 본다 */
           chk = document.createElement('button');
           chk.type = 'button';
@@ -1978,12 +2490,13 @@
           chk.setAttribute('aria-label', m.nick + '님 ' + d.label + '요일 인증 사진 크게 보기');
           chk.title = '인증 사진 보기';
           chk.addEventListener('click', function () { openLightbox(photo); });
+          chk.textContent = on ? '✓' : '';
         } else {
           chk = document.createElement('span');
           chk.className = 'day-check' + (on ? ' on' : '') + (d.isToday ? ' is-today' : '');
           chk.setAttribute('aria-label', d.label + '요일 ' + (on ? '인증 완료' : '미인증'));
+          chk.textContent = on ? '✓' : '';
         }
-        chk.textContent = on ? '✓' : '';
         row.appendChild(chk);
       });
 
@@ -1999,8 +2512,19 @@
       if (a.dateKey !== b.dateKey) return a.dateKey < b.dateKey ? 1 : -1;
       return a.nick.localeCompare(b.nick, 'ko');
     });
+    /* 라이트박스가 열려 있으면 다시 그린 최신 사진 객체로 갱신(불인정/복구 직후 사유 박스·버튼 동기화) */
+    if (lightboxOpen && lightboxPhoto) {
+      var lbCur = null;
+      for (var lbi = 0; lbi < photos.length; lbi++) {
+        if (photos[lbi].uk === lightboxPhoto.uk && photos[lbi].dateKey === lightboxPhoto.dateKey) { lbCur = photos[lbi]; break; }
+      }
+      if (lbCur) { lightboxPhoto = lbCur; syncLightboxRejectUI(); }
+      else { closeLightbox(); }
+    }
     photoFeed.hidden = false;
-    feedCount.textContent = photos.length + '장';
+    var rejTotal = 0;
+    photos.forEach(function (p) { if (p.rejected) rejTotal++; });
+    feedCount.textContent = photos.length + '장' + (rejTotal ? ' · 불인정 ' + rejTotal : '');
     if (!photos.length) {
       feedEmpty.hidden = false;
       return;
