@@ -482,12 +482,62 @@
       padding-left: 2px;
     }
 
+    /* 상태별 묶음 요약 배지 (달력 칸) */
+    .status-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .status-badge {
+      appearance: none;
+      border: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: inline-block;
+      max-width: 100%;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .status-badge .sb-count {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-weight: 700;
+    }
+
+    .status-badge:hover { filter: brightness(0.95); }
+    .status-badge:active { transform: scale(0.95); }
+    .status-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .status-badge.status-불참 { background: var(--absent-bg); color: var(--absent-text); }
+    .status-badge.status-늦참·조퇴 { background: var(--late-bg); color: var(--late-text); }
+    .status-badge.status-가능 { background: var(--ok-bg); color: var(--ok-text); }
+    .status-badge.status-메모 { background: var(--memo-bg); color: var(--memo-text); }
+
     @media (max-width: 767px) {
       .ev-chip.personal-chip,
       .ev-chip.notice {
         font-size: 10px;
         padding: 2px 4px;
       }
+
+      .status-badge {
+        font-size: 10px;
+        padding: 1px 4px;
+        border-radius: 5px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
+      .status-badge .sb-label-extra { display: none; }
+      .status-badge .sb-count { font-size: 10px; }
     }
 
     .modal-backdrop {
@@ -609,6 +659,64 @@
     .tag-늦참·조퇴 { background: var(--late-bg); color: var(--late-text); }
     .tag-가능 { background: var(--ok-bg); color: var(--ok-text); }
     .tag-메모 { background: var(--memo-bg); color: var(--memo-text); }
+
+    /* 날짜 모달: 상태별 그룹(아코디언) */
+    .section-hint {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .status-group {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .status-group-header {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .status-group-header:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .status-group-header .tag-pill { margin-right: 0; }
+    .status-group-count { font-size: 14px; font-weight: 800; white-space: nowrap; }
+    .status-group-hint {
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .status-group-chevron {
+      color: var(--text-muted);
+      font-size: 13px;
+      display: inline-block;
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+    .status-group.open .status-group-chevron { transform: rotate(90deg); }
+    .status-group.open .status-group-header { border-bottom: 1px solid var(--border); }
+    .status-group-body {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 10px 10px;
+    }
+    .status-group.open .status-group-body { display: flex; }
+    .status-group-body .event-item { background: var(--surface); }
 
     .tabs {
       display: grid;
@@ -869,7 +977,7 @@
         <span class="legend-item"><span class="dot" style="background: var(--ok-bg); border: 1px solid var(--ok-text);"></span>가능</span>
         <span class="legend-item"><span class="dot" style="background: var(--memo-bg); border: 1px solid var(--memo-text);"></span>개인 메모</span>
       </div>
-      <span>날짜를 눌러 일정을 적을 수 있어요 · 여러 날짜 일괄 등록은 일정 창의 체크박스</span>
+      <span>날짜를 눌러 일정을 적을 수 있어요 · 상태 배지를 누르면 인원이 펼쳐져요 · 여러 날짜 일괄 등록은 일정 창의 체크박스</span>
     </div>
 
     <section class="calendar-wrap">
@@ -900,7 +1008,7 @@
       </div>
 
       <div>
-        <span class="section-label">👤 멤버 개인 일정</span>
+        <span class="section-label">👤 멤버 개인 일정 <span class="section-hint">· 상태를 누르면 인원이 펼쳐져요</span></span>
         <div class="event-list" id="dayPersonalList"></div>
       </div>
 
@@ -1093,6 +1201,9 @@
       let selectedDate = todayStr;
       let addKind = "personal";
       let selectedStatus = "불참";
+      // 상태별 묶어보기: 표시 순서와 현재 펼쳐 둔 상태 그룹 (5초 자동 새로고침에도 유지)
+      const PERSONAL_STATUSES = ["불참", "늦참·조퇴", "가능", "메모"];
+      let expandedStatusGroups = new Set();
       let editingEventId = null;
       let cachedAdminPw = sessionStorage.getItem("chordg_admin_pw") || "";
       let pendingAdminAction = null;
@@ -1317,6 +1428,17 @@
       function pad2(n) { return String(n).padStart(2, "0"); }
       function fmtDate(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
 
+      function normalizeStatus(status) {
+        return PERSONAL_STATUSES.includes(status) ? status : "메모";
+      }
+
+      function firstPersonalStatusOn(dateStr) {
+        for (const st of PERSONAL_STATUSES) {
+          if (state.events.some(e => e.date === dateStr && e.kind === "personal" && normalizeStatus(e.status) === st)) return st;
+        }
+        return null;
+      }
+
       function renderGlobalNotice() {
         globalNoticeSlots.textContent = "";
         const slots = Array.isArray(state.global_notices) ? state.global_notices : [];
@@ -1389,6 +1511,7 @@
           const isPast = dateStr < todayStr;
 
           const cell = document.createElement("div");
+          cell.dataset.date = dateStr;
           cell.className = "day-cell"
             + (isOther ? " other-month" : "")
             + (isPast ? " past-day" : "")
@@ -1437,25 +1560,65 @@
           const evWrap = document.createElement("div");
           evWrap.className = "cell-events";
 
-          const maxShow = isMobile ? 2 : 4;
-          const slice = dayEvents.slice(0, maxShow);
-          for (const ev of slice) {
+          // 공지: 기존처럼 상단에 따로 표시
+          const dayNotices = dayEvents.filter(e => e.kind === "notice");
+          const dayPersonals = dayEvents.filter(e => e.kind === "personal");
+          const maxNotices = isMobile ? 2 : 3;
+          for (const ev of dayNotices.slice(0, maxNotices)) {
             const chip = document.createElement("div");
-            if (ev.kind === "notice") {
-              chip.className = "ev-chip notice";
-              chip.textContent = "📌 " + ev.title;
-            } else {
-              const statusCls = ev.status ? "status-" + ev.status : "personal-default";
-              chip.className = "ev-chip personal-chip " + statusCls;
-              chip.textContent = ev.author + (ev.status ? "(" + ev.status + ")" : "") + " " + ev.title;
-            }
+            chip.className = "ev-chip notice";
+            chip.textContent = "📌 " + ev.title;
             evWrap.appendChild(chip);
           }
-          if (dayEvents.length > maxShow) {
+          if (dayNotices.length > maxNotices) {
             const more = document.createElement("div");
             more.className = "more-chip";
-            more.textContent = "+" + (dayEvents.length - maxShow) + "건 더보기";
+            more.textContent = "+" + (dayNotices.length - maxNotices) + "건 공지 더보기";
             evWrap.appendChild(more);
+          }
+
+          // 개인 일정: 인원별 나열 대신 상태별로 묶은 요약 배지 (배지를 누르면 해당 상태를 펼친 모달)
+          if (dayPersonals.length > 0) {
+            const statusCounts = {};
+            for (const ev of dayPersonals) {
+              const st = normalizeStatus(ev.status);
+              statusCounts[st] = (statusCounts[st] || 0) + 1;
+            }
+            const summary = document.createElement("div");
+            summary.className = "status-summary";
+            for (const st of PERSONAL_STATUSES) {
+              const n = statusCounts[st];
+              if (!n) continue;
+              const badge = document.createElement("button");
+              badge.type = "button";
+              badge.className = "status-badge status-" + st;
+              badge.dataset.status = st;
+              badge.setAttribute("aria-label", st + " " + n + "명 명단 보기");
+              const label = document.createElement("span");
+              label.className = "sb-label";
+              if (st === "늦참·조퇴") {
+                // 좁은 휴대폰 칸에서는 '늦참'만 보이고 전체 이름은 모달에서 확인
+                label.appendChild(document.createTextNode("늦참"));
+                const extra = document.createElement("span");
+                extra.className = "sb-label-extra";
+                extra.textContent = "·조퇴";
+                label.appendChild(extra);
+              } else {
+                label.textContent = st;
+              }
+              badge.appendChild(label);
+              badge.appendChild(document.createTextNode(" "));
+              const cntEl = document.createElement("span");
+              cntEl.className = "sb-count";
+              cntEl.textContent = String(n);
+              badge.appendChild(cntEl);
+              badge.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openDayModal(dateStr, st);
+              });
+              summary.appendChild(badge);
+            }
+            evWrap.appendChild(summary);
           }
 
           cell.appendChild(evWrap);
@@ -1466,6 +1629,8 @@
       function renderDayModalList() {
         const noticeList = document.getElementById("dayNoticeList");
         const personalList = document.getElementById("dayPersonalList");
+        const modalEl = document.querySelector("#dayModal .modal");
+        const keepScroll = modalEl ? modalEl.scrollTop : 0;
         noticeList.textContent = "";
         personalList.textContent = "";
 
@@ -1490,13 +1655,72 @@
           empty.textContent = "등록된 개인 일정이 없습니다.";
           personalList.appendChild(empty);
         } else {
+          // 상태별로 묶어서 불참 → 늦참·조퇴 → 가능 → 메모 순으로 그룹 표시
+          const groups = {};
           for (const ev of personals) {
-            personalList.appendChild(buildEventItem(ev, false));
+            const st = normalizeStatus(ev.status);
+            if (!groups[st]) groups[st] = [];
+            groups[st].push(ev);
+          }
+          for (const st of PERSONAL_STATUSES) {
+            if (!groups[st] || groups[st].length === 0) continue;
+            personalList.appendChild(buildStatusGroup(st, groups[st]));
           }
         }
+        // 5초 새로고침 재렌더링 때도 모달 스크롤 위치 유지
+        if (modalEl) modalEl.scrollTop = keepScroll;
       }
 
-      function buildEventItem(ev, isNotice) {
+      function buildStatusGroup(status, list) {
+        const isOpen = expandedStatusGroups.has(status);
+        const group = document.createElement("div");
+        group.className = "status-group" + (isOpen ? " open" : "");
+        group.dataset.status = status;
+
+        const header = document.createElement("button");
+        header.type = "button";
+        header.className = "status-group-header";
+        header.setAttribute("aria-expanded", isOpen ? "true" : "false");
+
+        const pill = document.createElement("span");
+        pill.className = "tag-pill tag-" + status;
+        pill.textContent = status;
+        header.appendChild(pill);
+
+        const countEl = document.createElement("span");
+        countEl.className = "status-group-count";
+        countEl.textContent = list.length + "명";
+        header.appendChild(countEl);
+
+        const hint = document.createElement("span");
+        hint.className = "status-group-hint";
+        hint.textContent = isOpen ? "접기" : "명단 보기";
+        header.appendChild(hint);
+
+        const chev = document.createElement("span");
+        chev.className = "status-group-chevron";
+        chev.textContent = "▸";
+        chev.setAttribute("aria-hidden", "true");
+        header.appendChild(chev);
+
+        header.addEventListener("click", () => {
+          if (expandedStatusGroups.has(status)) expandedStatusGroups.delete(status);
+          else expandedStatusGroups.add(status);
+          renderDayModalList();
+        });
+
+        const body = document.createElement("div");
+        body.className = "status-group-body";
+        for (const ev of list) {
+          body.appendChild(buildEventItem(ev, false, true));
+        }
+
+        group.appendChild(header);
+        group.appendChild(body);
+        return group;
+      }
+
+      function buildEventItem(ev, isNotice, hideTag) {
         const item = document.createElement("div");
         item.className = "event-item" + (isNotice ? " is-notice" : "");
 
@@ -1506,18 +1730,31 @@
         const titleWrap = document.createElement("div");
         titleWrap.className = "event-item-title";
 
-        const tag = document.createElement("span");
         if (isNotice) {
+          const tag = document.createElement("span");
           tag.className = "tag-pill tag-notice";
           tag.textContent = "📌 공지";
-        } else {
+          titleWrap.appendChild(tag);
+        } else if (!hideTag) {
+          const tag = document.createElement("span");
           tag.className = "tag-pill tag-" + (ev.status || "메모");
           tag.textContent = ev.status || "일정";
+          titleWrap.appendChild(tag);
         }
-        titleWrap.appendChild(tag);
 
         const textSpan = document.createElement("span");
-        textSpan.textContent = isNotice ? ev.title : (ev.author + " · " + ev.title);
+        if (isNotice) {
+          textSpan.textContent = ev.title;
+        } else if (hideTag) {
+          // 상태 그룹 안에서는 헤더가 상태를 알려 주므로 이름과 내용만 표시
+          const authorEl = document.createElement("strong");
+          authorEl.className = "event-item-author";
+          authorEl.textContent = ev.author;
+          textSpan.appendChild(authorEl);
+          textSpan.appendChild(document.createTextNode(" · " + ev.title));
+        } else {
+          textSpan.textContent = ev.author + " · " + ev.title;
+        }
         titleWrap.appendChild(textSpan);
         top.appendChild(titleWrap);
 
@@ -1608,8 +1845,16 @@
         }
       }
 
-      function openDayModal(dateStr) {
+      function openDayModal(dateStr, focusStatus) {
         selectedDate = dateStr;
+        // 펼침 상태 초기화: 상태 배지로 열면 그 상태만, 날짜 칸으로 열면 첫 상태 그룹만 펼쳐 둔다.
+        expandedStatusGroups = new Set();
+        if (focusStatus) {
+          expandedStatusGroups.add(normalizeStatus(focusStatus));
+        } else {
+          const firstStatus = firstPersonalStatusOn(dateStr);
+          if (firstStatus) expandedStatusGroups.add(firstStatus);
+        }
         const [y, m, d] = dateStr.split("-").map(Number);
         const dowNames = ["일", "월", "화", "수", "목", "금", "토"];
         const dow = new Date(y, m - 1, d).getDay();
@@ -1641,6 +1886,14 @@
         renderCalendar();
         renderDayModalList();
         document.getElementById("dayModal").classList.add("open");
+        const modalEl = document.querySelector("#dayModal .modal");
+        if (modalEl) modalEl.scrollTop = 0;
+        if (focusStatus && modalEl) {
+          // 배지로 연 상태 그룹이 화면 밖에 있으면 헤더가 보이도록 스크롤
+          const target = Array.from(document.querySelectorAll("#dayPersonalList .status-group"))
+            .find(g => g.dataset.status === normalizeStatus(focusStatus));
+          if (target && target.scrollIntoView) target.scrollIntoView({ block: "nearest" });
+        }
       }
 
       async function loadFromFirebase() {
@@ -1891,6 +2144,8 @@
           if (addKind === "personal") {
             document.getElementById("personalTitleInput").value = "";
             document.getElementById("personalMemoInput").value = "";
+            // 방금 적은(또는 수정한) 개인 일정의 상태 그룹이 펼쳐진 채로 보이게
+            expandedStatusGroups.add(normalizeStatus(selectedStatus));
           } else {
             document.getElementById("noticeTitleInput").value = "";
             document.getElementById("noticeMemoInput").value = "";
