@@ -304,12 +304,12 @@
 
   /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 (2페이지) ==== */
   .tabs{
-    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 18px;padding:4px;
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0 0 18px;padding:4px;
     background:#f4f4ec;border:1px solid var(--line);border-radius:14px;
   }
   .tab{
-    display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;
-    padding:11px 5px;border-radius:10px;text-decoration:none;line-height:1.2;
+    display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;
+    padding:11px 3px;border-radius:10px;text-decoration:none;line-height:1.2;
     font-size:12px;font-weight:900;letter-spacing:-.35px;color:var(--ink-soft);white-space:nowrap;
     transition:background .15s ease,color .15s ease,box-shadow .15s ease;
   }
@@ -746,9 +746,93 @@
   }
   /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
 
+  /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (4페이지) ==== */
+  .ml-add-btn{
+    display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:999px;
+    border:1.5px solid rgba(168,198,42,.85);background:var(--lime);color:#0d150d;
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.25px;cursor:pointer;white-space:nowrap;
+    box-shadow:0 6px 14px rgba(168,198,42,.22);
+  }
+  .ml-add-btn:active{transform:scale(.96)}
+  .ml-add-btn[hidden]{display:none}
+  .ml-bar{display:flex;align-items:center;gap:8px;margin:-6px 0 12px}
+  .ml-count{flex:none;margin:0;font-size:12.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.2px;white-space:nowrap}
+  .ml-count strong{font-size:19px;font-weight:900;color:var(--ink);letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin:0 1px}
+  .ml-search{
+    flex:1 1 auto;width:100%;min-width:0;padding:8px 12px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:16px;font-weight:700;letter-spacing:-.2px;outline:none;
+    transition:border-color .15s ease,box-shadow .15s ease;
+  }
+  .ml-search::placeholder{color:#9aa8a0;font-weight:700}
+  .ml-search:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
+  .ml-hint{margin:-4px 2px 9px;font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px}
+  .ml-hint[hidden]{display:none}
+  .ml-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .ml-row{
+    display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;
+    border-radius:12px;background:#fafaf5;border:1px solid var(--line);
+  }
+  .ml-row.is-admin{
+    background:linear-gradient(90deg,rgba(217,242,74,.26) 0%,#fafaf5 58%);
+    border-color:rgba(168,198,42,.58);
+  }
+  .ml-avatar{
+    flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+    background:var(--av-bg,#e2e8f0);color:var(--av-fg,#334155);border:1px solid rgba(17,27,22,.10);
+    font-size:13px;font-weight:900;letter-spacing:0;line-height:1;user-select:none;
+  }
+  .ml-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px}
+  .ml-name{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:13.5px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.25;
+  }
+  .ml-badge{
+    flex:none;display:inline-flex;align-items:center;max-width:84px;padding:2px 6px;
+    border-radius:999px;font-size:10px;font-weight:900;letter-spacing:-.1px;line-height:1.3;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .ml-badge-admin{background:var(--lime);color:#0d150d;border:1px solid rgba(168,198,42,.85)}
+  .ml-badge-note{background:rgba(17,27,22,.07);color:var(--ink);border:1px solid var(--line)}
+  .ml-meta{
+    flex:none;white-space:nowrap;font-size:11.5px;font-weight:800;color:var(--ink-soft);
+    letter-spacing:-.25px;font-variant-numeric:tabular-nums;
+  }
+  .ml-edit{
+    flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:9px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:12px;line-height:1;cursor:pointer;
+  }
+  .ml-edit:active{transform:scale(.94)}
+  .ml-edit[hidden]{display:none}
+  .ml-empty{margin-top:2px}
+  .ml-empty[hidden]{display:none}
+  .ml-empty p{margin:0}
+  .ml-form{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+  .ml-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .ml-field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ml-label{font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
+  .ml-label em{font-style:normal;color:#dc2626}
+  .ml-label small{margin-left:3px;font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+  .ml-field .cam-nick-input{padding:11px 12px}
+  .ml-actions{display:flex;align-items:center;gap:8px;margin-top:2px}
+  .ml-actions .goal-btn{flex:1 1 0;min-width:0;white-space:nowrap}
+  .ml-actions .ml-delete{flex:0 0 auto;padding-left:12px;padding-right:12px;font-size:12.5px}
+  .ml-actions .ml-delete.is-armed{background:#7f1d1d;border-color:#7f1d1d;box-shadow:0 8px 16px rgba(127,29,29,.3)}
+  .ml-actions .goal-btn[hidden]{display:none}
+  /* ==== 테스트 사이트 전용 — 👥 멤버 현황 끝 ==== */
+
   @media (max-width:360px){
     .card{padding:24px 16px 18px;border-radius:24px}
-    .tab{font-size:11px;padding:10px 3px;gap:3px}
+    .tab{font-size:11px;padding:10px 2px;gap:2px}
+    .ml-row{padding:6px 7px;gap:6px}
+    .ml-avatar{width:30px;height:30px;font-size:12.5px}
+    .ml-name{font-size:13px}
+    .ml-meta{font-size:11px}
+    .ml-edit{width:26px;height:26px}
+    .ml-add-btn{padding:7px 9px;font-size:11px}
+    .ml-search{padding:7px 10px}
+    .ml-field-row{gap:6px}
     .member{padding:6px 7px;gap:4px}
     .member-headrow{padding:0 7px;gap:4px}
     .member-name{font-size:12.5px}
@@ -878,6 +962,15 @@
     .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
     .notice-outro{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32)}
     /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
+    /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (다크 모드) ==== */
+    .ml-row{background:rgba(255,255,255,.045)}
+    .ml-row.is-admin{background:linear-gradient(90deg,rgba(217,242,74,.15) 0%,rgba(255,255,255,.045) 62%);border-color:rgba(217,242,74,.46)}
+    .ml-search{background:rgba(255,255,255,.06)}
+    .ml-search::placeholder{color:#7f9389}
+    .ml-edit{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+    .ml-badge-note{background:rgba(255,255,255,.09)}
+    .ml-avatar{border-color:rgba(255,255,255,.14)}
+    /* ==== 테스트 사이트 전용 — 👥 멤버 현황 끝 ==== */
   }
 </style>
 </head>
@@ -894,11 +987,12 @@
     <p class="date" id="poseDate">2026년 12월 21일 월요일</p>
   </div>
 
-  <!-- 테스트 사이트 전용: 3페이지 탭 (본 사이트 반영 시 이 블록 제거) -->
+  <!-- 테스트 사이트 전용: 4페이지 탭 (본 사이트 반영 시 이 블록 제거) -->
   <nav class="tabs" role="tablist" aria-label="페이지 전환">
-    <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 오늘의 포즈</a>
-    <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 운동 현황</a>
-    <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지·회칙</a>
+    <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 포즈</a>
+    <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 현황</a>
+    <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버</a>
+    <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지</a>
   </nav>
 
   <div class="page" id="posePage" role="tabpanel" aria-labelledby="tabPose">
@@ -1090,6 +1184,28 @@
     <p class="notice-outro">💪 즐겁게 운동하고, 서로 배려하며 오래오래 득근합시다!</p>
   </div><!-- /noticePage -->
 
+  <!-- 테스트 사이트 전용: 네 번째 페이지 — 👥 멤버 현황 -->
+  <div class="page" id="membersPage" role="tabpanel" aria-labelledby="tabMembers" hidden>
+    <div class="kicker-row">
+      <p class="kicker">우리 운동방 멤버</p>
+      <span class="status-tools">
+        <button class="admin-pill" type="button" id="membersAdminPill" aria-pressed="false" title="멤버 관리 잠금/해제">🔒 방장</button>
+        <button class="ml-add-btn" type="button" id="membersAddBtn" hidden>➕ 멤버 추가</button>
+      </span>
+    </div>
+    <h1>👥 <em>멤버 현황</em></h1>
+    <div class="ml-bar">
+      <p class="ml-count" id="membersCount">총 <strong id="membersCountNum">27</strong>명</p>
+      <input class="ml-search" id="membersSearch" type="search" placeholder="🔎 닉네임·지역 검색" autocomplete="off" aria-label="멤버 닉네임 또는 지역 검색">
+    </div>
+    <p class="ml-hint" id="membersHint" hidden></p>
+    <ul class="ml-list" id="membersList" aria-live="polite"></ul>
+    <div class="empty ml-empty" id="membersEmpty" hidden>
+      <p id="membersEmptyTxt">조건에 맞는 멤버가 없어요.</p>
+    </div>
+    <p class="status-updated" id="membersUpdated">멤버 목록을 불러오는 중…</p>
+  </div><!-- /membersPage -->
+
   <footer>
     <!-- TEST 안내: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
     <span class="test-note">🧪 테스트용 페이지 — 여기서 바꾼 내용은 본 사이트에 반영되지 않아요</span>
@@ -1245,6 +1361,42 @@
       <button class="goal-btn goal-btn-danger" type="button" id="rejectConfirm">🚫 불인정 확정</button>
     </div>
     <p class="reject-note">확정하면 이 인증은 이번 주 횟수에서 빠지고 피드에 ‘불인정’으로 표시돼요. 같은 날 다시 올리면 새 사진이 자동으로 인정돼요.</p>
+  </div>
+</div>
+<!-- 테스트 사이트 전용: 👥 멤버 추가·수정 창 -->
+<div class="goal-overlay admin-overlay" id="memberModal" hidden>
+  <div class="goal-sheet" id="memberSheet" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="memberModalTitle">➕ 멤버 추가</p>
+      <button class="cam-close" type="button" id="memberClose" aria-label="멤버 편집 닫기">✕</button>
+    </div>
+    <p class="goal-sub" id="memberModalSub">추가하면 접속 중인 모두에게 바로 공유돼요</p>
+    <div class="ml-form">
+      <label class="ml-field">
+        <span class="ml-label">닉네임 <em>*</em></span>
+        <input class="cam-nick-input" id="memberNameInput" type="text" maxlength="20" autocomplete="off" placeholder="예: 홍길동">
+      </label>
+      <div class="ml-field-row">
+        <label class="ml-field">
+          <span class="ml-label">출생연도</span>
+          <input class="cam-nick-input" id="memberYearInput" type="text" maxlength="8" autocomplete="off" placeholder="90, 00, -">
+        </label>
+        <label class="ml-field">
+          <span class="ml-label">지역</span>
+          <input class="cam-nick-input" id="memberAreaInput" type="text" maxlength="14" autocomplete="off" placeholder="예: 서울">
+        </label>
+      </div>
+      <label class="ml-field">
+        <span class="ml-label">메모 <small>선택 · 이름 옆 배지</small></span>
+        <input class="cam-nick-input" id="memberNoteInput" type="text" maxlength="12" autocomplete="off" placeholder="예: 🍀, 벌크">
+      </label>
+    </div>
+    <p class="admin-msg" id="memberMsg" role="alert" hidden></p>
+    <div class="ml-actions">
+      <button class="goal-btn goal-btn-danger ml-delete" type="button" id="memberDelete" hidden>삭제</button>
+      <button class="goal-btn goal-btn-secondary" type="button" id="memberCancel">취소</button>
+      <button class="goal-btn goal-btn-primary" type="button" id="memberSave">저장</button>
+    </div>
   </div>
 </div>
 
@@ -2055,8 +2207,10 @@
   var posePage = document.getElementById('posePage');
   var statusPage = document.getElementById('statusPage');
   var noticePage = document.getElementById('noticePage');
+  var membersPage = document.getElementById('membersPage');
   var tabPose = document.getElementById('tabPose');
   var tabStatus = document.getElementById('tabStatus');
+  var tabMembers = document.getElementById('tabMembers');
   var tabNotice = document.getElementById('tabNotice');
   var weekRangeEl = document.getElementById('weekRange');
   var sumPeopleEl = document.getElementById('sumPeople');
@@ -2193,6 +2347,7 @@
   lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (memberModalOpen) { closeMemberModal(); return; }
     if (rejectModalOpen) { closeRejectModal(); return; }
     if (adminModalOpen) { closeAdminModal(); return; }
     if (goalModalOpen) { closeGoalModal(); return; }
@@ -2373,7 +2528,7 @@
 
   /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
   function refreshBodyLock() {
-    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen) {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen) {
       document.body.classList.remove('lb-open');
     }
   }
@@ -2407,6 +2562,7 @@
     adminPill.title = adminOn ? '방장 모드 켜짐 · 눌러서 잠그기' : '방장 불인정 기능 잠금 · 눌러서 방장 인증';
     lbAdminBtn.textContent = adminOn ? '🔓 방장 잠금' : '🔑 방장';
     lightboxAdminState.textContent = adminOn ? '🔓 방장 모드' : '🔒 방장 잠금';
+    if (typeof syncMembersAdminUI === 'function') syncMembersAdminUI();
   }
   /* 라이트박스 안의 불인정 사유 박스 · 불인정/복구 버튼을 현재 사진 상태에 맞춘다 */
   function syncLightboxRejectUI() {
@@ -2689,11 +2845,13 @@
 
   function currentPage() {
     if (location.hash === '#notice') return 'notice';
+    if (location.hash === '#members') return 'members';
     if (location.hash === '#status') return 'status';
     if (location.hash === '#pose' || location.hash === '#today') return 'pose';
     try {
       var pg = new URLSearchParams(location.search).get('page');
       if (pg === 'notice') return 'notice';
+      if (pg === 'members') return 'members';
       if (pg === 'status') return 'status';
     } catch (e) {}
     return 'pose';
@@ -3002,23 +3160,34 @@
   var currentView = 'pose';
   function showPage(page) {
     var isStatus = page === 'status';
+    var isMembers = page === 'members';
     var isNotice = page === 'notice';
     currentView = page;
     posePage.hidden = page !== 'pose';
     statusPage.hidden = !isStatus;
+    membersPage.hidden = !isMembers;
     noticePage.hidden = !isNotice;
     tabPose.setAttribute('aria-selected', page === 'pose' ? 'true' : 'false');
     tabStatus.setAttribute('aria-selected', isStatus ? 'true' : 'false');
+    tabMembers.setAttribute('aria-selected', isMembers ? 'true' : 'false');
     tabNotice.setAttribute('aria-selected', isNotice ? 'true' : 'false');
     if (isStatus) {
+      closeLightbox();
+      stopMembersPolling();
       weekRangeEl.textContent = weekInfo(new Date()).label;
       statusEmpty.hidden = true;
       startStatusPolling();
       statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 읽는다 */
       loadStatus(true);
+    } else if (isMembers) {
+      closeLightbox();
+      stopStatusPolling();
+      startMembersPolling();
+      loadMembers(false);
     } else {
       closeLightbox();
       stopStatusPolling();
+      stopMembersPolling();
     }
   }
   /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
@@ -3073,6 +3242,499 @@
       });
     });
   });
+
+  /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (4페이지) ====
+     Firebase /pooshe-up-test/members.json 이 비어 있으면 아래 기본 27명(DEFAULT_MEMBERS)을 보여주고,
+     방장이 멤버를 추가·수정·삭제할 때만 통째로 저장한다(첫 저장은 기본 27명 기반).
+     저장 형식: { updatedAt: Date.now(), members: [{ id, name, year, area, note, admin }] }
+     방장은 항상 맨 위, 나머지는 출생연도 오름차순(81 → 00) · 같은 해는 가나다/알파벳순 · 나이 미표기는 맨 아래. */
+  var MEMBERS_URL = FB_ROOT + '/members.json';
+  var DEFAULT_MEMBERS = [
+    { id: 'd01', name: '융쾅', year: '90', area: '서울', note: '', admin: true },
+    { id: 'd02', name: '알렌', year: '81', area: '건대', note: '' },
+    { id: 'd03', name: '버터', year: '85', area: '일산', note: '🍀' },
+    { id: 'd04', name: 'Gil', year: '85', area: '서울', note: '벌크' },
+    { id: 'd05', name: '크림', year: '86', area: '수원', note: '' },
+    { id: 'd06', name: '토라', year: '86', area: '양재', note: '' },
+    { id: 'd07', name: '토할', year: '86', area: '서울', note: '' },
+    { id: 'd08', name: 'John(주언)', year: '86', area: '안양', note: '' },
+    { id: 'd09', name: '라이언', year: '87', area: '서울', note: '' },
+    { id: 'd10', name: '공늘보', year: '88', area: '용인', note: '' },
+    { id: 'd11', name: '지오', year: '89', area: '서울', note: '' },
+    { id: 'd12', name: '유성', year: '90', area: '서울', note: '' },
+    { id: 'd13', name: 'Tom', year: '90', area: '서울', note: '' },
+    { id: 'd14', name: '네모', year: '92', area: '서울', note: '' },
+    { id: 'd15', name: '이하랑', year: '92', area: '사당', note: '' },
+    { id: 'd16', name: '강준', year: '93', area: '강동', note: '' },
+    { id: 'd17', name: '김우앙', year: '93', area: '하남', note: '' },
+    { id: 'd18', name: '추추', year: '93', area: '서울', note: '' },
+    { id: 'd19', name: '승키', year: '94', area: '서울', note: '' },
+    { id: 'd20', name: '준', year: '94', area: '구리', note: '' },
+    { id: 'd21', name: '인사', year: '95', area: '서울', note: '' },
+    { id: 'd22', name: '타투', year: '95', area: '대전', note: '' },
+    { id: 'd23', name: '헨도', year: '97', area: '서울', note: '' },
+    { id: 'd24', name: '팡', year: '98', area: '광명', note: '' },
+    { id: 'd25', name: '땡구', year: '00', area: '서울', note: '' },
+    { id: 'd26', name: '테루', year: '(80-3)', area: 'catcity', note: '🐈' },
+    { id: 'd27', name: '쏘', year: '-', area: '영등포', note: '' }
+  ];
+  /* 이니셜 아바타 색상 — 연한 배경 + 진한 글자 조합 */
+  var AVATAR_PALETTE = [
+    ['#dbeafe', '#1d4ed8'], ['#dcfce7', '#166534'], ['#fef3c7', '#92400e'], ['#fce7f3', '#9d174d'],
+    ['#ede9fe', '#5b21b6'], ['#cffafe', '#155e75'], ['#ffedd5', '#9a3412'], ['#e0e7ff', '#3730a3'],
+    ['#f1f5f9', '#334155'], ['#fae8ff', '#86198f']
+  ];
+  var membersListEl = document.getElementById('membersList');
+  var membersCountNumEl = document.getElementById('membersCountNum');
+  var membersSearchEl = document.getElementById('membersSearch');
+  var membersHintEl = document.getElementById('membersHint');
+  var membersEmpty = document.getElementById('membersEmpty');
+  var membersEmptyTxt = document.getElementById('membersEmptyTxt');
+  var membersUpdatedEl = document.getElementById('membersUpdated');
+  var memberModal = document.getElementById('memberModal');
+  var memberSheet = document.getElementById('memberSheet');
+  var memberModalTitle = document.getElementById('memberModalTitle');
+  var memberModalSub = document.getElementById('memberModalSub');
+  var memberClose = document.getElementById('memberClose');
+  var memberCancel = document.getElementById('memberCancel');
+  var memberSave = document.getElementById('memberSave');
+  var memberDelete = document.getElementById('memberDelete');
+  var memberMsg = document.getElementById('memberMsg');
+  var memberNameInput = document.getElementById('memberNameInput');
+  var memberYearInput = document.getElementById('memberYearInput');
+  var memberAreaInput = document.getElementById('memberAreaInput');
+  var memberNoteInput = document.getElementById('memberNoteInput');
+  var membersAddBtnEl = document.getElementById('membersAddBtn');
+  var membersAdminPillEl = document.getElementById('membersAdminPill');
+
+  var membersState = null;
+  var membersLastSig = '';
+  var membersLoading = false;
+  var membersReqId = 0;
+  var membersTimer = null;
+  var memberModalOpen = false, memberEditingId = null, memberSaving = false, memberReturnFocus = null;
+  var memberDeleteArmed = false, memberDeleteTimer = null;
+
+  function toMemberArray(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      return Object.keys(v).sort(function (a, b) {
+        return (+a - +b) || String(a).localeCompare(String(b));
+      }).map(function (k) { return v[k]; });
+    }
+    return null;
+  }
+  function normalizeMembers(raw) {
+    var arr = null;
+    if (Array.isArray(raw)) arr = raw;
+    else if (raw && typeof raw === 'object' && raw.members != null) arr = toMemberArray(raw.members);
+    if (!arr) return [];
+    var out = [];
+    arr.forEach(function (m) {
+      if (!m || typeof m !== 'object') return;
+      var name = String(m.name == null ? '' : m.name).replace(/\s+/g, ' ').trim();
+      if (!name) return;
+      out.push({
+        id: String(m.id || ('x' + out.length)),
+        name: name,
+        year: String(m.year == null ? '' : m.year).replace(/\s+/g, ' ').trim(),
+        area: String(m.area == null ? '' : m.area).replace(/\s+/g, ' ').trim(),
+        note: String(m.note == null ? '' : m.note).replace(/\s+/g, ' ').trim(),
+        admin: m.admin === true,
+        _ord: out.length
+      });
+    });
+    return out;
+  }
+  function defaultMembersCopy() { return normalizeMembers(DEFAULT_MEMBERS); }
+  function membersSig(list) {
+    return JSON.stringify((list || []).map(function (m) {
+      return [m.id, m.name, m.year, m.area, m.note, m.admin === true];
+    }));
+  }
+
+  /* ---- 정렬: 방장 고정 → 출생연도 빠른 순(81 → 00) → 같은 해는 한글 가나다·영문 알파벳순 → 나이 미표기는 맨 아래 ---- */
+  function memberBirthSort(m) {
+    var y = String(m && m.year != null ? m.year : '').trim();
+    if (!/^\d{2}$/.test(y) && !/^\d{4}$/.test(y)) return null;
+    var n = parseInt(y, 10);
+    if (y.length === 2) n += (n >= 50 ? 1900 : 2000);
+    return n;
+  }
+  function memberNameGroup(name) {
+    var ch = String(name || '').trim().charAt(0);
+    return /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch) ? 0 : 1; /* 한글 먼저, 영문 다음 */
+  }
+  function compareMemberNames(a, b) {
+    var ga = memberNameGroup(a), gb = memberNameGroup(b);
+    if (ga !== gb) return ga - gb;
+    return String(a).localeCompare(String(b), ga === 0 ? 'ko' : 'en', { sensitivity: 'base', numeric: true });
+  }
+  function sortedMembers(list) {
+    return (list || []).slice().sort(function (a, b) {
+      var aa = a.admin === true, ba = b.admin === true;
+      if (aa !== ba) return ba ? 1 : -1;
+      if (aa && ba) return compareMemberNames(a.name, b.name);
+      var ya = memberBirthSort(a), yb = memberBirthSort(b);
+      if (ya !== null && yb !== null && ya !== yb) return ya - yb;
+      if (ya === null && yb !== null) return 1;
+      if (ya !== null && yb === null) return -1;
+      if (ya === null && yb === null) return (a._ord || 0) - (b._ord || 0);
+      var nc = compareMemberNames(a.name, b.name);
+      if (nc !== 0) return nc;
+      return (a._ord || 0) - (b._ord || 0);
+    });
+  }
+  function memberBirthLabel(year) {
+    var y = String(year == null ? '' : year).trim();
+    if (/^\d{4}$/.test(y)) y = y.slice(2);
+    if (/^\d{2}$/.test(y)) return y + '년생';
+    if (!y || y === '-') return '나이 미정';
+    return y;
+  }
+  function memberMetaText(m) {
+    var area = String(m && m.area != null ? m.area : '').trim();
+    return memberBirthLabel(m && m.year) + (area ? ' · ' + area : '');
+  }
+  function avatarChar(name) {
+    var s = String(name || '').trim();
+    if (!s) return '?';
+    var chars = Array.from ? Array.from(s) : [s.charAt(0)];
+    var first = chars[0] || '?';
+    return /[a-z]/.test(first) ? first.toUpperCase() : first;
+  }
+  function avatarColors(name) {
+    var s = String(name || ''), h = 0;
+    for (var i = 0; i < s.length; i++) h = ((h * 31) + s.charCodeAt(i)) >>> 0;
+    return AVATAR_PALETTE[h % AVATAR_PALETTE.length];
+  }
+
+  function syncMembersAdminUI() {
+    var pill = document.getElementById('membersAdminPill');
+    if (pill) {
+      pill.textContent = adminOn ? '🔓 방장 ON' : '🔒 방장';
+      pill.classList.toggle('is-on', adminOn);
+      pill.setAttribute('aria-pressed', adminOn ? 'true' : 'false');
+      pill.title = adminOn ? '방장 모드 켜짐 · 눌러서 잠그기' : '멤버 추가·수정 잠금 · 눌러서 방장 인증';
+    }
+    var addBtn = document.getElementById('membersAddBtn');
+    if (addBtn) addBtn.hidden = !adminOn;
+    var edits = document.querySelectorAll('#membersList .ml-edit');
+    for (var i = 0; i < edits.length; i++) edits[i].hidden = !adminOn;
+  }
+
+  function renderMembers() {
+    var all = membersState || defaultMembersCopy();
+    var q = String(membersSearchEl.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    var sorted = sortedMembers(all);
+    var shown = sorted.filter(function (m) {
+      if (!q) return true;
+      return (m.name + ' ' + m.area + ' ' + m.year + ' ' + m.note).toLowerCase().indexOf(q) !== -1;
+    });
+    membersCountNumEl.textContent = String(all.length);
+    membersListEl.textContent = '';
+    membersHintEl.hidden = true;
+    if (q) {
+      membersHintEl.textContent = "'" + String(membersSearchEl.value || '').trim() + "' 검색 결과 " + shown.length + '명';
+      membersHintEl.hidden = false;
+    }
+    if (!shown.length) {
+      membersEmptyTxt.textContent = q ? '검색 결과가 없어요 · 다른 닉네임이나 지역으로 찾아보세요' : '아직 등록된 멤버가 없어요';
+      membersEmpty.hidden = false;
+      syncMembersAdminUI();
+      return;
+    }
+    membersEmpty.hidden = true;
+    shown.forEach(function (m) {
+      var li = document.createElement('li');
+      li.className = 'ml-row' + (m.admin ? ' is-admin' : '');
+      li.setAttribute('data-id', m.id);
+
+      var av = document.createElement('span');
+      av.className = 'ml-avatar';
+      av.setAttribute('aria-hidden', 'true');
+      var colors = avatarColors(m.name);
+      av.style.setProperty('--av-bg', colors[0]);
+      av.style.setProperty('--av-fg', colors[1]);
+      av.textContent = avatarChar(m.name);
+
+      var main = document.createElement('span');
+      main.className = 'ml-main';
+      var nm = document.createElement('span');
+      nm.className = 'ml-name';
+      nm.textContent = m.name;
+      nm.title = m.name;
+      main.appendChild(nm);
+      if (m.admin) {
+        var bd = document.createElement('span');
+        bd.className = 'ml-badge ml-badge-admin';
+        bd.textContent = '👑 방장';
+        main.appendChild(bd);
+      }
+      if (m.note) {
+        var nt = document.createElement('span');
+        nt.className = 'ml-badge ml-badge-note';
+        nt.textContent = m.note;
+        nt.title = '메모: ' + m.note;
+        main.appendChild(nt);
+      }
+
+      var meta = document.createElement('span');
+      meta.className = 'ml-meta';
+      meta.textContent = memberMetaText(m);
+
+      var ed = document.createElement('button');
+      ed.type = 'button';
+      ed.className = 'ml-edit';
+      ed.textContent = '✏️';
+      ed.setAttribute('aria-label', m.name + ' 멤버 수정');
+      ed.title = '멤버 수정';
+      ed.hidden = !adminOn;
+      ed.addEventListener('click', function () { requireAdmin(function () { openMemberModal(m); }); });
+
+      li.appendChild(av);
+      li.appendChild(main);
+      li.appendChild(meta);
+      li.appendChild(ed);
+      membersListEl.appendChild(li);
+    });
+    syncMembersAdminUI();
+  }
+
+  function setMembersUpdated(failed) {
+    if (failed) { membersUpdatedEl.textContent = '목록을 불러오지 못했어요 · 잠시 후 다시 시도합니다'; return; }
+    var n = new Date();
+    var hh = String(n.getHours()).padStart(2, '0');
+    var mm = String(n.getMinutes()).padStart(2, '0');
+    var ss = String(n.getSeconds()).padStart(2, '0');
+    membersUpdatedEl.textContent = '마지막 업데이트 ' + hh + ':' + mm + ':' + ss + ' · 1분마다 자동 갱신';
+  }
+
+  function loadMembers(force) {
+    if (membersLoading) return;
+    membersLoading = true;
+    var reqId = ++membersReqId;
+    fetchJson(MEMBERS_URL + '?t=' + Date.now(), { cache: 'no-store' }, 8000).then(function (j) {
+      if (reqId !== membersReqId) return;
+      var remote = normalizeMembers(j);
+      var list = remote.length ? remote : defaultMembersCopy();
+      var sig = membersSig(list);
+      if (sig !== membersLastSig || force === true) {
+        membersState = list;
+        membersLastSig = sig;
+        renderMembers();
+      }
+      setMembersUpdated(false);
+    }, function () {
+      if (reqId !== membersReqId) return;
+      if (!membersState) { membersState = defaultMembersCopy(); renderMembers(); }
+      setMembersUpdated(true);
+    }).then(function () {
+      if (reqId === membersReqId) membersLoading = false;
+    });
+  }
+  function startMembersPolling() {
+    if (membersTimer) return;
+    membersTimer = setInterval(function () {
+      if (document.hidden) return;
+      if (currentPage() === 'members') loadMembers(false);
+    }, 60000);
+  }
+  function stopMembersPolling() {
+    if (membersTimer) { clearInterval(membersTimer); membersTimer = null; }
+  }
+  /* 방장 저장 — members.json 이 비어 있던 경우에도 현재 목록(기본 27명 또는 불러온 목록) 전체를 기반으로 통째로 저장 */
+  function persistMembers(nextList) {
+    var payload = {
+      updatedAt: Date.now(),
+      members: (nextList || []).map(function (m) {
+        return { id: m.id, name: m.name, year: m.year, area: m.area, note: m.note, admin: m.admin === true };
+      })
+    };
+    return fetchJson(MEMBERS_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      cache: 'no-store'
+    }, 12000).then(function () {
+      var saved = normalizeMembers(payload);
+      membersState = saved;
+      membersLastSig = membersSig(saved);
+      renderMembers();
+      setMembersUpdated(false);
+      return true;
+    }, function () { return false; });
+  }
+
+  /* ---- 👥 멤버 추가·수정·삭제 창 ---- */
+  function resetMemberDeleteBtn() {
+    memberDeleteArmed = false;
+    if (memberDeleteTimer) { clearTimeout(memberDeleteTimer); memberDeleteTimer = null; }
+    memberDelete.textContent = '삭제';
+    memberDelete.classList.remove('is-armed');
+    memberDelete.disabled = false;
+  }
+  function openMemberModal(m) {
+    if (memberModalOpen) return;
+    memberEditingId = m ? m.id : null;
+    memberReturnFocus = document.activeElement;
+    memberModalTitle.textContent = m ? '✏️ 멤버 수정' : '➕ 멤버 추가';
+    memberModalSub.textContent = m ? '내용을 바꾸면 접속 중인 모두에게 바로 공유돼요' : '추가하면 접속 중인 모두에게 바로 공유돼요';
+    memberNameInput.value = m ? m.name : '';
+    memberYearInput.value = m ? (m.year || '') : '';
+    memberAreaInput.value = m ? (m.area || '') : '';
+    memberNoteInput.value = m ? (m.note || '') : '';
+    memberMsg.hidden = true;
+    resetMemberDeleteBtn();
+    memberDelete.hidden = !(m && !m.admin);
+    memberSaving = false;
+    memberSave.disabled = false;
+    memberSave.textContent = '저장';
+    memberModal.hidden = false;
+    memberModalOpen = true;
+    document.body.classList.add('lb-open');
+    try { memberNameInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeMemberModal() {
+    if (!memberModalOpen || memberSaving) return;
+    memberModalOpen = false;
+    memberModal.hidden = true;
+    memberEditingId = null;
+    resetMemberDeleteBtn();
+    refreshBodyLock();
+    try {
+      if (memberReturnFocus && memberReturnFocus.focus && document.body.contains(memberReturnFocus)) {
+        memberReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    memberReturnFocus = null;
+  }
+  function memberInputClean(el) {
+    return String(el.value || '').replace(/\s+/g, ' ').trim();
+  }
+  function clearMemberMsg() { if (!memberMsg.hidden) memberMsg.hidden = true; }
+  [memberNameInput, memberYearInput, memberAreaInput, memberNoteInput].forEach(function (el) {
+    el.addEventListener('input', clearMemberMsg);
+    el.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      if (e.isComposing || e.keyCode === 229) return; /* 한글 조합 중 Enter는 무시 */
+      e.preventDefault();
+      memberSave.click();
+    });
+  });
+  memberSave.addEventListener('click', function () {
+    if (memberSaving || !memberModalOpen) return;
+    var name = memberInputClean(memberNameInput);
+    var year = memberInputClean(memberYearInput);
+    var area = memberInputClean(memberAreaInput);
+    var note = memberInputClean(memberNoteInput);
+    if (!name) {
+      memberMsg.textContent = '닉네임을 입력해 주세요';
+      memberMsg.hidden = false;
+      try { memberNameInput.focus(); } catch (e) {}
+      return;
+    }
+    if (/^\d{4}$/.test(year)) year = year.slice(2);
+    var base = membersState ? membersState.slice() : defaultMembersCopy();
+    var dup = base.some(function (m) {
+      return m.id !== memberEditingId && m.name.toLowerCase() === name.toLowerCase();
+    });
+    if (dup) {
+      memberMsg.textContent = "'" + name + "' 닉네임이 이미 있어요";
+      memberMsg.hidden = false;
+      try { memberNameInput.focus(); } catch (e) {}
+      return;
+    }
+    var wasEdit = !!memberEditingId;
+    var next;
+    if (wasEdit) {
+      next = base.map(function (m) {
+        if (m.id !== memberEditingId) return m;
+        return { id: m.id, name: name, year: year, area: area, note: note, admin: m.admin === true };
+      });
+      if (!next.some(function (m) { return m.id === memberEditingId; })) {
+        memberMsg.textContent = '수정할 멤버를 찾지 못했어요 · 창을 다시 열어 주세요';
+        memberMsg.hidden = false;
+        return;
+      }
+    } else {
+      next = base.concat([{
+        id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        name: name, year: year, area: area, note: note, admin: false
+      }]);
+    }
+    memberSaving = true;
+    memberSave.disabled = true;
+    memberDelete.disabled = true;
+    memberSave.textContent = '⏳ 저장 중…';
+    memberMsg.hidden = true;
+    persistMembers(next).then(function (ok) {
+      if (!ok) {
+        memberSaving = false;
+        memberSave.disabled = false;
+        memberDelete.disabled = false;
+        memberSave.textContent = '저장';
+        memberMsg.textContent = '저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        memberMsg.hidden = false;
+        return;
+      }
+      memberSaving = false;
+      memberDelete.disabled = false;
+      closeMemberModal();
+      showToast((wasEdit ? '✏️ ' : '➕ ') + name + (wasEdit ? ' 멤버 정보를 수정했어요' : ' 멤버를 추가했어요'), 2400);
+    });
+  });
+  memberDelete.addEventListener('click', function () {
+    if (!memberEditingId || memberSaving) return;
+    if (!memberDeleteArmed) {
+      memberDeleteArmed = true;
+      memberDelete.textContent = '정말 삭제?';
+      memberDelete.classList.add('is-armed');
+      if (memberDeleteTimer) clearTimeout(memberDeleteTimer);
+      memberDeleteTimer = setTimeout(resetMemberDeleteBtn, 3500);
+      return;
+    }
+    var base = membersState ? membersState.slice() : defaultMembersCopy();
+    var victim = null;
+    for (var i = 0; i < base.length; i++) if (base[i].id === memberEditingId) { victim = base[i]; break; }
+    if (!victim || victim.admin) return;
+    var victimName = victim.name;
+    var next = base.filter(function (m) { return m.id !== memberEditingId; });
+    resetMemberDeleteBtn();
+    memberSaving = true;
+    memberSave.disabled = true;
+    memberDelete.disabled = true;
+    memberDelete.textContent = '⏳ 삭제 중…';
+    memberMsg.hidden = true;
+    persistMembers(next).then(function (ok) {
+      if (!ok) {
+        memberSaving = false;
+        memberSave.disabled = false;
+        resetMemberDeleteBtn();
+        memberMsg.textContent = '삭제하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        memberMsg.hidden = false;
+        return;
+      }
+      memberSaving = false;
+      closeMemberModal();
+      showToast("🗑️ '" + victimName + "' 멤버를 삭제했어요", 2400);
+    });
+  });
+  memberClose.addEventListener('click', closeMemberModal);
+  memberCancel.addEventListener('click', closeMemberModal);
+  memberModal.addEventListener('click', function (e) { if (e.target === memberModal) closeMemberModal(); });
+  membersAddBtnEl.addEventListener('click', function () {
+    requireAdmin(function () { openMemberModal(null); });
+  });
+  membersAdminPillEl.addEventListener('click', function () {
+    if (adminOn) { adminSet(false); showToast('🔒 방장 모드를 잠갔어요', 1800); }
+    else openAdminModal(null);
+  });
+  membersSearchEl.addEventListener('input', renderMembers);
+
+  membersState = defaultMembersCopy();
+  membersLastSig = membersSig(membersState);
+  renderMembers();
 
   showPage(currentPage());
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 끝 ==== */
