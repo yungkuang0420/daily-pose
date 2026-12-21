@@ -1027,8 +1027,7 @@
               <button type="button" class="status-chip" data-status="가능">가능</button>
               <button type="button" class="status-chip" data-status="메모">메모</button>
             </div>
-            <input class="input" id="personalTitleInput" type="text" placeholder="내용 (예: 회사 야근으로 불참 / 8시 이후 가능)" maxlength="60" />
-            <input class="input" id="personalMemoInput" type="text" placeholder="추가 메모 (선택)" maxlength="200" />
+            <input class="input" id="personalTitleInput" type="text" placeholder="내용 (선택 · 예: 회사 야근으로 불참 / 8시 이후 가능)" maxlength="60" />
           </div>
 
           <div id="noticeFields" class="form-group" style="display: none;">
@@ -1746,14 +1745,14 @@
         if (isNotice) {
           textSpan.textContent = ev.title;
         } else if (hideTag) {
-          // 상태 그룹 안에서는 헤더가 상태를 알려 주므로 이름과 내용만 표시
+          // 상태 그룹 안에서는 헤더가 상태를 알려 주므로 이름과 내용만 표시 (내용은 선택 사항)
           const authorEl = document.createElement("strong");
           authorEl.className = "event-item-author";
           authorEl.textContent = ev.author;
           textSpan.appendChild(authorEl);
-          textSpan.appendChild(document.createTextNode(" · " + ev.title));
+          if (ev.title) textSpan.appendChild(document.createTextNode(" · " + ev.title));
         } else {
-          textSpan.textContent = ev.author + " · " + ev.title;
+          textSpan.textContent = ev.title ? ev.author + " · " + ev.title : ev.author;
         }
         titleWrap.appendChild(textSpan);
         top.appendChild(titleWrap);
@@ -1840,7 +1839,6 @@
             el.classList.toggle("selected", el.dataset.status === selectedStatus);
           }
           document.getElementById("personalTitleInput").value = ev.title || "";
-          document.getElementById("personalMemoInput").value = ev.memo || "";
           document.getElementById("personalTitleInput").focus();
         }
       }
@@ -1864,7 +1862,6 @@
 
         resetFormMode();
         document.getElementById("personalTitleInput").value = "";
-        document.getElementById("personalMemoInput").value = "";
         document.getElementById("noticeTitleInput").value = "";
         document.getElementById("noticeMemoInput").value = "";
         hideSuccessMsg();
@@ -2001,7 +1998,6 @@
 
       document.getElementById("cancelEditBtn").addEventListener("click", () => {
         document.getElementById("personalTitleInput").value = "";
-        document.getElementById("personalMemoInput").value = "";
         document.getElementById("noticeTitleInput").value = "";
         document.getElementById("noticeMemoInput").value = "";
         resetFormMode();
@@ -2085,17 +2081,17 @@
           if (addKind === "personal") {
             const author = document.getElementById("authorInput").value.trim().slice(0, 20);
             const title = document.getElementById("personalTitleInput").value.trim().slice(0, 60);
-            const memo = document.getElementById("personalMemoInput").value.trim().slice(0, 200);
             if (!author) throw new Error("이름을 입력해 주세요.");
-            if (!title) throw new Error("일정 내용을 입력해 주세요.");
             localStorage.setItem("chordg_author", author);
+            // 내용(title)은 선택 사항: 비워 둬도 저장된다.
+            // 추가 메모 입력칸은 제거했으므로 새 일정에는 memo를 보내지 않는다.
+            // (수정 시 PATCH라 기존 데이터에 남아 있는 memo 값은 그대로 보존된다.)
             payload = {
               date: selectedDate,
               kind: "personal",
               author,
               status: selectedStatus,
-              title,
-              memo
+              title
             };
           } else {
             const title = document.getElementById("noticeTitleInput").value.trim().slice(0, 60);
@@ -2143,7 +2139,6 @@
 
           if (addKind === "personal") {
             document.getElementById("personalTitleInput").value = "";
-            document.getElementById("personalMemoInput").value = "";
             // 방금 적은(또는 수정한) 개인 일정의 상태 그룹이 펼쳐진 채로 보이게
             expandedStatusGroups.add(normalizeStatus(selectedStatus));
           } else {
