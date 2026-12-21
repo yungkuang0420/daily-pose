@@ -745,7 +745,7 @@
   }
   .notice-share-box{margin:0}
   .notice-share-info{flex:1 1 170px}
-  .notice-share-url{font-size:12.5px;font-weight:800;letter-spacing:-.15px;line-height:1.4}
+  .notice-share-url{font-size:12.5px;font-weight:800;letter-spacing:-.15px;line-height:1.4;word-break:normal;overflow-wrap:anywhere}
   .notice-copy{
     flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;
     padding:9px 12px;border-radius:11px;border:1.5px solid rgba(168,198,42,.75);
@@ -3525,7 +3525,7 @@
   /* 공지 맨 아래 '운동방 사이트 공유' 주소·복사 버튼 값 설정 (테스트 사이트는 /test/ 주소) */
   var shareSiteUrlEl = document.getElementById('shareSiteUrl');
   var copySiteBtn = document.getElementById('copySiteBtn');
-  if (shareSiteUrlEl) shareSiteUrlEl.textContent = SITE_SHARE_URL;
+  if (shareSiteUrlEl) shareSiteUrlEl.innerHTML = escHTML(SITE_SHARE_URL).replace(/\//g, '/<wbr>');
   if (copySiteBtn) {
     copySiteBtn.setAttribute('data-copy', SITE_SHARE_URL);
     copySiteBtn.setAttribute('data-toast', '🔗 운동방 사이트 링크를 복사했어요');
