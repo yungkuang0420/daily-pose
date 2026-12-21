@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "cycle_start": "2026-11-26",
+  "no_repeat_days": 90,
+  "rule": "가장 최근 no_repeat_days일 안에 쓴 title/category 조합은 다시 쓰지 않는다. 새 포즈를 올리기 전에 이 파일의 poses 배열 전체를 확인한다. 모든 포즈는 한 손에 스마트폰을 들고 셀카를 찍는 상황 기준이다(나머지 한 손과 몸으로만 포즈).",
+  "poses": [
+    {
+      "date": "2026-11-26",
+      "weekday": "목",
+      "category": "운동 × 밈",
+      "title": "스쿼트 한 손 브이(V)!",
+      "description": "한 손으로 폰을 들어 셀카 각도로 잡고, 발을 어깨너비보다 넓게 벌려 엉덩이를 뒤로 빼며 <strong class=\"pose-point\">허벅지가 바닥과 평행</strong>이 될 때까지 앉아주세요. 남은 한 손으로 <strong class=\"pose-point\">브이(V)</strong>를 그려 <strong class=\"pose-point\">10초</strong>만 버티면 오늘 인증 완료!",
+      "image": "poses/2026-11-26.png",
+      "image_v": "20261126c",
+      "alt": "한 손으로 스마트폰을 들어 거울 셀카를 찍으며 스쿼트 자세로 앉아, 남은 한 손으로 브이를 그리는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카). 베이스: attachments/2026-11-26/IMG_0292-2ecabf0cca5348d9bb8b5b0582656278.jpg 를 --edit. 'Turn this into a realistic mirror selfie photograph of the same person: a big, broad-shouldered, heavily built muscular Korean man in his thirties with short cropped black hair and light stubble, wearing a comfortable loose plain short-sleeve t-shirt and soft training sweatpants. He takes a full-body mirror selfie in a bright, minimal home room, holding a smartphone in one hand at chest height with the screen visible in the reflection. He is standing in a deep squat with knees bent and thighs parallel to the floor, and his other free hand makes a clear V (peace) sign beside his head. Playful cheeky grin, looking into the mirror, natural skin texture, photorealistic, soft warm indoor light. Square 1:1 composition: full body from the top of the head to the bare feet fits inside the square frame with a small margin above and below, subject centered, no text, no watermark, no logos'"
+    },
+    {
+      "date": "2026-11-27",
+      "weekday": "금",
+      "category": "춤 × 밈",
+      "title": "체포하겠어 손가락 총 윙크!",
+      "description": "한 손으로 스마트폰을 들고 셀카 각도로 잡은 뒤, 남은 한 손은 <strong class=\"pose-point\">엄지와 검지를 펴서 손가락 총</strong>을 만들어 카메라를 겨눠 주세요. 여기에 <strong class=\"pose-point\">한쪽 눈 윙크</strong>와 장난기 있는 미소를 더하면 오늘 인증 완료!",
+      "image": "poses/2026-11-27.png",
+      "image_v": "20261127a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 상의를 탈의한 채 남은 한 손으로 손가락 총을 겨누고 윙크하는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 상탈). 베이스: attachments/2026-11-26/IMG_0293-bdb0e7a8dee54445a67df04de9dc7466.jpg 를 --edit. 'Turn this into a candid realistic front-camera smartphone selfie photograph of the same person: a big, broad-shouldered, heavily built muscular Korean man in his thirties with short cropped black hair and light stubble, shirtless showing broad muscular chest and shoulders in a bright minimal home room. One arm is extended forward toward the camera lens as if holding the smartphone to take a selfie, while his other free hand forms a playful finger gun (thumb up, index finger pointing toward the camera). He is winking one eye with a cheeky playful grin, natural skin texture, candid smartphone camera quality, soft warm indoor morning light. Square 1:1 composition, upper body and face well-framed with a small margin above his head, no text, no watermark, no logos'"
+    },
+    {
+      "date": "2026-11-28",
+      "weekday": "토",
+      "category": "춤 × 밈",
+      "title": "샨셴부 회피 스텝!",
+      "description": "한 손으로 폰을 들어 거울 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 무릎을 굽히고 반대쪽 다리를 옆으로 길게 뻗어</strong> 상체를 비스듬히 틀어 주세요. 남은 한 손은 <strong class=\"pose-point\">손바닥을 펴서 옆으로 쓱 밀어내는 시늉</strong>을 하며 <strong class=\"pose-point\">시치미 뗀 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-11-28.png",
+      "image_v": "20261128a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 한쪽 다리를 옆으로 길게 뻗고 남은 한 손으로 옆으로 빠져나가는 샨셴부 회피 스텝 포즈를 취한 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 훈훈한 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0298-74cfa326d62849378a49ce7711c24134.jpg 를 --edit."
+    },
+    {
+      "date": "2026-11-29",
+      "weekday": "일",
+      "category": "웃긴 밈 × 연기",
+      "title": "거울 앞 억지 오열 챌린지!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡고, 남은 한 손은 <strong class=\"pose-point\">주먹을 살짝 쥐어 눈가에 대고 눈물을 훔치는 시늉</strong>을 해 주세요. 몸은 당당한데 얼굴만 <strong class=\"pose-point\">금방이라도 울 것 같은 억울한 오열 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-11-29.png",
+      "image_v": "20261129a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 남은 한 손 주먹을 눈가에 대고 억울하게 우는 표정을 짓는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 상탈, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0294-d3ce8c1181d348dc9d95ca6e6c82c917.jpg 를 --edit. 'Turn this into a realistic mirror selfie photograph of the same person: a big, broad-shouldered, heavily built muscular Korean man in his thirties with short cropped black hair and light stubble, shirtless showing broad muscular chest, shoulders and solid abs, wearing comfortable dark gray athletic training sweatpants. He takes a full-body mirror selfie in a bright, minimal home room, holding a smartphone in one hand at chest height with the screen visible in the reflection. With his other free hand loosely clenched near one eye as if wiping away tears, he makes a comedic exaggerated fake-crying expression with furrowed eyebrows and a pouting downturned mouth while standing tall. Natural skin texture, candid realistic smartphone photo quality, soft warm indoor morning light. Square 1:1 composition: full body from the top of the head to the bare feet fits inside the square frame with a small margin above and below, subject centered, no text, no watermark, no logos'"
+    },
+    {
+      "date": "2026-11-30",
+      "weekday": "월",
+      "category": "춤 × 밈",
+      "title": "L을 가져가 이마 스텝!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 발을 앞으로 살짝 들어 스텝</strong>을 밟아 주세요. 남은 한 손으로 <strong class=\"pose-point\">엄지와 검지를 펴서 이마에 'L' 자</strong>를 딱 대고 <strong class=\"pose-point\">장난스러운 미소</strong>를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-11-30.png",
+      "image_v": "20261130a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 한쪽 발을 앞으로 들어 스텝을 밟고 남은 한 손으로 이마에 L자를 대며 웃는 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 훈훈한 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0299-e63105a00c17428eaf914aa74b7fb6e4.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-01",
+      "weekday": "화",
+      "category": "웃긴 밈 × 챌린지",
+      "title": "흥! 볼 빵빵 삐짐 챌린지!",
+      "description": "한 손으로 폰을 들어 전면 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">볼에 바람을 빵빵하게 넣고 입술을 삐죽</strong> 내밀어 주세요. 남은 한 손은 <strong class=\"pose-point\">검지로 볼을 콕 찌르며</strong> <strong class=\"pose-point\">시선을 살짝 옆으로 피해 삐진 척</strong>하면 오늘 인증 완료!",
+      "image": "poses/2026-12-01.png",
+      "image_v": "20261201a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 상의를 탈의한 채 볼을 빵빵하게 부풀리고 검지로 볼을 콕 찌르며 삐진 척 시선을 피하는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 상탈, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0295-10c7b431d24c454f888b1f0e8c220b72.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-02",
+      "weekday": "수",
+      "category": "춤 × 밈",
+      "title": "두 유어 댄스! 어깨 포인팅 스텝!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 무릎을 살짝 굽혀 리듬 타는 스텝</strong>을 밟아 주세요. 남은 한 손 <strong class=\"pose-point\">검지로 자기 어깨를 콕 가리키며</strong> <strong class=\"pose-point\">'프로처럼' 자신감 넘치는 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-02.png",
+      "image_v": "20261202a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 한쪽 무릎을 굽혀 스텝을 밟고 남은 한 손 검지로 자기 어깨를 가리키며 자신감 넘치게 웃는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 운동복 반팔 티·트레이닝 팬츠, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0296-733538543d2a4d9188e239199b696e24.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-03",
+      "weekday": "목",
+      "category": "춤 × 밈",
+      "title": "무심한 표정 삐끼삐끼 엄지척!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡고, 한쪽 발을 살짝 내디뎌 <strong class=\"pose-point\">어깨를 들썩이며 리듬</strong>을 타 주세요. 남은 한 손은 <strong class=\"pose-point\">엄지척을 들어 위아래로 흔드는 시늉</strong>을 하면서 <strong class=\"pose-point\">아무 감정도 없는 무심한 포커페이스</strong>를 유지하면 오늘 인증 완료!",
+      "image": "poses/2026-12-03.png",
+      "image_v": "20261203a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 한 발을 내디뎌 리듬을 타고 남은 한 손으로 엄지척을 들며 무심한 포커페이스를 짓는 탄탄한 체격의 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 상탈·트레이닝 반바지, 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0300-f73f2183456e465f91c159d78a41c4ad.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-05",
+      "weekday": "토",
+      "category": "웃긴 밈 × 유행",
+      "title": "라우럴!(Louder!) 한 손 확성기!",
+      "description": "한 손으로 스마트폰을 들어 전면 셀카 각도로 잡고, 남은 한 손을 <strong class=\"pose-point\">입가에 대고 확성기 모양</strong>으로 만들어 주세요. 목이 터져라 <strong class=\"pose-point\">\"라우럴!\" 하고 외치는 유쾌한 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-05.png",
+      "image_v": "20261205a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 남은 한 손을 입가에 확성기처럼 대고 유쾌하게 소리치는 표정을 짓는 근육질 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0292-2ecabf0cca5348d9bb8b5b0582656278.jpg 를 timage.io(GPT Image 2, 1K)로 생성 후 1000x1000 정사각 크롭."
+    },
+    {
+      "date": "2026-12-06",
+      "weekday": "일",
+      "category": "춤 × 밈",
+      "title": "투어스 앙탈 챌린지 한 손 주먹!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 어깨를 살짝 올리며 고개를 갸웃</strong>해 주세요. 남은 한 손은 <strong class=\"pose-point\">가볍게 주먹을 쥐어 볼 옆에 대고 뾰로통한 앙탈 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-06.png",
+      "image_v": "20261206a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 한쪽 어깨를 살짝 올리고 남은 한 손 주먹을 볼 옆에 대며 앙탈 표정을 짓는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 상탈, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0293-bdb0e7a8dee54445a67df04de9dc7466.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-07",
+      "weekday": "월",
+      "category": "춤 × 밈",
+      "title": "하츠투하츠 흥 챌린지! 한 손 꽃받침!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">무릎을 살짝 굽혀 한쪽 다리를 톡 내밀고</strong> 리듬을 타 주세요. 남은 한 손은 <strong class=\"pose-point\">손바닥을 펴서 턱에 딱 대고 한 손 꽃받침</strong>을 하며 <strong class=\"pose-point\">\"귀여움 1등은 나!\"</strong> 하는 당당한 미소를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-07.png",
+      "image_v": "20261207a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 한쪽 무릎을 굽혀 다리를 내밀고 남은 한 손으로 턱을 받치는 한 손 꽃받침 포즈를 하며 환하게 웃는 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 반팔 티셔츠, 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0301-5583a76b34fa491ca261a4154bd56292.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-08",
+      "weekday": "화",
+      "category": "웃긴 밈 × 챌린지",
+      "title": "허스 허스! 과장된 숨찬 훈련 챌린지!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">상체를 살짝 숙이고 남은 한 손으로 무릎을 짚어</strong> 고된 훈련을 마친 척해 주세요. 별일 안 했는데 <strong class=\"pose-point\">금방이라도 쓰러질 듯 헐떡이는 과장된 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-08.png",
+      "image_v": "20261208a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 상체를 숙여 남은 한 손으로 무릎을 짚고 헐떡이는 과장된 표정을 짓는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 상탈·트레이닝 반바지, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0294-d3ce8c1181d348dc9d95ca6e6c82c917.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-09",
+      "weekday": "수",
+      "category": "춤 × 밈",
+      "title": "모시모시? 틱톡 전화 걸기 챌린지!",
+      "description": "한 손으로 스마트폰을 들어 전면 셀카 각도로 잡은 뒤, 남은 한 손은 <strong class=\"pose-point\">엄지와 새끼손가락만 펴서 전화기 모양으로 귀 옆에</strong> 대 주세요. 고개를 살짝 갸웃하며 <strong class=\"pose-point\">\"여보세요? 운동 왔어요?\" 하는 장난스러운 미소</strong>를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-09.png",
+      "image_v": "20261209a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 남은 한 손 엄지와 새끼손가락을 펴서 귀 옆에 전화기 모양을 대고 장난스럽게 웃는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 반팔 티셔츠, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0295-10c7b431d24c454f888b1f0e8c220b72.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-10",
+      "weekday": "목",
+      "category": "춤 × 밈",
+      "title": "에이티즈 배드! 시크한 턱선 쓸기!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 발을 살짝 앞으로 빼고 골반을 비스듬히</strong> 세워 주세요. 남은 한 손으로 <strong class=\"pose-point\">턱선을 따라 가볍게 쓸어 내리며 시크한 눈빛</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-10.png",
+      "image_v": "20261210a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 한쪽 발을 앞으로 내딛고 남은 한 손으로 턱선을 쓸며 시크하게 바라보는 탄탄한 체격의 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 상탈·트레이닝 반바지, 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0298-74cfa326d62849378a49ce7711c24134.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-11",
+      "weekday": "금",
+      "category": "춤 × 밈",
+      "title": "연애의 조건! 첫 번째 손가락 카운트!",
+      "description": "한 손으로 스마트폰을 들어 전면 셀카 각도로 잡은 뒤, 남은 한 손은 <strong class=\"pose-point\">검지 하나만 딱 펴서 '첫째 조건!' 세듯</strong> 들어 올려 주세요. 카메라를 똑바로 보며 <strong class=\"pose-point\">고개를 살짝 갸웃하고 장난스러운 미소</strong>를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-11.png",
+      "image_v": "20261211a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 어두운 반팔 운동복 티셔츠 차림으로 남은 한 손 검지 하나를 세우고 고개를 살짝 갸웃하며 장난스럽게 웃는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 반팔 운동복 티셔츠, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0296-733538543d2a4d9188e239199b696e24.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-12",
+      "weekday": "토",
+      "category": "춤 × 밈",
+      "title": "코르티스 레드레드! 한 손 팔랑귀 스텝!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">무릎을 살짝 굽히고 발뒤꿈치를 살짝 들어</strong> 리듬을 타 주세요. 남은 한 손은 <strong class=\"pose-point\">손바닥을 펴서 귀 옆에서 팔랑팔랑 흔드는 '팔랑귀' 동작</strong>을 하며 <strong class=\"pose-point\">개구쟁이 같은 장난스러운 미소</strong>를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-12.png",
+      "image_v": "20261212a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 무릎을 살짝 굽히고 남은 한 손을 귀 옆에 대어 팔랑귀 동작을 하며 장난스럽게 웃는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 상탈·다크 그레이 트레이닝 반바지, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0292-2ecabf0cca5348d9bb8b5b0582656278.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-13",
+      "weekday": "일",
+      "category": "춤 × 밈",
+      "title": "최예나 캐치캐치! 한 손 낚아채기!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡고, <strong class=\"pose-point\">한쪽 발을 살짝 앞으로 내딛어</strong> 몸을 비스듬히 세워 주세요. 남은 한 손은 <strong class=\"pose-point\">허공을 향해 손바닥을 폈다 꽉 쥐며 '캐치!' 하는 동작</strong>을 하고 <strong class=\"pose-point\">장난기 가득한 윙크 미소</strong>를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-13.png",
+      "image_v": "20261213a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 한쪽 발을 앞으로 내딛고 남은 한 손으로 허공을 낚아채듯 뻗으며 윙크하는 탄탄한 체격의 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 차콜 반팔 티셔츠·블랙 트레이닝 반바지, 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0299-e63105a00c17428eaf914aa74b7fb6e4.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-14",
+      "weekday": "월",
+      "category": "춤 × 밈",
+      "title": "이거 내 이모지야! 머리 쓸고 눈썹 까딱!",
+      "description": "한 손으로 스마트폰을 들어 전면 셀카 각도로 잡은 뒤, 남은 한 손으로 <strong class=\"pose-point\">머리를 가볍게 쓸어 올리는 시늉</strong>을 해 주세요. 카메라를 보며 <strong class=\"pose-point\">한쪽 눈썹을 씩 까딱 올리고 \"이거 내 이모지야!\"</strong> 하는 장난스러운 표정을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-14.png",
+      "image_v": "20261214a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 상의를 탈의한 채 남은 한 손으로 옆머리를 쓸어 올리고 한쪽 눈썹을 까딱 올리며 장난스럽게 웃는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 상탈, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0293-bdb0e7a8dee54445a67df04de9dc7466.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-15",
+      "weekday": "화",
+      "category": "춤 × 밈",
+      "title": "미안 이제 곶감! 손목 시계 체크 스텝!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 발을 앞으로 톡 내디뎌</strong> 리듬 타는 스텝을 밟아 주세요. 남은 한 손은 <strong class=\"pose-point\">손목을 들어 시계를 보는 시늉</strong>을 하며 <strong class=\"pose-point\">\"이게 지금 몇 시야? 홍시야?\" 하는 능청스러운 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-15.png",
+      "image_v": "20261215a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 한 발을 내딛고 남은 한 손 손목을 들어 시계를 보는 시늉을 하며 능청스럽게 웃는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 네이비 반팔 운동복 티셔츠·블랙 트레이닝 팬츠, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0294-d3ce8c1181d348dc9d95ca6e6c82c917.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-16",
+      "weekday": "수",
+      "category": "웃긴 밈 × 연기",
+      "title": "하루하루 과몰입! 한 손 가슴 쾅 절규!",
+      "description": "한 손으로 폰을 들어 거울 전신 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">한쪽 발을 앞으로 살짝 내딛어</strong> 극적인 자세를 잡아 주세요. 남은 한 손은 <strong class=\"pose-point\">주먹을 쥐어 가슴 중앙에 쾅 대고</strong> <strong class=\"pose-point\">턱을 살짝 들어 비장하게 절규하는 과몰입 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-16.png",
+      "image_v": "20261216a",
+      "alt": "한 손으로 스마트폰을 들어 거울 전신 셀카를 찍으며 상의를 탈의한 채 한 발을 앞으로 내딛고 남은 한 손 주먹을 가슴 중앙에 대며 비장하게 절규하는 과몰입 표정을 짓는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 상탈·다크 그레이 트레이닝 반바지, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0295-10c7b431d24c454f888b1f0e8c220b72.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-17",
+      "weekday": "목",
+      "category": "웃긴 밈 × 챌린지",
+      "title": "네? 엄.. 줴줴이야~ 해탈 한 손 인사!",
+      "description": "한 손으로 스마트폰을 들어 전면 셀카 각도로 잡은 뒤, <strong class=\"pose-point\">고개를 살짝 갸웃하고 입을 동그랗게 오므리며</strong> \"네? 엄.. 줴줴이야~\" 하는 해탈·능청 표정을 지어 주세요. 남은 한 손은 <strong class=\"pose-point\">손바닥을 펴서 어깨 높이에서 가볍게 흔들어 'GG' 인사</strong>를 건네면 오늘 인증 완료!",
+      "image": "poses/2026-12-17.png",
+      "image_v": "20261217a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 올리브그린 반팔 티셔츠 차림으로 고개를 갸웃하고 입을 오므린 채 남은 한 손바닥을 펴서 인사하는 탄탄한 체격의 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 올리브그린 반팔 티셔츠, 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0300-f73f2183456e465f91c159d78a41c4ad.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-18",
+      "weekday": "금",
+      "category": "웃긴 밈 × 연기",
+      "title": "POV: 빌런인데 하체 데이인 거! 뒤돌아 반전 브이!",
+      "description": "거울을 등지고 반쯤 <strong class=\"pose-point\">뒤돌아 서서 넓은 등과 어깨가 보이게</strong> 한 뒤, 고개만 거울 쪽으로 돌려 한 손으로 셀카를 찍어 주세요. 겉보기엔 최종 보스 빌런 포스인데 남은 한 손으로 <strong class=\"pose-point\">얼굴 옆에서 수줍은 반전 브이(V)</strong>를 그리며 <strong class=\"pose-point\">능청스럽게 웃는 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-18.png",
+      "image_v": "20261218a",
+      "alt": "거울을 등지고 반쯤 뒤돌아 서서 상의를 탈의한 채 넓은 등과 어깨를 드러내고 고개를 돌려 한 손으로 스마트폰 거울 셀카를 찍으며 남은 한 손으로 얼굴 옆에 반전 브이를 그려 웃는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 뒤돌아 등·어깨 백샷, 상탈·블랙 트레이닝 조거팬츠, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0296-733538543d2a4d9188e239199b696e24.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-19",
+      "weekday": "토",
+      "category": "웃긴 밈 × 챌린지",
+      "title": "융엘스코그 카피 챌린지! 쪼그려 착지 포즈!",
+      "description": "거울 앞에서 <strong class=\"pose-point\">바닥 가까이 쪼그려 앉아 한쪽 무릎을 세우고</strong>, 막 던져진 인형처럼 상체를 옆으로 기울여 주세요. 한 손으로 거울 셀카를 찍으며 남은 한 손은 <strong class=\"pose-point\">손바닥을 활짝 펴서 머리 위로 번쩍</strong> 들어 <strong class=\"pose-point\">\"이게 무슨 자세지?\" 하는 어리둥절·유쾌한 표정</strong>을 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-19.png",
+      "image_v": "20261219a",
+      "alt": "거울 앞에서 바닥 가까이 쪼그려 앉아 한쪽 무릎을 세우고 상체를 살짝 기울인 채 한 손으로 스마트폰 거울 셀카를 찍으며 남은 한 손바닥을 활짝 펴서 머리 위로 번쩍 들어 유쾌하게 웃는 탄탄한 체격의 남자",
+      "prompt": "실사 사진(거울 전신 셀카, 바닥 쪼그려 앉기 로우 포즈, 다크 네이비 반팔 티셔츠·라이트 그레이 트레이닝 팬츠, 새 느낌 30%). 베이스: attachments/2026-11-27/IMG_0301-5583a76b34fa491ca261a4154bd56292.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-20",
+      "weekday": "일",
+      "category": "일상 공간 × 각도 트릭",
+      "title": "문틈 빼꼼! 반쪽 빼꼼 인사!",
+      "description": "방문이나 벽 모서리 뒤에 <strong class=\"pose-point\">몸을 반쯤 숨긴 채 얼굴과 한쪽 어깨만 빼꼼</strong> 내밀어 주세요. 한 손으로 스마트폰 전면 셀카를 잡고 남은 한 손은 <strong class=\"pose-point\">문틀 옆으로 슬쩍 내밀어 반갑게 인사</strong>하며 <strong class=\"pose-point\">\"안녕?\" 하는 장난스러운 미소</strong>를 지으면 오늘 인증 완료!",
+      "image": "poses/2026-12-20.png",
+      "image_v": "20261220b",
+      "alt": "방문이나 벽 모서리 뒤에 몸을 반쯤 숨기고 얼굴과 한쪽 어깨만 빼꼼 내밀어 한 손으로 스마트폰 전면 셀카를 찍으며 남은 한 손을 들어 반갑게 인사하는 덩치 큰 근육질 남자",
+      "prompt": "실사 사진(전면 카메라 셀카, 문틈 빼꼼 구도, 올리브 반팔 티셔츠, 기존 느낌 70%). 베이스: attachments/2026-11-26/IMG_0293-bdb0e7a8dee54445a67df04de9dc7466.jpg 를 --edit."
+    },
+    {
+      "date": "2026-12-21",
+      "weekday": "월",
+      "category": "색깔 미션",
+      "title": "초록색 물건 찾아서 같이 찍기!",
+      "description": "주변에서 <strong class=\"pose-point\">초록색 물건 아무거나</strong> 찾아서 손에 들고 한 손으로 셀카를 찍어 주세요. 컵이든, 노트든, 과일이든 <strong class=\"pose-point\">초록색이면 무엇이든 OK!</strong> 물건을 얼굴 옆이나 가슴 앞에 <strong class=\"pose-point\">자랑하듯 들고 밝게 웃으면</strong> 오늘 인증 완료!",
+      "image": "poses/2026-12-21.png",
+      "image_v": "20261221a",
+      "alt": "한 손으로 스마트폰 전면 셀카를 찍으며 다른 한 손에 초록색 사과를 볼 옆에 대고 환하게 웃는 덩치 큰 근육질 남자",
+      "prompt": "주간 예고 확정 계획 미리보기 이미지(downloads/pose-preview-2026-12-21.png) 재사용 (전면 카메라 셀카, 초록색 물건 찾기 미션, 다크 차콜 반팔 티셔츠, 기존 느낌 70%)."
+    }
+  ]
+}
