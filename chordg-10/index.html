@@ -697,6 +697,138 @@
       color: var(--text-muted);
       padding: 8px 0;
     }
+
+    /* 일괄(반복) 입력 */
+    .bulk-box {
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bulk-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .bulk-toggle input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--text);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .bulk-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .bulk-date-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .bulk-date-row .input { min-width: 0; }
+
+    .bulk-mode-row, .dow-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mode-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mode-chip.selected {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .dow-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dow-chip.sun { color: var(--sun); }
+    .dow-chip.sat { color: var(--sat); }
+
+    .dow-chip.selected {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--surface);
+    }
+    .dow-chip.selected.sun { background: var(--sun); border-color: var(--sun); color: #ffffff; }
+    .dow-chip.selected.sat { background: var(--sat); border-color: var(--sat); color: #ffffff; }
+    .dow-chip:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .bulk-preview {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      word-break: break-word;
+    }
+    .bulk-preview.bulk-empty { color: var(--text-muted); font-weight: 600; }
+    .bulk-preview.bulk-error { color: var(--sun); border-color: var(--notice-border); }
+
+    .bulk-preview-dates {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .success-msg {
+      display: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      padding: 8px 10px;
+      border-radius: 8px;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
@@ -737,7 +869,7 @@
         <span class="legend-item"><span class="dot" style="background: var(--ok-bg); border: 1px solid var(--ok-text);"></span>가능</span>
         <span class="legend-item"><span class="dot" style="background: var(--memo-bg); border: 1px solid var(--memo-text);"></span>개인 메모</span>
       </div>
-      <span>날짜를 눌러 일정을 확인하고 적을 수 있어요</span>
+      <span>날짜를 눌러 일정을 적을 수 있어요 · 여러 날짜 일괄 등록은 일정 창의 체크박스</span>
     </div>
 
     <section class="calendar-wrap">
@@ -797,6 +929,46 @@
             <input class="input" id="noticePwInput" type="password" placeholder="담당자 비밀번호" />
           </div>
 
+          <div class="bulk-box" id="bulkBox">
+            <label class="bulk-toggle" for="bulkToggleInput">
+              <input type="checkbox" id="bulkToggleInput" />
+              <span>📅 여러 날짜에 한 번에 등록 (반복 입력)</span>
+            </label>
+            <div class="bulk-fields" id="bulkFields" style="display: none;">
+              <div class="bulk-date-row">
+                <div class="form-group">
+                  <span class="section-label">시작일</span>
+                  <input class="input" id="bulkStartInput" type="date" />
+                </div>
+                <div class="form-group">
+                  <span class="section-label">종료일 (이 날까지)</span>
+                  <input class="input" id="bulkEndInput" type="date" />
+                </div>
+              </div>
+              <div class="form-group">
+                <span class="section-label">반복 방식</span>
+                <div class="bulk-mode-row" id="bulkModeRow">
+                  <button type="button" class="mode-chip" data-mode="daily">매일</button>
+                  <button type="button" class="mode-chip selected" data-mode="weekly">요일 지정</button>
+                </div>
+              </div>
+              <div class="form-group" id="bulkDowGroup">
+                <span class="section-label">요일 선택 (예: '일'만 고르면 매주 일요일)</span>
+                <div class="dow-chips" id="bulkDowChips">
+                  <button type="button" class="dow-chip sun" data-dow="0">일</button>
+                  <button type="button" class="dow-chip" data-dow="1">월</button>
+                  <button type="button" class="dow-chip" data-dow="2">화</button>
+                  <button type="button" class="dow-chip" data-dow="3">수</button>
+                  <button type="button" class="dow-chip" data-dow="4">목</button>
+                  <button type="button" class="dow-chip" data-dow="5">금</button>
+                  <button type="button" class="dow-chip sat" data-dow="6">토</button>
+                </div>
+              </div>
+              <div class="bulk-preview bulk-empty" id="bulkPreview"></div>
+            </div>
+          </div>
+
+          <div class="success-msg" id="dayFormSuccess"></div>
           <div class="error-msg" id="dayFormError"></div>
           <div style="display: flex; gap: 8px;">
             <button type="submit" class="btn btn-primary" id="submitEventBtn" style="flex: 1;">개인 일정 등록</button>
@@ -928,6 +1100,207 @@
       const monthLabel = document.getElementById("monthLabel");
       const daysGrid = document.getElementById("daysGrid");
       const globalNoticeSlots = document.getElementById("globalNoticeSlots");
+
+      // ---- 일괄(반복) 입력 ----
+      const BULK_MAX_COUNT = 200;
+      const BULK_DOW_NAMES = ["일", "월", "화", "수", "목", "금", "토"];
+      let bulkMode = false;
+      let bulkRepeat = "weekly"; // "daily" | "weekly"
+      let bulkDows = [];           // 선택한 요일 (0=일 ... 6=토)
+      let isSaving = false;
+
+      /* BULK_TEST_START */
+      function bulkPad2(n) { return String(n).padStart(2, "0"); }
+
+      function parseDateStr(s) {
+        if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+        const parts = s.split("-").map(Number);
+        const t = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+        const d = new Date(t);
+        if (d.getUTCFullYear() !== parts[0] || d.getUTCMonth() !== parts[1] - 1 || d.getUTCDate() !== parts[2]) return null;
+        return t;
+      }
+
+      function formatDateUTC(t) {
+        const d = new Date(t);
+        return d.getUTCFullYear() + "-" + bulkPad2(d.getUTCMonth() + 1) + "-" + bulkPad2(d.getUTCDate());
+      }
+
+      function addDaysStr(dateStr, n) {
+        const t = parseDateStr(dateStr);
+        if (t === null) return dateStr;
+        return formatDateUTC(t + n * 86400000);
+      }
+
+      // 시작일~종료일 범위에서 반복 방식(매일/특정 요일)에 맞는 날짜들을 뽑는다.
+      function expandBulkDates(startStr, endStr, mode, dows, maxCount) {
+        const startT = parseDateStr(startStr);
+        const endT = parseDateStr(endStr);
+        if (startT === null || endT === null) return { error: "시작일과 종료일을 올바르게 입력해 주세요." };
+        if (endT < startT) return { error: "종료일이 시작일보다 빠릅니다." };
+        const spanDays = Math.round((endT - startT) / 86400000) + 1;
+        if (spanDays > 731) return { error: "기간이 너무 깁니다. 2년 이내로 지정해 주세요." };
+        const dowSet = new Set();
+        for (const d of (dows || [])) {
+          const n = Number(d);
+          if (Number.isInteger(n) && n >= 0 && n <= 6) dowSet.add(n);
+        }
+        if (mode !== "daily" && dowSet.size === 0) return { error: "요일을 하나 이상 선택해 주세요." };
+        const dates = [];
+        for (let t = startT; t <= endT; t += 86400000) {
+          const wd = new Date(t).getUTCDay();
+          if (mode === "daily" || dowSet.has(wd)) {
+            dates.push(formatDateUTC(t));
+            if (maxCount && dates.length > maxCount) {
+              return { error: "한 번에 최대 " + maxCount + "일까지 등록할 수 있어요. 기간이나 요일을 줄여 주세요." };
+            }
+          }
+        }
+        if (dates.length === 0) return { error: "선택한 조건에 맞는 날짜가 없습니다." };
+        return { dates: dates };
+      }
+      /* BULK_TEST_END */
+
+      // Firebase push id 형식의 고유 키 생성 (일괄 등록 시 multi-path PATCH 키로 사용)
+      let lastPushTime = 0;
+      const lastPushRand = [];
+      const PUSH_CHARS = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+      function generatePushId() {
+        let now = Date.now();
+        const duplicateTime = now === lastPushTime;
+        lastPushTime = now;
+        let id = "";
+        for (let i = 7; i >= 0; i--) {
+          id = PUSH_CHARS.charAt(now % 64) + id;
+          now = Math.floor(now / 64);
+        }
+        if (!duplicateTime) {
+          for (let i = 0; i < 12; i++) lastPushRand[i] = Math.floor(Math.random() * 64);
+        } else {
+          let i = 11;
+          while (i >= 0 && lastPushRand[i] === 63) { lastPushRand[i] = 0; i--; }
+          if (i >= 0) lastPushRand[i]++;
+        }
+        for (let i = 0; i < 12; i++) id += PUSH_CHARS.charAt(lastPushRand[i]);
+        return id;
+      }
+
+      async function saveBulkEvents(dates, basePayload) {
+        const updates = {};
+        const baseTs = Date.now();
+        dates.forEach((date, i) => {
+          const id = generatePushId();
+          updates[id] = Object.assign({}, basePayload, { date: date, created_at: baseTs + i });
+        });
+        const res = await fetch(DB_URL + "/events.json", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updates)
+        });
+        if (!res.ok) throw new Error("일괄 저장에 실패했습니다. (" + res.status + ") 잠시 후 다시 시도해 주세요.");
+        return dates.length;
+      }
+
+      function dateWithDow(dateStr) {
+        const t = parseDateStr(dateStr);
+        const wd = t === null ? 0 : new Date(t).getUTCDay();
+        return dateStr + "(" + BULK_DOW_NAMES[wd] + ")";
+      }
+
+      function defaultBulkEnd(startStr) {
+        const t = parseDateStr(startStr);
+        if (t === null) return startStr;
+        const d = new Date(t);
+        const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0));
+        return formatDateUTC(last.getTime());
+      }
+
+      function getBulkResult() {
+        return expandBulkDates(
+          document.getElementById("bulkStartInput").value,
+          document.getElementById("bulkEndInput").value,
+          bulkRepeat,
+          bulkDows,
+          BULK_MAX_COUNT
+        );
+      }
+
+      function updateSubmitLabel() {
+        const btn = document.getElementById("submitEventBtn");
+        if (isSaving) return;
+        const isNotice = addKind === "notice";
+        let count = null;
+        if (bulkMode && !editingEventId) {
+          const res = getBulkResult();
+          if (!res.error) count = res.dates.length;
+        }
+        if (isNotice) {
+          btn.className = "btn btn-danger";
+          if (editingEventId) btn.textContent = "📌 공지 수정 저장";
+          else if (count) btn.textContent = "📌 공지 " + count + "일 일괄 등록 (담당자)";
+          else btn.textContent = "📌 공지 등록 (담당자)";
+        } else {
+          btn.className = "btn btn-primary";
+          if (editingEventId) btn.textContent = "개인 일정 수정 저장";
+          else if (count) btn.textContent = "개인 일정 " + count + "일 일괄 등록";
+          else btn.textContent = "개인 일정 등록";
+        }
+      }
+
+      function renderBulkUi() {
+        for (const b of document.querySelectorAll("#bulkModeRow .mode-chip")) {
+          b.classList.toggle("selected", b.dataset.mode === bulkRepeat);
+        }
+        for (const b of document.querySelectorAll("#bulkDowChips .dow-chip")) {
+          b.classList.toggle("selected", bulkDows.includes(Number(b.dataset.dow)));
+          b.disabled = bulkRepeat === "daily";
+        }
+        document.getElementById("bulkDowGroup").style.opacity = bulkRepeat === "daily" ? "0.45" : "1";
+
+        const el = document.getElementById("bulkPreview");
+        el.textContent = "";
+        if (!bulkMode) { updateSubmitLabel(); return; }
+        const res = getBulkResult();
+        if (res.error) {
+          el.className = "bulk-preview bulk-error";
+          el.textContent = res.error;
+          updateSubmitLabel();
+          return;
+        }
+        const dates = res.dates;
+        el.className = "bulk-preview";
+        el.textContent = "총 " + dates.length + "일 등록 예정 (" + dates[0] + " ~ " + dates[dates.length - 1] + ")";
+        const detail = document.createElement("span");
+        detail.className = "bulk-preview-dates";
+        detail.textContent = dates.slice(0, 6).map(dateWithDow).join(", ")
+          + (dates.length > 6 ? " … 외 " + (dates.length - 6) + "일" : "");
+        el.appendChild(detail);
+        updateSubmitLabel();
+      }
+
+      function setBulkMode(on) {
+        bulkMode = !!on && !editingEventId;
+        document.getElementById("bulkToggleInput").checked = bulkMode;
+        document.getElementById("bulkFields").style.display = bulkMode ? "flex" : "none";
+        if (bulkMode) {
+          const startEl = document.getElementById("bulkStartInput");
+          const endEl = document.getElementById("bulkEndInput");
+          if (!startEl.value) startEl.value = selectedDate;
+          if (!endEl.value) endEl.value = defaultBulkEnd(startEl.value);
+          if (bulkDows.length === 0) {
+            const t = parseDateStr(startEl.value);
+            bulkDows = t === null ? [] : [new Date(t).getUTCDay()];
+          }
+          if (bulkRepeat !== "daily" && bulkRepeat !== "weekly") bulkRepeat = "weekly";
+        }
+        renderBulkUi();
+      }
+
+      function hideSuccessMsg() {
+        const okEl = document.getElementById("dayFormSuccess");
+        okEl.style.display = "none";
+        okEl.textContent = "";
+      }
 
       async function sha256Hex(str) {
         const bytes = new TextEncoder().encode("chordg10:" + str);
@@ -1184,13 +1557,8 @@
         editingEventId = null;
         document.getElementById("cancelEditBtn").style.display = "none";
         document.getElementById("dayFormError").style.display = "none";
-        if (addKind === "personal") {
-          document.getElementById("submitEventBtn").className = "btn btn-primary";
-          document.getElementById("submitEventBtn").textContent = "개인 일정 등록";
-        } else {
-          document.getElementById("submitEventBtn").className = "btn btn-danger";
-          document.getElementById("submitEventBtn").textContent = "📌 공지 등록 (담당자)";
-        }
+        document.getElementById("bulkBox").style.display = "flex";
+        updateSubmitLabel();
       }
 
       function setTab(kind) {
@@ -1200,23 +1568,26 @@
           document.getElementById("tabNoticeBtn").classList.remove("active", "notice-tab");
           document.getElementById("personalFields").style.display = "flex";
           document.getElementById("noticeFields").style.display = "none";
-          document.getElementById("submitEventBtn").className = "btn btn-primary";
-          document.getElementById("submitEventBtn").textContent = editingEventId ? "개인 일정 수정 저장" : "개인 일정 등록";
         } else {
           document.getElementById("tabNoticeBtn").classList.add("active", "notice-tab");
           document.getElementById("tabPersonalBtn").classList.remove("active");
           document.getElementById("personalFields").style.display = "none";
           document.getElementById("noticeFields").style.display = "flex";
           document.getElementById("noticePwInput").value = cachedAdminPw;
-          document.getElementById("submitEventBtn").className = "btn btn-danger";
-          document.getElementById("submitEventBtn").textContent = editingEventId ? "📌 공지 수정 저장" : "📌 공지 등록 (담당자)";
         }
+        updateSubmitLabel();
       }
 
       function startEditEvent(ev) {
         editingEventId = ev.id;
         document.getElementById("cancelEditBtn").style.display = "inline-flex";
         document.getElementById("dayFormError").style.display = "none";
+        hideSuccessMsg();
+        // 수정은 단일 일정만 가능하므로 일괄 입력은 숨김/해제
+        document.getElementById("bulkBox").style.display = "none";
+        document.getElementById("bulkToggleInput").checked = false;
+        document.getElementById("bulkFields").style.display = "none";
+        bulkMode = false;
 
         if (ev.kind === "notice") {
           setTab("notice");
@@ -1228,7 +1599,7 @@
           setTab("personal");
           document.getElementById("authorInput").value = ev.author || "";
           selectedStatus = ev.status || "불참";
-          for (const el of document.querySelectorAll(".status-chip")) {
+          for (const el of document.querySelectorAll("#statusChips .status-chip")) {
             el.classList.toggle("selected", el.dataset.status === selectedStatus);
           }
           document.getElementById("personalTitleInput").value = ev.title || "";
@@ -1251,6 +1622,15 @@
         document.getElementById("personalMemoInput").value = "";
         document.getElementById("noticeTitleInput").value = "";
         document.getElementById("noticeMemoInput").value = "";
+        hideSuccessMsg();
+
+        // 일괄 입력 기본값: 시작일=선택한 날짜, 종료일=그 달 말일, 요일=선택한 날짜의 요일
+        bulkRepeat = "weekly";
+        const startT = parseDateStr(dateStr);
+        bulkDows = startT === null ? [] : [new Date(startT).getUTCDay()];
+        document.getElementById("bulkStartInput").value = dateStr;
+        document.getElementById("bulkEndInput").value = defaultBulkEnd(dateStr);
+        setBulkMode(false);
 
         const savedAuthor = localStorage.getItem("chordg_author") || "";
         if (savedAuthor && !document.getElementById("authorInput").value) {
@@ -1362,6 +1742,7 @@
 
       document.getElementById("closeDayModalBtn").addEventListener("click", () => {
         resetFormMode();
+        hideSuccessMsg();
         document.getElementById("dayModal").classList.remove("open");
       });
 
@@ -1375,11 +1756,13 @@
 
       document.getElementById("tabPersonalBtn").addEventListener("click", () => {
         if (editingEventId) resetFormMode();
+        hideSuccessMsg();
         setTab("personal");
       });
 
       document.getElementById("tabNoticeBtn").addEventListener("click", () => {
         if (editingEventId) resetFormMode();
+        hideSuccessMsg();
         setTab("notice");
       });
 
@@ -1387,17 +1770,65 @@
         const btn = e.target.closest(".status-chip");
         if (!btn) return;
         selectedStatus = btn.dataset.status;
-        for (const el of document.querySelectorAll(".status-chip")) {
+        for (const el of document.querySelectorAll("#statusChips .status-chip")) {
           el.classList.toggle("selected", el === btn);
         }
       });
 
+      // ---- 일괄(반복) 입력 UI 이벤트 ----
+      document.getElementById("bulkToggleInput").addEventListener("change", (e) => {
+        hideSuccessMsg();
+        setBulkMode(e.target.checked);
+      });
+
+      function onBulkDateChange() {
+        hideSuccessMsg();
+        renderBulkUi();
+      }
+
+      for (const id of ["bulkStartInput", "bulkEndInput"]) {
+        document.getElementById(id).addEventListener("input", onBulkDateChange);
+        document.getElementById(id).addEventListener("change", onBulkDateChange);
+      }
+
+      document.getElementById("bulkModeRow").addEventListener("click", (e) => {
+        const btn = e.target.closest(".mode-chip");
+        if (!btn) return;
+        bulkRepeat = btn.dataset.mode === "daily" ? "daily" : "weekly";
+        hideSuccessMsg();
+        renderBulkUi();
+      });
+
+      document.getElementById("bulkDowChips").addEventListener("click", (e) => {
+        const btn = e.target.closest(".dow-chip");
+        if (!btn || btn.disabled) return;
+        const n = Number(btn.dataset.dow);
+        if (bulkDows.includes(n)) bulkDows = bulkDows.filter(x => x !== n);
+        else bulkDows = bulkDows.concat(n).sort((a, b) => a - b);
+        hideSuccessMsg();
+        renderBulkUi();
+      });
+
       document.getElementById("addEventForm").addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (isSaving) return;
         const errEl = document.getElementById("dayFormError");
+        const okEl = document.getElementById("dayFormSuccess");
+        const submitBtn = document.getElementById("submitEventBtn");
         errEl.style.display = "none";
+        okEl.style.display = "none";
+        okEl.textContent = "";
 
         try {
+          // 일괄(반복) 입력: 등록 전에 반영될 날짜 목록을 먼저 계산하고 검증한다.
+          let bulkDates = null;
+          if (bulkMode && !editingEventId) {
+            const bulkRes = getBulkResult();
+            if (bulkRes.error) throw new Error(bulkRes.error);
+            bulkDates = bulkRes.dates;
+          }
+
+          let payload;
           if (addKind === "personal") {
             const author = document.getElementById("authorInput").value.trim().slice(0, 20);
             const title = document.getElementById("personalTitleInput").value.trim().slice(0, 60);
@@ -1405,8 +1836,7 @@
             if (!author) throw new Error("이름을 입력해 주세요.");
             if (!title) throw new Error("일정 내용을 입력해 주세요.");
             localStorage.setItem("chordg_author", author);
-
-            const payload = {
+            payload = {
               date: selectedDate,
               kind: "personal",
               author,
@@ -1414,34 +1844,15 @@
               title,
               memo
             };
-
-            const url = editingEventId
-              ? DB_URL + "/events/" + encodeURIComponent(editingEventId) + ".json"
-              : DB_URL + "/events.json";
-            const method = editingEventId ? "PATCH" : "POST";
-            if (!editingEventId) payload.created_at = Date.now();
-
-            const res = await fetch(url, {
-              method,
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (!res.ok) throw new Error("저장에 실패했습니다.");
-            document.getElementById("personalTitleInput").value = "";
-            document.getElementById("personalMemoInput").value = "";
-            resetFormMode();
-            await loadFromFirebase();
           } else {
             const title = document.getElementById("noticeTitleInput").value.trim().slice(0, 60);
             const memo = document.getElementById("noticeMemoInput").value.trim().slice(0, 200);
             const password = document.getElementById("noticePwInput").value;
             if (!title) throw new Error("공지 제목을 입력해 주세요.");
             if (!(await checkPassword(password))) throw new Error("담당자 비밀번호가 맞지 않습니다.");
-
             cachedAdminPw = password;
             sessionStorage.setItem("chordg_admin_pw", password);
-
-            const payload = {
+            payload = {
               date: selectedDate,
               kind: "notice",
               author: "공지",
@@ -1449,27 +1860,47 @@
               title,
               memo
             };
+          }
 
-            const url = editingEventId
-              ? DB_URL + "/events/" + encodeURIComponent(editingEventId) + ".json"
-              : DB_URL + "/events.json";
-            const method = editingEventId ? "PATCH" : "POST";
-            if (!editingEventId) payload.created_at = Date.now();
+          isSaving = true;
+          submitBtn.disabled = true;
+          submitBtn.textContent = bulkDates ? ("등록 중… (" + bulkDates.length + "일)") : "저장 중…";
+          try {
+            if (bulkDates) {
+              await saveBulkEvents(bulkDates, payload);
+              okEl.textContent = "✅ 총 " + bulkDates.length + "일 일괄 등록 완료 (" + bulkDates[0] + " ~ " + bulkDates[bulkDates.length - 1] + ")";
+              okEl.style.display = "block";
+            } else {
+              const url = editingEventId
+                ? DB_URL + "/events/" + encodeURIComponent(editingEventId) + ".json"
+                : DB_URL + "/events.json";
+              const method = editingEventId ? "PATCH" : "POST";
+              if (!editingEventId) payload.created_at = Date.now();
+              const res = await fetch(url, {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              });
+              if (!res.ok) throw new Error("저장에 실패했습니다.");
+            }
+          } finally {
+            isSaving = false;
+            submitBtn.disabled = false;
+          }
 
-            const res = await fetch(url, {
-              method,
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-            if (!res.ok) throw new Error("저장에 실패했습니다.");
+          if (addKind === "personal") {
+            document.getElementById("personalTitleInput").value = "";
+            document.getElementById("personalMemoInput").value = "";
+          } else {
             document.getElementById("noticeTitleInput").value = "";
             document.getElementById("noticeMemoInput").value = "";
-            resetFormMode();
-            await loadFromFirebase();
           }
+          resetFormMode();
+          await loadFromFirebase();
         } catch (err) {
           errEl.textContent = err.message;
           errEl.style.display = "block";
+          updateSubmitLabel();
         }
       });
 
