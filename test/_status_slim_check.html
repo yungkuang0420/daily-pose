@@ -232,7 +232,14 @@
     frame.style.height = vh ? (vh + 'px') : '945px';
     document.getElementById('wrap').appendChild(frame);
     frame.src = 'index.html?chk=' + Date.now() + '#status';
-    await new Promise(function (r) { frame.onload = r; });
+    /* 일부 큰 이미지(로고·포즈)가 늦게 와도 iframe load 를 기다리지 않고 DOM 이 준비되면 진행 */
+    for (var boot = 0; boot < 100; boot++) {
+      await wait(100);
+      try {
+        var D0 = frame.contentDocument;
+        if (D0 && D0.getElementById('statusPage') && D0.readyState !== 'loading') break;
+      } catch (e0) {}
+    }
     var W = frame.contentWindow, D = frame.contentDocument;
     W.__errs = [];
     W.addEventListener('error', function (e) { W.__errs.push(String(e.message || e)); });
