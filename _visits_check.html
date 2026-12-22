@@ -171,8 +171,24 @@
     s.errors = errors.slice();
     return s;
   }
+  var nickStash = null;
+  function stashNicks() {
+    try {
+      if (!nickStash) nickStash = { my: localStorage.getItem('poosheup_my_nick'), nick: localStorage.getItem('poosheup_nickname') };
+      localStorage.removeItem('poosheup_my_nick'); localStorage.removeItem('poosheup_nickname');
+    } catch (e) {}
+  }
+  function restoreNicks() {
+    try {
+      if (!nickStash) return;
+      if (nickStash.my == null) localStorage.removeItem('poosheup_my_nick'); else localStorage.setItem('poosheup_my_nick', nickStash.my);
+      if (nickStash.nick == null) localStorage.removeItem('poosheup_nickname'); else localStorage.setItem('poosheup_nickname', nickStash.nick);
+      nickStash = null;
+    } catch (e) {}
+  }
   async function openReal(target) {
     try { sessionStorage.removeItem('poosheup_admin'); sessionStorage.removeItem('poosheup_test_admin'); } catch (e) {}
+    stashNicks(); /* remote-Chrome profile has myNick '지오' from earlier work — keep live test writes on our own anon leaf only */
     var url = (target === 'test' ? 'test/index.html' : 'index.html') + '?chk=' + Date.now() + '#status';
     await loadFrame(url);
     await waitFor(ready, 20000);
@@ -298,7 +314,8 @@
     } catch (e) { o.dayAfter = 'ERR ' + String(e); }
     try { w.localStorage.removeItem('poosheup_visit_anon_day'); } catch (e) {}
     try { sessionStorage.removeItem('poosheup_admin'); sessionStorage.removeItem('poosheup_test_admin'); } catch (e) {}
-    try { o.realStorageAfter = { myNick: w.localStorage.getItem('poosheup_my_nick'), anonDay: w.localStorage.getItem('poosheup_visit_anon_day'), theme: w.localStorage.getItem('poosheup_theme'), reactorId: w.localStorage.getItem('poosheup_reactor_id') }; } catch (e) {}
+    restoreNicks();
+    try { o.realStorageAfter = { myNick: localStorage.getItem('poosheup_my_nick'), nick: localStorage.getItem('poosheup_nickname'), anonDay: localStorage.getItem('poosheup_visit_anon_day'), theme: localStorage.getItem('poosheup_theme'), reactorId: localStorage.getItem('poosheup_reactor_id') }; } catch (e) {}
     return o;
   }
   function fxState() {
