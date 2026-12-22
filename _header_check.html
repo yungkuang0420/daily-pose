@@ -24,6 +24,16 @@
     d.appendChild(f); wrap.appendChild(d);
     window.__frames.push({ id: 'fr' + i, w: w, el: f });
   });
+  window.__storedTheme = function () {
+    try { return window.__frames[0].el.contentWindow.localStorage.getItem('poosheup_theme'); } catch (e) { return 'ERR:' + e; }
+  };
+  window.__resetTheme = function () {
+    var out = [];
+    window.__frames.forEach(function (fr) {
+      try { fr.el.contentWindow.localStorage.removeItem('poosheup_theme'); out.push('ok'); } catch (e) { out.push('ERR:' + e); }
+    });
+    return out;
+  };
   window.__measure = function () {
     return window.__frames.map(function (fr) {
       var f = fr.el, doc = f.contentDocument, win = f.contentWindow;
