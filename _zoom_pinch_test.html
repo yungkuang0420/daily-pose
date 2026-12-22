@@ -136,7 +136,8 @@
     return {
       natW: W, natH: H, download: D.getElementById('camSave').getAttribute('download'),
       magenta: bbox(function (r, g, b) { return r > 200 && g < 70 && b > 200; }),
-      cyan: bbox(function (r, g, b) { return r < 80 && g > 200 && b > 200; })
+      cyan: bbox(function (r, g, b) { return r < 80 && g > 200 && b > 200; }),
+      orange: bbox(function (r, g, b) { return r > 210 && g > 100 && g < 180 && b < 60; })
     };
   }
   async function waitResult(ctx) {
@@ -146,6 +147,15 @@
       if (!D.getElementById('camResultStage').hidden && D.getElementById('camResultImg').naturalWidth) break;
     }
     await wait(250);
+  }
+  async function waitReady(ctx) {
+    var D = ctx.D;
+    for (var i = 0; i < 120; i++) {
+      await wait(100);
+      var v = D.getElementById('camVideo');
+      if (v.videoWidth > 0 && v.readyState >= 2 && !D.getElementById('camFlip').disabled && !D.getElementById('camShutter').disabled) break;
+    }
+    await wait(150);
   }
 
   async function run() {
@@ -162,9 +172,32 @@
 
     L('site', site + ' · width=' + (vw || 'desktop(iframe 1900px)') + ' · phase=' + phase);
     D.getElementById('shootBtn').click();
-    await wait(1400);
+    await waitReady(ctx);
     res.initial = snap(ctx);
     L('opened@1x', res.initial);
+
+    if (phase === 'flip') {
+      /* 카메라 전환·닫기·재열기 리셋 전용 검증 (준비 완료를 폴링으로 기다림) */
+      btn('1.5').click(); await wait(120);
+      res.beforeFlip = snap(ctx); L('beforeFlip@1.5', res.beforeFlip);
+      D.getElementById('camFlip').click(); await waitReady(ctx);
+      res.flipRear = snap(ctx); L('flip->rear @1x', res.flipRear);
+      btn('1.5').click(); await wait(120);
+      shutter().click(); await waitResult(ctx);
+      res.captureRear15 = measureResult(ctx); L('capture rear @1.5x', res.captureRear15);
+      D.getElementById('camRetake').click(); await waitReady(ctx);
+      res.afterRetakeRear = snap(ctx); L('afterRetake rear @1x', res.afterRetakeRear);
+      btn('2').click(); await wait(120);
+      res.rear2x = snap(ctx); L('rear btn 2x', res.rear2x);
+      D.getElementById('camFlip').click(); await waitReady(ctx);
+      res.flipFront = snap(ctx); L('flip->front @1x', res.flipFront);
+      D.getElementById('camClose').click(); await wait(220);
+      res.afterClose = lightSnap(ctx); L('afterClose', res.afterClose);
+      D.getElementById('shootBtn').click(); await waitReady(ctx);
+      res.afterReopen = snap(ctx); L('afterReopen', res.afterReopen);
+      res.errs = W.__errs.slice(); L('errs', res.errs); L('DONE', true); window.__done = true;
+      return;
+    }
 
     /* 1) 핀치 아웃: 시작 거리 100 → 180 = 1.8x */
     L('start@1x (dist 100)', fire(ctx, 'touchstart', pair(100)));
@@ -222,7 +255,7 @@
 
     /* 7) 다시 찍기 → 1.0x 초기화 */
     D.getElementById('camRetake').click();
-    await wait(800);
+    await waitReady(ctx);
     res.afterRetake = snap(ctx);
     L('afterRetake', res.afterRetake);
 
@@ -237,7 +270,7 @@
     L('capture@btn2x', res.capture2x);
     if (phase === 'result') { window.__paused = true; return; }
     D.getElementById('camRetake').click();
-    await wait(800);
+    await waitReady(ctx);
     res.afterRetake2 = lightSnap(ctx);
     L('afterRetake2', res.afterRetake2);
 
@@ -245,7 +278,7 @@
     btn('1.5').click();
     await wait(120);
     D.getElementById('camFlip').click();
-    await wait(1000);
+    await waitReady(ctx);
     res.afterFlipRear = snap(ctx);
     L('afterFlip -> rear @1x', res.afterFlipRear);
     btn('2').click();
@@ -253,7 +286,7 @@
     res.rear2x = snap(ctx);
     L('rear 2x (scale) transform', res.rear2x);
     D.getElementById('camFlip').click();
-    await wait(1000);
+    await waitReady(ctx);
     res.afterFlipFront = snap(ctx);
     L('afterFlip -> front @1x', res.afterFlipFront);
 
@@ -288,7 +321,7 @@
     res.afterClose = lightSnap(ctx);
     L('afterClose', res.afterClose);
     D.getElementById('shootBtn').click();
-    await wait(1000);
+    await waitReady(ctx);
     res.afterReopen = snap(ctx);
     L('afterReopen', res.afterReopen);
 
