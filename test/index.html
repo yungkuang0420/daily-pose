@@ -670,7 +670,7 @@
 
   .week-range{margin:-5px 0 14px;font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:-.25px}
   .week-cutoff{margin:-10px 0 14px;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;opacity:.85}
-  .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 14px}
   .sum-card{
     position:relative;overflow:hidden;padding:14px 14px 13px;border-radius:16px;
     background:#fafaf5;border:1px solid var(--line);
@@ -932,62 +932,68 @@
   }
   .feed-empty{margin:0;padding:16px 14px;border-radius:14px;border:1.5px dashed rgba(17,27,22,.18);background:#fafaf5;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.65;letter-spacing:-.15px}
   .feed-empty[hidden]{display:none}
-  .member-section-title{margin:20px 2px 9px}
+  .member-section-title{margin:12px 2px 9px}
   .member-section-title[hidden]{display:none}
-  /* 🙋 나의 현황 카드 — 현황 탭 맨 위, localStorage poosheup_my_nick 기준 */
+  /* 🙋 나의 현황 카드 — 현황 탭 맨 위, localStorage poosheup_my_nick 기준 (슬림) */
   .my-status{
-    margin:0 0 14px;padding:14px 14px 13px;border-radius:18px;
+    margin:0 0 0;padding:9px 11px 10px;border-radius:16px;
     background:linear-gradient(180deg,rgba(217,242,74,.22) 0%,#fafaf5 100%);
     border:1.5px solid rgba(168,198,42,.65);
-    box-shadow:0 6px 16px rgba(17,27,22,.06);
+    box-shadow:0 4px 12px rgba(17,27,22,.05);
   }
-  .my-status-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
-  .my-status-title{margin:0;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:900;letter-spacing:-.25px;color:var(--ink)}
+  .my-status-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0;min-height:22px}
+  .my-status-id{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
+  .my-status-title{margin:0;flex:none;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;letter-spacing:-.25px;color:var(--ink);white-space:nowrap}
+  .my-status-who{display:inline-flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;overflow:hidden}
   .my-status-change{
-    flex:none;padding:5px 10px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);
-    font:inherit;font-size:11px;font-weight:900;letter-spacing:-.2px;cursor:pointer;
+    flex:none;padding:4px 8px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);
+    font:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2;cursor:pointer;
   }
   .my-status-change[hidden]{display:none}
   .my-status-change:active{transform:scale(.96)}
-  .my-hint{margin:0 0 9px;font-size:12px;font-weight:800;color:var(--ink-soft);letter-spacing:-.2px;line-height:1.5;word-break:keep-all}
+  .my-hint{margin:0;min-width:0;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #myStatusBody:empty{display:none}
   .my-select{
-    display:block;width:100%;padding:11px 12px;border-radius:13px;border:1.5px solid var(--line);
-    background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:800;letter-spacing:-.2px;cursor:pointer;outline:none;
+    display:block;width:100%;margin:7px 0 0;padding:8px 10px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;outline:none;
   }
   .my-select:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
-  .my-quick-label{margin:10px 2px 5px;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px}
-  .my-quick-chips{display:flex;gap:5px;padding:1px 1px 3px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .my-quick-label{margin:6px 2px 3px;font-size:10px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px}
+  .my-quick-chips{display:flex;gap:4px;padding:1px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .my-quick-chips::-webkit-scrollbar{display:none}
   .my-quick-chip{
-    flex:none;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);
-    font:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;cursor:pointer;
+    flex:none;padding:5px 9px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;cursor:pointer;
   }
   .my-quick-chip:active{transform:scale(.96)}
   .my-quick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:rgba(168,198,42,.95)}
-  .my-cancel-btn{margin-top:9px;padding:7px 11px;border-radius:999px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink-soft);font:inherit;font-size:11.5px;font-weight:900;cursor:pointer}
-  .my-me-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .my-me-who{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
-  .my-nick{font-size:20px;font-weight:900;letter-spacing:-.5px;color:var(--ink);line-height:1.15;overflow-wrap:anywhere}
-  .my-count{font-size:14.5px;font-weight:900;letter-spacing:-.3px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .my-me.is-done .my-count{color:#3f6212}
-  .my-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:11px 0 10px}
-  .my-day{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-  .my-day-label{font-size:10px;font-weight:800;color:var(--ink-soft);line-height:1}
+  .my-cancel-btn{margin:6px 0 0;padding:5px 9px;border-radius:999px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink-soft);font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+  .my-nick{min-width:0;font-size:15px;font-weight:900;letter-spacing:-.35px;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .my-count{flex:none;font-size:12px;font-weight:900;letter-spacing:-.25px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .my-status-who.is-done .my-count{color:#3f6212}
+  .my-status-who .done-badge{padding:1px 4px;font-size:8.5px;gap:1px;box-shadow:none}
+  .my-me-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+  .my-days{flex:1 1 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:0;min-width:0}
+  .my-day{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+  .my-day-label{font-size:9px;font-weight:800;color:var(--ink-soft);line-height:1}
   .my-day.is-today .my-day-label{color:var(--ink);font-weight:900}
-  .my-day .day-check{width:30px;height:30px;aspect-ratio:auto;font-size:11px}
-  .my-today{display:block;margin-top:2px}
+  .my-day .day-check{width:22px;height:22px;aspect-ratio:auto;font-size:9.5px}
+  .my-today{flex:none;display:flex;align-items:center;margin:0}
   .my-today-done{
-    display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;
+    display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 9px;border-radius:999px;
     background:rgba(217,242,74,.35);border:1.5px solid rgba(168,198,42,.75);color:#1a2e05;
-    font-size:12.5px;font-weight:900;letter-spacing:-.2px;line-height:1.3;
+    font-size:10.5px;font-weight:900;letter-spacing:-.2px;line-height:1.25;white-space:nowrap;
   }
+  .my-today-alt{font-size:8.5px;font-weight:800;color:#365314;letter-spacing:-.1px;line-height:1.15}
   .my-go-pose{
-    display:flex;align-items:center;justify-content:center;gap:5px;width:100%;padding:11px 12px;border-radius:13px;
-    background:var(--brand);color:var(--lime);text-decoration:none;font-size:13px;font-weight:900;letter-spacing:-.25px;
-    box-shadow:0 8px 16px rgba(17,27,22,.18);
+    display:inline-flex;align-items:center;justify-content:center;gap:3px;width:auto;padding:5px 10px;border-radius:999px;
+    background:var(--brand);color:var(--lime);text-decoration:none;font-size:11px;font-weight:900;letter-spacing:-.2px;line-height:1.2;white-space:nowrap;
+    box-shadow:0 4px 10px rgba(17,27,22,.16);
   }
-  .my-go-pose:active{transform:scale(.985)}
-  .my-today-note{margin:6px 2px 0;font-size:11px;font-weight:800;color:#b91c1c;letter-spacing:-.15px;line-height:1.45}
+  .my-go-pose:active{transform:scale(.96)}
+  .my-today-note{margin:5px 2px 0;font-size:10.5px;font-weight:800;color:#b91c1c;letter-spacing:-.15px;line-height:1.4}
+  /* 슬림 나의 현황 바로 아래 오늘의 피드가 붙도록 간격 축소 */
+  .feed.feed-today{margin-top:10px}
   body.lb-open{overflow:hidden}
   .lightbox{
     position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
@@ -1314,10 +1320,13 @@
     .ml-field-row{gap:6px}
     .member{padding:6px 7px;gap:4px}
     .member-headrow{padding:0 7px;gap:4px}
-    .my-status{padding:12px 11px 12px;border-radius:16px}
-    .my-nick{font-size:18px}
-    .my-count{font-size:13.5px}
-    .my-day .day-check{width:26px;height:26px;font-size:10px}
+    .my-status{padding:8px 10px 9px;border-radius:15px}
+    .my-status-title{font-size:12px}
+    .my-hint{font-size:10px}
+    .my-nick{font-size:14px}
+    .my-count{font-size:11.5px}
+    .my-day .day-check{width:21px;height:21px;font-size:9px}
+    .feed.feed-today{margin-top:9px}
     .my-quick-label{font-size:10px}
     .feed-grid.feed-grid-3{gap:6px}
     .feed-pager{gap:8px}
@@ -1479,8 +1488,9 @@
     .my-quick-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
     .my-quick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:var(--lime)}
     .my-cancel-btn{background:rgba(255,255,255,.06)}
-    .my-me.is-done .my-count{color:var(--lime)}
+    .my-status-who.is-done .my-count{color:var(--lime)}
     .my-today-done{background:rgba(217,242,74,.18);border-color:rgba(217,242,74,.55);color:#e9f7b0}
+    .my-today-alt{color:#cfe08a}
     .my-go-pose{background:var(--lime);color:#0d150d}
     .my-today-note{color:#ff9c9c}
     .lightbox-reject{background:rgba(220,38,38,.24);border-color:rgba(255,122,122,.66);color:#ffd4d4}
@@ -1683,10 +1693,13 @@
       <span class="lg"><i class="dot rej" aria-hidden="true">✕</i>불인정</span>
     </p>
 
-    <!-- 테스트 사이트 전용: 🙋 나의 현황 (현황 탭 맨 위) -->
+    <!-- 테스트 사이트 전용: 🙋 나의 현황 (현황 탭 맨 위) — 슬림 카드 -->
     <section class="my-status" id="myStatus" aria-labelledby="myStatusTitle">
       <div class="my-status-head">
-        <h2 class="my-status-title" id="myStatusTitle">🙋 나의 현황</h2>
+        <div class="my-status-id">
+          <h2 class="my-status-title" id="myStatusTitle">🙋 나의 현황</h2>
+          <span class="my-status-who" id="myStatusWho"></span>
+        </div>
         <button class="my-status-change" type="button" id="myChangeBtn" hidden>변경</button>
       </div>
       <div id="myStatusBody"></div>
@@ -1705,25 +1718,7 @@
       <p class="feed-empty" id="todayFeedEmpty" hidden>아직 오늘 올라온 인증샷이 없어요 · 첫 인증을 올려 보세요!</p>
     </section>
 
-    <!-- 테스트 사이트 전용: 🗂️ 이번 주 인증샷 피드 (6열 × 최대 5줄 = 페이지당 30장) -->
-    <section class="feed feed-week" id="weekFeed" aria-labelledby="weekFeedTitle">
-      <div class="feed-head">
-        <div class="feed-title-wrap">
-          <h2 class="feed-title" id="weekFeedTitle">🗂️ 이번 주 인증샷 피드</h2>
-          <span class="feed-new-pill" id="weekNewPill" hidden></span>
-        </div>
-        <span class="feed-count" id="weekFeedCount"></span>
-      </div>
-      <div class="feed-grid" id="weekFeedGrid"></div>
-      <p class="feed-empty" id="weekFeedEmpty" hidden>이번 주 지난 날 인증샷이 아직 없어요.<br>오늘 올린 인증샷은 다음 날 새벽 6시가 지나면 여기로 쌓여요 🗂️</p>
-      <nav class="feed-pager" id="weekFeedPager" aria-label="이번 주 인증샷 피드 페이지" hidden>
-        <button class="feed-page-btn" type="button" id="weekPrevBtn">◀ 이전</button>
-        <span class="feed-page-num" id="weekPageNum">1 / 1</span>
-        <button class="feed-page-btn" type="button" id="weekNextBtn">다음 ▶</button>
-      </nav>
-    </section>
-
-    <div class="summary">
+    <div class="summary" id="summary">
       <div class="sum-card">
         <span class="sum-label">참여 인원</span>
         <span class="sum-value" id="sumPeople">0</span><span class="sum-unit">명</span>
@@ -1753,6 +1748,24 @@
       <div class="member-days-head" id="memberDaysHead"></div>
     </div>
     <ul class="member-list" id="memberList" aria-live="polite"></ul>
+
+    <!-- 테스트 사이트 전용: 🗂️ 이번 주 인증샷 피드 (6열 × 최대 5줄 = 페이지당 30장) — 현황 탭 맨 밑 -->
+    <section class="feed feed-week" id="weekFeed" aria-labelledby="weekFeedTitle">
+      <div class="feed-head">
+        <div class="feed-title-wrap">
+          <h2 class="feed-title" id="weekFeedTitle">🗂️ 이번 주 인증샷 피드</h2>
+          <span class="feed-new-pill" id="weekNewPill" hidden></span>
+        </div>
+        <span class="feed-count" id="weekFeedCount"></span>
+      </div>
+      <div class="feed-grid" id="weekFeedGrid"></div>
+      <p class="feed-empty" id="weekFeedEmpty" hidden>이번 주 지난 날 인증샷이 아직 없어요.<br>오늘 올린 인증샷은 다음 날 새벽 6시가 지나면 여기로 쌓여요 🗂️</p>
+      <nav class="feed-pager" id="weekFeedPager" aria-label="이번 주 인증샷 피드 페이지" hidden>
+        <button class="feed-page-btn" type="button" id="weekPrevBtn">◀ 이전</button>
+        <span class="feed-page-num" id="weekPageNum">1 / 1</span>
+        <button class="feed-page-btn" type="button" id="weekNextBtn">다음 ▶</button>
+      </nav>
+    </section>
 
     <p class="status-updated" id="statusUpdated">현황을 불러오는 중…</p>
   </div><!-- /statusPage -->
@@ -4374,6 +4387,7 @@
   var statusUpdated = document.getElementById('statusUpdated');
   var statusRefresh = document.getElementById('statusRefresh');
   var myStatusBody = document.getElementById('myStatusBody');
+  var myStatusWho = document.getElementById('myStatusWho');
   var myChangeBtn = document.getElementById('myChangeBtn');
   var todayFeed = document.getElementById('todayFeed');
   var todayFeedGrid = document.getElementById('todayFeedGrid');
@@ -5187,14 +5201,20 @@
     var m = lastStatusModel;
     var myNick = loadMyNick();
     myStatusBody.textContent = '';
+    if (myStatusWho) {
+      myStatusWho.textContent = '';
+      myStatusWho.className = 'my-status-who';
+    }
 
-    /* 미설정(또는 변경 중): 안내 + 등록된 멤버 드롭다운 + 이번 주 인증 멤버 빠른 선택 칩 */
+    /* 미설정(또는 변경 중): 제목 줄에 짧은 안내 + 등록된 멤버 드롭다운 + 이번 주 인증 멤버 빠른 선택 칩 */
     if (!myNick || myNickEditing) {
       myChangeBtn.hidden = true;
-      var hint = document.createElement('p');
-      hint.className = 'my-hint';
-      hint.textContent = '내 닉네임을 고르면 내 현황이 맨 위에 고정돼요';
-      myStatusBody.appendChild(hint);
+      if (myStatusWho) {
+        var hint = document.createElement('span');
+        hint.className = 'my-hint';
+        hint.textContent = myNickEditing ? '닉네임을 다시 골라 주세요' : '닉네임을 고르면 맨 위에 고정돼요';
+        myStatusWho.appendChild(hint);
+      }
 
       var sel = document.createElement('select');
       sel.className = 'my-select';
@@ -5268,7 +5288,7 @@
       return;
     }
 
-    /* 설정 완료: 내 닉네임 · 이번 주 달성 횟수(N / 목표회 + 달성 배지) · 월~일 요일 체크 · 오늘 인증 여부 */
+    /* 설정 완료: 1줄 제목 · 닉네임 · N / 목표회(+달성 배지) · 변경 / 2줄 월~일 요일 체크 + 오늘 상태 알약 */
     myChangeBtn.hidden = false;
     var info = (m && m.info) ? m.info : weekInfo(new Date());
     var days = info.days;
@@ -5284,30 +5304,29 @@
     var isDone = count >= goal;
     var photoByUserDay = (m && m.photoByUserDay) ? m.photoByUserDay : {};
 
+    if (myStatusWho) {
+      myStatusWho.className = 'my-status-who' + (isDone ? ' is-done' : '');
+      var nk = document.createElement('span');
+      nk.className = 'my-nick';
+      nk.textContent = myNick;
+      myStatusWho.appendChild(nk);
+      var ct = document.createElement('span');
+      ct.className = 'my-count';
+      ct.textContent = count + ' / ' + goal + '회';
+      myStatusWho.appendChild(ct);
+      if (isDone) {
+        var db = document.createElement('span');
+        db.className = 'done-badge';
+        db.textContent = '✅ 달성';
+        db.title = '이번 주 목표 ' + goal + '회 달성!';
+        myStatusWho.appendChild(db);
+      }
+    }
+
     var box = document.createElement('div');
     box.className = 'my-me' + (isDone ? ' is-done' : '');
-
-    var top = document.createElement('div');
-    top.className = 'my-me-top';
-    var who = document.createElement('div');
-    who.className = 'my-me-who';
-    var nk = document.createElement('span');
-    nk.className = 'my-nick';
-    nk.textContent = myNick;
-    who.appendChild(nk);
-    var ct = document.createElement('span');
-    ct.className = 'my-count';
-    ct.textContent = count + ' / ' + goal + '회';
-    who.appendChild(ct);
-    if (isDone) {
-      var db = document.createElement('span');
-      db.className = 'done-badge';
-      db.textContent = '✅ 달성';
-      db.title = '이번 주 목표 ' + goal + '회 달성!';
-      who.appendChild(db);
-    }
-    top.appendChild(who);
-    box.appendChild(top);
+    var row = document.createElement('div');
+    row.className = 'my-me-row';
 
     var daysWrap = document.createElement('div');
     daysWrap.className = 'my-days';
@@ -5322,7 +5341,7 @@
       cell.appendChild(buildDayCheckEl(emptyMem, d, photoByUserDay));
       daysWrap.appendChild(cell);
     });
-    box.appendChild(daysWrap);
+    row.appendChild(daysWrap);
 
     var todayEl = document.createElement('div');
     todayEl.className = 'my-today';
@@ -5333,23 +5352,38 @@
     if (todayOn) {
       var td = document.createElement('span');
       td.className = 'my-today-done';
-      td.textContent = '오늘 인증 완료!' + (todayRec && todayRec.altType ? ' · 대체·' + altShortLabel(todayRec.altType) : '');
+      var tdMain = document.createElement('span');
+      tdMain.textContent = '✅ 오늘 완료';
+      td.appendChild(tdMain);
+      if (todayRec && todayRec.altType) {
+        var altTxt = '대체·' + altShortLabel(todayRec.altType);
+        var tdAlt = document.createElement('span');
+        tdAlt.className = 'my-today-alt';
+        tdAlt.textContent = altTxt;
+        td.appendChild(tdAlt);
+        td.title = '오늘 인증 완료! · ' + altTxt;
+      } else {
+        td.title = '오늘 인증 완료!';
+      }
       todayEl.appendChild(td);
     } else {
       var go = document.createElement('a');
       go.className = 'my-go-pose';
       go.href = '#pose';
-      go.textContent = '오늘 아직 미인증 · 📸 찍으러 가기';
+      go.textContent = '📸 찍기';
+      go.setAttribute('aria-label', '오늘 아직 미인증 · 📸 찍으러 가기');
+      go.title = '오늘 아직 미인증 · 📸 찍으러 가기';
       todayEl.appendChild(go);
-      if (todayRej) {
-        var note = document.createElement('p');
-        note.className = 'my-today-note';
-        var rr = todayRec ? (String(todayRec.rejectReason || '').trim() || '사유 없음') : '사유 없음';
-        note.textContent = '오늘 올린 인증샷이 불인정 처리됐어요 (' + rr + ')';
-        todayEl.appendChild(note);
-      }
     }
-    box.appendChild(todayEl);
+    row.appendChild(todayEl);
+    box.appendChild(row);
+    if (!todayOn && todayRej) {
+      var note = document.createElement('p');
+      note.className = 'my-today-note';
+      var rr = todayRec ? (String(todayRec.rejectReason || '').trim() || '사유 없음') : '사유 없음';
+      note.textContent = '오늘 올린 인증샷이 불인정 처리됐어요 (' + rr + ')';
+      box.appendChild(note);
+    }
     myStatusBody.appendChild(box);
   }
 
