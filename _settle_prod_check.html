@@ -78,16 +78,6 @@
   var confirmLog = []; window.__confirmLog = confirmLog;
   window.__confirmAnswer = false;
   window.confirm = function(msg){ confirmLog.push(String(msg)); return !!window.__confirmAnswer; };
-  /* about:srcdoc 에서는 <a href="#status"> 클릭이 헬퍼 페이지 URL 로 이동해버리므로,
-     preventDefault 후 페이지 앱의 showPage() 를 바로 호출한다 */
-  document.addEventListener('click', function(e){
-    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-    if (!a) return;
-    e.preventDefault();
-    var pg = String(a.getAttribute('href') || '').replace(/^#/, '');
-    if (pg === 'today') pg = 'pose';
-    if (typeof window.showPage === 'function') window.showPage(pg);
-  }, true);
   /* clipboard stub: capture copied text inside fixture */
   window.__copied = [];
   try {
@@ -239,20 +229,10 @@
     fixtureMode = true;
     try { sessionStorage.removeItem('poosheup_admin'); } catch (e) {}
     try { localStorage.setItem('poosheup_theme', 'light'); } catch (e) {}
-    return fetch('index.html?fx=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
-      var stub = document.getElementById('stubSrc').textContent;
-      var injected = html.replace('<head>', '<head><scr' + 'ipt>' + stub + '</scr' + 'ipt>');
-      frame.removeAttribute('src');
-      frame.srcdoc = injected;
-      /* srcdoc starts at pose tab (about:srcdoc has no #status hash) → call showPage('status') once it is defined */
-      return waitFor(function () {
-        var w = win();
-        return w && typeof w.showPage === 'function' && doc() && doc().getElementById('settleCard');
-      }, 8000).then(function () {
-        try { win().showPage('status'); } catch (e) {}
-        return true;
-      });
-    }, function (err) { show('fixture fetch 실패: ' + err); return false; });
+    frame.removeAttribute('srcdoc');
+    /* same-origin temp copy of index.html with the fetch stub injected before its own scripts */
+    frame.src = '_settle_fixture_tmp.html?fx=' + Date.now() + '#status';
+    return true;
   }
 
   function statusControls() {
