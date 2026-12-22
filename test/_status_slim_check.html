@@ -262,8 +262,15 @@
         if (body === null) return Promise.resolve({ ok: false, status: 404, json: function () { return Promise.resolve(null); } });
         return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } });
       };
+      var wantToday = parseInt(qs.get('today') || '4', 10);
+      /* 스플래시 뒤 현황 탭이 열리고 버튼이 활성화될 때까지 기다린 뒤 새로고침(스텁 재요청) */
+      for (var w0 = 0; w0 < 100; w0++) { if (!D.getElementById('statusPage').hidden && !D.getElementById('statusRefresh').disabled) break; await wait(150); }
       D.getElementById('statusRefresh').click();
-      for (var t1 = 0; t1 < 40; t1++) { if (D.querySelectorAll('#todayFeedGrid .feed-item').length || /마지막 확인/.test(D.getElementById('statusUpdated').textContent)) break; await wait(150); }
+      for (var t1 = 0; t1 < 60; t1++) {
+        var cntNow = D.querySelectorAll('#todayFeedGrid .feed-item').length;
+        if (wantToday === 0 ? !D.getElementById('todayFeedEmpty').hidden : cntNow === wantToday) break;
+        await wait(150);
+      }
       await wait(500);
     } else if (mode === 'log') {
       var orig = W.fetch ? W.fetch.bind(W) : null;
