@@ -231,6 +231,7 @@
   }
   .cam-overlay[hidden]{display:none}
   .cam-sheet{
+    position:relative;
     width:100%;max-width:430px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
     background:var(--card);color:var(--ink);
     border-radius:24px;padding:14px 14px 16px;
@@ -272,15 +273,26 @@
   .cam-status-sub{margin:0;font-size:12.5px;font-weight:700;line-height:1.7;color:#c5d3cb;letter-spacing:-.1px}
   .cam-status .cam-btn{margin-top:14px}
   .cam-tip{margin:9px 4px 0;text-align:center;font-size:11.5px;font-weight:700;line-height:1.55;color:var(--ink-soft);letter-spacing:-.15px}
-  .cam-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:0 4px}
+  /* 촬영 컨트롤 바: [카메라 전환] [셔터] [대체 인증] 3열 그리드 — 양쪽 버튼이 같은 폭으로 늘어나 셔터가 항상 정중앙에 온다 */
+  .cam-controls{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:10px;padding:0 4px}
   .cam-flip{
-    display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:108px;
-    padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:#fafaf5;color:var(--ink);
-    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.2px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;width:100%;min-width:0;
+    padding:11px 8px;border-radius:14px;border:1px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.2px;line-height:1.2;
+    white-space:nowrap;cursor:pointer;
   }
   .cam-flip:active{transform:scale(.96)}
   .cam-flip:disabled{opacity:.45}
-  .cam-side{min-width:108px}
+  /* 테스트 사이트 전용: 촬영 화면 우측 🔄 대체 인증 버튼 (카메라 전환과 대칭) */
+  .cam-alt-live{position:relative;transition:border-color .15s ease,background .15s ease,box-shadow .15s ease}
+  .cam-alt-live[aria-pressed="true"]{border-color:rgba(168,198,42,.95);background:var(--lime-soft);font-weight:900;box-shadow:0 0 0 3px rgba(217,242,74,.22)}
+  .cam-live-alt-badge{
+    position:absolute;top:-8px;right:5px;display:inline-flex;align-items:center;max-width:calc(100% - 10px);
+    padding:1px 6px;border-radius:999px;background:var(--brand);color:#0d150d;
+    font-size:9.5px;font-weight:900;letter-spacing:-.1px;line-height:1.35;white-space:nowrap;
+    box-shadow:0 2px 6px rgba(0,0,0,.22);pointer-events:none;
+  }
+  .cam-live-alt-badge[hidden]{display:none}
   .cam-shutter{
     width:70px;height:70px;flex:none;padding:5px;border-radius:50%;cursor:pointer;
     border:3px solid var(--ink);background:transparent;display:grid;place-items:center;
@@ -375,6 +387,26 @@
     font-size:11.5px;font-weight:800;line-height:1.5;letter-spacing:-.15px;color:#9a3412;word-break:keep-all;
   }
   .cam-alt-weekwarn[hidden]{display:none}
+  /* 촬영 화면 우측 버튼에서 여는 🔄 대체 인증 종류 미니 시트 (모달 카드 안 오버레이) */
+  .cam-alt-mini-back{position:absolute;inset:0;z-index:6;border-radius:inherit;background:rgba(6,10,8,.5)}
+  .cam-alt-mini-back[hidden]{display:none}
+  .cam-alt-mini{
+    position:absolute;left:0;right:0;bottom:0;z-index:7;padding:13px 12px 14px;border-radius:20px;
+    background:var(--card);color:var(--ink);border-top:1.5px solid rgba(168,198,42,.6);
+    box-shadow:0 -14px 30px rgba(0,0,0,.28);animation:camAltMiniUp .2s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .cam-alt-mini[hidden]{display:none}
+  @keyframes camAltMiniUp{from{opacity:.5;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .cam-alt-mini-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .cam-alt-mini-title{margin:0;font-size:13.5px;font-weight:900;letter-spacing:-.25px}
+  .cam-alt-mini-title span{font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+  .cam-alt-mini-sub{margin:0 0 9px;font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.45;word-break:keep-all}
+  .cam-alt-mini-normal{
+    width:100%;margin-top:9px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+    background:#fafaf5;color:var(--ink-soft);font:inherit;font-size:12px;font-weight:800;letter-spacing:-.15px;cursor:pointer;
+  }
+  .cam-alt-mini-normal:active{transform:scale(.985)}
+  .cam-alt-mini-normal[hidden]{display:none}
   /* 피드 썸네일: 대체 인증 배지 · 🎥 배지 · 증거 미니 썸네일 */
   .feed-alt-badge{
     position:absolute;top:3px;left:3px;z-index:2;display:inline-flex;align-items:center;max-width:calc(100% - 6px);
@@ -1044,8 +1076,12 @@
     .badge{font-size:10.5px;padding:3px 7px}
     .share{font-size:14px;padding:14px 12px}
     .shoot{font-size:14px;padding:14px 12px}
-    .cam-flip,.cam-side{min-width:96px}
+    .cam-controls{gap:6px;padding:0 2px}
+    .cam-flip{font-size:12px;padding:10px 6px;gap:4px}
     .cam-shutter{width:64px;height:64px}
+  }
+  @media (max-width:330px){
+    .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
   }
   @media (prefers-color-scheme:dark){
     :root{
@@ -1101,6 +1137,8 @@
     .cam-alt-toggle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
     .cam-alt-toggle[aria-pressed="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
     .cam-alt-panel{background:rgba(255,255,255,.045)}
+    .cam-alt-live[aria-pressed="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
+    .cam-alt-mini-normal{background:rgba(255,255,255,.06)}
     .cam-alt-type{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
     .cam-alt-type[aria-checked="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
     .cam-alt-pick{background:rgba(217,242,74,.12)}
@@ -1489,7 +1527,11 @@
       <div class="cam-controls">
         <button class="cam-flip" type="button" id="camFlip">🔄 카메라 전환</button>
         <button class="cam-shutter" type="button" id="camShutter" aria-label="촬영" disabled></button>
-        <span class="cam-side" aria-hidden="true"></span>
+        <!-- 테스트 사이트 전용: 촬영 화면 우측 🔄 대체 인증 버튼 (카메라 전환과 대칭 배치) -->
+        <button class="cam-flip cam-alt-live" type="button" id="camLiveAlt" aria-pressed="false" aria-expanded="false" aria-controls="camAltMini" aria-label="대체 인증 종류 고르기">
+          <span id="camLiveAltTxt">🔄 대체 인증</span>
+          <span class="cam-live-alt-badge" id="camLiveAltBadge" aria-hidden="true" hidden></span>
+        </button>
       </div>
       <p class="cam-tip">지금 이 순간 카메라로만 촬영돼요 · 워터마크가 박힌 인증샷이 사이트 현황판에 올라가요</p>
     </div>
@@ -1558,6 +1600,38 @@
         <button class="cam-btn cam-btn-secondary" type="button" id="camRetake">🔄 다시 찍기</button>
       </div>
       <a class="cam-save-mini" id="camSave" href="#" download>💾 내 폰에 저장</a>
+    </div>
+    <!-- 테스트 사이트 전용: 촬영 화면에서 여는 🔄 대체 인증 종류 미니 시트 -->
+    <div class="cam-alt-mini-back" id="camAltMiniBack" hidden></div>
+    <div class="cam-alt-mini" id="camAltMini" role="dialog" aria-modal="true" aria-labelledby="camAltMiniTitle" hidden>
+      <div class="cam-alt-mini-head">
+        <p class="cam-alt-mini-title" id="camAltMiniTitle">🔄 대체 인증 종류 <span>· 회칙상 주 1회, 중복 불가</span></p>
+        <button class="cam-close" type="button" id="camAltMiniClose" aria-label="대체 인증 종류 닫기">✕</button>
+      </div>
+      <p class="cam-alt-mini-sub">종류를 고르면 촬영 뒤 결과 화면에서 증거 첨부가 바로 열려요 · 마음이 바뀌면 일반 인증으로 돌아갈 수 있어요</p>
+      <div class="cam-alt-types" id="camAltMiniTypes" role="radiogroup" aria-label="대체 인증 종류 5가지">
+        <button class="cam-alt-type" type="button" role="radio" aria-checked="false" data-alt="홈트">
+          <span class="at-ico" aria-hidden="true">🏠</span>
+          <span class="at-txt"><b>홈트</b><small>동영상 인증</small></span>
+        </button>
+        <button class="cam-alt-type" type="button" role="radio" aria-checked="false" data-alt="야근">
+          <span class="at-ico" aria-hidden="true">🌙</span>
+          <span class="at-txt"><b>야근</b><small>8시간 근무 후 회사 포즈·증거</small></span>
+        </button>
+        <button class="cam-alt-type" type="button" role="radio" aria-checked="false" data-alt="여행">
+          <span class="at-ico" aria-hidden="true">✈️</span>
+          <span class="at-txt"><b>여행</b><small>2만 보 + 날짜 인증</small></span>
+        </button>
+        <button class="cam-alt-type" type="button" role="radio" aria-checked="false" data-alt="기타 운동">
+          <span class="at-ico" aria-hidden="true">🏃</span>
+          <span class="at-txt"><b>기타 운동</b><small>조깅·자전거 등 날짜·앱 인증</small></span>
+        </button>
+        <button class="cam-alt-type" type="button" role="radio" aria-checked="false" data-alt="동아리 활동">
+          <span class="at-ico" aria-hidden="true">🎳</span>
+          <span class="at-txt"><b>동아리 활동</b><small>춤·배드민턴·볼링 등</small></span>
+        </button>
+      </div>
+      <button class="cam-alt-mini-normal" type="button" id="camAltMiniNormal" hidden>↩️ 일반 인증으로 돌아가기</button>
     </div>
   </section>
 </div>
@@ -2199,6 +2273,8 @@
 
   function camShowResult(blob, name) {
     camStop();
+    closeAltMini(true);
+    syncCamAltUI();
     if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} }
     camResultBlob = blob;
     camResultName = name;
@@ -2320,7 +2396,11 @@
   shootBtn.addEventListener('click', camOpenModal);
   camClose.addEventListener('click', camCloseModal);
   camOverlay.addEventListener('click', function (e) { if (e.target === camOverlay) camCloseModal(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && camOpen) camCloseModal(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !camOpen) return;
+    if (altMiniOpen) { closeAltMini(); return; }
+    camCloseModal();
+  });
   camRetry.addEventListener('click', camStart);
   camShutter.addEventListener('click', camCapture);
   camFlip.addEventListener('click', function () {
@@ -2331,7 +2411,9 @@
   camRetake.addEventListener('click', function () {
     if (camUploadBusy) return;
     camUploadPhoto = ''; camUploadTitle = '';
-    resetCamAlt();
+    /* 다시 찍기: 촬영 화면에서 고른 대체 인증 모드·종류는 그대로 두고 첨부한 증거만 비운다 */
+    clearAltProof();
+    syncCamAltUI();
     if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
     camResultBlob = null;
     camResultImg.removeAttribute('src');
@@ -2358,7 +2440,9 @@
   });
 
   /* ==== 테스트 사이트 전용 — 🔄 대체 인증 (포즈 + 증거 세트 · 홈트 방장 전용 영상) ====
-     - 결과 화면(#camResultStage)에서 ‘🔄 대체 인증’을 켜고 회칙의 5가지(홈트·야근·여행·기타 운동·동아리 활동) 중 하나를 고른다.
+     - 촬영 화면(#camStage) 하단 오른쪽 ‘🔄 대체 인증’ 버튼: 모달 안 미니 시트에서 5종(홈트·야근·여행·기타 운동·동아리 활동)을 고르거나
+       ‘일반 인증으로 돌아가기’로 끈다. 고른 상태로 셔터를 누르면 결과 화면(#camResultStage)이 그 종류가 선택된 채로 열려 증거 첨부로 바로 이어진다.
+     - 결과 화면(#camResultStage)의 ‘🔄 대체 인증’ 토글도 그대로 있어 촬영 후에 바꾸거나 끌 수 있다.
      - 야근·여행·기타 운동·동아리 활동: 앨범에서 증거 사진 1장을 골라 최대 변 640px JPEG(q0.68) Data URL 로 경량화해
        checkins/{weekKey}/{dbUserPath}/{dateKey}.altProofPhoto 에 넣는다.
      - 홈트: 동영상 1개(5MB 이하)를 videos/{weekKey}/{dbUserPath}/{dateKey}.json 에 따로 저장하고
@@ -2394,6 +2478,17 @@
   var camAltMsg = document.getElementById('camAltMsg');
   var camAltClear = document.getElementById('camAltClear');
   var camAltWeekWarn = document.getElementById('camAltWeekWarn');
+  /* 촬영 화면 우측 🔄 대체 인증 버튼 + 종류 선택 미니 시트 */
+  var camLiveAlt = document.getElementById('camLiveAlt');
+  var camLiveAltTxt = document.getElementById('camLiveAltTxt');
+  var camLiveAltBadge = document.getElementById('camLiveAltBadge');
+  var camAltMini = document.getElementById('camAltMini');
+  var camAltMiniBack = document.getElementById('camAltMiniBack');
+  var camAltMiniTypes = document.getElementById('camAltMiniTypes');
+  var camAltMiniTypeBtns = camAltMiniTypes ? Array.prototype.slice.call(camAltMiniTypes.querySelectorAll('.cam-alt-type')) : [];
+  var camAltMiniClose = document.getElementById('camAltMiniClose');
+  var camAltMiniNormal = document.getElementById('camAltMiniNormal');
+  var altMiniOpen = false;
 
   var camAltOn = false;
   var camAltType = '';
@@ -2474,8 +2569,49 @@
       }
     }
     if (!camUploadBusy) camUpload.textContent = camUploadIdleLabel();
+    /* 촬영 화면 우측 버튼: 대체 인증 모드면 강조 + ‘🔄 대체 중’ + 고른 종류 배지 */
+    if (camLiveAlt) {
+      camLiveAlt.setAttribute('aria-pressed', camAltOn ? 'true' : 'false');
+      camLiveAltTxt.textContent = camAltOn ? '🔄 대체 중' : '🔄 대체 인증';
+      camLiveAltBadge.hidden = !(camAltOn && camAltType);
+      camLiveAltBadge.textContent = (camAltOn && camAltType) ? altShortLabel(camAltType) : '';
+      camLiveAlt.setAttribute('aria-label', camAltOn
+        ? ('대체 인증 모드 켜짐' + (camAltType ? ' · ' + camAltType : '') + ' · 눌러서 종류 바꾸기')
+        : '대체 인증 종류 고르기');
+    }
+    camAltMiniTypeBtns.forEach(function (b) {
+      b.setAttribute('aria-checked', (camAltOn && b.getAttribute('data-alt') === camAltType) ? 'true' : 'false');
+    });
+    camAltMiniNormal.hidden = !camAltOn;
   }
-  /* 결과 화면(모달 열기·다시 찍기·닫기)에서 대체 인증 상태를 전부 초기화 */
+  /* 대체 인증 모드를 끈다 (결과 화면 토글 끄기 · 미니 시트 ‘일반 인증으로 돌아가기’ 공용) */
+  function camAltTurnOff() {
+    camAltOn = false;
+    camAltType = '';
+    altWeekCheckSeq++;
+    if (altWeekWarnTimer) { clearTimeout(altWeekWarnTimer); altWeekWarnTimer = null; }
+    camAltWeekWarn.hidden = true;
+    camAltWeekWarn.textContent = '';
+    clearAltProof();
+    syncCamAltUI();
+  }
+  /* 촬영 화면 미니 시트 열기/닫기 */
+  function openAltMini() {
+    altMiniOpen = true;
+    camLiveAlt.setAttribute('aria-expanded', 'true');
+    camAltMiniBack.hidden = false;
+    camAltMini.hidden = false;
+    try { camAltMiniClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeAltMini(skipFocus) {
+    if (!altMiniOpen) return;
+    altMiniOpen = false;
+    camLiveAlt.setAttribute('aria-expanded', 'false');
+    camAltMiniBack.hidden = true;
+    camAltMini.hidden = true;
+    if (!skipFocus) { try { camLiveAlt.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  /* 결과 화면(모달 열기·닫기)에서 대체 인증 상태를 전부 초기화 */
   function resetCamAlt() {
     camAltOn = false;
     camAltType = '';
@@ -2483,6 +2619,7 @@
     if (altWeekWarnTimer) { clearTimeout(altWeekWarnTimer); altWeekWarnTimer = null; }
     camAltWeekWarn.hidden = true;
     camAltWeekWarn.textContent = '';
+    closeAltMini(true);
     clearAltProof();
     syncCamAltUI();
   }
@@ -2570,20 +2707,35 @@
 
   camAltToggle.addEventListener('click', function () {
     if (camUploadBusy) return;
-    camAltOn = !camAltOn;
-    if (!camAltOn) {
-      camAltType = '';
-      altWeekCheckSeq++;
-      if (altWeekWarnTimer) { clearTimeout(altWeekWarnTimer); altWeekWarnTimer = null; }
-      camAltWeekWarn.hidden = true;
-      camAltWeekWarn.textContent = '';
-      clearAltProof();
-    }
+    if (camAltOn) { camAltTurnOff(); return; }
+    camAltOn = true;
     syncCamAltUI();
-    if (camAltOn) {
-      try { camAltPanel.scrollIntoView({ block: 'nearest' }); } catch (e) {}
-      if (camAltType) refreshAltWeekWarn();
-    }
+    try { camAltPanel.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    if (camAltType) refreshAltWeekWarn();
+  });
+  /* 촬영 화면 우측 ‘🔄 대체 인증’ 버튼 → 모달 안 미니 시트에서 5종 선택 */
+  camLiveAlt.addEventListener('click', function () {
+    if (altMiniOpen) closeAltMini();
+    else openAltMini();
+  });
+  camAltMiniClose.addEventListener('click', function () { closeAltMini(); });
+  camAltMiniBack.addEventListener('click', function () { closeAltMini(); });
+  camAltMiniTypeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-alt') || '';
+      if (!altTypeOf(t)) return;
+      if (camAltType !== t) { camAltType = t; clearAltProof(); }
+      camAltOn = true;
+      syncCamAltUI();
+      closeAltMini();
+      showToast('🔄 대체 인증(' + t + ') · 촬영하면 결과 화면에서 증거를 첨부해요', 2400);
+      refreshAltWeekWarn();
+    });
+  });
+  camAltMiniNormal.addEventListener('click', function () {
+    camAltTurnOff();
+    closeAltMini();
+    showToast('일반 인증으로 돌아왔어요', 1800);
   });
   camAltTypeBtns.forEach(function (b) {
     b.addEventListener('click', function () {
