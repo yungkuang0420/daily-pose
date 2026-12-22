@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>splash capture helper (TEMP)</title>
+<style>
+  html,body{margin:0;height:100%;background:#e9ecef;overflow:hidden}
+  #wrap{display:flex;justify-content:center;height:100vh}
+  iframe{border:0;display:block;height:100vh;width:100vw;background:#fff}
+  #wrap.w360 iframe{width:360px;box-shadow:0 0 0 1px #b9c0c6, 0 0 24px rgba(0,0,0,.18)}
+  #wrap.w430 iframe{width:430px;box-shadow:0 0 0 1px #b9c0c6, 0 0 24px rgba(0,0,0,.18)}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="f" title="target"></iframe></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var w = q.get('w') || '';
+  var mode = q.get('mode') || 'freeze';
+  var pauseAt = parseInt(q.get('pause') || '480', 10);
+  var wrap = document.getElementById('wrap');
+  var f = document.getElementById('f');
+  if (w === '360') wrap.classList.add('w360');
+  else if (w === '430') wrap.classList.add('w430');
+
+  var navP = null;
+  var poll = null;
+
+  f.addEventListener('load', function () {
+    var d, win;
+    try { d = f.contentDocument; win = f.contentWindow; } catch (e) { document.title = 'ERR ' + e.message; return; }
+    if (!d) return;
+
+    if (mode === 'measure') {
+      /* 스플래시가 실제로 얼마나 보이다 사라지는지: iframe의 performance.now() 기준으로 잰다.
+         스플래시 인라인 스크립트는 HTML 파싱 중(≈ domInteractive 직전) 실행되므로
+         domInteractive를 시작점으로 삼는다. */
+      var t0 = win.performance.timing ? win.performance.timing.domInteractive : win.performance.now();
+      var offAt = null, goneAt = null;
+      poll = setInterval(function () {
+        var s = d.getElementById('splash');
+        var t = (win.performance.timing ? win.performance.timing.navigationStart : 0) + win.performance.now();
+        if (s && s.classList.contains('is-off') && offAt === null) offAt = Math.round(t - t0);
+        if (!s && goneAt === null) {
+          goneAt = Math.round(t - t0);
+          clearInterval(poll);
+          document.title = 'MEASURE offAt=' + offAt + 'ms goneAt=' + goneAt + 'ms';
+        }
+      }, 20);
+      return;
+    }
+
+    if (mode === 'freeze') {
+      var sp = d.getElementById('splash');
+      if (!sp) { document.title = 'NO_SPLASH'; return; }
+      sp.style.setProperty('transition', 'none', 'important');
+      sp.style.setProperty('opacity', '1', 'important');
+      sp.style.setProperty('visibility', 'visible', 'important');
+      sp.style.setProperty('pointer-events', 'none', 'important');
+      var st = d.createElement('style');
+      st.textContent = '#splash.is-off{opacity:1!important;visibility:visible!important;transition:none!important;pointer-events:none!important}';
+      (d.head || d.documentElement).appendChild(st);
+      var orig = win.Node.prototype.removeChild;
+      win.Node.prototype.removeChild = function (c) {
+        if (c === sp) return c;
+        return orig.apply(this, arguments);
+      };
+      setTimeout(function () {
+        try {
+          var anims = sp.getAnimations ? sp.getAnimations({ subtree: true }) : [];
+          anims.forEach(function (a) { a.pause(); });
+          document.title = 'FROZEN animations=' + anims.length;
+        } catch (e) { document.title = 'ERR ' + e.message; }
+      }, pauseAt);
+      return;
+    }
+
+    /* mode=none: 그대로 두고 스플래시가 끝난 뒤 메인 화면을 찍을 수 있게 한다 */
+    document.title = 'NONE';
+  });
+
+  f.src = './index.html?capture=' + Date.now();
+})();
+</script>
+</body>
+</html>
