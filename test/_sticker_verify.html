@@ -299,8 +299,14 @@
     res.dpr = window.devicePixelRatio;
 
     D.getElementById('shootBtn').click();
+    await wait(300);
+    res.openState = { title: D.title, ready: D.readyState, href: W.location.href, hasShoot: !!D.getElementById('shootBtn') };
+    res.afterShootClick = { overlayHidden: D.getElementById('camOverlay').hidden, statusHidden: D.getElementById('camStatus').hidden, statusTitle: D.getElementById('camStatusTitle').textContent };
+    L('openState', res.openState);
+    L('afterShootClick', res.afterShootClick);
     await waitReady(ctx);
-    res.camera = { videoW: D.getElementById('camVideo').videoWidth, videoH: D.getElementById('camVideo').videoHeight };
+    res.camera = { videoW: D.getElementById('camVideo').videoWidth, videoH: D.getElementById('camVideo').videoHeight, overlayHidden: D.getElementById('camOverlay').hidden, flipDisabled: D.getElementById('camFlip').disabled, shutterDisabled: D.getElementById('camShutter').disabled };
+    L('cameraReady', res.camera);
     D.getElementById('camShutter').click();
     await waitResult(ctx);
     res.afterCapture = stickerSnap(ctx);
