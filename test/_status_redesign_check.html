@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>status redesign check (temporary)</title>
+<style>
+  html,body{margin:0;background:#0c1013;color:#d9f24a;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #wrap{display:flex;justify-content:flex-start}
+  iframe{border:0;background:#fff;display:block}
+  #out{white-space:pre-wrap;font-size:12px;line-height:1.45;padding:10px 14px;color:#dbe7de;margin:0}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<pre id="out"></pre>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var out = document.getElementById('out');
+  var res = {}; window.__res = res;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function L(k, v) { res[k] = v; out.textContent = JSON.stringify(res, null, 1); }
+
+  var vw = parseInt(qs.get('w') || '0', 10);
+  var vh = parseInt(qs.get('h') || '0', 10);
+  var hideOut = qs.get('hideout') === '1';
+  if (hideOut) out.style.display = 'none';
+
+  /* ---- 프레임 로드 전에 localStorage 상태를 준비 (같은 출처) ---- */
+  if (qs.has('clear')) {
+    ['poosheup_my_nick', 'poosheup_test_nickname', 'poosheup_feed_seen_ts', 'poosheup_test_admin'].forEach(function (k) {
+      localStorage.removeItem(k);
+    });
+  }
+  if (qs.has('nick')) {
+    var nick = qs.get('nick');
+    if (nick) localStorage.setItem('poosheup_my_nick', nick);
+    else localStorage.removeItem('poosheup_my_nick');
+  }
+  if (qs.has('uploadnick')) {
+    var un = qs.get('uploadnick');
+    if (un) localStorage.setItem('poosheup_test_nickname', un);
+    else localStorage.removeItem('poosheup_test_nickname');
+  }
+  if (qs.has('seen')) {
+    var sv = qs.get('seen');
+    if (sv === 'remove') localStorage.removeItem('poosheup_feed_seen_ts');
+    else localStorage.setItem('poosheup_feed_seen_ts', sv);
+  }
+
+  function svgPhoto(label, bg, fg) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400">'
+      + '<rect width="100%" height="100%" fill="' + bg + '"/>'
+      + '<text x="50%" y="52%" font-size="52" fill="' + fg + '" text-anchor="middle" font-family="sans-serif">' + label + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function buildStub(todayCount, pastCount) {
+    var checkins = {};
+    var base = Date.UTC(2026, 11, 21, 9, 0, 0); /* 2026-12-21 18:00 KST */
+    var tbase = Date.UTC(2026, 11, 21, 23, 0, 0); /* 2026-12-22 08:00 KST */
+    var palette = ['#1e3a5f', '#3f3f46', '#14532d', '#4c1d95', '#7f1d1d', '#134e4a', '#78350f'];
+    for (var i = 1; i <= pastCount; i++) {
+      var nn = '테스트' + String(i).padStart(2, '0');
+      var uk = encodeURIComponent(nn);
+      var e = {
+        nickname: nn,
+        ts: base + i * 60000,
+        poseTitle: '한 손 동그라미 망원경!',
+        photo: svgPhoto('월' + i, palette[i % palette.length], '#fff')
+      };
+      if (i === 5) { e.rejected = true; e.rejectReason = '포즈 다름'; e.rejectedAt = base + i * 60000 + 60000; }
+      if (i === 10) { e.altType = '야근'; e.altProofPhoto = svgPhoto('증거', '#334155', '#d9f24a'); }
+      if (i === 15) { e.altType = '홈트'; e.hasVideo = true; }
+      if (i === 20) { e.altType = '기타 운동'; e.altProofPhoto = svgPhoto('증거', '#164e63', '#fff'); }
+      checkins[uk] = { '2026-12-21': e };
+    }
+    for (var j = 1; j <= todayCount; j++) {
+      var tn = '오늘' + String(j).padStart(2, '0');
+      var tuk = encodeURIComponent(tn);
+      var te = {
+        nickname: tn,
+        ts: tbase + j * 60000,
+        poseTitle: '한 손 동그라미 망원경!',
+        photo: svgPhoto('화' + j, palette[(j + 2) % palette.length], '#d9f24a')
+      };
+      if (j === 1) { te.altType = '야근'; te.altProofPhoto = svgPhoto('증거', '#334155', '#d9f24a'); }
+      if (j === 2 && todayCount >= 3) { te.rejected = true; te.rejectReason = '포즈 다름'; te.rejectedAt = tbase + j * 60000 + 60000; }
+      checkins[tuk] = { '2026-12-22': te };
+    }
+    return { checkins: checkins };
+  }
+
+  function collect(W, D) {
+    var ids = ['myStatus', 'todayFeed', 'weekFeed'];
+    var tops = ids.map(function (id) { var el = D.getElementById(id); return el ? Math.round(el.getBoundingClientRect().top + W.scrollY) : null; });
+    var sumEl = D.querySelector('#statusPage .summary');
+    var memEl = D.getElementById('memberListTitle');
+    if (sumEl) tops.push(Math.round(sumEl.getBoundingClientRect().top + W.scrollY));
+    if (memEl) tops.push(Math.round(memEl.getBoundingClientRect().top + W.scrollY));
+    function rows(grid) {
+      var items = grid ? Array.prototype.slice.call(grid.querySelectorAll('.feed-item')) : [];
+      var ts = {}; items.forEach(function (it) { ts[Math.round(it.getBoundingClientRect().top)] = 1; });
+      return Object.keys(ts).length;
+    }
+    var tg = D.getElementById('todayFeedGrid'), wg = D.getElementById('weekFeedGrid');
+    var myBody = D.getElementById('myStatusBody');
+    var wItems = wg ? Array.prototype.slice.call(wg.querySelectorAll('.feed-item')) : [];
+    var tItems = tg ? Array.prototype.slice.call(tg.querySelectorAll('.feed-item')) : [];
+    L('width', { vw: W.innerWidth, docScrollW: D.documentElement.scrollWidth, docClientW: D.documentElement.clientWidth, hOverflow: D.documentElement.scrollWidth > W.innerWidth });
+    L('order', { myStatus: tops[0], todayFeed: tops[1], weekFeed: tops[2], summary: tops[3], memberTitle: tops[4],
+      ok: tops[0] < tops[1] && tops[1] < tops[2] && tops[2] < tops[3] && tops[3] < tops[4] });
+    L('myStatus', {
+      head: myBody ? myBody.innerText.replace(/\s+/g, ' ').trim() : '',
+      hasSelect: !!D.getElementById('myNickSelect'),
+      selectOptions: D.getElementById('myNickSelect') ? D.getElementById('myNickSelect').options.length : 0,
+      changeHidden: D.getElementById('myChangeBtn').hidden,
+      days: myBody ? Array.prototype.map.call(myBody.querySelectorAll('.my-days .day-check'), function (c) { return c.className.replace('day-check', '').trim() + ':' + c.textContent; }) : [],
+      todayDone: myBody ? !!myBody.querySelector('.my-today-done') : false,
+      goPose: myBody ? (myBody.querySelector('.my-go-pose') ? myBody.querySelector('.my-go-pose').textContent : '') : ''
+    });
+    L('todayFeed', {
+      hidden: D.getElementById('todayFeed').hidden,
+      columns: W.getComputedStyle(tg).gridTemplateColumns.split(' ').length,
+      count: tItems.length,
+      rows: rows(tg),
+      countText: D.getElementById('todayFeedCount').textContent,
+      emptyHidden: D.getElementById('todayFeedEmpty').hidden,
+      emptyText: D.getElementById('todayFeedEmpty').textContent,
+      newPill: D.getElementById('todayNewPill').hidden ? null : D.getElementById('todayNewPill').textContent,
+      newBadges: tg.querySelectorAll('.feed-new-badge').length,
+      altBadges: tg.querySelectorAll('.feed-alt-badge').length,
+      rejBadges: tg.querySelectorAll('.feed-rej-badge').length,
+      proofs: tg.querySelectorAll('.feed-proof').length
+    });
+    L('weekFeed', {
+      hidden: D.getElementById('weekFeed').hidden,
+      columns: W.getComputedStyle(wg).gridTemplateColumns.split(' ').length,
+      count: wItems.length,
+      rows: rows(wg),
+      countText: D.getElementById('weekFeedCount').textContent,
+      emptyHidden: D.getElementById('weekFeedEmpty').hidden,
+      pagerHidden: D.getElementById('weekFeedPager').hidden,
+      pageNum: D.getElementById('weekPageNum').textContent,
+      prevDisabled: D.getElementById('weekPrevBtn').disabled,
+      nextDisabled: D.getElementById('weekNextBtn').disabled,
+      newPill: D.getElementById('weekNewPill').hidden ? null : D.getElementById('weekNewPill').textContent,
+      newBadges: wg.querySelectorAll('.feed-new-badge').length,
+      altBadges: wg.querySelectorAll('.feed-alt-badge').length,
+      rejBadges: wg.querySelectorAll('.feed-rej-badge').length,
+      proofs: wg.querySelectorAll('.feed-proof').length,
+      vids: wg.querySelectorAll('.feed-vid-badge').length,
+      firstNick: wItems.length ? (wItems[0].querySelector('.feed-nick') || {}).textContent : null,
+      lastNick: wItems.length ? (wItems[wItems.length - 1].querySelector('.feed-nick') || {}).textContent : null,
+      hasTodayDate: Array.prototype.some.call(wg.querySelectorAll('.feed-item'), function (b) { return (b.getAttribute('aria-label') || '').indexOf('12.22') >= 0; })
+    });
+    L('summary', {
+      people: D.getElementById('sumPeople').textContent,
+      goalDone: D.getElementById('sumGoalDone').textContent,
+      goal: D.getElementById('sumGoal').textContent,
+      goalReason: D.getElementById('sumGoalReason').textContent
+    });
+    L('memberList', {
+      count: D.querySelectorAll('#memberList .member').length,
+      meMarked: D.querySelectorAll('#memberList .member.is-me').length
+    });
+    L('lightbox', { open: !D.getElementById('lightbox').hidden, nick: D.getElementById('lightboxNick').textContent, when: D.getElementById('lightboxWhen').textContent });
+    L('errs', W.__errs || []);
+    if (W.__fbLog) L('fbLog', W.__fbLog);
+    L('storage', {
+      myNick: localStorage.getItem('poosheup_my_nick'),
+      seen: localStorage.getItem('poosheup_feed_seen_ts'),
+      uploadNick: localStorage.getItem('poosheup_test_nickname')
+    });
+  }
+
+  (async function () {
+    var frame = document.createElement('iframe');
+    frame.style.width = vw ? (vw + 'px') : '1920px';
+    frame.style.height = vh ? (vh + 'px') : '945px';
+    document.getElementById('wrap').appendChild(frame);
+    frame.src = 'index.html?chk=' + Date.now() + '#status';
+    await new Promise(function (r) { frame.onload = r; });
+    var W = frame.contentWindow, D = frame.contentDocument;
+    W.__errs = [];
+    W.addEventListener('error', function (e) { W.__errs.push(String(e.message || e)); });
+    W.addEventListener('unhandledrejection', function (e) { W.__errs.push('rejection:' + String(e.reason)); });
+    await wait(3000); /* 스플래시 + 첫 현황 로드 */
+
+    var mode = qs.get('mode') || 'live';
+    if (mode === 'stub') {
+      var stub = buildStub(parseInt(qs.get('today') || '4', 10), parseInt(qs.get('past') || '35', 10));
+      W.fetch = function (url, opts) {
+        url = String(url);
+        opts = opts || {};
+        var method = (opts.method || 'GET').toUpperCase();
+        if (method !== 'GET') { W.__errs.push('blocked-write:' + method + ' ' + url); return Promise.reject(new Error('blocked write')); }
+        var body = null;
+        if (url.indexOf('/checkins/2026-12-21.json') >= 0) body = stub.checkins;
+        else if (url.indexOf('/goals/2026-12-21.json') >= 0) body = { goal: 3, reason: '연말 주간', updatedAt: 1797890000000 };
+        else if (url.indexOf('/meta/2026-12-21.json') >= 0) body = { v: 1797899814713 };
+        if (body === null) return Promise.resolve({ ok: false, status: 404, json: function () { return Promise.resolve(null); } });
+        return Promise.resolve({ ok: true, status: 200, json: function () { return Promise.resolve(body); } });
+      };
+      D.getElementById('statusRefresh').click();
+      await wait(1500);
+    } else if (mode === 'log') {
+      var orig = W.fetch ? W.fetch.bind(W) : null;
+      W.__fbLog = [];
+      if (orig) {
+        W.fetch = function (url, opts) {
+          opts = opts || {};
+          var u = String(url);
+          if (u.indexOf('firebaseio.com') >= 0 || u.indexOf('firebasedatabase.app') >= 0) {
+            W.__fbLog.push(((opts.method || 'GET').toUpperCase()) + ' /pooshe-up-test' + (u.split('/pooshe-up-test')[1] || '').split('?')[0]);
+          }
+          return orig(url, opts);
+        };
+      }
+    }
+
+    if (qs.get('edit') === '1') { D.getElementById('myChangeBtn').click(); await wait(250); }
+    if (qs.get('next') === '1') { D.getElementById('weekNextBtn').click(); await wait(400); }
+    if (qs.get('prev') === '1') { D.getElementById('weekNextBtn').click(); await wait(250); D.getElementById('weekPrevBtn').click(); await wait(400); }
+    if (qs.get('lightbox') === '1') {
+      var sel = qs.get('lightboxSel') || '#weekFeedGrid .feed-item';
+      var b = D.querySelector(sel);
+      if (b) b.click();
+      await wait(350);
+    }
+    if (qs.get('scroll')) W.scrollTo(0, parseInt(qs.get('scroll'), 10));
+    if (qs.get('anchor')) { var el = D.querySelector(qs.get('anchor')); if (el) el.scrollIntoView({ block: 'start' }); }
+    await wait(500);
+    collect(W, D);
+    window.__frameReady = true;
+  })();
+})();
+</script>
+</body>
+</html>
