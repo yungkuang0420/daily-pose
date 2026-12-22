@@ -2289,7 +2289,7 @@
   var camStickerEl = document.getElementById('camSticker');
   var camStickerAdd = document.getElementById('camStickerAdd');
   var camStickerCtrl = document.getElementById('camStickerCtrl');
-  var camStickerSize = document.getElementById('camStickerSize');
+  var camStickerSizeEl = document.getElementById('camStickerSize');
   var camStickerSizeOut = document.getElementById('camStickerSizeOut');
   var camStickerDel = document.getElementById('camStickerDel');
   var camStickerHint = document.getElementById('camStickerHint');
@@ -2805,7 +2805,7 @@
     camStickerEl.style.width = (camStickerSize * 100) + '%';
     camStickerEl.style.setProperty('--ring', camStickerRingPx() + 'px');
     var pct = Math.round(camStickerSize * 100);
-    camStickerSize.value = String(pct);
+    camStickerSizeEl.value = String(pct);
     camStickerSizeOut.textContent = pct + '%';
     camStickerEl.setAttribute('aria-label', '로고 스티커 ' + pct + '% — 드래그하거나 화살표 키로 위치 이동');
   }
@@ -3005,15 +3005,15 @@
       try { camStickerAdd.focus({ preventScroll: true }); } catch (e) {}
     });
   }
-  if (camStickerSize) {
-    camStickerSize.addEventListener('input', function () {
-      camStickerSize = Math.max(CAM_STICKER_SIZE_MIN, Math.min(CAM_STICKER_SIZE_MAX, (parseFloat(camStickerSize.value) || 26) / 100));
+  if (camStickerSizeEl) {
+    camStickerSizeEl.addEventListener('input', function () {
+      camStickerSize = Math.max(CAM_STICKER_SIZE_MIN, Math.min(CAM_STICKER_SIZE_MAX, (parseFloat(camStickerSizeEl.value) || 26) / 100));
       camClampSticker();
       camSyncStickerUI();
       camMarkOutputsDirty();
       camScheduleOutputs(70);
     });
-    camStickerSize.addEventListener('change', function () {
+    camStickerSizeEl.addEventListener('change', function () {
       camMarkOutputsDirty();
       camFlushOutputs();
     });
@@ -3189,7 +3189,7 @@
     camRetake.disabled = !!b;
     if (camAltToggle) camAltToggle.disabled = !!b;
     if (camStickerAdd) camStickerAdd.disabled = !!b;
-    if (camStickerSize) camStickerSize.disabled = !!b;
+    if (camStickerSizeEl) camStickerSizeEl.disabled = !!b;
     if (camStickerDel) camStickerDel.disabled = !!b;
     camSave.classList.toggle('is-wait', !!b);
     camUpload.textContent = b ? (label || '⏳ 올리는 중…') : camUploadIdleLabel();
