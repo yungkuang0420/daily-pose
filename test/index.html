@@ -2711,7 +2711,7 @@
       <p class="goal-title" id="cheerPickerTitle">🎉 인증 완료 팝업 미리보기</p>
       <button class="cam-close" type="button" id="cheerPickerClose" aria-label="미리보기 닫기">✕</button>
     </div>
-    <p class="goal-sub">14가지 상황을 골라서 바로 볼 수 있어요 · 여기서 보는 팝업은 실제 주간 횟수에 차감되지 않아요</p>
+    <p class="goal-sub" id="cheerPickerSub">24가지 상황을 골라서 바로 볼 수 있어요 · 여기서 보는 팝업은 실제 주간 횟수에 차감되지 않아요</p>
     <div class="cheer-pick-grid" id="cheerPickGrid"></div>
     <button class="goal-btn goal-btn-primary cheer-pick-random" type="button" id="cheerPickRandom">🎲 랜덤으로 보기</button>
   </div>
@@ -7751,9 +7751,11 @@
      · localStorage['poosheup_popups_' + weekKey] = { count, seenTypes }
        - 한 사람(이 브라우저)당 한 주 최대 2회(CHEER_WEEK_CAP)
        - 같은 주에 같은 종류는 한 번만(seenTypes)
-       - 최우선 스페셜(1등 목표 달성 · 일요일 막차 목표 달성 · 목표 달성 · 생일 주간)은
-         횟수가 남아 있으면 즉시 100%, 그 외 상황은 후보 풀에서 이번 주 남은 횟수·남은 요일에
-         따른 확률(주 초반 ~60% → 주 후반 90~100%)로 랜덤 1개를 뽑는다.
+       - 최우선 스페셜(7일 올출 · 1등 목표 달성 · 일요일 막차 목표 달성 · 목표 달성 · 생일 주간)은
+         횟수가 남아 있으면 즉시 100%(7일 올출이 있으면 최우선), 그 외 상황은 후보 풀에서
+         이번 주 남은 횟수·남은 요일에 따른 확률(주 초반 ~60% → 주 후반 90~100%)로 랜덤 1개를 뽑는다.
+       - 시간대(새벽 6시 리셋과 이어지는 KST 구간):
+         아침 오픈런 06:00~07:59 · 모닝 운동 08:00~09:30 · 야간 운동 22:30~01:59 · 마감 직전 세이프 02:00~05:59
      · 본 사이트 반영 시: 이 판정·팝업 블록은 그대로 쓰고, '팝업 미리보기' 표시가 붙은
        버튼(#cheerPreviewBtn)·선택 창(#cheerPreviewModal)·관련 리스너만 빼면 된다. */
   var CHEER_WEEK_CAP = 2;
@@ -7764,7 +7766,7 @@
   var pendingCheer = null;      /* 업로드 성공 직후 판정 대기 컨텍스트 */
   var pendingCheerTimer = null;
 
-  /* 14가지 상황 — badge(컬러 배지) · msgs(랜덤 변주 멘트) · special(최우선 스페셜) */
+  /* 24가지 상황 — badge(컬러 배지) · msgs(랜덤 변주 멘트) · byMbti(E/I 별 멘트) · special(최우선 스페셜) */
   var CHEER_TYPES = {
     first_complete: {
       name: '1등 목표 달성', emoji: '🥇', badge: '🥇 이번 주 1등!', special: true,
@@ -7788,6 +7790,62 @@
         '일요일 막차 탑승 성공!! 아슬아슬하게 세이프 🚌💨',
         '막차 타고 목표 달성!! 한 주 마무리 완벽해요 🚌💨',
         '으아 일요일 목표 완료! 막차 탑승 성공이에요 🚌💨'
+      ]
+    },
+    all_7_days: {
+      name: '7일 올출', emoji: '🏆', badge: '🏆 7일 올출!', special: true,
+      msgs: [
+        '월화수목금토일 7일 올출?! 사람 맞으세요?? 🏆',
+        '7일 개근 올출 달성!! 이 정도면 헬스장 직원이네요 🏆',
+        '월~일 매일 출석 완벽 클리어! 전설의 7일 올출 등장 🏆'
+      ]
+    },
+    today_first: {
+      name: '오늘의 1등 인증자', emoji: '🌅', badge: '🌅 오늘의 1빠!',
+      msgs: [
+        '오늘의 1빠 인증!! 하루를 제일 먼저 여셨네요 🌅',
+        '오늘 전체 멤버 중 가장 먼저 출석! 폼 좋다 💪',
+        '오늘 첫 인증 주인공 등장! 하루 시동 완벽하게 걸었다 🌅'
+      ]
+    },
+    weekend_first_start: {
+      name: '주말 첫 출석', emoji: '🔥', badge: '🔥 주말 첫 출석!',
+      msgs: [
+        '주말에 이번 주 첫 출석! 아직 안 늦었어요 가보자고!! 🔥',
+        '주말 첫 출석 완료! 여기서 시작하면 반전 가능 🔥',
+        '주말에 첫 출석이라니, 늦게라도 시동 건 게 어디야!! 🔥'
+      ]
+    },
+    early_open_run: {
+      name: '아침 오픈런', emoji: '⏰', badge: '⏰ 아침 오픈런!',
+      msgs: [
+        '아침 6~8시 오픈런 성공!! 부지런함 1등이시네요 ⏰',
+        '새벽 포즈 뜨자마자 아침 오픈런! 상쾌한 하루 시작! ☀️',
+        '오픈런 완료!! 이 시간에 이미 인증이라니 오늘 하루도 접수 🏃⏰'
+      ]
+    },
+    early_bird: {
+      name: '모닝 운동', emoji: '☀️', badge: '☀️ 아침형 인간!',
+      msgs: [
+        '아침부터 오~ 부지런한데?! 상쾌한 하루! ☀️',
+        '아침 출석 요정 등장! 하루 시작이 벌써 승리 ☀️',
+        '8~9시 모닝 운동 완료! 출근 전 루틴 멋져요 ☀️'
+      ]
+    },
+    last_minute_safe: {
+      name: '마감 직전 세이프', emoji: '😅', badge: '😅 마감 직전 세이프!',
+      msgs: [
+        '새벽 마감 직전 극적 세이프!! 심장 쫄깃했다 😅',
+        '06시 리셋 전 막차 탑승 완료! 오늘도 지켜냈다 💪',
+        '아슬아슬 마감 직전 통과!! 이걸 해내네요 😅⏳'
+      ]
+    },
+    night_owl: {
+      name: '야간 운동', emoji: '🌙', badge: '🌙 밤운동 고수!',
+      msgs: [
+        '이 밤에 운동이라니... 오늘도 고생하네!! 🌙',
+        '밤 종족 출석! 오늘 하루 진짜 수고했어요 🌙',
+        '밤 10시 반 넘어 운동 완료! 늦은 시간까지 멋지다 🌙'
       ]
     },
     one_left: {
@@ -7818,20 +7876,6 @@
         '주말에도 무장해제 안 됨! 운동하는 주말 멋지다 😎'
       ]
     },
-    early_bird: {
-      name: '아침 인증', emoji: '☀️', badge: '☀️ 아침형 인간!',
-      msgs: [
-        '아침부터 오~ 부지런한데?! 상쾌한 하루! ☀️',
-        '아침 출석 요정 등장! 하루 시작이 벌써 승리 ☀️'
-      ]
-    },
-    night_owl: {
-      name: '밤늦게 인증', emoji: '🌙', badge: '🌙 밤운동 고수!',
-      msgs: [
-        '이 밤에 운동이라니... 오늘도 고생하네!! 🌙',
-        '밤 종족 출석! 오늘 하루 진짜 수고했어요 🌙'
-      ]
-    },
     streak_3: {
       name: '3일 연속 출석', emoji: '🔥', badge: '🔥 연속 출석!',
       msgs: [
@@ -7853,11 +7897,58 @@
         '불금을 헬스장으로! 이번 주 마무리 멋지다 💪'
       ]
     },
+    alt_nightshift: {
+      name: '야근 인증', emoji: '💼', badge: '💼 야근 인증!',
+      msgs: [
+        '야근하고도 인증하는 당신... 진정한 프로 💼💪',
+        '근무 끝나고까지 챙기다니! 프로의 끈기 인정합니다 💼',
+        '야근 날에도 빠지지 않는 성실함! 회사도 감동했을 듯 💼🔥'
+      ]
+    },
+    alt_homet: {
+      name: '홈트 장인', emoji: '🏠', badge: '🏠 홈트 장인!',
+      msgs: [
+        '집에서도 운동 완료! 홈트 장인 인정합니다 🏠🔥',
+        '거실이 헬스장으로 변신! 홈트로도 완벽한 인증 🏠',
+        '집에서 땀 흘리는 중! 홈트 장인 다운 자세였어요 🏠💪'
+      ]
+    },
+    alt_travel: {
+      name: '여행 열정', emoji: '✈️', badge: '✈️ 여행 열정!',
+      msgs: [
+        '여행 가서도 인증 챙기는 열정! 즐거운 여행 되세요 ✈️',
+        '여행지에서도 운동 인증 완료! 이 열정 어디 안 가요 ✈️',
+        '쉬는 날에도 챙기는 여행 인증! 여행도 운동도 즐겁게 ✈️😎'
+      ]
+    },
     alt_cheer: {
       name: '대체 인증', emoji: '👍', badge: '👍 대체 인증!',
       msgs: [
         '바쁜 와중에도 대체 인증 챙기는 끈기 인정!! 👍',
         '대체 인증까지 완벽하게! 챙길 건 다 챙기네요 👍'
+      ]
+    },
+    mbti_cheer: {
+      name: 'MBTI 한 마디', emoji: '✨', badge: '✨ MBTI 한 마디',
+      byMbti: {
+        E: [
+          '에너지 넘치는 운동러! 오늘도 텐션 최고 🔥',
+          'E형 에너지 폭발! 운동방 분위기 메이커 등판 🔥',
+          '오늘도 에너지 가득! E형 특유의 텐션으로 출석 완료 🔥'
+        ],
+        I: [
+          '조용히 묵묵하게 해내는 갓생러! 멋져요 🌿',
+          'I형의 조용한 몰입력… 오늘도 말없이 해냈다 🌿',
+          '조용히 꾸준히 쌓아가는 갓생 루틴, 멋져요 🌿'
+        ]
+      }
+    },
+    lucky_bonus: {
+      name: '럭키 운동러', emoji: '🍀', badge: '🍀 럭키 운동러!',
+      msgs: [
+        '🍀 오늘의 럭키 운동러 당첨! 좋은 일 생길 거예요 ✨',
+        '당신은 상위 1% 꾸준함의 소유자! 오늘도 최고예요 🌟',
+        '오늘의 행운 에너지 충전 완료! 기분 좋은 하루 보내요 🍀✨'
       ]
     },
     birthday_week: {
@@ -7868,7 +7959,12 @@
       ]
     }
   };
-  var CHEER_TYPE_ORDER = ['first_complete', 'goal_complete', 'sunday_last_train', 'one_left', 'wed_late_start', 'monday_half', 'weekend_workout', 'early_bird', 'night_owl', 'streak_3', 'bonus_over', 'friday_night', 'alt_cheer', 'birthday_week'];
+  var CHEER_TYPE_ORDER = [
+    'first_complete', 'goal_complete', 'sunday_last_train', 'all_7_days', 'today_first', 'weekend_first_start',
+    'early_open_run', 'early_bird', 'last_minute_safe', 'night_owl',
+    'one_left', 'wed_late_start', 'monday_half', 'weekend_workout', 'streak_3', 'bonus_over', 'friday_night',
+    'alt_nightshift', 'alt_homet', 'alt_travel', 'alt_cheer', 'mbti_cheer', 'lucky_bonus', 'birthday_week'
+  ];
 
   var cheerOverlay = document.getElementById('cheerPopupModal');
   var cheerCard = document.getElementById('cheerCard');
@@ -7997,6 +8093,7 @@
     for (i = 0; i < m.members.length; i++) if (m.members[i].key === pc.key) { own = m.members[i]; break; }
     var rec = findMemberRecord(pc.nick);
     var birthdayWeek = rec ? isBirthdayWeekMember(rec, info) : !!(own && own.birthdayWeek);
+    var mbti = rec ? String(rec.mbti || '').trim().toUpperCase() : '';
     var goal = normalizeGoal(m.goal == null ? DEFAULT_GOAL : m.goal);
     var personalGoal = personalGoalFor(goal, birthdayWeek);
     var count = own ? own.count : pc.count;
@@ -8023,14 +8120,26 @@
       var others = reachedBy.filter(function (r) { return r.key !== pc.key; });
       firstComplete = others.every(function (r) { return r.ts > ownReached.ts; });
     }
+    /* 🌅 오늘의 1등 인증자 — 오늘(dateKey) 인증 중 이번 업로드 ts 가 가장 빠른지 */
+    var todayCount = 0, todayMinTs = 0;
+    for (i = 0; i < m.members.length; i++) {
+      var dayEntries = m.members[i].entries;
+      var dayEntry = dayEntries ? dayEntries[pc.dateKey] : null;
+      if (dayEntry && dayEntry.rejected !== true && +dayEntry.ts > 0) {
+        todayCount++;
+        if (!todayMinTs || +dayEntry.ts < todayMinTs) todayMinTs = +dayEntry.ts;
+      }
+    }
+    var todayFirst = todayCount > 0 && todayMinTs === +pc.ts;
     return {
       weekKey: pc.weekKey, dateKey: pc.dateKey, nick: pc.nick, key: pc.key,
-      altType: pc.altType || '', at: pc.at,
+      altType: pc.altType || '', at: pc.at, mbti: mbti,
       weekday: cheerWeekdayOf(info.today),
-      minutes: cheerKstMinutes(new Date(pc.at)),
+      minutes: cheerKstMinutes(new Date(+pc.ts || pc.at)),
       info: info, goal: goal, personalGoal: personalGoal, birthdayWeek: birthdayWeek,
       count: count, entries: entries,
-      ownReachedNow: ownReachedNow, firstComplete: firstComplete
+      ownReachedNow: ownReachedNow, firstComplete: firstComplete,
+      todayFirst: todayFirst, todayCount: todayCount
     };
   }
 
@@ -8040,8 +8149,16 @@
     function add(arr, t) { if (arr.indexOf(t) < 0) arr.push(t); }
     var count = snap.count, pgoal = snap.personalGoal, wd = snap.weekday, mins = snap.minutes;
 
-    /* 1) 최우선 스페셜 — 1등 목표 달성 / 일요일 막차 / 목표 달성 / 생일 주간
+    /* 1) 최우선 스페셜 — 7일 올출 / 1등 목표 달성 / 일요일 막차 / 목표 달성 / 생일 주간
        (일요일에 목표를 달성하면 일반 '목표 달성' 대신 '일요일 막차' 멘트로 띄운다) */
+    var all7 = false;
+    if (snap.entries && snap.info && snap.info.days && snap.info.days.length === 7) {
+      all7 = snap.info.days.every(function (d) {
+        var e = snap.entries[d.iso];
+        return !!(e && e.rejected !== true);
+      });
+    }
+    if (all7) add(specials, 'all_7_days');
     if (snap.ownReachedNow) {
       if (snap.firstComplete) add(specials, 'first_complete');
       else if (wd === 0) add(specials, 'sunday_last_train');
@@ -8050,16 +8167,30 @@
     if (snap.birthdayWeek) add(specials, 'birthday_week');
 
     /* 2) 그 외 상황 후보 풀 */
+    if (snap.todayFirst) add(generals, 'today_first');
     if (count === pgoal - 1 && count >= 1) add(generals, 'one_left');
-    if (count === 1 && (wd === 3 || wd === 4 || wd === 5 || wd === 6 || wd === 0)) add(generals, 'wed_late_start');
+    if (count === 1 && (wd === 3 || wd === 4 || wd === 5)) add(generals, 'wed_late_start');
+    /* 주말(토·일)에 이번 주 첫 인증이면 수요일 이후 첫 출석 대신 '주말 첫 출석' */
+    if (count === 1 && (wd === 6 || wd === 0)) add(generals, 'weekend_first_start');
     if (wd === 1) add(generals, 'monday_half');
     if (wd === 6 || wd === 0) add(generals, 'weekend_workout');
-    if (mins >= 360 && mins <= 570) add(generals, 'early_bird');
-    if (mins >= 1350 || mins <= 359) add(generals, 'night_owl');
+    /* 시간대 — KST 분(mins) 기준, 새벽 6시 리셋 기준으로 빈틈없이 이어진다 */
+    if (mins >= 360 && mins < 480) add(generals, 'early_open_run');    /* 06:00~07:59 */
+    if (mins >= 480 && mins <= 570) add(generals, 'early_bird');       /* 08:00~09:30 */
+    if (mins >= 120 && mins < 360) add(generals, 'last_minute_safe');  /* 02:00~05:59 */
+    if (mins >= 1350 || mins < 120) add(generals, 'night_owl');        /* 22:30~01:59 */
     if (cheerStreakDays(snap.entries, snap.dateKey) >= 3) add(generals, 'streak_3');
     if (count > pgoal) add(generals, 'bonus_over');
     if (wd === 5 && mins >= 1080) add(generals, 'friday_night');
-    if (snap.altType) add(generals, 'alt_cheer');
+    /* 대체 인증 — 야근/홈트/여행은 종류별 맞춤 드립, 기타 운동·동아리 활동은 공통 alt_cheer */
+    if (snap.altType === '야근') add(generals, 'alt_nightshift');
+    else if (snap.altType === '홈트') add(generals, 'alt_homet');
+    else if (snap.altType === '여행') add(generals, 'alt_travel');
+    else if (snap.altType) add(generals, 'alt_cheer');
+    /* MBTI 한 마디 — 프로필 mbti 가 E 또는 I 로 시작할 때 */
+    if (/^[EI]/.test(snap.mbti || '')) add(generals, 'mbti_cheer');
+    /* 럭키 운동러 — 조건 없이 20% 확률로 후보에 추가 */
+    if (Math.random() < 0.2) add(generals, 'lucky_bonus');
     return { specials: specials, generals: generals };
   }
   function pickCheerRandom(list) {
@@ -8077,14 +8208,23 @@
     var cand = collectCheerCandidates(snap);
     var specials = cand.specials.filter(function (t) { return !seen[t]; });
     var generals = cand.generals.filter(function (t) { return !seen[t]; });
-    if (specials.length) return pickCheerRandom(specials);
+    if (specials.length) {
+      if (specials.indexOf('all_7_days') >= 0) return 'all_7_days';  /* 7일 올출은 최우선 */
+      return pickCheerRandom(specials);
+    }
     if (!generals.length) return null;
     var p = cheerGeneralChance(st.count, cheerDaysLeft(snap.weekday));
     return Math.random() < p ? pickCheerRandom(generals) : null;
   }
-  function cheerMessageFor(type) {
+  function cheerMessageFor(type, ctx) {
     var def = CHEER_TYPES[type];
-    return def && def.msgs && def.msgs.length ? pickCheerRandom(def.msgs) : '';
+    if (!def) return '';
+    if (def.byMbti) {
+      var mt = String((ctx && ctx.mbti) || '').toUpperCase();
+      var bank = def.byMbti[mt.charAt(0) === 'I' ? 'I' : 'E'] || def.byMbti.E;
+      return bank && bank.length ? pickCheerRandom(bank) : '';
+    }
+    return def.msgs && def.msgs.length ? pickCheerRandom(def.msgs) : '';
   }
 
   /* ---- 팝업 표시 ---- */
@@ -8107,7 +8247,7 @@
     var preview = !!opts.preview;
     cheerCurrentType = type;
     cheerBadge.textContent = def.badge;
-    cheerMainMsg.textContent = opts.msg || cheerMessageFor(type);
+    cheerMainMsg.textContent = opts.msg || cheerMessageFor(type, { mbti: opts.mbti || '' });
     var subNick = opts.nick ? (opts.nick + '님 · ') : '';
     var c = (opts.count != null) ? opts.count : 2;
     var g = (opts.goal != null) ? opts.goal : 3;
@@ -8154,7 +8294,8 @@
       openCheerPopup(type, {
         weekKey: snap.weekKey, nick: snap.nick,
         count: snap.count, goal: snap.personalGoal,
-        msg: cheerMessageFor(type)
+        mbti: snap.mbti,
+        msg: cheerMessageFor(type, { mbti: snap.mbti })
       });
     }, 240);
   }
@@ -8168,10 +8309,15 @@
   function openCheerPreview(type) {
     var def = CHEER_TYPES[type];
     if (!def) return;
-    openCheerPopup(type, { preview: true, nick: cheerPreviewNick(), count: 2, goal: 3 });
+    var pn = cheerPreviewNick();
+    var rec = findMemberRecord(pn);
+    var mb = rec ? String(rec.mbti || '').trim().toUpperCase() : '';
+    openCheerPopup(type, { preview: true, nick: pn, count: 2, goal: 3, mbti: mb });
   }
   function renderCheerPickGrid() {
     if (!cheerPickGrid) return;
+    var subEl = document.getElementById('cheerPickerSub');
+    if (subEl) subEl.textContent = CHEER_TYPE_ORDER.length + '가지 상황을 골라서 바로 볼 수 있어요 · 여기서 보는 팝업은 실제 주간 횟수에 차감되지 않아요';
     cheerPickGrid.textContent = '';
     CHEER_TYPE_ORDER.forEach(function (t) {
       var def = CHEER_TYPES[t];
