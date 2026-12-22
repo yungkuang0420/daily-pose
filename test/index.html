@@ -1762,6 +1762,15 @@
   .settle-chip .rnote{font-weight:700;color:var(--ink-soft);font-size:10px}
   .settle-none{margin:0;font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.4}
   .settle-msg{margin:2px 0 4px;font-size:11.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.45;text-align:center}
+  /* 🗑 방장 전용 — 펼친 주차 정산 아래 ‘이 주 기록 삭제’ 버튼 */
+  .settle-del{
+    display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:34px;margin:10px 0 0;padding:7px 10px;
+    border-radius:10px;border:1.5px solid rgba(220,38,38,.42);background:#fff5f5;color:#b91c1c;
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.15px;line-height:1.25;text-align:center;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+  }
+  .settle-del:active{transform:scale(.98);background:#fee2e2}
+  .settle-del[disabled]{opacity:.55;cursor:default;transform:none}
   @media (max-width:360px){
     .settle-card{padding:8px 8px 9px}
     .settle-head{margin:0 1px 7px}
@@ -1771,6 +1780,7 @@
     .settle-range{font-size:12px}
     .settle-body-pad{padding:8px 8px 9px}
     .settle-pill{font-size:10px;padding:2px 6px}
+    .settle-del{font-size:11px;min-height:32px;padding:6px 8px}
   }
   @media (prefers-reduced-motion: reduce){
     .settle-body,.settle-arrow{transition:none}
@@ -2018,6 +2028,8 @@
   html[data-theme="dark"] .settle-copy.is-copied{background:rgba(34,197,94,.2);border-color:rgba(74,222,128,.6);color:#86efac}
   html[data-theme="dark"] .settle-meta{color:#9fb2a5}
   html[data-theme="dark"] .settle-meta b{color:var(--ink)}
+  html[data-theme="dark"] .settle-del{background:rgba(220,38,38,.14);border-color:rgba(248,113,113,.5);color:#fca5a5}
+  html[data-theme="dark"] .settle-del:active{background:rgba(220,38,38,.24)}
   /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 끝 ==== */
   /* ==== 다크 모드 끝 ==== */
 </style>
@@ -5524,6 +5536,8 @@
     syncLightboxAltUI();
     if (typeof syncMembersAdminUI === 'function') syncMembersAdminUI();
     if (typeof renderRestAdminUI === 'function') renderRestAdminUI();
+    /* 방장 모드가 바뀌면 주간 정산의 ‘🗑 이 주 기록 삭제’ 버튼도 바로 보이거나 숨는다 */
+    if (typeof renderSettlement === 'function') renderSettlement();
   }
   /* 라이트박스 안의 불인정 사유 박스 · 불인정/복구 버튼을 현재 사진 상태에 맞춘다 */
   function syncLightboxRejectUI() {
@@ -6716,6 +6730,7 @@
   var settleLoading = {};           /* 주차별 불러오는 중 */
   var settleLoadError = {};         /* 주차별 불러오기 실패 */
   var settleOpen = {};              /* 주차별 펼침 상태 */
+  var settleDeleting = {};          /* 주차별 삭제 요청 진행 중 (방장 전용 삭제 버튼 비활성화) */
 
   function shortWeekRange(info) {
     if (!info || !info.days || !info.days.length) return '';
@@ -6844,6 +6859,83 @@
     });
     group.appendChild(chips);
     return group;
+  }
+  function buildSettleDeleteButton(wk, info) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'settle-del';
+    btn.setAttribute('data-settle-del', wk);
+    btn.setAttribute('aria-label', shortWeekRange(info) + ' 주차 기록 삭제');
+    btn.disabled = !!settleDeleting[wk];
+    btn.textContent = settleDeleting[wk] ? '⏳ 삭제하는 중…' : '🗑 이 주 기록 삭제';
+    return btn;
+  }
+  /* 🗑 방장 전용 — 한 주차(월~일)의 인증 사진·영상·목표·휴식·공감 기록을 통째로 삭제한다.
+     실제 DB 구조: checkins/{weekKey}/{safeUserKey}/{dateKey} · videos/{weekKey}/{safeUserKey}/{dateKey}
+     → 주차 노드인 checkins/{weekKey}.json · videos/{weekKey}.json 를 DELETE 하면 7일 치가 모두 지워진다.
+     goals/{weekKey}.json · rests/{weekKey}.json · reactions/{weekKey}.json 도 함께 삭제.
+     현재 주면 다른 접속자 화면에 반영되도록 삭제 뒤 meta/{weekKey}.json 신호(bumpMeta)를 갱신하고 현황 탭을 다시 불러온다. */
+  function settleDeleteConfirmText(wk, info, isCurrent) {
+    var range = shortWeekRange(info);
+    if (isCurrent) return '⚠️ 이번 주(' + range + ')는 아직 진행 중이에요! 인증 기록을 모두 삭제할까요?';
+    return range + ' 주차의 인증 사진·목표·휴식·공감 기록을 모두 삭제할까요? (복구할 수 없어요)';
+  }
+  function settleWeekShortLabel(wk) {
+    return (+wk.slice(5, 7)) + '.' + wk.slice(8, 10) + ' 주차';
+  }
+  function settleDeleteWeek(wk) {
+    if (!adminOn || settleDeleting[wk]) return;
+    var arg = lastStatusArg;
+    if (!arg || !arg.info) return;
+    var isCurrent = wk === arg.info.key;
+    var info = isCurrent ? arg.info : weekInfoFromKey(wk);
+    if (!info) return;
+    if (!window.confirm(settleDeleteConfirmText(wk, info, isCurrent))) return;
+    settleDeleting[wk] = true;
+    renderSettlement();
+    var delUrls = [
+      FB_ROOT + '/checkins/' + encodeURIComponent(wk) + '.json',
+      FB_ROOT + '/videos/' + encodeURIComponent(wk) + '.json',
+      goalUrl(wk),
+      restsUrl(wk),
+      reactionsUrl(wk)
+    ];
+    Promise.all(delUrls.map(function (u) {
+      return fetchJson(u, { method: 'DELETE', cache: 'no-store' }, 15000);
+    })).then(function () {
+      /* 현재 주 삭제가 다른 접속자 화면에도 반영되게 meta/{weekKey}.json 을 새 값으로 갱신 */
+      return isCurrent ? bumpMeta(wk) : null;
+    }).then(function () {
+      settleDeleting[wk] = false;
+      delete settleCache[wk];
+      delete settleOpen[wk];
+      delete settleLoadError[wk];
+      if (settleShallowKeys) {
+        settleShallowKeys = settleShallowKeys.filter(function (k) { return k !== wk; });
+      }
+      if (isCurrent) {
+        reactionsData = {};
+        reactionsWeekKey = wk;
+        lastStatusKey = '';
+        statusLoading = false;
+        loadStatus(true); /* 현황 탭 전체를 새로 그려 삭제 직후 상태로 만든다 */
+      } else {
+        renderSettlement();
+      }
+      showToast(settleWeekShortLabel(wk) + ' 기록을 삭제했어요', 2400);
+    }, function () {
+      settleDeleting[wk] = false;
+      if (isCurrent) {
+        lastStatusKey = '';
+        statusLoading = false;
+        loadStatus(true);
+      } else {
+        delete settleCache[wk];
+        renderSettlement();
+        if (settleOpen[wk]) loadSettlePastWeek(wk);
+      }
+      showToast('주차 기록을 다 지우지 못했어요 · 잠시 후 다시 시도해 주세요', 2600);
+    });
   }
   function buildSettleBodyContent(calc) {
     var frag = document.createDocumentFragment();
@@ -7008,6 +7100,8 @@
       pad.className = 'settle-body-pad';
       if (calc) {
         pad.appendChild(buildSettleBodyContent(calc));
+        /* 🗑 방장 모드일 때만 펼친 영역 맨 아래에 이 주 기록 삭제 버튼을 붙인다(일반 모드 숨김) */
+        if (adminOn) pad.appendChild(buildSettleDeleteButton(wk, info));
       } else {
         var msg = document.createElement('p');
         msg.className = 'settle-msg';
@@ -7025,6 +7119,12 @@
   if (settleList) {
     settleList.addEventListener('click', function (e) {
       var target = e.target;
+      var delBtn = target && target.closest ? target.closest('.settle-del') : null;
+      if (delBtn) {
+        var dwk = delBtn.getAttribute('data-settle-del') || '';
+        if (dwk && adminOn && !delBtn.disabled) settleDeleteWeek(dwk);
+        return;
+      }
       var copyBtn = target && target.closest ? target.closest('.settle-copy') : null;
       if (copyBtn) {
         var cwk = copyBtn.getAttribute('data-settle-copy') || '';
