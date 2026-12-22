@@ -384,17 +384,23 @@
   .cam-sticker-layer[hidden]{display:none}
   .cam-sticker{
     position:absolute;left:50%;top:38%;width:26%;aspect-ratio:1/1;
-    transform:translate(-50%,-50%);padding:3px;border-radius:50%;
-    border:1.5px dashed rgba(255,255,255,.95);
-    box-shadow:0 0 0 1px rgba(0,0,0,.35),0 4px 12px rgba(0,0,0,.28);
+    transform:translate(-50%,-50%);border-radius:50%;
     pointer-events:auto;cursor:grab;touch-action:none;outline:none;
   }
+  /* 점선 선택 링 — 미리보기 전용 표시(실제 합성 파일에는 그리지 않는다) */
+  .cam-sticker::after{
+    content:"";position:absolute;inset:-3px;border-radius:50%;
+    border:1.5px dashed rgba(255,255,255,.95);
+    box-shadow:0 0 0 1px rgba(0,0,0,.35);
+    pointer-events:none;
+  }
   .cam-sticker.is-dragging{cursor:grabbing}
-  .cam-sticker:focus-visible{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime),0 4px 12px rgba(0,0,0,.35)}
+  .cam-sticker:focus-visible::after{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
   .cam-sticker-badge{
     display:flex;align-items:center;justify-content:center;width:100%;height:100%;
     border-radius:50%;background:#111b16;border:var(--ring,4px) solid #d9f24a;
     opacity:.65;pointer-events:none;overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.28);
   }
   .cam-sticker-badge img{display:block;width:64%;height:auto;pointer-events:none;-webkit-user-drag:none}
   .cam-sticker-bar{margin:9px auto 0;width:min(100%,calc(56vh * 3 / 4))}
