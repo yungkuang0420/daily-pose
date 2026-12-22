@@ -1246,17 +1246,25 @@
   .ml-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
   .ml-row{
     display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 8px;
-    border-radius:12px;background:#fafaf5;border:1px solid var(--line);
+    border-radius:12px;background:#fafaf5;border:1px solid var(--line);cursor:pointer;
   }
   .ml-row.is-admin{
     background:linear-gradient(90deg,rgba(217,242,74,.26) 0%,#fafaf5 58%);
     border-color:rgba(168,198,42,.58);
   }
   .ml-avatar{
-    flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+    flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;overflow:hidden;
     background:var(--av-bg,#e2e8f0);color:var(--av-fg,#334155);border:1px solid rgba(17,27,22,.10);
-    font-size:13px;font-weight:900;letter-spacing:0;line-height:1;user-select:none;
+    font-size:13.5px;font-weight:900;letter-spacing:0;line-height:1;user-select:none;
   }
+  .ml-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+  .ml-detail-btn{
+    flex:none;display:inline-flex;align-items:center;gap:1px;padding:5px 8px;border-radius:999px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:11px;font-weight:900;letter-spacing:-.25px;line-height:1.2;cursor:pointer;white-space:nowrap;
+  }
+  .ml-detail-btn:active{transform:scale(.95)}
+  .ml-detail-btn span{font-size:13px;line-height:1;margin-top:-1px}
   .ml-main{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px}
   .ml-name{
     min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -1295,16 +1303,77 @@
   .ml-actions .ml-delete{flex:0 0 auto;padding-left:12px;padding-right:12px;font-size:12.5px}
   .ml-actions .ml-delete.is-armed{background:#7f1d1d;border-color:#7f1d1d;box-shadow:0 8px 16px rgba(127,29,29,.3)}
   .ml-actions .goal-btn[hidden]{display:none}
+  /* 👤 멤버 상세 프로필 모달 · 본인 확인 · 내 정보 수정 */
+  .md-overlay{z-index:95}
+  .md-sheet{max-width:360px}
+  .md-sheet.is-error .admin-input{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.16);animation:nickShake .28s ease}
+  .md-hero{display:flex;flex-direction:column;align-items:center;text-align:center;margin:2px 0 10px}
+  .md-avatar{
+    flex:none;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;overflow:hidden;
+    background:var(--av-bg,#e2e8f0);color:var(--av-fg,#334155);
+    border:2px solid rgba(168,198,42,.62);box-shadow:0 10px 22px rgba(17,27,22,.14);
+    font-size:40px;font-weight:900;line-height:1;user-select:none;
+  }
+  .md-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+  .md-avatar.md-avatar-sm{width:96px;height:96px;font-size:34px}
+  .md-name{margin:9px 0 0;display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:2px 6px;font-size:21px;font-weight:900;letter-spacing:-.4px;color:var(--ink);line-height:1.2}
+  .md-display{font-size:12.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.2px}
+  .md-display[hidden]{display:none}
+  .md-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:7px}
+  .md-tag{
+    display:inline-flex;align-items:center;gap:3px;padding:4px 9px;border-radius:999px;
+    background:#fafaf5;border:1.5px solid var(--line);font-size:11.5px;font-weight:900;
+    letter-spacing:-.2px;color:var(--ink);line-height:1.3;white-space:nowrap;
+  }
+  .md-tag-mbti{background:var(--lime-soft);border-color:rgba(168,198,42,.75);color:#1a2e05}
+  .md-tag-admin{background:var(--lime);border-color:rgba(168,198,42,.9);color:#0d150d}
+  .md-insta{
+    display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;padding:11px 12px;
+    border-radius:14px;background:linear-gradient(135deg,#f9ce34 0%,#ee2a7b 55%,#6228d7 100%);
+    color:#fff;text-decoration:none;font-size:13.5px;font-weight:900;letter-spacing:-.2px;
+    box-shadow:0 8px 18px rgba(98,40,215,.22);
+  }
+  .md-insta:active{transform:scale(.98)}
+  .md-insta[hidden]{display:none}
+  .md-bio{
+    margin:11px 0 0;padding:11px 13px 12px;border-radius:16px;background:#fafaf5;border:1.5px solid var(--line);
+    font-size:13px;font-weight:800;line-height:1.6;letter-spacing:-.2px;color:var(--ink);
+    text-align:left;word-break:break-word;white-space:pre-wrap;
+  }
+  .md-bio::before{content:"💬 하고 싶은 말";display:block;margin-bottom:4px;font-size:10.5px;font-weight:900;letter-spacing:-.1px;color:var(--ink-soft)}
+  .md-bio.is-empty{color:var(--ink-soft);font-weight:700}
+  .md-actions{display:flex;gap:8px;margin-top:12px}
+  .md-full{flex:1 1 auto;width:100%}
+  .md-panel{margin-top:2px}
+  .md-panel[hidden]{display:none}
+  .md-hint{margin:-2px 2px 10px;font-size:10.5px;font-weight:700;line-height:1.5;color:var(--ink-soft);letter-spacing:-.1px}
+  .md-hint b{font-weight:900;color:var(--ink)}
+  .md-photo-row{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding:10px 11px;border-radius:16px;border:1.5px solid var(--line);background:#fafaf5}
+  .md-photo-side{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:5px}
+  .ml-photo-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 10px;border-radius:11px;
+    border:1.5px solid rgba(168,198,42,.85);background:var(--lime);color:#0d150d;
+    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.2px;cursor:pointer;white-space:nowrap;
+  }
+  .ml-photo-btn:active{transform:scale(.97)}
+  .ml-photo-btn[hidden]{display:none}
+  .ml-photo-reset{background:#fff;border-color:var(--line);color:var(--ink)}
+  .md-photo-hint{margin:0;font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.4}
   /* ==== 👥 멤버 현황 끝 ==== */
 
   @media (max-width:360px){
     .card{padding:24px 16px 18px;border-radius:24px}
     .tab{font-size:11px;padding:10px 2px;gap:2px}
     .ml-row{padding:6px 7px;gap:6px}
-    .ml-avatar{width:30px;height:30px;font-size:12.5px}
+    .ml-avatar{width:32px;height:32px;font-size:12.5px}
     .ml-name{font-size:13px}
     .ml-meta{font-size:11px}
     .ml-edit{width:26px;height:26px}
+    .ml-detail-btn{padding:4px 7px;font-size:10.5px}
+    .md-avatar{width:96px;height:96px;font-size:34px}
+    .md-avatar.md-avatar-sm{width:84px;height:84px;font-size:30px}
+    .md-name{font-size:19px}
+    .md-photo-row{gap:9px;padding:9px}
     .ml-add-btn{padding:7px 9px;font-size:11px}
     .ml-search{padding:7px 10px}
     .ml-field-row{gap:6px}
@@ -1513,6 +1582,13 @@
     .ml-edit{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
     .ml-badge-note{background:rgba(255,255,255,.09)}
     .ml-avatar{border-color:rgba(255,255,255,.14)}
+    .ml-detail-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+    .md-tag{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+    .md-tag-mbti{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.6);color:#e9f7b0}
+    .md-tag-admin{background:var(--lime);color:#0d150d}
+    .md-bio,.md-photo-row{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+    .ml-photo-reset{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+    .md-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
     /* ==== 👥 멤버 현황 끝 ==== */
   }
 </style>
@@ -2222,8 +2298,12 @@
     <p class="goal-sub" id="memberModalSub">추가하면 접속 중인 모두에게 바로 공유돼요</p>
     <div class="ml-form">
       <label class="ml-field">
-        <span class="ml-label">닉네임 <em>*</em></span>
+        <span class="ml-label">닉네임 <em>*</em> <small>인증사진 매칭에 쓰는 이름</small></span>
         <input class="cam-nick-input" id="memberNameInput" type="text" maxlength="20" autocomplete="off" placeholder="예: 홍길동">
+      </label>
+      <label class="ml-field">
+        <span class="ml-label">표시 이름 <small>선택 · 상세에 함께 표시</small></span>
+        <input class="cam-nick-input" id="memberDisplayInput" type="text" maxlength="24" autocomplete="off" placeholder="예: 김우앙, Tom">
       </label>
       <div class="ml-field-row">
         <label class="ml-field">
@@ -2231,13 +2311,35 @@
           <input class="cam-nick-input" id="memberYearInput" type="text" maxlength="8" autocomplete="off" placeholder="90, 00, -">
         </label>
         <label class="ml-field">
-          <span class="ml-label">지역</span>
+          <span class="ml-label">지역 <small>목록 표시</small></span>
           <input class="cam-nick-input" id="memberAreaInput" type="text" maxlength="14" autocomplete="off" placeholder="예: 서울">
         </label>
       </div>
       <label class="ml-field">
+        <span class="ml-label">사는 곳 <small>상세 표시</small></span>
+        <input class="cam-nick-input" id="memberPlaceInput" type="text" maxlength="30" autocomplete="off" placeholder="예: 서울 사당역 인근">
+      </label>
+      <div class="ml-field-row">
+        <label class="ml-field">
+          <span class="ml-label">MBTI</span>
+          <input class="cam-nick-input" id="memberMbtiInput" type="text" maxlength="4" autocomplete="off" placeholder="ENTP" autocapitalize="characters">
+        </label>
+        <label class="ml-field">
+          <span class="ml-label">인스타 아이디</span>
+          <input class="cam-nick-input" id="memberInstaInput" type="text" maxlength="30" autocomplete="off" placeholder="nem._.mo" autocapitalize="off" spellcheck="false">
+        </label>
+      </div>
+      <label class="ml-field">
+        <span class="ml-label">하고 싶은 말</span>
+        <input class="cam-nick-input" id="memberBioInput" type="text" maxlength="100" autocomplete="off" placeholder="예: 간장게장 좋아해요">
+      </label>
+      <label class="ml-field">
         <span class="ml-label">메모 <small>선택 · 이름 옆 배지</small></span>
         <input class="cam-nick-input" id="memberNoteInput" type="text" maxlength="12" autocomplete="off" placeholder="예: 🍀, 벌크">
+      </label>
+      <label class="ml-field">
+        <span class="ml-label">새 비밀번호 <small>선택 · 비우면 그대로 · 생년월일 6자리/8자리</small></span>
+        <input class="cam-nick-input" id="memberPwInput" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="바꿀 때만 입력">
       </label>
     </div>
     <p class="admin-msg" id="memberMsg" role="alert" hidden></p>
@@ -2245,6 +2347,83 @@
       <button class="goal-btn goal-btn-danger ml-delete" type="button" id="memberDelete" hidden>삭제</button>
       <button class="goal-btn goal-btn-secondary" type="button" id="memberCancel">취소</button>
       <button class="goal-btn goal-btn-primary" type="button" id="memberSave">저장</button>
+    </div>
+  </div>
+</div>
+<!-- 👤 멤버 상세 프로필 · 본인 확인 · 내 정보 수정 창 -->
+<div class="goal-overlay admin-overlay md-overlay" id="memberDetailModal" hidden>
+  <div class="goal-sheet md-sheet" id="memberDetailSheet" role="dialog" aria-modal="true" aria-labelledby="mdName">
+    <div class="goal-head">
+      <p class="goal-title" id="memberDetailTitle">👤 멤버 프로필</p>
+      <button class="cam-close" type="button" id="mdClose" aria-label="멤버 상세 닫기">✕</button>
+    </div>
+
+    <!-- 1) 상세 보기 -->
+    <div id="mdStageView">
+      <div class="md-hero">
+        <div class="md-avatar" id="mdAvatar" aria-hidden="true"></div>
+        <p class="md-name" id="mdName"><span id="mdNameMain"></span><span class="md-display" id="mdDisplay" hidden></span></p>
+        <div class="md-tags" id="mdTags"></div>
+      </div>
+      <a class="md-insta" id="mdInsta" href="#" target="_blank" rel="noopener noreferrer" hidden>📸 <span id="mdInstaTxt"></span> <span aria-hidden="true">↗</span></a>
+      <div class="md-bio" id="mdBio"></div>
+      <div class="md-actions">
+        <button class="goal-btn goal-btn-primary md-full" type="button" id="mdEditOpen">✏️ 내 정보 수정</button>
+      </div>
+    </div>
+
+    <!-- 2) 본인 확인 (생년월일 비밀번호) -->
+    <div id="mdStageAuth" class="md-panel" hidden>
+      <p class="goal-sub">본인 확인을 위해 비밀번호를 입력해 주세요</p>
+      <input class="admin-input" id="mdPwInput" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="생년월일 6자리 또는 8자리" aria-label="생년월일 비밀번호">
+      <p class="md-hint">기본 비밀번호는 생년월일이에요 · 예: <b>900101</b> / <b>19900101</b> (하이픈은 빼도 돼요)</p>
+      <p class="admin-msg" id="mdPwMsg" role="alert" hidden></p>
+      <div class="goal-actions">
+        <button class="goal-btn goal-btn-secondary" type="button" id="mdAuthCancel">취소</button>
+        <button class="goal-btn goal-btn-primary" type="button" id="mdAuthOk">확인</button>
+      </div>
+    </div>
+
+    <!-- 3) 내 정보 수정 -->
+    <div id="mdStageEdit" class="md-panel" hidden>
+      <div class="md-photo-row">
+        <div class="md-avatar md-avatar-sm" id="mdPhotoPreview" aria-hidden="true"></div>
+        <div class="md-photo-side">
+          <button class="ml-photo-btn" type="button" id="mdPhotoBtn">📷 사진 등록</button>
+          <button class="ml-photo-btn ml-photo-reset" type="button" id="mdPhotoReset" hidden>↩︎ 기본 캐릭터로 되돌리기</button>
+          <input type="file" id="mdPhotoInput" accept="image/*" hidden>
+          <p class="md-photo-hint">고르면 240×240 정사각형으로 자동 편집돼요</p>
+        </div>
+      </div>
+      <div class="ml-form">
+        <label class="ml-field">
+          <span class="ml-label">사는 곳</span>
+          <input class="cam-nick-input" id="mdPlaceInput" type="text" maxlength="30" autocomplete="off" placeholder="예: 서울 사당역 인근">
+        </label>
+        <div class="ml-field-row">
+          <label class="ml-field">
+            <span class="ml-label">MBTI</span>
+            <input class="cam-nick-input" id="mdMbtiInput" type="text" maxlength="4" autocomplete="off" placeholder="ENTP" autocapitalize="characters">
+          </label>
+          <label class="ml-field">
+            <span class="ml-label">인스타그램 아이디</span>
+            <input class="cam-nick-input" id="mdInstaInput" type="text" maxlength="30" autocomplete="off" placeholder="@nem._.mo" autocapitalize="off" spellcheck="false">
+          </label>
+        </div>
+        <label class="ml-field">
+          <span class="ml-label">하고 싶은 말</span>
+          <input class="cam-nick-input" id="mdBioInput" type="text" maxlength="100" autocomplete="off" placeholder="예: 간장게장 좋아해요">
+        </label>
+        <label class="ml-field">
+          <span class="ml-label">새 비밀번호 <small>선택 · 바꿀 때만 입력</small></span>
+          <input class="cam-nick-input" id="mdNewPwInput" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="숫자 6자리 또는 생년월일 8자리">
+        </label>
+      </div>
+      <p class="admin-msg" id="mdEditMsg" role="alert" hidden></p>
+      <div class="goal-actions">
+        <button class="goal-btn goal-btn-secondary" type="button" id="mdEditCancel">취소</button>
+        <button class="goal-btn goal-btn-primary" type="button" id="mdEditSave">저장</button>
+      </div>
     </div>
   </div>
 </div>
@@ -4505,6 +4684,7 @@
   lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (memberDetailOpen) { closeMemberDetail(); return; }
     if (memberModalOpen) { closeMemberModal(); return; }
     if (rejectModalOpen) { closeRejectModal(); return; }
     if (adminModalOpen) { closeAdminModal(); return; }
@@ -4686,7 +4866,7 @@
 
   /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
   function refreshBodyLock() {
-    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen) {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen) {
       document.body.classList.remove('lb-open');
     }
   }
@@ -5828,33 +6008,33 @@
   /* 멤버 추가·수정·삭제 때 갱신하는 가벼운 변경 신호 — 탭을 열 때 이 값이 바뀐 경우에만 members.json을 다시 받는다 */
   var MEMBERS_META_URL = FB_ROOT + '/meta/members.json';
   var DEFAULT_MEMBERS = [
-    { id: 'd01', name: '융쾅', year: '90', area: '서울', note: '', admin: true },
-    { id: 'd02', name: '알렌', year: '81', area: '건대', note: '' },
-    { id: 'd03', name: '버터', year: '85', area: '일산', note: '🍀' },
-    { id: 'd04', name: 'Gil', year: '85', area: '서울', note: '벌크' },
-    { id: 'd05', name: '크림', year: '86', area: '수원', note: '' },
-    { id: 'd06', name: '토라', year: '86', area: '양재', note: '' },
-    { id: 'd07', name: '토할', year: '86', area: '서울', note: '' },
-    { id: 'd08', name: 'John(주언)', year: '86', area: '안양', note: '' },
-    { id: 'd09', name: '라이언', year: '87', area: '서울', note: '' },
-    { id: 'd10', name: '공늘보', year: '88', area: '용인', note: '' },
-    { id: 'd11', name: '지오', year: '89', area: '서울', note: '' },
-    { id: 'd12', name: '유성', year: '90', area: '서울', note: '' },
-    { id: 'd13', name: 'Tom', year: '90', area: '서울', note: '' },
-    { id: 'd14', name: '네모', year: '92', area: '서울', note: '' },
-    { id: 'd15', name: '이하랑', year: '92', area: '사당', note: '' },
-    { id: 'd16', name: '강준', year: '93', area: '강동', note: '' },
-    { id: 'd17', name: '김우앙', year: '93', area: '하남', note: '' },
-    { id: 'd18', name: '추추', year: '93', area: '서울', note: '' },
-    { id: 'd19', name: '승키', year: '94', area: '서울', note: '' },
-    { id: 'd20', name: '준', year: '94', area: '구리', note: '' },
-    { id: 'd21', name: '인사', year: '95', area: '서울', note: '' },
-    { id: 'd22', name: '타투', year: '95', area: '대전', note: '' },
-    { id: 'd23', name: '헨도', year: '97', area: '서울', note: '' },
-    { id: 'd24', name: '팡', year: '98', area: '광명', note: '' },
-    { id: 'd25', name: '땡구', year: '00', area: '서울', note: '' },
-    { id: 'd26', name: '테루', year: '(80-3)', area: 'catcity', note: '🐈' },
-    { id: 'd27', name: '쏘', year: '-', area: '영등포', note: '' }
+    { id: 'd01', name: '융쾅', displayName: '융쾅', year: '90', area: '서울', place: '서울', mbti: '', insta: '', bio: '', note: '', admin: true, pwHash: '5bcb72ae5f45cbe7839d9482382f7ff7341a238913bfc97c4124be28ab938222' },
+    { id: 'd02', name: '알렌', displayName: 'allen', year: '81', area: '건대', place: '서울 광진구 자양동', mbti: 'ESTJ', insta: 'allen.0729', bio: '꾸준히 운동합시다!', note: '', pwHash: 'eebcaa1b28a3c68849b406989e8497c2ad330e35eccfcfd2b88c552656a01fb7' },
+    { id: 'd03', name: '버터', displayName: '버터', year: '85', area: '일산', place: '일산 구도시', mbti: 'INFP', insta: 'lee_8ight', bio: '빛나는 오늘을 사세요', note: '', pwHash: '5f22715192b1ae6096618891368e0bbf79a3e3885863f2bd05467ca395520ef6' },
+    { id: 'd04', name: '길', displayName: 'Gil', year: '85', area: '서울', place: '서울 강서구 등촌동', mbti: 'ISTJ', insta: 'gil._.leee', bio: '몸짱되고싶어요', note: '', pwHash: '271db3771e70044746b3f7e7d44df5ee070f5ebb2caf9e818a8d9ce6acc617b4' },
+    { id: 'd05', name: '크림', displayName: '크림', year: '86', area: '수원', place: '동탄', mbti: 'ENFP', insta: 'cream_kr__', bio: '노랑색 사고싶어', note: '', pwHash: 'ae87ee5c6a95f98ebb193173e4c057877d4f6a2510e38de54abf8f6cd446ad26' },
+    { id: 'd06', name: '토라', displayName: 'torajoa', year: '86', area: '양재', place: '서울 양재', mbti: 'ISFP', insta: 'torajoa', bio: '번개하실분', note: '', pwHash: 'd35b2371f502b98d29d02586275fd7eb965f01e847177d73186b095643c32ba7' },
+    { id: 'd07', name: '토할', displayName: '토할', year: '86', area: '서울', place: '서울', mbti: 'ISFJ', insta: 'tohal___', bio: '다치지말자!', note: '', pwHash: 'ec98f0c7c3b519707ddc55adac97793d58aa1edb9224ce6c11eded7bc29a63b9' },
+    { id: 'd08', name: '존', displayName: '존 (John)', year: '86', area: '안양', place: '안양', mbti: 'ISTP', insta: 'john_kim_86', bio: 'le phoque m‘a poussé', note: '', pwHash: '497c59a17ad03e3f29eb11546df6415762bad2bd7191104838f2a296636a3590' },
+    { id: 'd09', name: '라이언', displayName: '라이언', year: '87', area: '서울', place: '서울 중구 약수동', mbti: 'INFJ', insta: 'ryan_lee_n', bio: '무슨일이 있어도 벌금은 내지 않으리 ㅋ', note: '', pwHash: '571a7a89b30bb516c34f5fbe49360b0be008648f60c8a35b175a3ed4fb9edd56' },
+    { id: 'd10', name: '공늘보', displayName: '공늘보', year: '88', area: '용인', place: '용인', mbti: '', insta: '', bio: '', note: '' },
+    { id: 'd11', name: '지오', displayName: '지오', year: '89', area: '서울', place: '군자', mbti: 'ISTJ', insta: 'jiio.wo', bio: 'NPNC', note: '', pwHash: '160266ce9231b350e19705761fae72008f23742190eee5e4d1af00b2ad0c0eab' },
+    { id: 'd12', name: '셩', displayName: '셩', year: '90', area: '서울', place: '상암', mbti: 'INTJ', insta: 'shootingstar_is', bio: '화이팅', note: '', pwHash: 'c02dcd64c45b84de0bfbc1cb2346233e49d394320a7a2cc29b65b90edab4a91d' },
+    { id: 'd13', name: '톰', displayName: 'Tom', year: '90', area: '서울', place: '영등포', mbti: 'ISFJ', insta: 'sung.yu.7965', bio: '♡', note: '', pwHash: '0e085122501ca845f60cddc41147d6059f16ab6fe0e3c8590c904bbed0db648c' },
+    { id: 'd14', name: '네모', displayName: '네모', year: '92', area: '서울', place: '서울 사당역 인근', mbti: 'ENTP', insta: 'nem._.mo', bio: '간장게장 좋아해요', note: '', pwHash: '49e1f08e0ae6f7ba35ae5af6552d28e82e7f9c3a895f896263314b6596f79e95' },
+    { id: 'd15', name: '하랑', displayName: '이하랑', year: '92', area: '사당', place: '사당', mbti: 'ENTP', insta: 'leeee_harang', bio: '배고프다', note: '', pwHash: 'eacd25dac1f172b58adc6370996be4262f37a43140f9f5546afc190e8928f858' },
+    { id: 'd16', name: '강준', displayName: '강준', year: '93', area: '강동', place: '강동', mbti: '', insta: '', bio: '', note: '' },
+    { id: 'd17', name: '우앙', displayName: '김우앙', year: '93', area: '하남', place: '경기도 하남', mbti: 'ISTP', insta: 'kimu__93', bio: '힘내세요', note: '', pwHash: 'a4c82fe0a69334166b1629d15d6d66411de2948f9ba815722f0e105de5ec5e03' },
+    { id: 'd18', name: '추추', displayName: '추추', year: '93', area: '서울', place: '잠실새내', mbti: 'ENFP', insta: 'huwer516', bio: '화이팅!!', note: '', pwHash: 'cf114b4f262cf010b035c1010d45de3a9908ec2656b9d6b324d4b5ad808ddc8d' },
+    { id: 'd19', name: '승키', displayName: '승키', year: '94', area: '서울', place: '영등포구청', mbti: 'ENFP', insta: 'seung_kee94', bio: '메리크리스마스', note: '', pwHash: 'b6157508ea1124211610078aa05f18ae61aaa9c2a6f1db7ac809c02f9d5ae914' },
+    { id: 'd20', name: '준', displayName: '준', year: '94', area: '구리', place: '구리', mbti: 'ENTP', insta: 'jha_shun', bio: '낯은 조금 가리지만 친해지면 말 많아요. 같이 즐겁게 운동하고 좋은 인연 만들어가요! 💪🏻', note: '', pwHash: '2612f476abef6cd3113b124886919adb6b709ea1900ece2e64ee89533b1f66b8' },
+    { id: 'd21', name: '인사', displayName: '인사', year: '95', area: '서울', place: '서울 군자동', mbti: 'ENFJ', insta: 'hi_insa', bio: '운동 열심히 하겠습니다 화이팅', note: '', pwHash: '4f24515309d22da6e513c73de0b88615220378439eeaec6c676e9a28eb505f72' },
+    { id: 'd22', name: '타투', displayName: '타투', year: '95', area: '대전', place: '대전', mbti: 'INTP', insta: 'tattooer_xinew', bio: '파이팅', note: '', pwHash: 'ce29750d74c1f80bf7faa7ea2849426d8db8683b1c2382a762af6a3448a584bb' },
+    { id: 'd23', name: '헨도', displayName: '헨도', year: '97', area: '서울', place: '서울', mbti: 'INFJ', insta: 'mmnouye', bio: '하체를하자!', note: '', pwHash: 'a1017570b4642d92b90078f5174dea963177f6d3873f2c81836fc3df1dc4db11' },
+    { id: 'd24', name: '팡', displayName: '팡', year: '98', area: '광명', place: '광명', mbti: 'ENFP', insta: 'lights_mean', bio: '우리 함께 친해져요...?', note: '', pwHash: '63762de6c06152686f21cd95292e33c69a5471f8f2a6e81000db44ffbee6f52b' },
+    { id: 'd25', name: '땡구', displayName: '땡구', year: '00', area: '서울', place: '서울', mbti: 'ESTP', insta: 'angddaeng', bio: '', note: '', pwHash: 'a7f6db2b3060b255f17b5fc575c250c76fd8eaa5a806688779dc244ba99c9fe2' },
+    { id: 'd26', name: '테루', displayName: 'teru_song', year: '77', area: '서울', place: '고양이시', mbti: 'INFJ', insta: 'teru_song', bio: '고생이 많오~', note: '', pwHash: '422d229b090cc5482ab12b34b3d80187ea3d1bdd6e57763eb0204fe3096a1b63' },
+    { id: 'd27', name: '쏘', displayName: '쏘', year: '87', area: '영등포', place: '영등포', mbti: 'ENTP', insta: 'shaw_1031', bio: '득근합시다', note: '', pwHash: '10052ca2856d123fcf6ed185a35dfa8d3b8e9dbd531d2503371943c7a1bb5a65' }
   ];
   /* 이니셜 아바타 색상 — 연한 배경 + 진한 글자 조합 */
   var AVATAR_PALETTE = [
@@ -5882,6 +6062,12 @@
   var memberYearInput = document.getElementById('memberYearInput');
   var memberAreaInput = document.getElementById('memberAreaInput');
   var memberNoteInput = document.getElementById('memberNoteInput');
+  var memberDisplayInput = document.getElementById('memberDisplayInput');
+  var memberPlaceInput = document.getElementById('memberPlaceInput');
+  var memberMbtiInput = document.getElementById('memberMbtiInput');
+  var memberInstaInput = document.getElementById('memberInstaInput');
+  var memberBioInput = document.getElementById('memberBioInput');
+  var memberPwInput = document.getElementById('memberPwInput');
   var membersAddBtnEl = document.getElementById('membersAddBtn');
   var membersAdminPillEl = document.getElementById('membersAdminPill');
 
@@ -5902,6 +6088,14 @@
     }
     return null;
   }
+  function cleanMemberText(v, max) {
+    var s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+    if (max && s.length > max) s = s.slice(0, max);
+    return s;
+  }
+  function cleanInstaHandle(v) {
+    return String(v == null ? '' : v).replace(/^@+/, '').replace(/\s+/g, '').trim().slice(0, 30);
+  }
   function normalizeMembers(raw) {
     var arr = null;
     if (Array.isArray(raw)) arr = raw;
@@ -5912,22 +6106,36 @@
       if (!m || typeof m !== 'object') return;
       var name = String(m.name == null ? '' : m.name).replace(/\s+/g, ' ').trim();
       if (!name) return;
+      var pw = String(m.pwHash == null ? '' : m.pwHash).trim().toLowerCase();
+      var av = (typeof m.avatarDataUrl === 'string' && /^data:image\/[a-z0-9.+-]+;base64,/i.test(m.avatarDataUrl)) ? m.avatarDataUrl : '';
       out.push({
         id: String(m.id || ('x' + out.length)),
         name: name,
+        displayName: cleanMemberText(m.displayName, 24),
         year: String(m.year == null ? '' : m.year).replace(/\s+/g, ' ').trim(),
-        area: String(m.area == null ? '' : m.area).replace(/\s+/g, ' ').trim(),
-        note: String(m.note == null ? '' : m.note).replace(/\s+/g, ' ').trim(),
+        area: cleanMemberText(m.area, 16),
+        place: cleanMemberText(m.place, 30),
+        mbti: cleanMemberText(m.mbti, 4).toUpperCase(),
+        insta: cleanInstaHandle(m.insta),
+        bio: cleanMemberText(m.bio, 120),
+        note: cleanMemberText(m.note, 12),
         admin: m.admin === true,
+        pwHash: /^[0-9a-f]{64}$/.test(pw) ? pw : '',
+        avatarDataUrl: av,
         _ord: out.length
       });
     });
     return out;
   }
   function defaultMembersCopy() { return normalizeMembers(DEFAULT_MEMBERS); }
+  function memberTextHash(s) {
+    var x = String(s || ''), h = 2166136261;
+    for (var i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(16) + ':' + x.length;
+  }
   function membersSig(list) {
     return JSON.stringify((list || []).map(function (m) {
-      return [m.id, m.name, m.year, m.area, m.note, m.admin === true];
+      return [m.id, m.name, m.displayName, m.year, m.area, m.place, m.mbti, m.insta, m.bio, m.note, m.admin === true, m.pwHash, memberTextHash(m.avatarDataUrl)];
     }));
   }
 
@@ -5990,6 +6198,51 @@
     return AVATAR_PALETTE[(h >>> 0) % AVATAR_PALETTE.length];
   }
 
+  /* 기본 캐릭터 아바타(정적 파일 avatars/{id}.jpg) 또는 본인이 올린 사진(avatarDataUrl).
+     둘 다 없거나 깨지면 이니셜 아바타로 대체한다. */
+  var AVATAR_V = '20261222';
+  function memberDefaultAvatarSrc(id) {
+    return /^d\d+$/.test(String(id || '')) ? ('avatars/' + encodeURIComponent(id) + '.jpg?v=' + AVATAR_V) : '';
+  }
+  function memberAvatarSrc(m) {
+    if (!m) return '';
+    if (m.avatarDataUrl) return m.avatarDataUrl;
+    return memberDefaultAvatarSrc(m.id);
+  }
+  function fillMemberAvatar(el, m) {
+    if (!el) return;
+    el.textContent = '';
+    el.classList.remove('is-initials', 'is-fallback');
+    var colors = avatarColors(m && m.name);
+    el.style.setProperty('--av-bg', colors[0]);
+    el.style.setProperty('--av-fg', colors[1]);
+    var showInitials = function () {
+      el.classList.remove('is-fallback');
+      el.classList.add('is-initials');
+      el.textContent = avatarChar(m && m.name);
+    };
+    var src = memberAvatarSrc(m);
+    if (!src) { showInitials(); return; }
+    var img = document.createElement('img');
+    img.alt = '';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.addEventListener('error', function () {
+      /* 올린 사진이 깨지면 기본 캐릭터로 한 번만, 그것도 없으면 이니셜로 */
+      var defSrc = memberDefaultAvatarSrc(m && m.id);
+      if (m && m.avatarDataUrl && defSrc && el.getAttribute('data-fb') !== '1') {
+        el.setAttribute('data-fb', '1');
+        el.classList.add('is-fallback');
+        img.src = defSrc;
+        return;
+      }
+      img.remove();
+      showInitials();
+    });
+    img.src = src;
+    el.appendChild(img);
+  }
+
   function syncMembersAdminUI() {
     var pill = document.getElementById('membersAdminPill');
     if (pill) {
@@ -6010,7 +6263,7 @@
     var sorted = sortedMembers(all);
     var shown = sorted.filter(function (m) {
       if (!q) return true;
-      return (m.name + ' ' + m.area + ' ' + m.year + ' ' + m.note).toLowerCase().indexOf(q) !== -1;
+      return (m.name + ' ' + m.displayName + ' ' + m.area + ' ' + m.place + ' ' + m.year + ' ' + m.note + ' ' + m.mbti + ' ' + m.insta + ' ' + m.bio).toLowerCase().indexOf(q) !== -1;
     });
     membersCountNumEl.textContent = String(all.length);
     membersListEl.textContent = '';
@@ -6034,10 +6287,7 @@
       var av = document.createElement('span');
       av.className = 'ml-avatar';
       av.setAttribute('aria-hidden', 'true');
-      var colors = avatarColors(m.name);
-      av.style.setProperty('--av-bg', colors[0]);
-      av.style.setProperty('--av-fg', colors[1]);
-      av.textContent = avatarChar(m.name);
+      fillMemberAvatar(av, m);
 
       var main = document.createElement('span');
       main.className = 'ml-main';
@@ -6064,6 +6314,13 @@
       meta.className = 'ml-meta';
       meta.textContent = memberMetaText(m);
 
+      var dt = document.createElement('button');
+      dt.type = 'button';
+      dt.className = 'ml-detail-btn';
+      dt.innerHTML = '자세히 <span aria-hidden="true">›</span>';
+      dt.setAttribute('aria-label', m.name + ' 상세 프로필 보기');
+      dt.addEventListener('click', function (e) { e.stopPropagation(); openMemberDetail(m.id); });
+
       var ed = document.createElement('button');
       ed.type = 'button';
       ed.className = 'ml-edit';
@@ -6071,11 +6328,14 @@
       ed.setAttribute('aria-label', m.name + ' 멤버 수정');
       ed.title = '멤버 수정';
       ed.hidden = !adminOn;
-      ed.addEventListener('click', function () { requireAdmin(function () { openMemberModal(m); }); });
+      ed.addEventListener('click', function (e) { e.stopPropagation(); requireAdmin(function () { openMemberModal(m); }); });
+
+      li.addEventListener('click', function () { openMemberDetail(m.id); });
 
       li.appendChild(av);
       li.appendChild(main);
       li.appendChild(meta);
+      li.appendChild(dt);
       li.appendChild(ed);
       membersListEl.appendChild(li);
     });
@@ -6132,12 +6392,21 @@
     });
   }
   /* 방장 저장 — members.json 이 비어 있던 경우에도 현재 목록(기본 27명 또는 불러온 목록) 전체를 기반으로 통째로 저장 */
+  /* members.json 저장 형식 — 평문 생년월일은 넣지 않고 pwHash(생년월일 6자리 해시)만 보관한다 */
+  function memberToPayload(m) {
+    var o = {
+      id: m.id, name: m.name, displayName: m.displayName || '', year: m.year, area: m.area || '',
+      place: m.place || '', mbti: m.mbti || '', insta: m.insta || '', bio: m.bio || '', note: m.note || '',
+      admin: m.admin === true
+    };
+    if (m.pwHash) o.pwHash = m.pwHash;
+    if (m.avatarDataUrl) o.avatarDataUrl = m.avatarDataUrl;
+    return o;
+  }
   function persistMembers(nextList) {
     var payload = {
       updatedAt: Date.now(),
-      members: (nextList || []).map(function (m) {
-        return { id: m.id, name: m.name, year: m.year, area: m.area, note: m.note, admin: m.admin === true };
-      })
+      members: (nextList || []).map(memberToPayload)
     };
     return fetchJson(MEMBERS_URL, {
       method: 'PUT',
@@ -6187,6 +6456,12 @@
     memberYearInput.value = m ? (m.year || '') : '';
     memberAreaInput.value = m ? (m.area || '') : '';
     memberNoteInput.value = m ? (m.note || '') : '';
+    memberDisplayInput.value = m ? (m.displayName || '') : '';
+    memberPlaceInput.value = m ? (m.place || '') : '';
+    memberMbtiInput.value = m ? (m.mbti || '') : '';
+    memberInstaInput.value = m ? (m.insta ? '@' + m.insta : '') : '';
+    memberBioInput.value = m ? (m.bio || '') : '';
+    memberPwInput.value = '';
     memberMsg.hidden = true;
     resetMemberDeleteBtn();
     memberDelete.hidden = !(m && !m.admin);
@@ -6216,7 +6491,7 @@
     return String(el.value || '').replace(/\s+/g, ' ').trim();
   }
   function clearMemberMsg() { if (!memberMsg.hidden) memberMsg.hidden = true; }
-  [memberNameInput, memberYearInput, memberAreaInput, memberNoteInput].forEach(function (el) {
+  [memberNameInput, memberYearInput, memberAreaInput, memberNoteInput, memberDisplayInput, memberPlaceInput, memberMbtiInput, memberInstaInput, memberBioInput, memberPwInput].forEach(function (el) {
     el.addEventListener('input', clearMemberMsg);
     el.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
@@ -6225,17 +6500,49 @@
       memberSave.click();
     });
   });
+  memberMbtiInput.addEventListener('input', function () {
+    var up = String(memberMbtiInput.value || '').toUpperCase();
+    if (up !== memberMbtiInput.value) memberMbtiInput.value = up;
+  });
   memberSave.addEventListener('click', function () {
     if (memberSaving || !memberModalOpen) return;
     var name = memberInputClean(memberNameInput);
     var year = memberInputClean(memberYearInput);
     var area = memberInputClean(memberAreaInput);
     var note = memberInputClean(memberNoteInput);
+    var displayName = cleanMemberText(memberDisplayInput.value, 24);
+    var place = cleanMemberText(memberPlaceInput.value, 30);
+    var mbti = cleanMemberText(memberMbtiInput.value, 4).toUpperCase();
+    var insta = cleanInstaHandle(memberInstaInput.value);
+    var bio = cleanMemberText(memberBioInput.value, 100);
+    var pwRaw = String(memberPwInput.value || '');
     if (!name) {
       memberMsg.textContent = '닉네임을 입력해 주세요';
       memberMsg.hidden = false;
       try { memberNameInput.focus(); } catch (e) {}
       return;
+    }
+    if (mbti && !/^[A-Za-z]{4}$/.test(mbti)) {
+      memberMsg.textContent = 'MBTI는 영문 4글자로 입력해 주세요 (예: ENTP)';
+      memberMsg.hidden = false;
+      try { memberMbtiInput.focus(); } catch (e) {}
+      return;
+    }
+    if (insta && !/^[A-Za-z0-9._]{1,30}$/.test(insta)) {
+      memberMsg.textContent = '인스타 아이디는 영문·숫자·점(.)·밑줄(_)만 쓸 수 있어요';
+      memberMsg.hidden = false;
+      try { memberInstaInput.focus(); } catch (e) {}
+      return;
+    }
+    var newD6 = '';
+    if (pwRaw.replace(/\D/g, '')) {
+      newD6 = normalizePwDigits(pwRaw);
+      if (!newD6) {
+        memberMsg.textContent = '비밀번호는 숫자 6자리 또는 생년월일 8자리로 입력해 주세요';
+        memberMsg.hidden = false;
+        try { memberPwInput.focus(); } catch (e) {}
+        return;
+      }
     }
     if (/^\d{4}$/.test(year)) year = year.slice(2);
     var base = membersState ? membersState.slice() : defaultMembersCopy();
@@ -6249,43 +6556,59 @@
       return;
     }
     var wasEdit = !!memberEditingId;
-    var next;
-    if (wasEdit) {
-      next = base.map(function (m) {
-        if (m.id !== memberEditingId) return m;
-        return { id: m.id, name: name, year: year, area: area, note: note, admin: m.admin === true };
-      });
-      if (!next.some(function (m) { return m.id === memberEditingId; })) {
-        memberMsg.textContent = '수정할 멤버를 찾지 못했어요 · 창을 다시 열어 주세요';
-        memberMsg.hidden = false;
-        return;
+    var doSave = function (newHash) {
+      var next;
+      if (wasEdit) {
+        next = base.map(function (m) {
+          if (m.id !== memberEditingId) return m;
+          return {
+            id: m.id, name: name, displayName: displayName, year: year, area: area, place: place,
+            mbti: mbti, insta: insta, bio: bio, note: note, admin: m.admin === true,
+            pwHash: newHash || m.pwHash || '', avatarDataUrl: m.avatarDataUrl || ''
+          };
+        });
+        if (!next.some(function (m) { return m.id === memberEditingId; })) {
+          memberMsg.textContent = '수정할 멤버를 찾지 못했어요 · 창을 다시 열어 주세요';
+          memberMsg.hidden = false;
+          return;
+        }
+      } else {
+        next = base.concat([{
+          id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          name: name, displayName: displayName, year: year, area: area, place: place,
+          mbti: mbti, insta: insta, bio: bio, note: note, admin: false,
+          pwHash: newHash || '', avatarDataUrl: ''
+        }]);
       }
-    } else {
-      next = base.concat([{
-        id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        name: name, year: year, area: area, note: note, admin: false
-      }]);
-    }
-    memberSaving = true;
-    memberSave.disabled = true;
-    memberDelete.disabled = true;
-    memberSave.textContent = '⏳ 저장 중…';
-    memberMsg.hidden = true;
-    persistMembers(next).then(function (ok) {
-      if (!ok) {
+      memberSaving = true;
+      memberSave.disabled = true;
+      memberDelete.disabled = true;
+      memberSave.textContent = '⏳ 저장 중…';
+      memberMsg.hidden = true;
+      persistMembers(next).then(function (ok) {
+        if (!ok) {
+          memberSaving = false;
+          memberSave.disabled = false;
+          memberDelete.disabled = false;
+          memberSave.textContent = '저장';
+          memberMsg.textContent = '저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+          memberMsg.hidden = false;
+          return;
+        }
         memberSaving = false;
-        memberSave.disabled = false;
         memberDelete.disabled = false;
-        memberSave.textContent = '저장';
-        memberMsg.textContent = '저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        closeMemberModal();
+        showToast((wasEdit ? '✏️ ' : '➕ ') + name + (wasEdit ? ' 멤버 정보를 수정했어요' : ' 멤버를 추가했어요'), 2400);
+      });
+    };
+    if (newD6) {
+      sha256Hex(MEMBER_PW_SALT + newD6).then(function (hex) { doSave(hex); }, function () {
+        memberMsg.textContent = '비밀번호를 처리하지 못했어요 · 잠시 후 다시 시도해 주세요';
         memberMsg.hidden = false;
-        return;
-      }
-      memberSaving = false;
-      memberDelete.disabled = false;
-      closeMemberModal();
-      showToast((wasEdit ? '✏️ ' : '➕ ') + name + (wasEdit ? ' 멤버 정보를 수정했어요' : ' 멤버를 추가했어요'), 2400);
-    });
+      });
+    } else {
+      doSave('');
+    }
   });
   memberDelete.addEventListener('click', function () {
     if (!memberEditingId || memberSaving) return;
@@ -6334,6 +6657,368 @@
     else openAdminModal(null);
   });
   membersSearchEl.addEventListener('input', renderMembers);
+
+  /* ---- 👤 멤버 상세 프로필 · 본인 확인 · 내 정보 수정 ---- */
+  var MEMBER_PW_SALT = 'poosheup-pw:';
+  var mdModal = document.getElementById('memberDetailModal');
+  var mdSheet = document.getElementById('memberDetailSheet');
+  var mdClose = document.getElementById('mdClose');
+  var mdTitle = document.getElementById('memberDetailTitle');
+  var mdStageView = document.getElementById('mdStageView');
+  var mdStageAuth = document.getElementById('mdStageAuth');
+  var mdStageEdit = document.getElementById('mdStageEdit');
+  var mdAvatar = document.getElementById('mdAvatar');
+  var mdNameMain = document.getElementById('mdNameMain');
+  var mdDisplay = document.getElementById('mdDisplay');
+  var mdTags = document.getElementById('mdTags');
+  var mdInsta = document.getElementById('mdInsta');
+  var mdInstaTxt = document.getElementById('mdInstaTxt');
+  var mdBio = document.getElementById('mdBio');
+  var mdEditOpen = document.getElementById('mdEditOpen');
+  var mdPwInput = document.getElementById('mdPwInput');
+  var mdPwMsg = document.getElementById('mdPwMsg');
+  var mdAuthCancel = document.getElementById('mdAuthCancel');
+  var mdAuthOk = document.getElementById('mdAuthOk');
+  var mdPhotoPreview = document.getElementById('mdPhotoPreview');
+  var mdPhotoBtn = document.getElementById('mdPhotoBtn');
+  var mdPhotoReset = document.getElementById('mdPhotoReset');
+  var mdPhotoInput = document.getElementById('mdPhotoInput');
+  var mdPlaceInput = document.getElementById('mdPlaceInput');
+  var mdMbtiInput = document.getElementById('mdMbtiInput');
+  var mdInstaInput = document.getElementById('mdInstaInput');
+  var mdBioInput = document.getElementById('mdBioInput');
+  var mdNewPwInput = document.getElementById('mdNewPwInput');
+  var mdEditMsg = document.getElementById('mdEditMsg');
+  var mdEditCancel = document.getElementById('mdEditCancel');
+  var mdEditSave = document.getElementById('mdEditSave');
+
+  var memberDetailOpen = false, memberDetailId = null, memberDetailStage = 'view';
+  var memberDetailReturnFocus = null, memberDetailBusy = false, mdPhotoDataUrl = '';
+
+  function findMemberById(id) {
+    var all = membersState || defaultMembersCopy();
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+  /* 생년월일 비밀번호 — 6자리(YYMMDD)와 8자리(YYYYMMDD)를 같은 6자리 해시로 맞춘다. 하이픈·공백은 무시 */
+  function normalizePwDigits(raw) {
+    var d = String(raw == null ? '' : raw).replace(/\D/g, '');
+    if (d.length === 8) return d.slice(2);
+    if (d.length === 6) return d;
+    return '';
+  }
+  function checkMemberPassword(m, raw) {
+    var d6 = normalizePwDigits(raw);
+    if (!d6) return Promise.resolve('format');
+    var memberOk = (m && m.pwHash && window.crypto && crypto.subtle)
+      ? sha256Hex(MEMBER_PW_SALT + d6).then(function (hex) { return hex === m.pwHash; }, function () { return false; })
+      : Promise.resolve(false);
+    var adminOk = adminCheckPin(d6); /* 방장 PIN 900420도 통과 */
+    return Promise.all([memberOk, adminOk]).then(function (r) {
+      if (r[0] || r[1]) return 'ok';
+      return (m && m.pwHash) ? 'wrong' : 'nopw';
+    });
+  }
+
+  function mdTagEl(text, cls) {
+    var s = document.createElement('span');
+    s.className = 'md-tag' + (cls ? ' ' + cls : '');
+    s.textContent = text;
+    return s;
+  }
+  function mdShowStage(stage) {
+    memberDetailStage = stage;
+    mdStageView.hidden = stage !== 'view';
+    mdStageAuth.hidden = stage !== 'auth';
+    mdStageEdit.hidden = stage !== 'edit';
+    mdTitle.textContent = stage === 'auth' ? '🔐 본인 확인' : (stage === 'edit' ? '✏️ 내 정보 수정' : '👤 멤버 프로필');
+    if (mdSheet) { try { mdSheet.scrollTop = 0; } catch (e) {} }
+  }
+  function renderMemberDetailView() {
+    var m = findMemberById(memberDetailId);
+    if (!m) return;
+    fillMemberAvatar(mdAvatar, m);
+    mdNameMain.textContent = m.name;
+    if (m.displayName && m.displayName !== m.name) {
+      mdDisplay.textContent = m.displayName;
+      mdDisplay.hidden = false;
+    } else {
+      mdDisplay.textContent = '';
+      mdDisplay.hidden = true;
+    }
+    mdTags.textContent = '';
+    if (m.admin) mdTags.appendChild(mdTagEl('👑 방장', 'md-tag-admin'));
+    if (m.mbti) mdTags.appendChild(mdTagEl(m.mbti, 'md-tag-mbti'));
+    mdTags.appendChild(mdTagEl('🎂 ' + memberBirthLabel(m.year)));
+    var place = m.place || m.area;
+    if (place) mdTags.appendChild(mdTagEl('📍 ' + place));
+    if (m.insta) {
+      mdInsta.href = 'https://www.instagram.com/' + encodeURIComponent(m.insta) + '/';
+      mdInstaTxt.textContent = '@' + m.insta;
+      mdInsta.hidden = false;
+    } else {
+      mdInsta.removeAttribute('href');
+      mdInsta.hidden = true;
+    }
+    if (m.bio) {
+      mdBio.textContent = m.bio;
+      mdBio.classList.remove('is-empty');
+    } else {
+      mdBio.textContent = '하고 싶은 말 없음';
+      mdBio.classList.add('is-empty');
+    }
+  }
+  function openMemberDetail(id) {
+    if (memberDetailOpen) return;
+    var m = findMemberById(id);
+    if (!m) return;
+    memberDetailId = id;
+    memberDetailReturnFocus = document.activeElement;
+    memberDetailOpen = true;
+    memberDetailBusy = false;
+    mdSheet.classList.remove('is-error');
+    mdPwMsg.hidden = true;
+    mdEditMsg.hidden = true;
+    mdPwInput.value = '';
+    mdNewPwInput.value = '';
+    mdPhotoDataUrl = '';
+    renderMemberDetailView();
+    mdShowStage('view');
+    mdModal.hidden = false;
+    document.body.classList.add('lb-open');
+    try { mdClose.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeMemberDetail(force) {
+    if (!memberDetailOpen || (memberDetailBusy && !force)) return;
+    memberDetailOpen = false;
+    mdModal.hidden = true;
+    memberDetailId = null;
+    memberDetailBusy = false;
+    mdPhotoDataUrl = '';
+    mdPwInput.value = '';
+    mdNewPwInput.value = '';
+    mdSheet.classList.remove('is-error');
+    mdPwMsg.hidden = true;
+    mdEditMsg.hidden = true;
+    refreshBodyLock();
+    try {
+      if (memberDetailReturnFocus && memberDetailReturnFocus.focus && document.body.contains(memberDetailReturnFocus)) {
+        memberDetailReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    memberDetailReturnFocus = null;
+  }
+  function mdPwFail(msg) {
+    mdPwMsg.textContent = msg;
+    mdPwMsg.hidden = false;
+    mdSheet.classList.remove('is-error');
+    void mdSheet.offsetWidth;
+    mdSheet.classList.add('is-error');
+    try { mdPwInput.focus(); mdPwInput.select(); } catch (e) {}
+  }
+  function mdEditStart() {
+    var m = findMemberById(memberDetailId);
+    if (!m) return;
+    if (adminOn) { mdOpenEditStage(); return; } /* 방장 모드면 비밀번호 없이 바로 */
+    mdPwInput.value = '';
+    mdPwMsg.hidden = true;
+    mdSheet.classList.remove('is-error');
+    mdShowStage('auth');
+    try { mdPwInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function mdSubmitPw() {
+    if (memberDetailBusy || memberDetailStage !== 'auth') return;
+    var m = findMemberById(memberDetailId);
+    if (!m) return;
+    var raw = mdPwInput.value;
+    if (!normalizePwDigits(raw)) {
+      mdPwFail('생년월일 6자리 또는 8자리 숫자를 입력해 주세요 (예: 900101 / 19900101)');
+      return;
+    }
+    memberDetailBusy = true;
+    mdAuthOk.disabled = true;
+    mdAuthOk.textContent = '⏳ 확인 중…';
+    checkMemberPassword(m, raw).then(function (res) {
+      memberDetailBusy = false;
+      mdAuthOk.disabled = false;
+      mdAuthOk.textContent = '확인';
+      if (!memberDetailOpen || memberDetailStage !== 'auth') return;
+      if (res === 'ok') { mdOpenEditStage(); return; }
+      if (res === 'nopw') { mdPwFail('아직 등록된 기본 비밀번호가 없어요 · 방장에게 문의해 주세요'); return; }
+      mdPwFail('비밀번호가 맞지 않아요 · 생년월일 6자리(또는 8자리)를 확인해 주세요');
+    });
+  }
+  function mdSetPhotoPreview() {
+    var m = findMemberById(memberDetailId);
+    if (!m) return;
+    fillMemberAvatar(mdPhotoPreview, { id: m.id, name: m.name, avatarDataUrl: mdPhotoDataUrl });
+    mdPhotoReset.hidden = !mdPhotoDataUrl;
+  }
+  function mdOpenEditStage() {
+    var m = findMemberById(memberDetailId);
+    if (!m) return;
+    mdPhotoDataUrl = m.avatarDataUrl || '';
+    mdPlaceInput.value = m.place || '';
+    mdMbtiInput.value = m.mbti || '';
+    mdInstaInput.value = m.insta ? '@' + m.insta : '';
+    mdBioInput.value = m.bio || '';
+    mdNewPwInput.value = '';
+    mdEditMsg.hidden = true;
+    mdEditSave.disabled = false;
+    mdEditSave.textContent = '저장';
+    mdSetPhotoPreview();
+    mdShowStage('edit');
+    try { mdPlaceInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  /* 고른 사진을 240×240 가운데 크롭 JPEG(q=0.78)로 줄여 Data URL로 돌려준다 */
+  function mdReadPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file) { reject(new Error('nofile')); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('read')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('decode')); };
+        img.onload = function () {
+          try {
+            var S = 240;
+            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            if (!w || !h) { reject(new Error('size')); return; }
+            var side = Math.min(w, h);
+            var sx = Math.floor((w - side) / 2), sy = Math.floor((h - side) / 2);
+            var cv = document.createElement('canvas');
+            cv.width = S; cv.height = S;
+            var ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, S, S);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+            resolve(cv.toDataURL('image/jpeg', 0.78));
+          } catch (e) { reject(e); }
+        };
+        img.src = String(fr.result || '');
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  mdEditOpen.addEventListener('click', mdEditStart);
+  mdAuthOk.addEventListener('click', mdSubmitPw);
+  mdAuthCancel.addEventListener('click', function () { mdSheet.classList.remove('is-error'); mdPwMsg.hidden = true; mdShowStage('view'); });
+  mdPwInput.addEventListener('input', function () {
+    if (!mdPwMsg.hidden) { mdPwMsg.hidden = true; mdSheet.classList.remove('is-error'); }
+  });
+  mdPwInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); mdSubmitPw(); }
+  });
+  mdEditCancel.addEventListener('click', function () {
+    mdEditMsg.hidden = true;
+    mdPhotoDataUrl = '';
+    renderMemberDetailView();
+    mdShowStage('view');
+  });
+  mdMbtiInput.addEventListener('input', function () {
+    var up = String(mdMbtiInput.value || '').toUpperCase();
+    if (up !== mdMbtiInput.value) mdMbtiInput.value = up;
+  });
+  mdPhotoBtn.addEventListener('click', function () { mdPhotoInput.value = ''; mdPhotoInput.click(); });
+  mdPhotoInput.addEventListener('change', function () {
+    var file = mdPhotoInput.files && mdPhotoInput.files[0];
+    if (!file) return;
+    mdEditMsg.hidden = true;
+    if (file.type && !/^image\//.test(file.type)) {
+      mdEditMsg.textContent = '사진 파일만 올릴 수 있어요';
+      mdEditMsg.hidden = false;
+      return;
+    }
+    mdReadPhoto(file).then(function (dataUrl) {
+      if (!memberDetailOpen || memberDetailStage !== 'edit') return;
+      mdPhotoDataUrl = dataUrl;
+      mdSetPhotoPreview();
+      showToast('📷 사진을 240×240으로 준비했어요 · 저장을 눌러 주세요', 2200);
+    }, function () {
+      mdEditMsg.textContent = '사진을 불러오지 못했어요 · 다른 사진으로 다시 시도해 주세요';
+      mdEditMsg.hidden = false;
+    });
+  });
+  mdPhotoReset.addEventListener('click', function () {
+    mdPhotoDataUrl = '';
+    mdSetPhotoPreview();
+  });
+  mdEditSave.addEventListener('click', function () {
+    if (memberDetailBusy || memberDetailStage !== 'edit') return;
+    var m = findMemberById(memberDetailId);
+    if (!m) return;
+    var place = cleanMemberText(mdPlaceInput.value, 30);
+    var mbti = cleanMemberText(mdMbtiInput.value, 4).toUpperCase();
+    var insta = cleanInstaHandle(mdInstaInput.value);
+    var bio = cleanMemberText(mdBioInput.value, 100);
+    var newPwRaw = String(mdNewPwInput.value || '');
+    mdEditMsg.hidden = true;
+    if (mbti && !/^[A-Za-z]{4}$/.test(mbti)) {
+      mdEditMsg.textContent = 'MBTI는 영문 4글자로 입력해 주세요 (예: ENTP)';
+      mdEditMsg.hidden = false;
+      try { mdMbtiInput.focus(); } catch (e) {}
+      return;
+    }
+    if (insta && !/^[A-Za-z0-9._]{1,30}$/.test(insta)) {
+      mdEditMsg.textContent = '인스타 아이디는 영문·숫자·점(.)·밑줄(_)만 쓸 수 있어요';
+      mdEditMsg.hidden = false;
+      try { mdInstaInput.focus(); } catch (e) {}
+      return;
+    }
+    var newD6 = '';
+    if (newPwRaw.replace(/\D/g, '')) {
+      newD6 = normalizePwDigits(newPwRaw);
+      if (!newD6) {
+        mdEditMsg.textContent = '새 비밀번호는 숫자 6자리 또는 생년월일 8자리로 입력해 주세요';
+        mdEditMsg.hidden = false;
+        try { mdNewPwInput.focus(); } catch (e) {}
+        return;
+      }
+    }
+    var finish = function (newHash) {
+      var base = membersState ? membersState.slice() : defaultMembersCopy();
+      var next = base.map(function (x) {
+        if (x.id !== m.id) return x;
+        var out = {};
+        for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) out[k] = x[k];
+        out.place = place;
+        out.mbti = mbti;
+        out.insta = insta;
+        out.bio = bio;
+        out.avatarDataUrl = mdPhotoDataUrl || '';
+        if (newHash) out.pwHash = newHash;
+        return out;
+      });
+      memberDetailBusy = true;
+      mdEditSave.disabled = true;
+      mdEditSave.textContent = '⏳ 저장 중…';
+      persistMembers(next).then(function (ok) {
+        memberDetailBusy = false;
+        mdEditSave.disabled = false;
+        mdEditSave.textContent = '저장';
+        if (!memberDetailOpen) return;
+        if (!ok) {
+          mdEditMsg.textContent = '저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+          mdEditMsg.hidden = false;
+          return;
+        }
+        mdNewPwInput.value = '';
+        renderMemberDetailView();
+        mdShowStage('view');
+        showToast('✅ 내 정보를 저장했어요', 2200);
+      });
+    };
+    if (newD6) {
+      sha256Hex(MEMBER_PW_SALT + newD6).then(function (hex) { finish(hex); }, function () {
+        mdEditMsg.textContent = '비밀번호를 처리하지 못했어요 · 잠시 후 다시 시도해 주세요';
+        mdEditMsg.hidden = false;
+      });
+    } else {
+      finish('');
+    }
+  });
+  mdClose.addEventListener('click', function () { closeMemberDetail(); });
+  mdModal.addEventListener('click', function (e) { if (e.target === mdModal) closeMemberDetail(); });
 
   membersState = defaultMembersCopy();
   membersLastSig = membersSig(membersState);
