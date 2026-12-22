@@ -1040,6 +1040,11 @@
   .feed-grid-3 .feed-reactions .feed-reaction-chip:nth-child(n+4){display:none}
   .feed-grid-3 .feed-reaction-chip{font-size:10px;padding:1px 5px;border-radius:6px;gap:2px}
   .feed-grid-3 .feed-reaction-chip .r-emoji{font-size:10.5px}
+  /* 6열 피드는 폭이 좁으니 7px 초소형 배지로 한 줄에 2개까지 나란히 보이게 */
+  .feed-grid:not(.feed-grid-3) .feed-meta{padding:3px 1px 2px}
+  .feed-grid:not(.feed-grid-3) .feed-reactions{gap:1px}
+  .feed-grid:not(.feed-grid-3) .feed-reaction-chip{font-size:7px;padding:0 1px;gap:0;border-width:1px;border-radius:4px}
+  .feed-grid:not(.feed-grid-3) .feed-reaction-chip .r-emoji{font-size:7px}
   /* 대체 인증 증거 썸네일(.feed-proof)이 있는 카드 — 공감 배지와 겹치지 않게 자리를 비워 둔다 */
   .feed-grid-3 .feed-item.has-proof.has-rx .feed-proof{bottom:46px}
   .feed-grid-3 .feed-item.has-proof.has-rx .feed-reactions .feed-reaction-chip:nth-child(n+3){display:none}
