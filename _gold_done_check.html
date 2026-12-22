@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>gold done border check (temporary)</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;background:#0c1013;color:#dbe7de;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #wrap{display:flex;flex-wrap:wrap}
+  #wrap iframe{border:0;background:#fff;display:block}
+  #out{white-space:pre-wrap;font-size:12px;line-height:1.45;padding:10px 14px;margin:0}
+</style></head><body>
+<div id="wrap"></div>
+<pre id="out">WAITING</pre>
+<script>
+(async function () {
+  var qs = new URLSearchParams(location.search);
+  var out = document.getElementById('out');
+  var res = {}; window.__res = res; window.__frameReady = false; window.__done = false;
+  function L() { out.textContent = JSON.stringify(res); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var site = qs.get('site') === 'test' ? 'test' : 'main';
+  var mode = qs.get('mode') || 'stub';
+  var theme = qs.get('theme') || 'light';
+  var VW = parseInt(qs.get('w') || '360', 10), VH = parseInt(qs.get('h') || '820', 10);
+  if (qs.get('hideout') === '1') out.style.display = 'none';
+  res.site = site; res.mode = mode; res.theme = theme;
+  try { res.myNickAtStart = localStorage.getItem('poosheup_my_nick'); } catch (e) {}
+  function T(el) { return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; }
+
+  var FBROOT = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/' + (site === 'test' ? 'pooshe-up-test' : 'pooshe-up');
+  var LIVE_MEMBERS = [];
+  if (mode === 'stub') {
+    try {
+      var mr = await window.fetch(FBROOT + '/members.json?t=' + Date.now());
+      LIVE_MEMBERS = (await mr.json()).members || [];
+    } catch (e) { res.membersFetchErr = String(e); LIVE_MEMBERS = []; }
+    res.liveMemberCount = LIVE_MEMBERS.length;
+  }
+
+  var frame = document.createElement('iframe');
+  frame.style.width = VW + 'px'; frame.style.height = VH + 'px';
+  document.getElementById('wrap').appendChild(frame);
+  var base = site === 'test' ? 'test/index.html' : 'index.html';
+  frame.src = base + '?chk=' + Date.now() + (mode === 'live' ? '#status' : '#pose');
+  await new Promise(function (r) { var d = false; function f() { if (!d) { d = true; r(); } } frame.onload = f; setTimeout(f, 15000); });
+  for (var i = 0; i < 120; i++) {
+    await wait(100);
+    try { var D0 = frame.contentDocument; if (D0 && D0.getElementById('posePage') && D0.readyState !== 'loading' && !D0.getElementById('splash')) break; } catch (e) {}
+  }
+  var W = frame.contentWindow, D = frame.contentDocument;
+  W.__errs = [];
+  W.addEventListener('error', function (e) { W.__errs.push(String(e.message || e)); });
+  W.addEventListener('unhandledrejection', function (e) { W.__errs.push('rejection:' + String(e.reason)); });
+  await wait(500);
+  res.loadedBase = base;
+  res.pageTitle = D.title;
+  res.testBadgeCount = D.querySelectorAll('.test-badge').length;
+
+  var stubWrites = [];
+  if (mode === 'stub') {
+    var stubMembers = JSON.parse(JSON.stringify(LIVE_MEMBERS));
+    stubMembers.forEach(function (m) { if (String(m.name || '').trim() === '쏘') m.birthMMDD = '12-24'; });
+    var stubCheckins = {};
+    var seq = 0;
+    function addDays(nick, days, opts) {
+      opts = opts || {};
+      var uk = encodeURIComponent(nick);
+      stubCheckins[uk] = stubCheckins[uk] || {};
+      days.forEach(function (dk) {
+        seq++;
+        var p = dk.split('-');
+        var ts = Date.UTC(+p[0], +p[1] - 1, +p[2], 8 - 9, 0, 0) + seq * 60000;
+        var rec = { nickname: nick, ts: ts, poseTitle: '초록색 물건 찾아서 같이 찍기!' };
+        if (opts.rejectedOn === dk) { rec.rejected = true; rec.rejectReason = opts.rejectReason || '포즈 다름'; }
+        stubCheckins[uk][dk] = rec;
+      });
+    }
+    /* 이번 주 목표 3회(연말 주간), 오늘은 수요일(12-23) */
+    addDays('네모', ['2026-12-21', '2026-12-22', '2026-12-23']);           /* 3 / 3회 — 달성(일반) */
+    addDays('존', ['2026-12-21', '2026-12-22', '2026-12-23']);             /* 3 / 3회 — 달성 + 나(is-me) */
+    addDays('쏘', ['2026-12-21', '2026-12-22']);                           /* 2 / 2회 — 생일 -1회 달성 */
+    addDays('지오', ['2026-12-21', '2026-12-22']);                         /* 2 / 3회 — 미달성 */
+    addDays('땡구', ['2026-12-21', '2026-12-22'], { rejectedOn: '2026-12-22' }); /* 1 / 3회 — 미달성 + 불인정 */
+    addDays('길', ['2026-12-21']);                                         /* 1 / 3회 — 미달성 */
+    addDays('융쾅', ['2026-12-22']);                                       /* 1 / 3회 — 미달성 */
+
+    function jsonRes(body, status) { return Promise.resolve({ ok: (status || 200) < 400, status: status || 200, json: function () { return Promise.resolve(body); } }); }
+    function keysOf(rel) { return rel.split('/').filter(Boolean).map(function (x) { var y = x.replace(/\.json$/i, ''); try { y = decodeURIComponent(y); } catch (e) {} return y; }); }
+    W.fetch = function (url, opts) {
+      url = String(url); opts = opts || {};
+      var method = (opts.method || 'GET').toUpperCase();
+      var u = url.split('?')[0];
+      var rel = u.indexOf(FBROOT) === 0 ? u.slice(FBROOT.length) : '';
+      var k = keysOf(rel);
+      if (method === 'GET') {
+        if (k[0] === 'members') return jsonRes({ updatedAt: Date.now(), members: stubMembers });
+        if (k[0] === 'meta' && k[1] === 'members') return jsonRes({ v: 1798000000002 });
+        if (k[0] === 'meta') return jsonRes({ v: 1798000000001 });
+        if (k[0] === 'goals') return jsonRes({ goal: 3, reason: '연말 주간', updatedAt: 1797861913152 });
+        if (k[0] === 'rests') return jsonRes(null);
+        if (k[0] === 'checkins') {
+          if (k.length === 2) return jsonRes(stubCheckins);
+          var un = encodeURIComponent(k[2]);
+          if (k.length === 3) return jsonRes(stubCheckins[un] || null);
+          if (k.length === 4) return jsonRes((stubCheckins[un] || {})[k[3]] || null);
+        }
+        return jsonRes(null, 404);
+      }
+      stubWrites.push(method + ' ' + rel);
+      return jsonRes(null, 403); /* 스텁: 서버 쓰기 절대 금지 */
+    };
+    var RealDate = W.Date;
+    var fixedMs = new RealDate('2026-12-23T12:00:00+09:00').getTime();
+    function FakeDate() {
+      if (!(this instanceof FakeDate)) return new RealDate(fixedMs).toString();
+      if (arguments.length === 0) return new RealDate(fixedMs);
+      var a = Array.prototype.slice.call(arguments);
+      return new (Function.prototype.bind.apply(RealDate, [null].concat(a)))();
+    }
+    FakeDate.now = function () { return fixedMs; };
+    FakeDate.UTC = RealDate.UTC; FakeDate.parse = RealDate.parse;
+    FakeDate.prototype = RealDate.prototype;
+    W.Date = FakeDate;
+
+    W.location.hash = '#status';
+    for (var s0 = 0; s0 < 120; s0++) {
+      await wait(100);
+      try {
+        if (D.getElementById('statusPage') && !D.getElementById('statusPage').hidden &&
+            !D.getElementById('statusRefresh').disabled &&
+            /마지막 확인/.test(D.getElementById('statusUpdated').textContent)) break;
+      } catch (e) {}
+    }
+    await wait(600);
+  } else {
+    for (var s1 = 0; s1 < 120; s1++) {
+      await wait(100);
+      try {
+        if (D.getElementById('statusPage') && !D.getElementById('statusPage').hidden &&
+            !D.getElementById('statusRefresh').disabled &&
+            /마지막 확인/.test(D.getElementById('statusUpdated').textContent)) break;
+      } catch (e) {}
+    }
+    await wait(800);
+  }
+
+  if (theme === 'dark') {
+    var flipped = 0;
+    for (var si = 0; si < D.styleSheets.length; si++) {
+      var rules; try { rules = D.styleSheets[si].cssRules; } catch (e) { continue; }
+      for (var ri = 0; ri < rules.length; ri++) {
+        var r = rules[ri];
+        if (r.media && /prefers-color-scheme\s*:\s*dark/i.test(r.conditionText || (r.media && r.media.mediaText) || '')) {
+          r.media.mediaText = 'all'; flipped++;
+        }
+      }
+    }
+    res.darkRulesFlipped = flipped;
+    res.darkMatches = W.matchMedia ? W.matchMedia('(prefers-color-scheme: dark)').matches : null;
+    await wait(400);
+  }
+
+  var scrollTo = qs.get('scroll') || '';
+  if (scrollTo === 'list') {
+    var title = D.getElementById('memberListTitle');
+    if (title) {
+      var top = title.getBoundingClientRect().top + (W.pageYOffset || D.documentElement.scrollTop || 0);
+      W.scrollTo(0, Math.max(0, top - 8));
+      await wait(300);
+    }
+  } else if (scrollTo === 'rest') {
+    var rest = D.getElementById('restCard');
+    if (rest) {
+      var top2 = rest.getBoundingClientRect().top + (W.pageYOffset || D.documentElement.scrollTop || 0);
+      W.scrollTo(0, Math.max(0, top2 - 260));
+      await wait(300);
+    }
+  } else if (scrollTo === 'top') {
+    W.scrollTo(0, 0); await wait(200);
+  }
+
+  function CS(el) { return W.getComputedStyle(el); }
+  var rows = Array.prototype.slice.call(D.querySelectorAll('#memberList .member'));
+  res.rowCount = rows.length;
+  res.rows = rows.map(function (li) {
+    var nm = li.querySelector('.member-name-txt');
+    var ct = li.querySelector('.count-text');
+    var cs = CS(li);
+    var r = li.getBoundingClientRect();
+    return {
+      name: T(nm),
+      cls: li.className,
+      count: T(ct),
+      doneBadge: !!li.querySelector('.done-badge'),
+      bdayBadge: li.querySelector('.bday-badge') ? T(li.querySelector('.bday-badge')) : null,
+      meBadge: !!li.querySelector('.me-badge'),
+      borderTop: cs.borderTopWidth + ' ' + cs.borderTopStyle + ' ' + cs.borderTopColor,
+      borderLeft: cs.borderLeftWidth + ' ' + cs.borderLeftColor,
+      bgImage: cs.backgroundImage.slice(0, 140),
+      bgColor: cs.backgroundColor,
+      boxShadow: cs.boxShadow,
+      countColor: ct ? CS(ct).color : null,
+      nameColor: nm ? CS(nm).color : null,
+      rect: { l: Math.round(r.left), r: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) },
+      over: r.right > VW + 0.5 || r.left < -0.5
+    };
+  });
+  res.docScrollWidth = D.documentElement.scrollWidth;
+  res.docClientWidth = D.documentElement.clientWidth;
+  res.innerWidth = W.innerWidth;
+  res.hOverflow = D.documentElement.scrollWidth > W.innerWidth;
+  res.anyRowOver = res.rows.some(function (x) { return x.over; });
+  res.status = {
+    weekRange: T(D.getElementById('weekRange')),
+    sumPeople: T(D.getElementById('sumPeople')),
+    sumGoalDone: T(D.getElementById('sumGoalDone')),
+    sumGoal: T(D.getElementById('sumGoal')),
+    sumGoalReason: D.getElementById('sumGoalReason') ? T(D.getElementById('sumGoalReason')) : null,
+    myStatus: D.getElementById('myStatus') ? T(D.getElementById('myStatus')).slice(0, 200) : null,
+    memberListTitle: T(D.getElementById('memberListTitle')),
+    todayFeed: D.querySelectorAll('#todayFeedGrid .feed-item').length,
+    weekFeed: D.querySelectorAll('#weekFeedGrid .feed-item').length,
+    restHidden: D.getElementById('restCard') ? D.getElementById('restCard').hidden : null,
+    restText: D.getElementById('restCard') && !D.getElementById('restCard').hidden ? T(D.getElementById('restCard')).slice(0, 160) : null,
+    updated: T(D.getElementById('statusUpdated'))
+  };
+  res.errs = W.__errs;
+  res.stubWrites = stubWrites;
+  window.__frameReady = true; window.__done = true; L();
+})().catch(function (e) {
+  var res = window.__res || (window.__res = {});
+  res.fatal = String(e && e.stack || e);
+  window.__done = true;
+  document.getElementById('out').textContent = JSON.stringify(res);
+});
+</script>
+</body></html>
