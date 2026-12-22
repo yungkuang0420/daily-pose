@@ -577,13 +577,30 @@
     border-radius:50%;background:rgba(17,27,22,.07);border:1px solid transparent;
     color:transparent;font-family:inherit;font-size:8.5px;font-weight:900;line-height:1;
   }
+  /* 요일 체크 색 구분 — 일반 인증 파랑 ✓ · 대체 인증 초록(연두) ✓ · 불인정 빨강 ✕ */
   .day-check.on{
-    background:var(--lime);border-color:rgba(168,198,42,.7);color:#0d150d;
+    background:#2563eb;border-color:#1d4ed8;color:#fff;
+    box-shadow:0 2px 5px rgba(37,99,235,.26);
   }
   .day-check.is-today{border-color:rgba(17,27,22,.28)}
-  .day-check.on.is-today{border-color:rgba(168,198,42,.95);box-shadow:0 2px 5px rgba(168,198,42,.28)}
-  .day-check.day-has-photo{cursor:pointer;border-color:rgba(168,198,42,.85)}
+  .day-check.on.is-today{border-color:#1d4ed8;box-shadow:0 0 0 1.5px rgba(37,99,235,.32)}
+  .day-check.day-has-photo{cursor:pointer}
   .day-check.day-has-photo:active{transform:scale(.9)}
+  .day-check.on.day-has-photo{border-color:#1d4ed8}
+  /* 대체 인증은 기존 초록(연두) 체크 유지 */
+  .day-check.on.alt{
+    background:var(--lime);border-color:rgba(168,198,42,.78);color:#0d150d;
+    box-shadow:0 2px 5px rgba(168,198,42,.28);
+  }
+  .day-check.on.alt.is-today{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 1.5px rgba(168,198,42,.36)}
+  .day-check.on.alt.day-has-photo{border-color:rgba(168,198,42,.88)}
+  /* 요일 체크 색 안내 (작게) */
+  .day-legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:-8px 0 14px;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px}
+  .day-legend .lg{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .day-legend .dot{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;font-style:normal;font-size:8.5px;font-weight:900;line-height:1}
+  .day-legend .dot.done{background:#2563eb;border:1px solid #1d4ed8;color:#fff}
+  .day-legend .dot.alt{background:var(--lime);border:1px solid rgba(168,198,42,.78);color:#0d150d}
+  .day-legend .dot.rej{background:rgba(220,38,38,.13);border:1px solid rgba(220,38,38,.78);color:#dc2626}
   /* 🚫 방장 불인정(반려) — 요일 점 빨간 ✕ · 불인정 배지 · 방장 잠금 버튼 */
   .day-check.rejected{
     background:rgba(220,38,38,.13);border-color:rgba(220,38,38,.78);color:#dc2626;
@@ -1160,7 +1177,15 @@
     .member.is-done .count-text{color:#d9f24a}
     .day-check{background:rgba(255,255,255,.08)}
     .day-check.is-today{border-color:rgba(255,255,255,.30)}
-    .day-check.on{background:var(--lime);border-color:rgba(217,242,74,.8);color:#0d150d}
+    .day-check.on{background:#2563eb;border-color:#60a5fa;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+    .day-check.on.is-today{border-color:#93c5fd;box-shadow:0 0 0 1.5px rgba(96,165,250,.38)}
+    .day-check.on.day-has-photo{border-color:#60a5fa}
+    .day-check.on.alt{background:var(--lime);border-color:rgba(217,242,74,.82);color:#0d150d;box-shadow:none}
+    .day-check.on.alt.is-today{border-color:rgba(217,242,74,.95);box-shadow:0 0 0 1.5px rgba(217,242,74,.32)}
+    .day-check.on.alt.day-has-photo{border-color:rgba(217,242,74,.88)}
+    .day-legend .dot.done{background:#2563eb;border-color:#60a5fa;color:#fff}
+    .day-legend .dot.alt{background:var(--lime);border-color:rgba(217,242,74,.82);color:#0d150d}
+    .day-legend .dot.rej{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
     .goal-edit-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
     .goal-opt{background:rgba(255,255,255,.06)}
     .goal-opt[aria-checked="true"]{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9)}
@@ -1282,6 +1307,11 @@
     <h1>이번 주 <em>운동 현황</em></h1>
     <p class="week-range" id="weekRange">2026년 12월 4주차 · 12.21(월) ~ 12.27(일)</p>
     <p class="week-cutoff" id="weekCutoff">🌙 하루·한 주 기준은 새벽 6시(KST)예요 · 새벽 6시 전에는 전날로 쳐요</p>
+    <p class="day-legend" id="dayLegend" aria-label="요일 체크 색 안내">
+      <span class="lg"><i class="dot done" aria-hidden="true">✓</i>일반 인증</span>
+      <span class="lg"><i class="dot alt" aria-hidden="true">✓</i>대체 인증</span>
+      <span class="lg"><i class="dot rej" aria-hidden="true">✕</i>불인정</span>
+    </p>
 
     <div class="summary">
       <div class="sum-card">
@@ -4209,6 +4239,8 @@
       days.forEach(function (d) {
         var isRej = !!m.rejectedDays[d.iso];
         var on = !isRej && !!m.checked[d.iso];
+        var rec = m.entries[d.iso];
+        var isAlt = !!(on && rec && rec.rejected !== true && rec.altType);
         var photo = photoByUserDay[m.key + '|' + d.iso];
         var chk;
         if (isRej) {
@@ -4230,15 +4262,15 @@
           /* 인증한 요일 점(✓)을 누르면 그날 올린 사진을 크게 본다 */
           chk = document.createElement('button');
           chk.type = 'button';
-          chk.className = 'day-check day-has-photo' + (on ? ' on' : '') + (d.isToday ? ' is-today' : '');
-          chk.setAttribute('aria-label', m.nick + '님 ' + d.label + '요일 인증 사진 크게 보기');
-          chk.title = '인증 사진 보기';
+          chk.className = 'day-check day-has-photo' + (on ? ' on' : '') + (isAlt ? ' alt' : '') + (d.isToday ? ' is-today' : '');
+          chk.setAttribute('aria-label', m.nick + '님 ' + d.label + '요일 ' + (isAlt ? '대체 인증' : '인증') + ' 사진 크게 보기');
+          chk.title = isAlt ? ('대체 인증(' + String(rec.altType) + ') 사진 보기') : '인증 사진 보기';
           chk.addEventListener('click', function () { openLightbox(photo); });
           chk.textContent = on ? '✓' : '';
         } else {
           chk = document.createElement('span');
-          chk.className = 'day-check' + (on ? ' on' : '') + (d.isToday ? ' is-today' : '');
-          chk.setAttribute('aria-label', d.label + '요일 ' + (on ? '인증 완료' : '미인증'));
+          chk.className = 'day-check' + (on ? ' on' : '') + (isAlt ? ' alt' : '') + (d.isToday ? ' is-today' : '');
+          chk.setAttribute('aria-label', d.label + '요일 ' + (on ? (isAlt ? '대체 인증 완료' : '인증 완료') : '미인증'));
           chk.textContent = on ? '✓' : '';
         }
         row.appendChild(chk);
