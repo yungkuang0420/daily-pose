@@ -7965,6 +7965,8 @@
 
   /* ---- 업로드 성공 직후: 현황 모델이 이 업로드를 담고 있는지 확인하고 스냅샷 생성 ---- */
   function queueCheerAfterUpload(ctx) {
+    window.__cheerDebugLog = window.__cheerDebugLog || [];
+    window.__cheerDebugLog.push({ ev: 'queued', ts: ctx.ts, key: ctx.key, wk: ctx.weekKey, dk: ctx.dateKey, count: ctx.count, at: ctx.at });
     pendingCheer = ctx;
     if (pendingCheerTimer) clearTimeout(pendingCheerTimer);
     pendingCheerTimer = setTimeout(function () {
@@ -8136,12 +8138,32 @@
   function flushPendingCheer() {
     if (!pendingCheer) return;
     var pc = pendingCheer;
+    window.__cheerDebugLog = window.__cheerDebugLog || [];
+    (function () {
+      var m = lastStatusModel;
+      var mem = null, e = null;
+      if (m && m.members) for (var i = 0; i < m.members.length; i++) if (m.members[i].key === pc.key) { mem = m.members[i]; break; }
+      if (mem && mem.entries) e = mem.entries[pc.dateKey] || null;
+      var fresh = cheerModelFresh(pc);
+      var rec = { ev: 'flush', fresh: fresh, pc: { key: pc.key, wk: pc.weekKey, dk: pc.dateKey, ts: +pc.ts }, info: m && m.info ? { k: m.info.key, t: m.info.today } : null, memKeys: mem ? Object.keys(mem.entries || {}) : null, eTs: e ? +e.ts : null, eRej: e ? e.rejected : null, count: mem ? mem.count : null, goal: mem ? mem.goal : null };
+      if (fresh) {
+        try {
+          var s = buildCheerSnapshot(pc);
+          rec.snap = { count: s.count, pgoal: s.personalGoal, wd: s.weekday, mins: s.minutes, reached: s.ownReachedNow, first: s.firstComplete, bday: s.birthdayWeek };
+          rec.cand = collectCheerCandidates(s);
+          rec.state = readCheerState(s.weekKey);
+          rec.pick = chooseCheerType(s);
+        } catch (err) { rec.snapErr = String(err); }
+      }
+      window.__cheerDebugLog.push(rec);
+    })();
     if (Date.now() - pc.at > 30000) { clearPendingCheer(); return; }
     if (cheerPopupOpen || cheerPickerOpen) return;
     if (!cheerModelFresh(pc)) return;
     clearPendingCheer();
     var snap = buildCheerSnapshot(pc);
     var type = chooseCheerType(snap);
+    window.__cheerDebugLog.push({ ev: 'chosen', type: type });
     if (!type) return;
     setTimeout(function () {
       if (cheerPopupOpen || cheerPickerOpen) return;
@@ -8214,6 +8236,27 @@
   if (cheerPickerClose) cheerPickerClose.addEventListener('click', function () { closeCheerPicker(); });
   if (cheerPreviewModal) cheerPreviewModal.addEventListener('click', function (e) { if (e.target === cheerPreviewModal) closeCheerPicker(); });
   if (cheerPickRandom) cheerPickRandom.addEventListener('click', function () { closeCheerPicker(true); openCheerPreview(pickCheerRandom(CHEER_TYPE_ORDER)); });
+  /* TEMP DEBUG — 검증 후 제거 */
+  window.__cheerDebugState = function () {
+    var out = { pendingCheer: pendingCheer ? { key: pendingCheer.key, weekKey: pendingCheer.weekKey, dateKey: pendingCheer.dateKey, ts: pendingCheer.ts, at: pendingCheer.at, count: pendingCheer.count } : null };
+    var m = lastStatusModel;
+    if (m) {
+      out.info = { key: m.info.key, today: m.info.today };
+      if (pendingCheer) {
+        out.fresh = cheerModelFresh(pendingCheer);
+        var mem = null;
+        for (var i = 0; i < m.members.length; i++) if (m.members[i].key === pendingCheer.key) { mem = m.members[i]; break; }
+        out.mem = mem ? { key: mem.key, count: mem.count, goal: mem.goal, entryKeys: Object.keys(mem.entries), entryTs: mem.entries[pendingCheer.dateKey] ? mem.entries[pendingCheer.dateKey].ts : null, rejected: mem.entries[pendingCheer.dateKey] ? mem.entries[pendingCheer.dateKey].rejected : null } : null;
+        if (out.fresh) {
+          var snap = buildCheerSnapshot(pendingCheer);
+          out.snap = { count: snap.count, personalGoal: snap.personalGoal, weekday: snap.weekday, minutes: snap.minutes, ownReachedNow: snap.ownReachedNow, firstComplete: snap.firstComplete, birthdayWeek: snap.birthdayWeek };
+          out.cand = collectCheerCandidates(snap);
+          out.state = readCheerState(pendingCheer.weekKey);
+        }
+      }
+    }
+    return out;
+  };
   /* ==== 테스트 사이트 전용 — 🎉 인증 완료 상황별 재치 팝업 끝 ==== */
 
   membersState = defaultMembersCopy();

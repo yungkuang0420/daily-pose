@@ -337,6 +337,7 @@
   L('statusSummary', { people: T(D.getElementById('sumPeople')), done: T(D.getElementById('sumGoalDone')), goal: T(D.getElementById('sumGoal')), reason: T(D.getElementById('sumGoalReason')) });
   L('myStatusWho', T(D.getElementById('myStatusWho')));
   clearInterval(drew);
+  L('debugLog', W.__cheerDebugLog || null);
   L('errs', W.__errs);
   window.__frameReady = true;
 })();
