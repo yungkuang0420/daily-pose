@@ -78,6 +78,16 @@
   var confirmLog = []; window.__confirmLog = confirmLog;
   window.__confirmAnswer = false;
   window.confirm = function(msg){ confirmLog.push(String(msg)); return !!window.__confirmAnswer; };
+  /* about:srcdoc 에서는 <a href="#status"> 클릭이 헬퍼 페이지 URL 로 이동해버리므로,
+     preventDefault 후 페이지 앱의 showPage() 를 바로 호출한다 */
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!a) return;
+    e.preventDefault();
+    var pg = String(a.getAttribute('href') || '').replace(/^#/, '');
+    if (pg === 'today') pg = 'pose';
+    if (typeof window.showPage === 'function') window.showPage(pg);
+  }, true);
   /* clipboard stub: capture copied text inside fixture */
   window.__copied = [];
   try {
@@ -234,13 +244,12 @@
       var injected = html.replace('<head>', '<head><scr' + 'ipt>' + stub + '</scr' + 'ipt>');
       frame.removeAttribute('src');
       frame.srcdoc = injected;
-      /* prod routes by location.hash; srcdoc starts at #pose default → click the 현황 tab */
-      return waitFor(function () { var d = doc(); return d && d.readyState !== 'loading' && d.getElementById('tabStatus'); }, 8000).then(function () {
-        try {
-          var d = doc();
-          d.getElementById('tabStatus').click();
-          try { win().location.hash = '#status'; } catch (e) {}
-        } catch (e) {}
+      /* srcdoc starts at pose tab (about:srcdoc has no #status hash) → call showPage('status') once it is defined */
+      return waitFor(function () {
+        var w = win();
+        return w && typeof w.showPage === 'function' && doc() && doc().getElementById('settleCard');
+      }, 8000).then(function () {
+        try { win().showPage('status'); } catch (e) {}
         return true;
       });
     }, function (err) { show('fixture fetch 실패: ' + err); return false; });
