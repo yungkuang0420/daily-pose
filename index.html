@@ -416,6 +416,26 @@
     border:1.5px solid rgba(255,255,255,.94);background:#0b100d;box-shadow:0 2px 6px rgba(0,0,0,.55);pointer-events:none;
   }
   .feed-proof img{display:block;width:100%;height:100%;object-fit:cover}
+  /* ✨ 개인별 새 인증샷 NEW — 이전 확인 이후 새로 올라온 카드에 우상단 NEW 배지 + 살짝 강조 테두리 */
+  .feed-item.is-new{border-color:#e11d48;box-shadow:0 0 0 2px rgba(225,29,72,.18),0 4px 10px rgba(17,27,22,.16)}
+  .feed-item.is-new.is-rejected{border-color:rgba(220,38,38,.55)}
+  .feed-new-badge{
+    position:absolute;top:5px;right:5px;z-index:3;display:inline-flex;align-items:center;
+    padding:1.5px 5px;border-radius:5px;background:#e11d48;color:#fff;
+    font-size:8.5px;font-weight:900;letter-spacing:.2px;line-height:1.4;
+    box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.28) inset;
+    pointer-events:none;
+  }
+  /* 🎥 배지가 우상단에 있는 대체 홈트 카드는 NEW 배지를 그 아래로 내려 겹치지 않게 */
+  .feed-item.has-vid .feed-new-badge{top:20px}
+  .feed-title-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+  .feed-new-pill{
+    display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;
+    background:#e11d48;color:#fff;font-size:10.5px;font-weight:900;letter-spacing:-.1px;
+    line-height:1.45;white-space:nowrap;font-variant-numeric:tabular-nums;
+    box-shadow:0 3px 8px rgba(225,29,72,.28);
+  }
+  .feed-new-pill[hidden]{display:none}
   /* 라이트박스: 대체 인증 증거 사진 · 홈트 영상(방장 전용 단건 로드) */
   .lightbox-panel.has-alt .lightbox-img{max-height:min(44vh,calc(84vw * 4 / 3))}
   .lightbox-alt{width:100%;display:flex;flex-direction:column;gap:8px}
@@ -1203,6 +1223,10 @@
     /* ==== 인증샷 피드 · 크게 보기 (다크 모드) ==== */
     .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
     .feed-item{border-color:rgba(255,255,255,.09)}
+    .feed-item.is-new{border-color:#ff6b8f;box-shadow:0 0 0 2px rgba(255,107,143,.28),0 4px 12px rgba(0,0,0,.45)}
+    .feed-item.is-new.is-rejected{border-color:rgba(220,38,38,.55)}
+    .feed-new-badge,.feed-new-pill{background:#ff6b8f;color:#1a0710;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+    .feed-new-pill{box-shadow:0 3px 8px rgba(0,0,0,.45)}
     .lightbox-reject{background:rgba(220,38,38,.24);border-color:rgba(255,122,122,.66);color:#ffd4d4}
     .lightbox-reject .lr-label,.lightbox-reject .lr-when{color:#ff9c9c}
     .lb-btn{background:rgba(255,255,255,.08)}
@@ -1331,7 +1355,10 @@
     <!-- 이번 주 인증샷 피드 -->
     <section class="feed" id="photoFeed" hidden aria-labelledby="feedTitle">
       <div class="feed-head">
-        <h2 class="feed-title" id="feedTitle">📸 이번 주 인증샷 피드</h2>
+        <div class="feed-title-wrap">
+          <h2 class="feed-title" id="feedTitle">📸 이번 주 인증샷 피드</h2>
+          <span class="feed-new-pill" id="feedNewPill" hidden></span>
+        </div>
         <span class="feed-count" id="feedCount"></span>
       </div>
       <div class="feed-grid" id="feedGrid"></div>
@@ -3425,6 +3452,67 @@
   var feedGrid = document.getElementById('feedGrid');
   var feedCount = document.getElementById('feedCount');
   var feedEmpty = document.getElementById('feedEmpty');
+  var feedNewPill = document.getElementById('feedNewPill');
+  /* 개인별 NEW — 이 기기에서 마지막으로 확인한 피드 최대 ts(ms)를 localStorage에 저장한다 */
+  var FEED_SEEN_KEY = 'poosheup_feed_seen_ts';
+  var feedSessionPrevSeenTs = null; /* 이번 #status 세션의 NEW 기준 시각(ms). null = 저장값 없는 첫 방문 */
+  var feedLastPhotos = [];          /* 마지막으로 그린 피드 사진 목록 — 같은 세션 재렌더 때 기준 유지용 */
+  var feedHasRendered = false;      /* 이번 페이지에서 renderStatus가 피드를 한 번이라도 그렸는지 */
+
+  function readFeedSeenTs() {
+    try {
+      var v = localStorage.getItem(FEED_SEEN_KEY);
+      if (v == null || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) && n > 0 ? n : null;
+    } catch (e) { return null; }
+  }
+  function writeFeedSeenTs(ts) {
+    try { localStorage.setItem(FEED_SEEN_KEY, String(ts)); } catch (e) {}
+  }
+  /* #status 탭에 들어오면 새 세션으로 간주 — 그동안 저장된 최신 확인 시각을 기준으로 다시 읽는다. */
+  function beginFeedSeenSession() {
+    feedSessionPrevSeenTs = readFeedSeenTs();
+  }
+  /* 피드 카드에 NEW 배지·강조 테두리·헤더 알약을 반영하고,
+     localStorage의 확인 시각은 현재 피드 최대 ts로 백그라운드 갱신한다(화면의 NEW 기준은 이번 세션 값 유지). */
+  function applyFeedNewState() {
+    var photos = feedLastPhotos;
+    var maxTs = 0;
+    photos.forEach(function (p) { if (p.ts && p.ts > maxTs) maxTs = p.ts; });
+    if (feedSessionPrevSeenTs == null) {
+      /* 첫 방문: 기존 사진이 전부 NEW로 뜨지 않도록 현재 피드 최대 ts(비었으면 지금)를 기준으로 저장, NEW 0건 */
+      feedSessionPrevSeenTs = photos.length ? maxTs : Date.now();
+      writeFeedSeenTs(feedSessionPrevSeenTs);
+    } else if (photos.length) {
+      var stored = readFeedSeenTs();
+      if (maxTs > (stored || 0)) writeFeedSeenTs(maxTs);
+    }
+    var prev = feedSessionPrevSeenTs;
+    var newCount = 0;
+    Array.prototype.forEach.call(feedGrid.querySelectorAll('.feed-item'), function (el) {
+      var ts = Number(el.getAttribute('data-ts')) || 0;
+      var isNew = ts > prev;
+      el.classList.toggle('is-new', isNew);
+      var existing = el.querySelector('.feed-new-badge');
+      if (isNew) {
+        newCount++;
+        if (!existing) {
+          var nb = document.createElement('span');
+          nb.className = 'feed-new-badge';
+          nb.textContent = 'NEW';
+          nb.setAttribute('aria-hidden', 'true');
+          el.appendChild(nb);
+        }
+      } else if (existing) {
+        existing.parentNode.removeChild(existing);
+      }
+    });
+    if (feedNewPill) {
+      feedNewPill.hidden = newCount < 1;
+      feedNewPill.textContent = 'NEW ' + newCount + '장';
+    }
+  }
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
   var lightboxNick = document.getElementById('lightboxNick');
@@ -4007,7 +4095,9 @@
   function buildFeedItem(p) {
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'feed-item' + (p.rejected ? ' is-rejected' : '') + (p.altType ? ' is-alt' : '');
+    btn.className = 'feed-item' + (p.rejected ? ' is-rejected' : '') + (p.altType ? ' is-alt' : '')
+      + (p.altType && p.hasVideo ? ' has-vid' : '');
+    btn.setAttribute('data-ts', String(p.ts || 0));
     btn.setAttribute('aria-label', p.nick + '님 ' + photoWhenText(p)
       + (p.altType ? ' 대체 ' + p.altType + (p.hasVideo ? ' 동영상' : ' 증거 사진') + ' 포함' : '')
       + (p.rejected ? ' 불인정 인증샷 사유 크게 보기' : ' 인증샷 크게 보기'));
@@ -4164,6 +4254,9 @@
       memberHead.hidden = true;
       statusEmpty.hidden = false;
       photoFeed.hidden = true;
+      feedLastPhotos = [];
+      feedHasRendered = true;
+      applyFeedNewState();
       closeLightbox();
       return;
     }
@@ -4281,17 +4374,22 @@
       else { closeLightbox(); }
     }
     photoFeed.hidden = false;
+    feedLastPhotos = photos;
     var rejTotal = 0;
     photos.forEach(function (p) { if (p.rejected) rejTotal++; });
     feedCount.textContent = photos.length + '장' + (rejTotal ? ' · 불인정 ' + rejTotal : '');
     if (!photos.length) {
       feedEmpty.hidden = false;
+      feedHasRendered = true;
+      applyFeedNewState();
       return;
     }
     feedEmpty.hidden = true;
     photos.forEach(function (p) {
       feedGrid.appendChild(buildFeedItem(p));
     });
+    feedHasRendered = true;
+    applyFeedNewState();
   }
 
   function setUpdatedText() {
@@ -4393,6 +4491,10 @@
       closeLightbox();
       weekRangeEl.textContent = weekInfo(new Date()).label;
       statusEmpty.hidden = true;
+      /* #status에 들어올 때마다 새 세션 — 저장된 최신 확인 시각을 다시 읽고,
+         이미 그려 둔 피드가 있으면 NEW 표시도 그 기준으로 바로 갱신한다. */
+      beginFeedSeenSession();
+      if (feedHasRendered) applyFeedNewState();
       statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 확인한다 */
       loadStatus(false); /* meta 확인만 — v가 바뀐 경우에만 checkins·goals를 다시 받는다 */
     } else if (isMembers) {
