@@ -206,7 +206,7 @@
   var stubGoal = { goal: goalNo, reason: goalReason, updatedAt: 1797861913152 };
   var stubWrites = [];
   var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
-  function keysOf(rel) { return rel.split('/').filter(Boolean).map(function (x) { var y = x; try { y = decodeURIComponent(y); } catch (e) {} try { y = decodeURIComponent(y); } catch (e) {} return y; }); }
+  function keysOf(rel) { return rel.split('/').filter(Boolean).map(function (x) { var y = x.replace(/\.json$/i, ''); try { y = decodeURIComponent(y); } catch (e) {} try { y = decodeURIComponent(y); } catch (e) {} return y; }); }
   function jsonRes(body, status) { return Promise.resolve({ ok: (status || 200) < 400, status: status || 200, json: function () { return Promise.resolve(body); } }); }
   W.fetch = function (url, opts) {
     url = String(url); opts = opts || {};
@@ -264,6 +264,7 @@
   }
   L('scenario', scenario); L('nick', nick); L('goal', goalNo); L('alt', altType || null); L('initState', initState); L('rand', randVal); L('fakeNow', fakeNow || null);
   L('stubInitialCheckins', Object.keys(checkins).map(function (uk) { return decodeURIComponent(uk) + ':' + Object.keys(checkins[uk]).join(','); }));
+  L('stubCheckinsSample', (function () { var o = {}; Object.keys(checkins).forEach(function (uk) { o[decodeURIComponent(uk)] = Object.keys(checkins[uk]); }); return o; })());
 
   /* 스텁 데이터로 현황 한 번 받아 두기 */
   W.location.hash = '#status';
