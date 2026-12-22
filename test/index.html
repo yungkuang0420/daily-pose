@@ -261,6 +261,45 @@
   }
   .cam-live::before{content:"";width:6px;height:6px;border-radius:50%;background:#ef4444;animation:camBlink 1.2s ease-in-out infinite}
   @keyframes camBlink{0%,100%{opacity:1}50%{opacity:.25}}
+  /* 실시간 촬영 타이머 (3·5·10초) — 뷰파인더 우상단, 좌상단 LIVE 배지와 대칭 */
+  .cam-timer{
+    position:absolute;top:10px;right:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;
+    padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.26);
+    background:rgba(17,27,22,.72);color:#fff;font:inherit;font-size:10.5px;font-weight:900;
+    letter-spacing:.02em;line-height:1;white-space:nowrap;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease,transform .1s ease;
+  }
+  .cam-timer:active{transform:scale(.95)}
+  .cam-timer[aria-pressed="true"]{
+    background:var(--lime);color:#0d150d;border-color:var(--lime);
+    box-shadow:0 0 0 2px rgba(217,242,74,.35),0 4px 10px rgba(0,0,0,.30);
+  }
+  .cam-timer:disabled{opacity:.55;cursor:default}
+  /* 카운트다운 숫자 오버레이 */
+  .cam-count{
+    position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    pointer-events:none;background:rgba(6,10,8,.30);
+  }
+  .cam-count[hidden]{display:none}
+  .cam-count-num{
+    display:grid;place-items:center;width:138px;height:138px;border-radius:50%;
+    background:rgba(17,27,22,.78);border:3px solid var(--lime);color:var(--lime);
+    font-size:80px;font-weight:900;line-height:1;letter-spacing:-2px;
+    text-shadow:0 4px 16px rgba(0,0,0,.55);
+    box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 6px rgba(217,242,74,.18);
+  }
+  .cam-count-num.go{animation:camCountPop .94s cubic-bezier(.2,.85,.3,1) both}
+  @keyframes camCountPop{
+    0%{transform:scale(.5);opacity:0}
+    26%{transform:scale(1.14);opacity:1}
+    52%{transform:scale(1)}
+    100%{transform:scale(.94);opacity:.94}
+  }
+  .cam-count-hint{
+    padding:5px 10px;border-radius:999px;background:rgba(17,27,22,.72);color:#eef4ef;
+    font-size:11px;font-weight:800;letter-spacing:-.1px;line-height:1.2;white-space:nowrap;
+  }
   .cam-flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
   .cam-flash.go{animation:camFlash .32s ease-out}
   @keyframes camFlash{0%{opacity:0}18%{opacity:.9}100%{opacity:0}}
@@ -301,6 +340,12 @@
   .cam-shutter::before{content:"";width:100%;height:100%;border-radius:50%;background:var(--lime);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14)}
   .cam-shutter:active{transform:scale(.93)}
   .cam-shutter:disabled{opacity:.35;cursor:default}
+  /* 카운트다운 중에는 셔터가 빨간 ✕ 취소 버튼으로 바뀐다 */
+  .cam-shutter.is-cancel{border-color:#ef4444;background:rgba(239,68,68,.14)}
+  .cam-shutter.is-cancel::before{
+    content:"✕";display:grid;place-items:center;background:#ef4444;color:#fff;
+    font-family:inherit;font-size:28px;font-weight:900;line-height:1;
+  }
   .cam-result-img{
     display:block;width:min(100%,calc(56vh * 3 / 4));height:auto;margin:0 auto;
     border-radius:18px;border:1px solid rgba(17,27,22,.10);background:#0b100d;
@@ -1096,6 +1141,7 @@
     .cam-controls{gap:6px;padding:0 2px}
     .cam-flip{font-size:12px;padding:10px 6px;gap:4px}
     .cam-shutter{width:64px;height:64px}
+    .cam-count-num{width:112px;height:112px;font-size:64px}
   }
   @media (max-width:330px){
     .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
@@ -1647,6 +1693,11 @@
       <div class="cam-view" id="camView">
         <video id="camVideo" playsinline autoplay muted></video>
         <span class="cam-live">LIVE</span>
+        <button class="cam-timer" type="button" id="camTimerBtn" aria-pressed="false" aria-label="촬영 타이머 끄기 · 누르면 3초">⏱ 끄기</button>
+        <div class="cam-count" id="camCount" hidden aria-hidden="true">
+          <span class="cam-count-num" id="camCountNum"></span>
+          <span class="cam-count-hint">셔터를 다시 누르면 취소</span>
+        </div>
         <div class="cam-flash" id="camFlash"></div>
         <div class="cam-status" id="camStatus" hidden>
           <div>
@@ -2109,6 +2160,9 @@
   var camNickListEl = document.getElementById('camNickList');
   var camNickChipsEl = document.getElementById('camNickChips');
   var shootBtn = document.getElementById('shootBtn');
+  var camTimerBtn = document.getElementById('camTimerBtn');
+  var camCount = document.getElementById('camCount');
+  var camCountNum = document.getElementById('camCountNum');
 
   /* 워터마크용 로고 — 로드에 실패해도 촬영·저장에는 지장이 없도록 onerror를 비워 둔다. */
   var CAM_LOGO = new Image();
@@ -2119,6 +2173,10 @@
 
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
   var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
+  /* 실시간 촬영 타이머 (0=끄기, 3·5·10초 순환) */
+  var CAM_TIMER_STEPS = [0, 3, 5, 10];
+  var camTimerSecs = 0;
+  var camCountdownTimer = null, camCountdownActive = false;
   var camResultBlob = null, camResultUrl = null, camResultName = '';
   /* 업로드용으로 압축한 촬영본(480×640 JPEG q0.68 Data URL, 약 35~55KB)과 그 때의 포즈 제목 */
   var camUploadPhoto = '', camUploadTitle = '', camUploadBusy = false;
@@ -2147,7 +2205,74 @@
   }
   function camHideStatus() { camStatus.hidden = true; }
 
+  /* ==== 실시간 촬영 타이머 (3·5·10초) ====
+     - 뷰파인더 우상단 #camTimerBtn을 누를 때마다 0(끄기) → 3 → 5 → 10 → 0 순환.
+     - 3초 이상 켜진 상태에서 셔터를 누르면 뷰파인더 중앙에 카운트다운 숫자가 1초씩 표시되고,
+       셔터 버튼은 빨간 ✕ 취소 버튼으로 바뀐다. 다시 누르면 즉시 중단, 0이 되면 camCapture() 실행.
+     - 모달 닫기·다시 찍기·카메라 전환·촬영 완료 시 camStop()에서 인터벌과 오버레이를 정리한다. */
+  function camSyncTimerUI() {
+    var on = camTimerSecs > 0;
+    camTimerBtn.textContent = on ? ('⏱ ' + camTimerSecs + '초') : '⏱ 끄기';
+    camTimerBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    camTimerBtn.setAttribute('aria-label', on
+      ? ('촬영 타이머 ' + camTimerSecs + '초 켜짐 · 누르면 다음 값')
+      : '촬영 타이머 끄기 · 누르면 3초');
+  }
+  function camCycleTimer() {
+    if (camCountdownActive) return;
+    var i = CAM_TIMER_STEPS.indexOf(camTimerSecs);
+    camTimerSecs = CAM_TIMER_STEPS[(i + 1) % CAM_TIMER_STEPS.length];
+    camSyncTimerUI();
+  }
+  function camShowCount(n) {
+    camCountNum.textContent = String(n);
+    camCountNum.classList.remove('go');
+    void camCountNum.offsetWidth;
+    camCountNum.classList.add('go');
+    camCount.hidden = false;
+    camShutter.setAttribute('aria-label', '촬영 취소 · ' + n + '초 후 자동 촬영');
+  }
+  function camStopCountdown() {
+    if (camCountdownTimer) { clearInterval(camCountdownTimer); camCountdownTimer = null; }
+    camCountdownActive = false;
+    camCount.hidden = true;
+    camCountNum.classList.remove('go');
+    camCountNum.textContent = '';
+    camShutter.classList.remove('is-cancel');
+    if (!camShutter.disabled) camShutter.setAttribute('aria-label', '촬영');
+    camTimerBtn.disabled = false;
+  }
+  function camCancelCountdown() {
+    if (!camCountdownActive) return;
+    camStopCountdown();
+    camShutter.disabled = !camStream;
+  }
+  function camStartCountdown(sec) {
+    if (camCountdownActive || camBusy || !camStream) return;
+    var v = camVideo;
+    if (!v.videoWidth || !v.videoHeight || v.readyState < 2) {
+      showToast('카메라 화면이 아직 준비되지 않았어요. 잠시 후 다시 눌러 주세요');
+      return;
+    }
+    camCountdownActive = true;
+    camTimerBtn.disabled = true;
+    camShutter.disabled = false;
+    camShutter.classList.add('is-cancel');
+    var left = sec;
+    camShowCount(left);
+    camCountdownTimer = setInterval(function () {
+      left -= 1;
+      if (left <= 0) {
+        camStopCountdown();
+        camCapture();
+        return;
+      }
+      camShowCount(left);
+    }, 1000);
+  }
+
   function camStop() {
+    camStopCountdown();
     if (camStream) {
       try { camStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     }
@@ -2446,6 +2571,7 @@
   }
 
   function camCapture() {
+    if (camCountdownActive) camStopCountdown();
     if (camBusy || !camStream) return;
     var v = camVideo;
     if (!v.videoWidth || !v.videoHeight || v.readyState < 2) {
@@ -2488,6 +2614,8 @@
     camOpen = true;
     camBusy = false;
     camUploadPhoto = ''; camUploadTitle = ''; camUploadBusy = false;
+    camTimerSecs = 0;
+    camSyncTimerUI();
     resetCamAlt();
     if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
     camResultBlob = null;
@@ -2516,6 +2644,8 @@
     camOpen = false;
     camBusy = false;
     camUploadPhoto = ''; camUploadTitle = ''; camUploadBusy = false;
+    camTimerSecs = 0;
+    camSyncTimerUI();
     resetCamAlt();
     camStop();
     camOverlay.hidden = true;
@@ -2539,7 +2669,13 @@
     camCloseModal();
   });
   camRetry.addEventListener('click', camStart);
-  camShutter.addEventListener('click', camCapture);
+  camTimerBtn.addEventListener('click', camCycleTimer);
+  camShutter.addEventListener('click', function () {
+    if (camCountdownActive) { camCancelCountdown(); return; }
+    if (camTimerSecs > 0) { camStartCountdown(camTimerSecs); return; }
+    camCapture();
+  });
+  camSyncTimerUI();
   camFlip.addEventListener('click', function () {
     if (camFlip.disabled) return;
     camFacing = camFacing === 'user' ? 'environment' : 'user';
