@@ -22,6 +22,7 @@
   var pauseAt = parseInt(q.get('pause') || '480', 10);
   var wrap = document.getElementById('wrap');
   var f = document.getElementById('f');
+  f.setAttribute('scrolling', 'no');
   if (w === '360') wrap.classList.add('w360');
   else if (w === '430') wrap.classList.add('w430');
 
