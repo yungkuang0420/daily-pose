@@ -1709,6 +1709,37 @@
   @media (max-width:330px){
     .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
   }
+  /* ==== 👀 오늘 방문자 (방장 전용) ==== */
+  .visit-card{margin-top:14px;padding:9px 10px 10px;border-radius:14px;background:#fafaf5;border:1.5px solid rgba(59,130,246,.26)}
+  .visit-card[hidden]{display:none}
+  .visit-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 7px}
+  .visit-title-wrap{display:inline-flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+  .visit-title{margin:0;display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:900;letter-spacing:-.3px;color:var(--ink);line-height:1.3}
+  .visit-day{font-size:10px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;white-space:nowrap}
+  .visit-refresh{
+    flex:none;padding:4px 8px;border-radius:999px;border:1.5px solid rgba(59,130,246,.45);background:#fff;color:#1d4ed8;
+    font:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.15px;line-height:1.2;cursor:pointer;white-space:nowrap;
+    -webkit-appearance:none;appearance:none;
+  }
+  .visit-refresh:active{transform:scale(.96)}
+  .visit-refresh[disabled]{opacity:.6;cursor:default}
+  .visit-sum{margin:0 0 7px;font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.45}
+  .visit-sum b{color:var(--ink);font-weight:900;font-size:12.5px}
+  .visit-chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+  .visit-chips:empty{display:none}
+  .visit-chip{display:inline-flex;align-items:center;max-width:100%;padding:3px 7px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:-.2px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.28);color:#1e40af}
+  .visit-chip .nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+  .visit-chip .tm{font-weight:800;opacity:.82}
+  .visit-anon{margin:7px 0 0;font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.4}
+  .visit-anon[hidden]{display:none}
+  .visit-empty{margin:0;font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.4}
+  @media (max-width:360px){
+    .visit-card{padding:8px 8px 9px}
+    .visit-head{margin:0 1px 6px}
+    .visit-title{font-size:12.5px}
+    .visit-refresh{font-size:10px;padding:4px 7px}
+  }
+  /* ==== 👀 오늘 방문자 끝 ==== */
   /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 (현황 탭 맨 밑) ==== */
   .settle-card{margin-top:14px;padding:9px 10px 10px;border-radius:14px;background:#fafaf5;border:1.5px solid rgba(17,27,22,.12)}
   .settle-card[hidden]{display:none}
@@ -2006,6 +2037,16 @@
   /* ==== 테스트 사이트 전용 — 🎉 인증 완료 재치 팝업 끝 ==== */
   /* 🌙☀️ 수동 테마 전환 버튼 (다크) */
   html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--ink)}
+  /* ==== 👀 오늘 방문자 (다크 모드) ==== */
+  html[data-theme="dark"] .visit-card{background:rgba(255,255,255,.045);border-color:rgba(96,165,250,.32)}
+  html[data-theme="dark"] .visit-refresh{background:rgba(255,255,255,.06);border-color:rgba(96,165,250,.55);color:#bfdbfe}
+  html[data-theme="dark"] .visit-day{color:#9fb2a5}
+  html[data-theme="dark"] .visit-sum{color:#9fb2a5}
+  html[data-theme="dark"] .visit-sum b{color:var(--ink)}
+  html[data-theme="dark"] .visit-chip{background:rgba(96,165,250,.14);border-color:rgba(96,165,250,.45);color:#bfdbfe}
+  html[data-theme="dark"] .visit-anon,
+  html[data-theme="dark"] .visit-empty{color:#9fb2a5}
+  /* ==== 👀 오늘 방문자 끝 ==== */
   /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 (다크 모드) ==== */
   html[data-theme="dark"] .settle-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.14)}
   html[data-theme="dark"] .settle-week{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.10)}
@@ -2302,6 +2343,20 @@
     </section>
 
     <p class="status-updated" id="statusUpdated">현황을 불러오는 중…</p>
+
+    <!-- 👀 오늘 방문자 (방장 전용) — 방장 모드일 때만 보이고, 그때만 visits/{dateKey}.json 을 읽는다 -->
+    <section class="visit-card" id="visitCard" aria-labelledby="visitTitle" hidden>
+      <div class="visit-head">
+        <div class="visit-title-wrap">
+          <h2 class="visit-title" id="visitTitle">👀 오늘 방문자</h2>
+          <span class="visit-day" id="visitDay"></span>
+        </div>
+        <button class="visit-refresh" type="button" id="visitRefresh" aria-label="오늘 방문자 새로고침">🔄 새로고침</button>
+      </div>
+      <p class="visit-sum" id="visitSum"></p>
+      <div class="visit-chips" id="visitChips"></div>
+      <p class="visit-anon" id="visitAnon" hidden></p>
+    </section>
 
     <!-- 테스트 사이트 전용: 📋 주간 달성 · 미달성 정산 — 현황 탭 맨 밑(푸터 바로 위), 주차별 아코디언 -->
     <section class="settle-card" id="settleCard" aria-labelledby="settleTitle" hidden>
@@ -2736,15 +2791,15 @@
     </div>
   </div>
 </div>
-<!-- 테스트 사이트 전용: 🔑 방장 인증 (6자리 암호) 창 -->
+<!-- 테스트 사이트 전용: 🔑 방장 인증 (4자리 암호) 창 -->
 <div class="goal-overlay admin-overlay" id="adminModal" hidden>
   <div class="goal-sheet admin-sheet" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="goal-head">
       <p class="goal-title" id="adminModalTitle">🔑 방장 인증</p>
       <button class="cam-close" type="button" id="adminClose" aria-label="방장 인증 닫기">✕</button>
     </div>
-    <p class="goal-sub" id="adminModalSub">방장 암호 6자리를 입력해 주세요 · 이 탭에서만 방장 모드가 유지돼요</p>
-    <input class="admin-input" id="adminPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="6자리 숫자" aria-label="방장 암호 6자리">
+    <p class="goal-sub" id="adminModalSub">방장 암호 4자리를 입력해 주세요 · 이 탭에서만 방장 모드가 유지돼요</p>
+    <input class="admin-input" id="adminPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4자리 숫자" aria-label="방장 암호 4자리">
     <p class="admin-msg" id="adminMsg" role="alert" hidden></p>
     <div class="goal-actions">
       <button class="goal-btn goal-btn-secondary" type="button" id="adminCancel">취소</button>
@@ -4710,6 +4765,7 @@
         }
         var wasAlt = (alt && alt.type) ? alt.type : '';
         saveMyNick(nick); /* 인증 업로드에 성공한 닉네임을 '나의 현황'의 내 닉으로도 기억한다 */
+        recordVisit(true); /* 방문 기록도 바로 named로 갱신 */
         camCloseModal();
         /* 🎉 인증 완료 재치 팝업 후보 — 현황탭으로 넘어가 최신 현황을 읽은 뒤 이 업로드 기준으로 판정한다 (쓰기 0건) */
         queueCheerAfterUpload({
@@ -5184,6 +5240,12 @@
   var weekPrevBtn = document.getElementById('weekPrevBtn');
   var weekNextBtn = document.getElementById('weekNextBtn');
   var weekPageNum = document.getElementById('weekPageNum');
+  var visitCard = document.getElementById('visitCard');
+  var visitDayEl = document.getElementById('visitDay');
+  var visitRefresh = document.getElementById('visitRefresh');
+  var visitSum = document.getElementById('visitSum');
+  var visitChips = document.getElementById('visitChips');
+  var visitAnon = document.getElementById('visitAnon');
   var settleCard = document.getElementById('settleCard');
   var settleList = document.getElementById('settleList');
   var lightbox = document.getElementById('lightbox');
@@ -5459,12 +5521,12 @@
 
 
   /* ==== 테스트 사이트 전용 — 🔑 방장 인증 · 🚫 불인정(반려)·복구 ====
-     방장 암호는 소스에 평문으로 두지 않는다. 솔트("poosheup-admin:" + 6자리)를
+     방장 암호는 소스에 평문으로 두지 않는다. 솔트("poosheup-admin:" + 4자리)를
      SHA-256 해시한 값과 비교하고, 방장 인증 상태는 sessionStorage(탭/세션 동안)에만 유지한다.
      checkins/{weekKey}/{safeUserKey}/{dateKey}.json 에 rejected/rejectReason/rejectedAt 를 PATCH 로 쓰고
      meta/{weekKey}.json = { v: Date.now() } 를 함께 갱신해 다른 접속자 화면도 다음 확인 때 반영되게 한다.
      같은 날 새로 업로드(PUT)하면 새 사진이 기존 필드를 덮어써 자동으로 정상 인정 상태가 된다. */
-  var ADMIN_HASH = '927858de880f34d0b245baa70113af64fcdffc8a065fda905be73b7670d54826';
+  var ADMIN_HASH = 'a3aa031aa93ec82980319b4dec864817281c64c6ae3ad8d50f625d09acdb8b58';
   var ADMIN_SALT = 'poosheup-admin:';
   var ADMIN_SESSION_KEY = 'poosheup_test_admin';
   var adminOn = false;
@@ -5513,7 +5575,7 @@
   }
   function adminCheckPin(pin) {
     pin = String(pin == null ? '' : pin).replace(/\D/g, '');
-    if (pin.length !== 6) return Promise.resolve(false);
+    if (pin.length !== 4) return Promise.resolve(false);
     if (!(window.crypto && crypto.subtle && typeof TextEncoder !== 'undefined')) return Promise.resolve(false);
     return sha256Hex(ADMIN_SALT + pin).then(function (hex) { return hex === ADMIN_HASH; }, function () { return false; });
   }
@@ -5538,6 +5600,8 @@
     if (typeof renderRestAdminUI === 'function') renderRestAdminUI();
     /* 방장 모드가 바뀌면 주간 정산의 ‘🗑 이 주 기록 삭제’ 버튼도 바로 보이거나 숨는다 */
     if (typeof renderSettlement === 'function') renderSettlement();
+    /* 방장 모드가 바뀌면 '👀 오늘 방문자' 카드도 바로 보이거나 숨는다 (방장일 때만 조회) */
+    if (typeof syncVisitCard === 'function') syncVisitCard();
   }
   /* 라이트박스 안의 불인정 사유 박스 · 불인정/복구 버튼을 현재 사진 상태에 맞춘다 */
   function syncLightboxRejectUI() {
@@ -5601,7 +5665,7 @@
   function adminSubmitPin() {
     if (adminBusy || !adminModalOpen) return;
     var pin = String(adminPin.value || '').replace(/\D/g, '');
-    if (pin.length !== 6) { adminPinFail('6자리 숫자를 입력해 주세요'); return; }
+    if (pin.length !== 4) { adminPinFail('4자리 숫자를 입력해 주세요'); return; }
     adminBusy = true;
     adminOk.disabled = true;
     adminOk.textContent = '⏳ 확인 중…';
@@ -5627,7 +5691,7 @@
   adminClose.addEventListener('click', closeAdminModal);
   adminModal.addEventListener('click', function (e) { if (e.target === adminModal) closeAdminModal(); });
   adminPin.addEventListener('input', function () {
-    var digits = String(adminPin.value || '').replace(/\D/g, '').slice(0, 6);
+    var digits = String(adminPin.value || '').replace(/\D/g, '').slice(0, 4);
     if (digits !== adminPin.value) adminPin.value = digits;
     if (!adminMsg.hidden) { adminMsg.hidden = true; adminSheet.classList.remove('is-error'); }
   });
@@ -6509,6 +6573,7 @@
         var v = sel.value;
         if (!v) return;
         saveMyNick(v);
+        recordVisit(true); /* 방문 기록을 named로 즉시 갱신 */
         myNickEditing = false;
         rerenderAfterMyNickChange();
         showToast("🙋 '" + v + "'님 현황을 맨 위에 고정했어요", 2200);
@@ -6540,6 +6605,7 @@
           b.setAttribute('aria-label', nm + ' 내 닉네임으로 선택');
           b.addEventListener('click', function () {
             saveMyNick(nm);
+            recordVisit(true); /* 방문 기록을 named로 즉시 갱신 */
             myNickEditing = false;
             rerenderAfterMyNickChange();
             showToast("🙋 '" + nm + "'님 현황을 맨 위에 고정했어요", 2200);
@@ -6870,15 +6936,16 @@
     btn.textContent = settleDeleting[wk] ? '⏳ 삭제하는 중…' : '🗑 이 주 기록 삭제';
     return btn;
   }
-  /* 🗑 방장 전용 — 한 주차(월~일)의 인증 사진·영상·목표·휴식·공감 기록을 통째로 삭제한다.
+  /* 🗑 방장 전용 — 한 주차(월~일)의 인증 사진·영상·목표·휴식·공감·방문 기록을 통째로 삭제한다.
      실제 DB 구조: checkins/{weekKey}/{safeUserKey}/{dateKey} · videos/{weekKey}/{safeUserKey}/{dateKey}
      → 주차 노드인 checkins/{weekKey}.json · videos/{weekKey}.json 를 DELETE 하면 7일 치가 모두 지워진다.
      goals/{weekKey}.json · rests/{weekKey}.json · reactions/{weekKey}.json 도 함께 삭제.
+     방문 기록은 날짜별 노드라 그 주 7일치 visits/{dateKey}.json 를 모두 DELETE 한다.
      현재 주면 다른 접속자 화면에 반영되도록 삭제 뒤 meta/{weekKey}.json 신호(bumpMeta)를 갱신하고 현황 탭을 다시 불러온다. */
   function settleDeleteConfirmText(wk, info, isCurrent) {
     var range = shortWeekRange(info);
-    if (isCurrent) return '⚠️ 이번 주(' + range + ')는 아직 진행 중이에요! 인증 기록을 모두 삭제할까요?';
-    return range + ' 주차의 인증 사진·목표·휴식·공감 기록을 모두 삭제할까요? (복구할 수 없어요)';
+    if (isCurrent) return '⚠️ 이번 주(' + range + ')는 아직 진행 중이에요! 인증·방문 기록을 모두 삭제할까요?';
+    return range + ' 주차의 인증 사진·목표·휴식·공감·방문 기록을 모두 삭제할까요? (복구할 수 없어요)';
   }
   function settleWeekShortLabel(wk) {
     return (+wk.slice(5, 7)) + '.' + wk.slice(8, 10) + ' 주차';
@@ -6900,6 +6967,10 @@
       restsUrl(wk),
       reactionsUrl(wk)
     ];
+    /* 그 주 7일치 방문 기록(visits/{dateKey}.json)도 함께 정리 */
+    (info.days || []).forEach(function (d) {
+      if (d && d.iso) delUrls.push(visitsDayUrl(d.iso));
+    });
     Promise.all(delUrls.map(function (u) {
       return fetchJson(u, { method: 'DELETE', cache: 'no-store' }, 15000);
     })).then(function () {
@@ -6923,6 +6994,7 @@
         delete settleOpen[wk];
         renderSettlement();
       }
+      if (adminOn) loadVisits(); /* 지운 주에 오늘이 끼어 있으면 방문자 카드도 다시 읽는다 */
       showToast(settleWeekShortLabel(wk) + ' 기록을 삭제했어요', 2400);
     }, function () {
       settleDeleting[wk] = false;
@@ -7164,6 +7236,169 @@
     });
   }
   /* ==== 📋 주간 달성 · 미달성 정산 끝 ==== */
+
+  /* ==== 👀 오늘 방문자 (방장 전용) ====
+     사이트를 열 때마다(그리고 화면으로 돌아올 때 60초에 1번) 오늘 날짜(새벽 6시 기준 dateKey)에
+     방문을 1줄 기록한다. '나의 현황'의 내 닉네임이 있으면 named/{safeUserKey(nick)}.json,
+     없으면 anon/{reactorId}.json 에 { at: Date.now() } PUT. 실패는 조용히 무시한다.
+     방문자 카드는 방장 모드(adminOn)일 때만 보이고, 그때만 visits/{dateKey}.json 을 읽는다. */
+  var VISIT_ANON_DAY_KEY = 'poosheup_visit_anon_day';
+  var visitLastWriteAt = 0;
+  var visitReqSeq = 0;
+  var visitModel = null;
+  var visitModelDay = '';
+  function visitsDayUrl(dateKey) {
+    return FB_ROOT + '/visits/' + encodeURIComponent(dateKey) + '.json';
+  }
+  function visitNamedUrl(dateKey, nick) {
+    return FB_ROOT + '/visits/' + encodeURIComponent(dateKey) + '/named/' + dbUserPath(nick) + '.json';
+  }
+  function visitAnonUrl(dateKey) {
+    return FB_ROOT + '/visits/' + encodeURIComponent(dateKey) + '/anon/' + encodeURIComponent(getReactorId()) + '.json';
+  }
+  function visitReadAnonDay() {
+    try { return localStorage.getItem(VISIT_ANON_DAY_KEY) || ''; } catch (e) { return ''; }
+  }
+  function visitWriteAnonDay(day) {
+    try {
+      if (day) localStorage.setItem(VISIT_ANON_DAY_KEY, day);
+      else localStorage.removeItem(VISIT_ANON_DAY_KEY);
+    } catch (e) {}
+  }
+  /* 닉네임 없이 anon으로 남긴 같은 날 방문이 있으면, 닉네임이 정해진 뒤 named로 옮기며 내 anon 기록을 지운다(중복 집계 방지) */
+  function visitClearAnonIfOwn(day) {
+    if (!day || visitReadAnonDay() !== day) return;
+    visitWriteAnonDay('');
+    try {
+      fetch(visitAnonUrl(day), { method: 'DELETE', cache: 'no-store' }).catch(function () {});
+    } catch (e) {}
+  }
+  function recordVisit(force) {
+    var now = Date.now();
+    if (!force && now - visitLastWriteAt < 60000) return;
+    visitLastWriteAt = now;
+    var dateKey = kstTodayISO(new Date(now));
+    var nick = loadMyNick();
+    var url = nick ? visitNamedUrl(dateKey, nick) : visitAnonUrl(dateKey);
+    try {
+      fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ at: now }),
+        cache: 'no-store'
+      }).then(function (r) {
+        if (!r || !r.ok) return;
+        if (nick) visitClearAnonIfOwn(dateKey);
+        else visitWriteAnonDay(dateKey);
+      }, function () {});
+    } catch (e) {}
+  }
+  function visitParse(data) {
+    var named = [], anonCount = 0;
+    var nd = data && data.named;
+    if (nd && typeof nd === 'object') {
+      Object.keys(nd).forEach(function (k) {
+        var v = nd[k], at = 0;
+        if (v && typeof v === 'object') at = +v.at || 0;
+        else if (typeof v === 'number') at = v;
+        named.push({ nick: nicknameFromKey(k), at: at > 0 ? at : 0 });
+      });
+    }
+    var ad = data && data.anon;
+    if (ad && typeof ad === 'object') {
+      anonCount = Object.keys(ad).filter(function (k) { return !!ad[k]; }).length;
+    }
+    named.sort(function (a, b) {
+      if (b.at !== a.at) return b.at - a.at;
+      return a.nick.localeCompare(b.nick, 'ko');
+    });
+    return { named: named, anon: anonCount };
+  }
+  function visitSetLoading(on) {
+    if (!visitRefresh) return;
+    visitRefresh.disabled = !!on;
+    visitRefresh.textContent = on ? '⏳ 불러오는 중' : '🔄 새로고침';
+  }
+  function renderVisitCard(st) {
+    if (!visitCard) return;
+    if (!adminOn) { visitCard.hidden = true; visitChips.textContent = ''; return; }
+    var day = (st && st.day) || kstTodayISO(new Date());
+    visitCard.hidden = false;
+    if (visitDayEl) visitDayEl.textContent = dateKeyLabel(day);
+    visitSum.textContent = '';
+    visitChips.textContent = '';
+    visitAnon.hidden = true;
+    visitAnon.textContent = '';
+    if (!st || st.loading) { visitSum.textContent = '방문 기록을 불러오는 중…'; return; }
+    if (st.error) { visitSum.textContent = '방문 기록을 불러오지 못했어요 · 잠시 후 다시 시도해 주세요'; return; }
+    var named = st.named || [];
+    var anon = st.anon || 0;
+    var total = named.length + anon;
+    visitSum.appendChild(document.createTextNode('총 '));
+    var b = document.createElement('b'); b.textContent = total + '명'; visitSum.appendChild(b);
+    visitSum.appendChild(document.createTextNode(' · 확인된 멤버 ' + named.length + '명 + 미선택 기기 ' + anon + '명'));
+    if (total === 0) {
+      var em = document.createElement('p');
+      em.className = 'visit-empty';
+      em.textContent = '아직 오늘 방문 기록이 없어요.';
+      visitChips.appendChild(em);
+      return;
+    }
+    named.forEach(function (it) {
+      var chip = document.createElement('span');
+      chip.className = 'visit-chip';
+      var nk = document.createElement('span'); nk.className = 'nick'; nk.textContent = it.nick;
+      chip.appendChild(nk);
+      var tm = document.createElement('span'); tm.className = 'tm';
+      tm.textContent = ' · ' + (it.at ? kstTimeHM(it.at) : '--:--');
+      chip.appendChild(tm);
+      visitChips.appendChild(chip);
+    });
+    if (anon > 0) {
+      visitAnon.hidden = false;
+      visitAnon.textContent = '🙈 미선택 기기 ' + anon + '명 · 닉네임을 아직 고르지 않은 방문';
+    }
+  }
+  function loadVisits() {
+    if (!visitCard) return;
+    if (!adminOn) { visitReqSeq++; visitSetLoading(false); visitCard.hidden = true; visitChips.textContent = ''; return; }
+    var day = kstTodayISO(new Date());
+    var seq = ++visitReqSeq;
+    visitCard.hidden = false;
+    if (visitDayEl) visitDayEl.textContent = dateKeyLabel(day);
+    if (!visitModel || visitModelDay !== day) renderVisitCard({ loading: true, day: day });
+    visitSetLoading(true);
+    fetchJson(visitsDayUrl(day) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(function (data) {
+        if (seq !== visitReqSeq) return;
+        visitSetLoading(false);
+        var m = visitParse(data);
+        m.day = day;
+        visitModel = m;
+        visitModelDay = day;
+        renderVisitCard(m);
+      }, function () {
+        if (seq !== visitReqSeq) return;
+        visitSetLoading(false);
+        if (visitModel && visitModelDay === day) renderVisitCard(visitModel);
+        else renderVisitCard({ error: true, day: day });
+      });
+  }
+  function syncVisitCard() {
+    if (!visitCard) return;
+    if (adminOn) { loadVisits(); return; }
+    visitReqSeq++;
+    visitSetLoading(false);
+    visitCard.hidden = true;
+    visitSum.textContent = '';
+    visitChips.textContent = '';
+    visitAnon.hidden = true;
+    visitAnon.textContent = '';
+    visitModel = null;
+    visitModelDay = '';
+  }
+  if (visitRefresh) visitRefresh.addEventListener('click', function () { loadVisits(); });
+  /* ==== 👀 오늘 방문자 끝 ==== */
 
   function renderStatus(data, info, goal, reason, rests) {
     var days = info.days;
@@ -7541,6 +7776,7 @@
       renderMyStatusCard(); /* 데이터를 다시 받기 전에도 저장된 내 닉네임으로 카드를 먼저 보여준다 */
       statusLoading = false; /* 이전 요청이 걸려 있어도 페이지에 들어오면 바로 새로 확인한다 */
       loadStatus(false); /* meta 확인만 — v가 바뀐 경우에만 checkins·goals를 다시 받는다 */
+      if (adminOn) loadVisits(); /* 방장 모드일 때만 오늘 방문자 확인 */
     } else if (isMembers) {
       closeLightbox();
       loadMembers(false); /* meta/members.json 확인만 — 바뀐 경우에만 members.json을 다시 받는다 */
@@ -7559,7 +7795,8 @@
     if (now - lastVisibleCheckAt < 3000) return;
     lastVisibleCheckAt = now;
     var page = currentPage();
-    if (page === 'status') loadStatus(false);
+    recordVisit(false); /* 화면으로 돌아오면 60초에 1번만 방문 시각 갱신 */
+    if (page === 'status') { loadStatus(false); if (adminOn) loadVisits(); }
     else if (page === 'members') loadMembers(false);
     else if (page === 'pose') syncTodayPose(true);
   });
@@ -7581,6 +7818,7 @@
     void statusRefresh.offsetWidth;
     statusLoading = false; /* 확인 요청이 걸려 있어도 수동 새로고침은 바로 */
     loadStatus(true);
+    if (adminOn) loadVisits(); /* 방장 모드일 때만 오늘 방문자도 함께 갱신 */
   });
   /* 🙋 나의 현황 — 변경(닉네임 다시 고르기) · 🗂️ 이번 주 인증샷 피드 페이지 넘기기 */
   myChangeBtn.addEventListener('click', function () {
@@ -8408,11 +8646,11 @@
   }
   function checkMemberPassword(m, raw) {
     var d6 = normalizePwDigits(raw);
-    if (!d6) return Promise.resolve('format');
+    var adminOk = adminCheckPin(raw); /* 방장 PIN 2004(4자리)도 통과 */
+    if (!d6) return adminOk.then(function (ok) { return ok ? 'ok' : 'format'; });
     var memberOk = (m && m.pwHash && window.crypto && crypto.subtle)
       ? sha256Hex(MEMBER_PW_SALT + d6).then(function (hex) { return hex === m.pwHash; }, function () { return false; })
       : Promise.resolve(false);
-    var adminOk = adminCheckPin(d6); /* 방장 PIN 900420도 통과 */
     return Promise.all([memberOk, adminOk]).then(function (r) {
       if (r[0] || r[1]) return 'ok';
       return (m && m.pwHash) ? 'wrong' : 'nopw';
@@ -8530,7 +8768,8 @@
     var m = findMemberById(memberDetailId);
     if (!m) return;
     var raw = mdPwInput.value;
-    if (!normalizePwDigits(raw)) {
+    var rawDigits = String(raw == null ? '' : raw).replace(/\D/g, '');
+    if (!normalizePwDigits(raw) && rawDigits.length !== 4) {
       mdPwFail('생년월일 6자리 또는 8자리 숫자를 입력해 주세요 (예: 900101 / 19900101)');
       return;
     }
@@ -9350,6 +9589,7 @@
   fetchMembersFresh();
 
   showPage(currentPage());
+  recordVisit(true); /* 사이트에 들어오면 오늘 방문 기록 1회 (조용히) */
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 끝 ==== */
 })();
 </script>
