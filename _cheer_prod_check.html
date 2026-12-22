@@ -17,6 +17,18 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var VW = parseInt(qs.get('w') || '360', 10), VH = parseInt(qs.get('h') || '820', 10);
   if (qs.get('hideout') === '1') out.style.display = 'none';
+  if (qs.get('clean') === '1') {
+    try {
+      var delKeys = [];
+      for (var ci = 0; ci < localStorage.length; ci++) { var ck = localStorage.key(ci); if (ck && ck.indexOf('poosheup_popups_') === 0) delKeys.push(ck); }
+      delKeys.forEach(function (k) { localStorage.removeItem(k); });
+      if (qs.has('mynick')) localStorage.setItem('poosheup_my_nick', qs.get('mynick'));
+      res.cleaned = delKeys;
+      res.myNick = localStorage.getItem('poosheup_my_nick');
+      res.popupKeysLeft = (function () { var o = []; for (var j = 0; j < localStorage.length; j++) { var k2 = localStorage.key(j); if (k2 && k2.indexOf('poosheup_popups_') === 0) o.push(k2); } return o; })();
+    } catch (e) { res.cleanErr = String(e); }
+    window.__done = true; L(); return;
+  }
   try { sessionStorage.removeItem('poosheup_admin'); } catch (e) {}
   if (qs.has('nick')) {
     try { localStorage.setItem('poosheup_my_nick', qs.get('nick') || ''); if (!qs.get('nick')) localStorage.removeItem('poosheup_my_nick'); } catch (e) {}
