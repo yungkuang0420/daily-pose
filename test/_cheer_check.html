@@ -174,7 +174,7 @@
     first_complete_regression: { nick: '네모', goal: 2, fakeNow: '2026-12-22T11:00:00.000Z', adds: [{ nick: '네모', days: ['2026-12-21'] }, { nick: '지오', days: ['2026-12-21'] }], rand: [0.5, 0.5, 0.5], expect: 'first_complete', expectMsg: '1등 목표 달성!! 이번 주 주인공은 바로 나! 🥇✨' }
   };
 
-  async function runUpload(nameIn, cfgIn) {
+  async function runUpload(nameIn, cfgIn, keepFrame) {
     var cfg = Object.assign({}, SCEN[nameIn] || {}, cfgIn || {});
     var r = { name: nameIn, expect: cfg.expect || null, expectMsg: cfg.expectMsg || null };
     var weekKey = cfg.weekKey || '2026-12-21';
@@ -305,7 +305,7 @@
     r.camReady = camReady;
     if (!camReady) {
       clearInterval(drew); r.errs = W.__errs; r.camStatus = D.getElementById('camStatus') ? T(D.getElementById('camStatus')) : null;
-      frame.remove(); return r;
+      if (!keepFrame) frame.remove(); return r;
     }
     await wait(200);
     D.getElementById('camShutter').click();
@@ -362,7 +362,7 @@
     r.toast = T(D.getElementById('toast'));
     r.errs = W.__errs;
     clearInterval(drew);
-    frame.remove();
+    if (!keepFrame) frame.remove();
     return r;
   }
 
@@ -387,7 +387,7 @@
   if (qs.has('goal')) overrides.goal = parseInt(qs.get('goal'), 10);
   if (qs.has('withempty') ) overrides.noPopup = true;
   try {
-    res.runs.push(await runUpload(single, overrides));
+    res.runs.push(await runUpload(single, overrides, qs.get('keep') === '1'));
   } catch (e) { res.runs.push({ name: single, error: String(e && e.stack || e) }); }
   window.__frameReady = true; window.__done = true; L();
 })();
