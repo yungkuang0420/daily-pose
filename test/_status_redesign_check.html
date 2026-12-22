@@ -173,7 +173,9 @@
       count: D.querySelectorAll('#memberList .member').length,
       meMarked: D.querySelectorAll('#memberList .member.is-me').length
     });
-    L('lightbox', { open: !D.getElementById('lightbox').hidden, nick: D.getElementById('lightboxNick').textContent, when: D.getElementById('lightboxWhen').textContent });
+    L('lightbox', { open: !D.getElementById('lightbox').hidden, nick: D.getElementById('lightboxNick').textContent, when: D.getElementById('lightboxWhen').textContent,
+      rejShown: D.getElementById('lightboxReject') ? !D.getElementById('lightboxReject').hidden : null,
+      rejReason: D.getElementById('lightboxRejectReason') ? D.getElementById('lightboxRejectReason').textContent : '' });
     L('errs', W.__errs || []);
     if (W.__fbLog) L('fbLog', W.__fbLog);
     L('storage', {
@@ -228,6 +230,7 @@
       }
     }
 
+    if (qs.get('refresh') === '1') { D.getElementById('statusRefresh').click(); await wait(1500); }
     if (qs.get('edit') === '1') { D.getElementById('myChangeBtn').click(); await wait(250); }
     if (qs.get('next') === '1') { D.getElementById('weekNextBtn').click(); await wait(400); }
     if (qs.get('prev') === '1') { D.getElementById('weekNextBtn').click(); await wait(250); D.getElementById('weekPrevBtn').click(); await wait(400); }
