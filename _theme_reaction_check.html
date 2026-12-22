@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>theme/reaction check (temporary)</title>
+<meta name="robots" content="noindex">
+<style>
+  html,body{margin:0;padding:0;background:#101418;overflow-x:hidden}
+  #stage{position:absolute;left:0;top:0;border:0;background:#fff;display:block}
+  #out{margin:0 0 0 376px;padding:10px 14px;color:#dbe7de;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}
+</style></head><body>
+<iframe id="stage"></iframe>
+<pre id="out">WAITING</pre>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var W = parseInt(qs.get('w') || '360', 10), H = parseInt(qs.get('h') || '820', 10);
+  var out = document.getElementById('out');
+  if (qs.get('hideout') === '1') out.style.display = 'none';
+  var fr = document.getElementById('stage');
+  fr.style.width = W + 'px'; fr.style.height = H + 'px';
+  var res = {}; window.__res = res; window.__ready = false;
+  try {
+    res.initialThemeStored = localStorage.getItem('poosheup_theme');
+    res.initialReactor = localStorage.getItem('poosheup_reactor_id');
+    res.initialMyNick = localStorage.getItem('poosheup_my_nick');
+    if (qs.get('clearTheme') === '1') localStorage.removeItem('poosheup_theme');
+    if (qs.get('setTheme')) localStorage.setItem('poosheup_theme', qs.get('setTheme'));
+    if (qs.get('clearReactor') === '1') localStorage.removeItem('poosheup_reactor_id');
+    res.themeForLoad = localStorage.getItem('poosheup_theme');
+  } catch (e) { res.storageErr = String(e); }
+  var hash = qs.get('hash') || '';
+  var src = 'test/index.html?chk=' + Date.now() + (hash ? ('#' + hash) : '');
+  res.src = src;
+  fr.src = src;
+  var t0 = Date.now();
+  var iv = setInterval(function () {
+    try {
+      var d = fr.contentDocument, w = fr.contentWindow;
+      if (d && d.readyState === 'complete' && !d.getElementById('splash')) {
+        window.__ready = true; res.readyMs = Date.now() - t0;
+        res.dataTheme = d.documentElement.getAttribute('data-theme');
+        res.title = d.title;
+        clearInterval(iv);
+        out.textContent = JSON.stringify(res);
+      } else if (Date.now() - t0 > 12000) {
+        res.timeout = true; clearInterval(iv); out.textContent = JSON.stringify(res);
+      }
+    } catch (e) {}
+  }, 100);
+})();
+</script></body></html>
