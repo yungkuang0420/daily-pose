@@ -1300,6 +1300,8 @@
     background:linear-gradient(90deg,rgba(217,242,74,.26) 0%,#fafaf5 58%);
     border-color:rgba(168,198,42,.58);
   }
+  .ml-body{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .ml-top{display:flex;align-items:center;gap:4px;min-width:0}
   .ml-avatar{
     flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;overflow:hidden;
     background:var(--av-bg,#e2e8f0);color:var(--av-fg,#334155);border:1px solid rgba(17,27,22,.10);
@@ -1328,6 +1330,23 @@
   .ml-meta{
     flex:none;white-space:nowrap;font-size:11.5px;font-weight:800;color:var(--ink-soft);
     letter-spacing:-.25px;font-variant-numeric:tabular-nums;
+  }
+  /* 💬 하고 싶은 말 — 캐릭터 옆 파스텔 말풍선 (왼쪽 꼬리가 캐릭터를 향한다) */
+  .ml-bubble{
+    position:relative;align-self:flex-start;margin-left:6px;max-width:calc(100% - 6px);
+    display:inline-block;padding:4px 10px 5px 9px;border-radius:11px;
+    border:1.5px solid var(--bb-bd,#f48fb1);background:var(--bb-bg,#ffe3ec);color:var(--bb-fg,#8c1d4f);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(17,27,22,.05);
+  }
+  .ml-bubble::before{
+    content:"";position:absolute;left:-5.5px;top:50%;width:9px;height:9px;margin-top:-4.5px;
+    background:var(--bb-bg,#ffe3ec);border-left:1.5px solid var(--bb-bd,#f48fb1);border-bottom:1.5px solid var(--bb-bd,#f48fb1);
+    border-radius:0 0 0 2px;transform:rotate(45deg);
+  }
+  .ml-bubble-txt{
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+    font-size:11.5px;font-weight:800;line-height:1.42;letter-spacing:-.15px;
+    word-break:keep-all;overflow-wrap:anywhere;
   }
   .ml-edit{
     flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:9px;
@@ -1416,7 +1435,14 @@
     .ml-avatar{width:32px;height:32px;font-size:12.5px}
     .ml-name{font-size:13px}
     .ml-meta{font-size:11px}
+    .ml-bubble{margin-left:5px;max-width:calc(100% - 5px);padding:3px 8px 4px 8px;border-radius:10px}
+    .ml-bubble-txt{font-size:11px;line-height:1.4}
     .ml-edit{width:26px;height:26px}
+    /* 방장 모드에서 ✏️ 수정 버튼이 보일 때도 360px에서 닉네임이 잘리지 않게 조금씩 줄인다 */
+    .ml-row:has(.ml-edit:not([hidden])) .ml-top{gap:3px}
+    .ml-row:has(.ml-edit:not([hidden])) .ml-detail-btn{padding:4px 5px;font-size:10px}
+    .ml-row:has(.ml-edit:not([hidden])) .ml-edit{width:24px}
+    .ml-row:has(.ml-edit:not([hidden])) .ml-meta{font-size:10.5px}
     .ml-detail-btn{padding:4px 7px;font-size:10.5px}
     .md-avatar{width:96px;height:96px;font-size:34px}
     .md-avatar.md-avatar-sm{width:84px;height:84px;font-size:30px}
@@ -1640,6 +1666,7 @@
     .ml-edit{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
     .ml-badge-note{background:rgba(255,255,255,.09)}
     .ml-avatar{border-color:rgba(255,255,255,.14)}
+    .ml-bubble{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 5px rgba(0,0,0,.3)}
     .ml-detail-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
     .md-tag{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
     .md-tag-mbti{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.6);color:#e9f7b0}
@@ -6471,7 +6498,7 @@
   /* 멤버 추가·수정·삭제 때 갱신하는 가벼운 변경 신호 — 탭을 열 때 이 값이 바뀐 경우에만 members.json을 다시 받는다 */
   var MEMBERS_META_URL = FB_ROOT + '/meta/members.json';
   var DEFAULT_MEMBERS = [
-    { id: 'd01', name: '융쾅', displayName: '융쾅', year: '90', area: '서울', place: '서울', mbti: '', insta: '', bio: '', note: '', admin: true, pwHash: '5bcb72ae5f45cbe7839d9482382f7ff7341a238913bfc97c4124be28ab938222', birthMMDD: '04-20' },
+    { id: 'd01', name: '융쾅', displayName: '융쾅', year: '90', area: '서울', place: '서울', mbti: 'ENFJ', insta: 'yyyung_kuang', bio: '운동을 하라', note: '', admin: true, pwHash: '5bcb72ae5f45cbe7839d9482382f7ff7341a238913bfc97c4124be28ab938222', birthMMDD: '04-20' },
     { id: 'd02', name: '알렌', displayName: 'allen', year: '81', area: '건대', place: '서울 광진구 자양동', mbti: 'ESTJ', insta: 'allen.0729', bio: '꾸준히 운동합시다!', note: '', pwHash: 'eebcaa1b28a3c68849b406989e8497c2ad330e35eccfcfd2b88c552656a01fb7', birthMMDD: '07-29' },
     { id: 'd03', name: '버터', displayName: '버터', year: '85', area: '일산', place: '일산 구도시', mbti: 'INFP', insta: 'lee_8ight', bio: '빛나는 오늘을 사세요', note: '', pwHash: '5f22715192b1ae6096618891368e0bbf79a3e3885863f2bd05467ca395520ef6', birthMMDD: '12-03' },
     { id: 'd04', name: '길', displayName: 'Gil', year: '85', area: '서울', place: '서울 강서구 등촌동', mbti: 'ISTJ', insta: 'gil._.leee', bio: '몸짱되고싶어요', note: '', pwHash: '271db3771e70044746b3f7e7d44df5ee070f5ebb2caf9e818a8d9ce6acc617b4', birthMMDD: '03-09' },
@@ -6504,6 +6531,19 @@
     ['#dbeafe', '#1d4ed8'], ['#dcfce7', '#166534'], ['#fef3c7', '#92400e'], ['#fce7f3', '#9d174d'],
     ['#ede9fe', '#5b21b6'], ['#cffafe', '#155e75'], ['#ffedd5', '#9a3412'], ['#e0e7ff', '#3730a3'],
     ['#f1f5f9', '#334155'], ['#fae8ff', '#86198f']
+  ];
+  /* 💬 말풍선 파스텔 팔레트 — 정렬 순서대로 돌려 쓰고, 바로 위아래 멤버와 색이 겹치지 않게 한다 */
+  var BUBBLE_PALETTE = [
+    { name: '연핑크', bg: '#ffe3ec', bd: '#f48fb1', fg: '#8c1d4f' },
+    { name: '민트', bg: '#d9f7eb', bd: '#6fd3b3', fg: '#0b5b46' },
+    { name: '레몬', bg: '#fff4c2', bd: '#eacb45', fg: '#6a4f00' },
+    { name: '라벤더', bg: '#ece4ff', bd: '#b49ceb', fg: '#4b2f92' },
+    { name: '복숭아', bg: '#ffe7d1', bd: '#f5a96f', fg: '#8a3e0e' },
+    { name: '하늘', bg: '#dcefff', bd: '#7fbdf0', fg: '#0e4e80' },
+    { name: '연두', bg: '#e6f7cc', bd: '#9cd04e', fg: '#365a0a' },
+    { name: '코랄', bg: '#ffe1db', bd: '#f08f80', fg: '#8a2a20' },
+    { name: '아쿠아', bg: '#d6f6f6', bd: '#63c9cf', fg: '#0b5761' },
+    { name: '크림', bg: '#fdf2da', bd: '#e2c58c', fg: '#6b4a10' }
   ];
   var membersListEl = document.getElementById('membersList');
   var membersCountNumEl = document.getElementById('membersCountNum');
@@ -6744,6 +6784,7 @@
       return;
     }
     membersEmpty.hidden = true;
+    var lastBubbleColor = -1; /* 바로 위 멤버 말풍선 색 — 다음 멤버는 이 색을 피한다 */
     shown.forEach(function (m) {
       var li = document.createElement('li');
       li.className = 'ml-row' + (m.admin ? ' is-admin' : '');
@@ -6753,6 +6794,12 @@
       av.className = 'ml-avatar';
       av.setAttribute('aria-hidden', 'true');
       fillMemberAvatar(av, m);
+
+      /* 아바타 오른쪽: 닉네임 줄(ml-top) + 하고 싶은 말 말풍선(ml-bubble, bio가 있을 때만) */
+      var body = document.createElement('span');
+      body.className = 'ml-body';
+      var top = document.createElement('span');
+      top.className = 'ml-top';
 
       var main = document.createElement('span');
       main.className = 'ml-main';
@@ -6797,11 +6844,35 @@
 
       li.addEventListener('click', function () { openMemberDetail(m.id); });
 
+      top.appendChild(main);
+      top.appendChild(meta);
+      top.appendChild(dt);
+      top.appendChild(ed);
+      body.appendChild(top);
+
+      /* 💬 하고 싶은 말(bio)이 있으면 캐릭터 옆에 파스텔 말풍선 — 없으면 한 줄 행 그대로 */
+      var bioText = String(m.bio == null ? '' : m.bio).replace(/\s+/g, ' ').trim();
+      if (bioText) {
+        var at = sorted.indexOf(m);
+        var ci = (at >= 0 ? at : 0) % BUBBLE_PALETTE.length;
+        if (ci === lastBubbleColor) ci = (ci + 1) % BUBBLE_PALETTE.length;
+        lastBubbleColor = ci;
+        var pal = BUBBLE_PALETTE[ci];
+        var bb = document.createElement('span');
+        bb.className = 'ml-bubble';
+        bb.style.setProperty('--bb-bg', pal.bg);
+        bb.style.setProperty('--bb-bd', pal.bd);
+        bb.style.setProperty('--bb-fg', pal.fg);
+        bb.title = '하고 싶은 말: ' + bioText;
+        var bt = document.createElement('span');
+        bt.className = 'ml-bubble-txt';
+        bt.textContent = bioText;
+        bb.appendChild(bt);
+        body.appendChild(bb);
+      }
+
       li.appendChild(av);
-      li.appendChild(main);
-      li.appendChild(meta);
-      li.appendChild(dt);
-      li.appendChild(ed);
+      li.appendChild(body);
       membersListEl.appendChild(li);
     });
     syncMembersAdminUI();
