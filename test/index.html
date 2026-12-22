@@ -104,51 +104,68 @@
   }
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;row-gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  /* 상단 헤더는 360px 모바일에서도 로고 알약 + TEST 배지 + 날짜 + 🌙 버튼이 한 줄(nowrap)로 들어간다 */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:nowrap;margin-bottom:16px;white-space:nowrap}
   .brand{
-    display:inline-flex;align-items:center;gap:7px;margin:0;
-    padding:7px 11px 7px 10px;border-radius:999px;
+    display:inline-flex;align-items:center;gap:4px;margin:0;flex:none;
+    padding:5px 8px 5px 6px;border-radius:999px;
     background:var(--brand);color:#fff;
-    font-size:14px;font-weight:900;letter-spacing:-.3px;
+    font-size:12px;font-weight:900;letter-spacing:-.25px;line-height:1.15;white-space:nowrap;
     box-shadow:0 8px 18px rgba(17,27,22,.20);
   }
   .brand .brand-logo{
-    flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
+    flex:none;display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;
     background:#0d150d;overflow:hidden;box-shadow:0 0 0 1px rgba(217,242,74,.30) inset;
   }
-  .brand .brand-logo img{display:block;width:16px;height:auto}
+  .brand .brand-logo img{display:block;width:13px;height:auto}
   .brand .brand-kr{
-    font-size:10.5px;font-weight:900;letter-spacing:0;color:#0d150d;
-    background:var(--lime);border-radius:6px;padding:2.5px 6px;line-height:1.2;
+    font-size:9px;font-weight:900;letter-spacing:0;color:#0d150d;
+    background:var(--lime);border-radius:5px;padding:1.5px 4px;line-height:1.2;
   }
-  .date{
-    margin:0;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.25px;
-    background:#fafaf5;border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap;
+  .date,.date-pill{
+    margin:0;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.2;
+    font-variant-numeric:tabular-nums;
+    background:#fafaf5;border:1px solid var(--line);border-radius:999px;padding:4px 7px;white-space:nowrap;
   }
 
-  /* 🌙☀️ 상단 헤더 — 날짜 옆 수동 다크/라이트 모드 전환 버튼 */
-  .top-tools{display:flex;align-items:center;gap:6px}
+  /* 🌙☀️ 상단 헤더 — 날짜 옆 수동 다크/라이트 모드 전환 원형 아이콘 버튼 */
+  .top-tools{display:flex;align-items:center;gap:4px;flex:none;flex-wrap:nowrap}
   .theme-toggle{
-    display:inline-flex;align-items:center;justify-content:center;gap:4px;
-    padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+    position:relative;display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--line);
     background:#fafaf5;color:var(--ink);
-    font:inherit;font-size:11px;font-weight:900;letter-spacing:-.2px;line-height:1.2;
-    white-space:nowrap;cursor:pointer;min-height:26px;
+    font:inherit;font-size:12px;line-height:1;flex:none;cursor:pointer;
     transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
   }
+  /* 보이는 원은 작게 두되 손가락으로 누르는 영역은 넓힌다 */
+  .theme-toggle::after{content:"";position:absolute;inset:-7px;border-radius:50%}
   .theme-toggle .tt-ico{font-size:12px;line-height:1}
   .theme-toggle:active{transform:scale(.95)}
   .theme-toggle:focus-visible{outline:2px solid rgba(168,198,42,.9);outline-offset:2px}
   /* ==== 테스트 사이트 전용 (TEST 배지) — 본 사이트에 반영할 때 이 블록을 통째로 제거 ==== */
-  .brand-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .brand-row{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;flex:none;min-width:0}
   .test-badge{
-    display:inline-flex;align-items:center;justify-content:center;
-    padding:5px 9px;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    padding:3px 5px;border-radius:999px;
     background:#fff1e6;color:#c2410c;border:1.5px dashed #f97316;
-    font-size:11px;font-weight:900;letter-spacing:.08em;line-height:1.1;
+    font-size:9px;font-weight:900;letter-spacing:.05em;line-height:1.1;white-space:nowrap;
   }
   footer .test-note{display:block;margin-bottom:4px;font-weight:800;color:#c2410c;letter-spacing:-.1px}
   /* ==== 테스트 사이트 전용 끝 ==== */
+  /* 좁은 폰(스크롤바 폭까지 포함해 ~380px 이하)에서는 헤더를 더 조여 한 줄을 유지한다 */
+  @media (max-width:380px){
+    .top{gap:4px}
+    .brand{font-size:11.5px;padding:4px 7px 4px 5px;gap:3px}
+    .brand .brand-logo{width:18px;height:18px}
+    .brand .brand-logo img{width:12px}
+    .brand .brand-kr{font-size:8.5px;padding:1.5px 4px}
+    .brand-row{gap:3px}
+    .test-badge{font-size:8.5px;padding:3px 5px;letter-spacing:.04em}
+    .date,.date-pill{font-size:10px;padding:4px 6px;letter-spacing:-.1px}
+    .top-tools{gap:3px}
+    .theme-toggle{width:24px;height:24px}
+    .theme-toggle .tt-ico{font-size:11px}
+  }
 
   .kicker-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px}
   .kicker{
@@ -1666,9 +1683,6 @@
     .goal-reason-tag{font-size:11.5px;margin-left:3px}
     .sum-value{font-size:23px}
     h1{font-size:22px}
-    .brand{font-size:13px;padding:6px 9px 6px 8px;gap:6px}
-    .brand .brand-kr{font-size:10px;padding:2px 5px}
-    .date{font-size:11px;padding:4px 8px}
     .kicker{font-size:10px;letter-spacing:.1em}
     .kicker-row{gap:6px}
     .status-tools{gap:4px}
@@ -2046,8 +2060,8 @@
       <span class="test-badge" aria-label="테스트용 사이트">TEST</span>
     </div>
     <div class="top-tools">
-      <p class="date" id="poseDate">2026년 12월 21일 월요일</p>
-      <button class="theme-toggle" type="button" id="themeToggle" aria-label="다크 모드로 전환" title="다크 모드로 전환"><span class="tt-ico" aria-hidden="true">🌙</span><span class="tt-txt">다크</span></button>
+      <p class="date date-pill" id="poseDate" title="2026년 12월 21일 월요일">26.12.21(월)</p>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="다크 모드로 전환" title="다크 모드로 전환"><span class="tt-ico" aria-hidden="true">🌙</span></button>
     </div>
   </div>
 
@@ -2926,7 +2940,12 @@
   function render(p) {
     var ymd = p.date.split('-');
     var d = kstParts(new Date(Date.UTC(+ymd[0], +ymd[1] - 1, +ymd[2], 6, 0, 0)));
-    document.getElementById('poseDate').textContent = ymd[0] + '년 ' + (+ymd[1]) + '월 ' + (+ymd[2]) + '일 ' + WD[d.getUTCDay()] + '요일';
+    /* 헤더 날짜 알약은 한 줄에 들어가도록 컴팩트 표기: 26.12.21(월). 전체 날짜는 title/aria-label에 남긴다. */
+    var fullDate = ymd[0] + '년 ' + (+ymd[1]) + '월 ' + (+ymd[2]) + '일 ' + WD[d.getUTCDay()] + '요일';
+    var datePillEl = document.getElementById('poseDate');
+    datePillEl.textContent = String(ymd[0]).slice(-2) + '.' + ('0' + (+ymd[1])).slice(-2) + '.' + ('0' + (+ymd[2])).slice(-2) + '(' + WD[d.getUTCDay()] + ')';
+    datePillEl.title = fullDate;
+    datePillEl.setAttribute('aria-label', fullDate);
     document.getElementById('poseBadge').textContent = p.category || '';
     var ttl = p.title || '';
     var escT = ttl.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; });
@@ -3017,9 +3036,7 @@
     if (!themeToggleBtn) return;
     var dark = currentThemeName() === 'dark';
     var ico = themeToggleBtn.querySelector('.tt-ico');
-    var txt = themeToggleBtn.querySelector('.tt-txt');
     if (ico) ico.textContent = dark ? '☀️' : '🌙';
-    if (txt) txt.textContent = dark ? '라이트' : '다크';
     var label = dark ? '라이트 모드로 전환' : '다크 모드로 전환';
     themeToggleBtn.setAttribute('aria-label', label);
     themeToggleBtn.title = label;
