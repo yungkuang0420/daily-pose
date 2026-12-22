@@ -364,10 +364,64 @@
     content:"✕";display:grid;place-items:center;background:#ef4444;color:#fff;
     font-family:inherit;font-size:28px;font-weight:900;line-height:1;
   }
-  .cam-result-img{
-    display:block;width:min(100%,calc(56vh * 3 / 4));height:auto;margin:0 auto;
+  /* 결과 이미지 래퍼 + 반투명 로고 스티커 오버레이 */
+  .cam-result-wrap{
+    position:relative;width:min(100%,calc(56vh * 3 / 4));aspect-ratio:3/4;margin:0 auto;
     border-radius:18px;border:1px solid rgba(17,27,22,.10);background:#0b100d;
+    overflow:hidden;-webkit-user-select:none;user-select:none;
   }
+  .cam-result-img{display:block;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;background:#0b100d}
+  .cam-sticker-layer{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .cam-sticker-layer[hidden]{display:none}
+  .cam-sticker{
+    position:absolute;left:50%;top:38%;width:26%;aspect-ratio:1/1;
+    transform:translate(-50%,-50%);border-radius:50%;
+    pointer-events:auto;cursor:grab;touch-action:none;outline:none;
+  }
+  /* 점선 선택 링 — 미리보기 전용 표시(실제 합성 파일에는 그리지 않는다) */
+  .cam-sticker::after{
+    content:"";position:absolute;inset:-3px;border-radius:50%;
+    border:1.5px dashed rgba(255,255,255,.95);
+    box-shadow:0 0 0 1px rgba(0,0,0,.35);
+    pointer-events:none;
+  }
+  .cam-sticker.is-dragging{cursor:grabbing}
+  .cam-sticker:focus-visible::after{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime)}
+  .cam-sticker-badge{
+    display:flex;align-items:center;justify-content:center;width:100%;height:100%;
+    border-radius:50%;background:#111b16;border:var(--ring,4px) solid #d9f24a;
+    opacity:.65;pointer-events:none;overflow:hidden;
+    box-shadow:0 4px 12px rgba(0,0,0,.28);
+  }
+  .cam-sticker-badge img{display:block;width:64%;height:auto;pointer-events:none;-webkit-user-drag:none}
+  .cam-sticker-bar{margin:9px auto 0;width:min(100%,calc(56vh * 3 / 4))}
+  .cam-sticker-add{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+    padding:10px 12px;border-radius:13px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2;cursor:pointer;
+    transition:transform .12s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  .cam-sticker-add[hidden]{display:none}
+  .cam-sticker-add:active{transform:scale(.985)}
+  .cam-sticker-add:disabled{opacity:.55;cursor:default;transform:none}
+  .cam-sticker-ctrl{
+    display:flex;align-items:center;gap:8px;padding:7px 8px 7px 11px;border-radius:13px;
+    border:1.5px solid rgba(168,198,42,.6);background:#fafaf5;
+  }
+  .cam-sticker-ctrl[hidden]{display:none}
+  .cam-sticker-size{display:flex;align-items:center;gap:7px;flex:1;min-width:0;margin:0;font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
+  .cam-sticker-range{flex:1;min-width:0;height:24px;margin:0;accent-color:#7c9419;cursor:pointer}
+  .cam-sticker-range:disabled{opacity:.5;cursor:default}
+  .cam-sticker-size-out{flex:none;min-width:33px;text-align:right;font-size:11px;font-weight:900;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .cam-sticker-del{
+    flex:none;width:30px;height:30px;display:inline-grid;place-items:center;padding:0;
+    border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);
+    font:inherit;font-size:13px;font-weight:900;line-height:1;cursor:pointer;
+  }
+  .cam-sticker-del:active{transform:scale(.94)}
+  .cam-sticker-del:disabled{opacity:.5;cursor:default}
+  .cam-sticker-hint{margin:5px 4px 0;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:-.1px;line-height:1.45;color:var(--ink-soft)}
+  .cam-sticker-hint[hidden]{display:none}
   .cam-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   .cam-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:6px;
@@ -1203,6 +1257,9 @@
     .cam-zoom-bar{gap:1px;padding:2px}
     .cam-zoom-btn{min-width:31px;height:24px;padding:0 6px;font-size:11px}
     .cam-zoom-readout{bottom:44px;height:22px;padding:0 9px;font-size:11px}
+    .cam-sticker-add{padding:9px 10px;font-size:12px}
+    .cam-sticker-ctrl{gap:6px;padding:6px 6px 6px 9px}
+    .cam-sticker-size{font-size:11px;gap:5px}
   }
   @media (max-width:330px){
     .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
@@ -1252,7 +1309,11 @@
     .cam-flip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
     .cam-btn-primary{color:#0d150d;background:linear-gradient(135deg,#e3fa5e 0%,var(--lime) 55%,#bcdc2f 100%);box-shadow:0 10px 20px rgba(0,0,0,.45)}
     .cam-btn-secondary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
-    .cam-result-img,.cam-view{border-color:rgba(255,255,255,.08)}
+    .cam-result-wrap,.cam-view{border-color:rgba(255,255,255,.08)}
+    .cam-sticker-add{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
+    .cam-sticker-ctrl{background:rgba(255,255,255,.045)}
+    .cam-sticker-del{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+    .cam-sticker-range{accent-color:var(--lime)}
     /* ==== 🔄 대체 인증 (다크 모드) ==== */
     .cam-alt-toggle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
     .cam-alt-toggle[aria-pressed="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
@@ -1785,7 +1846,27 @@
     </div>
 
     <div id="camResultStage" hidden>
-      <img class="cam-result-img" id="camResultImg" alt="실시간 인증 워터마크가 합성된 인증샷">
+      <div class="cam-result-wrap" id="camResultWrap">
+        <img class="cam-result-img" id="camResultImg" alt="실시간 인증 워터마크가 합성된 인증샷">
+        <div class="cam-sticker-layer" id="camStickerLayer" hidden>
+          <div class="cam-sticker" id="camSticker" role="button" tabindex="0" aria-label="로고 스티커 — 드래그해서 위치 이동">
+            <span class="cam-sticker-badge"><img src="logo.png?v=20261222b" alt="" draggable="false"></span>
+          </div>
+        </div>
+      </div>
+      <!-- 😶 반투명 로고 스티커 (기본 35% 반투명 · 크기 12~55% · 드래그 이동) -->
+      <div class="cam-sticker-bar" id="camStickerBar">
+        <button class="cam-sticker-add" type="button" id="camStickerAdd" aria-pressed="false">😶 로고 스티커 추가</button>
+        <div class="cam-sticker-ctrl" id="camStickerCtrl" hidden>
+          <label class="cam-sticker-size" for="camStickerSize">
+            <span>크기</span>
+            <input class="cam-sticker-range" id="camStickerSize" type="range" min="12" max="55" step="1" value="26" aria-label="로고 스티커 크기 (이미지 폭 대비 %)">
+            <output class="cam-sticker-size-out" id="camStickerSizeOut" for="camStickerSize">26%</output>
+          </label>
+          <button class="cam-sticker-del" type="button" id="camStickerDel" aria-label="로고 스티커 제거" title="스티커 제거">✕</button>
+        </div>
+        <p class="cam-sticker-hint" id="camStickerHint" hidden>사진 위 스티커를 드래그해 얼굴 위로 옮겨 보세요 · 35% 반투명이라 얼굴이 은은하게 비쳐요</p>
+      </div>
       <p class="cam-tip">닉네임을 넣고 올리면 이번 주 현황판에 인증 횟수와 사진이 함께 올라가요 · 하루 기준은 새벽 6시(KST)예요</p>
       <div class="cam-nick" id="camNickWrap">
         <label class="cam-nick-label" for="camNickname">🙋 닉네임 <span>· 멤버 목록에 등록된 닉네임과 같아야 저장돼요</span></label>
@@ -2231,6 +2312,16 @@
   var camZoomBar = document.getElementById('camZoomBar');
   var camZoomReadout = document.getElementById('camZoomReadout');
   var camZoomButtons = camZoomBar ? Array.prototype.slice.call(camZoomBar.querySelectorAll('.cam-zoom-btn')) : [];
+  /* 결과 화면 반투명 로고 스티커 DOM */
+  var camResultWrap = document.getElementById('camResultWrap');
+  var camStickerLayer = document.getElementById('camStickerLayer');
+  var camStickerEl = document.getElementById('camSticker');
+  var camStickerAdd = document.getElementById('camStickerAdd');
+  var camStickerCtrl = document.getElementById('camStickerCtrl');
+  var camStickerSizeEl = document.getElementById('camStickerSize');
+  var camStickerSizeOut = document.getElementById('camStickerSizeOut');
+  var camStickerDel = document.getElementById('camStickerDel');
+  var camStickerHint = document.getElementById('camStickerHint');
 
   /* 워터마크용 로고 — 로드에 실패해도 촬영·저장에는 지장이 없도록 onerror를 비워 둔다. */
   var CAM_LOGO = new Image();
@@ -2249,6 +2340,15 @@
   var camTimerSecs = 0;
   var camCountdownTimer = null, camCountdownActive = false;
   var camResultBlob = null, camResultUrl = null, camResultName = '';
+  /* 캡처 순간의 기본 프레임(1080×1440, 워터마크 포함·스티커 제외).
+     스티커를 붙이거나 옮기거나 크기를 바꿀 때마다 이 캔버스 위에 다시 합성해 결과 파일을 갱신한다. */
+  var camBaseCanvas = null, camBaseUrl = null;
+  var CAM_STICKER_ALPHA = 0.65;  /* 35% 반투명 — 뒤쪽 얼굴 윤곽·표정이 은은하게 비쳐 보이도록 */
+  var CAM_STICKER_SIZE_MIN = 0.12, CAM_STICKER_SIZE_MAX = 0.55, CAM_STICKER_SIZE_DEFAULT = 0.26;
+  var CAM_STICKER_X_DEFAULT = 0.5, CAM_STICKER_Y_DEFAULT = 0.38;
+  var camStickerOn = false, camStickerX = CAM_STICKER_X_DEFAULT, camStickerY = CAM_STICKER_Y_DEFAULT, camStickerSize = CAM_STICKER_SIZE_DEFAULT;
+  var camStickerDragId = null, camStickerDragDx = 0, camStickerDragDy = 0;
+  var camComposeSeq = 0, camComposeTimer = null, camOutputVersion = 0, camComposedVersion = -1;
   /* 업로드용으로 압축한 촬영본(480×640 JPEG q0.68 Data URL, 약 35~55KB)과 그 때의 포즈 제목 */
   var camUploadPhoto = '', camUploadTitle = '', camUploadBusy = false;
   var UPLOAD_W = 480, UPLOAD_H = 640, UPLOAD_Q = 0.68;
@@ -2696,20 +2796,268 @@
     ctx.shadowOffsetY = 0;
   }
 
+  /* ==== 결과 화면 반투명 로고 스티커 ====
+     - ㅍㅅㅇ 3D 로고(logo.png)를 어두운 원형 배지(#111b16) + 라임 링(#d9f24a) 안에 넣는다.
+     - 얼굴이 아예 안 보이면 안 되니 불투명도는 alpha = 0.65 (35% 반투명)로 고정한다.
+     - 위치·크기는 결과 이미지 기준 정규화 비율로 저장한다:
+         xRatio = 중심 x / 이미지 폭, yRatio = 중심 y / 이미지 높이, sizeRatio = 지름 / 이미지 폭.
+       미리보기 오버레이(DOM)와 캔버스 합성(camComposeWithSticker)이 같은 값을 써서 보이는 그대로 찍힌다.
+     - 점선 선택 링(.cam-sticker의 dashed border)은 미리보기 전용이라 캔버스에는 그리지 않는다. */
+  function camClampSticker() {
+    camStickerSize = Math.max(CAM_STICKER_SIZE_MIN, Math.min(CAM_STICKER_SIZE_MAX, camStickerSize));
+    /* 스티커 중심은 사진 영역 어디든(가장자리·모서리 0,0 ~ 1,1 포함) 갈 수 있다.
+       사진 밖으로 나간 부분은 .cam-result-wrap(overflow:hidden)과 캔버스 경계에서 자연스럽게 잘리고,
+       중심이 0..1 안에 있으므로 사진 안에 남은 부분(모서리에서도 1/4)을 항상 다시 잡을 수 있다. */
+    camStickerX = Math.max(0, Math.min(1, camStickerX));
+    camStickerY = Math.max(0, Math.min(1, camStickerY));
+  }
+  function camStickerRingPx() {
+    var r = camResultWrap ? camResultWrap.getBoundingClientRect() : null;
+    var d = (r && r.width ? r.width : 360) * camStickerSize;
+    return Math.max(1.5, Math.round(d * 0.05 * 10) / 10);
+  }
+  function camSyncStickerUI() {
+    if (!camStickerEl) return;
+    camStickerLayer.hidden = !camStickerOn;
+    camStickerAdd.hidden = camStickerOn;
+    camStickerCtrl.hidden = !camStickerOn;
+    camStickerHint.hidden = !camStickerOn;
+    camStickerAdd.setAttribute('aria-pressed', camStickerOn ? 'true' : 'false');
+    camClampSticker();
+    var pct = Math.round(camStickerSize * 100);
+    camStickerSizeEl.value = String(pct);
+    camStickerSizeOut.textContent = pct + '%';
+    if (!camStickerOn) return;
+    camStickerEl.style.left = (camStickerX * 100) + '%';
+    camStickerEl.style.top = (camStickerY * 100) + '%';
+    camStickerEl.style.width = (camStickerSize * 100) + '%';
+    camStickerEl.style.setProperty('--ring', camStickerRingPx() + 'px');
+    camStickerEl.setAttribute('aria-label', '로고 스티커 ' + pct + '% — 드래그하거나 화살표 키로 위치 이동');
+  }
+  function camResetSticker() {
+    camStickerOn = false;
+    camStickerX = CAM_STICKER_X_DEFAULT;
+    camStickerY = CAM_STICKER_Y_DEFAULT;
+    camStickerSize = CAM_STICKER_SIZE_DEFAULT;
+    camStickerDragId = null;
+    if (camStickerEl) camStickerEl.classList.remove('is-dragging');
+    camSyncStickerUI();
+  }
+  function camStickerState() {
+    return camStickerOn ? { x: camStickerX, y: camStickerY, size: camStickerSize, alpha: CAM_STICKER_ALPHA } : null;
+  }
+  function camMarkOutputsDirty() { camOutputVersion += 1; }
+  function camOutputsDirty() { return camComposedVersion !== camOutputVersion; }
+
+  /* 워터마크까지 박힌 기본 캔버스(baseCanvas) 위에 스티커를 합성한 W×H 캔버스를 돌려준다.
+     st가 null이면 스티커 없이 크기만 맞춘 복사본. 점선 선택 링은 그리지 않는다.
+     스티커(어두운 배지 + 라임 링 + ㅍㅅㅇ 로고)를 먼저 오프스크린에 불투명하게 그린 뒤 통째로
+     globalAlpha(=0.65)로 한 번에 합성한다 — 미리보기의 CSS opacity:.65(요소 전체에 한 번 적용)와
+     배지·링·로고가 똑같은 비율로 비쳐 보이도록. */
+  function camComposeWithSticker(W, H, baseCanvas, st) {
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(baseCanvas, 0, 0, W, H);
+    if (!st) return canvas;
+    var cx = st.x * W, cy = st.y * H;
+    var r = st.size * W / 2;
+    if (r <= 0) return canvas;
+    /* 지름 2r을 2배 해상도(S px)로 그려 작게 그려서 안티에일리어스 */
+    var S = Math.max(8, Math.ceil(r * 4));
+    var sc = S / (2 * r);
+    var off = document.createElement('canvas');
+    off.width = S; off.height = S;
+    var o = off.getContext('2d');
+    var c0 = S / 2, R0 = S / 2;
+    /* 어두운 원형 배지 */
+    o.beginPath();
+    o.arc(c0, c0, R0, 0, Math.PI * 2);
+    o.fillStyle = '#111b16';
+    o.fill();
+    /* 라임 링 (지름의 5%) */
+    var ring0 = Math.max(1.5 * sc, R0 * 0.10);
+    o.lineWidth = ring0;
+    o.strokeStyle = '#d9f24a';
+    o.beginPath();
+    o.arc(c0, c0, R0 - ring0 / 2, 0, Math.PI * 2);
+    o.stroke();
+    /* 중앙 ㅍㅅㅇ 로고 (지름의 64%) */
+    if (camLogoReady && CAM_LOGO.naturalWidth) {
+      var ratio = CAM_LOGO.naturalHeight / CAM_LOGO.naturalWidth;
+      var lw = S * 0.64;
+      var lh = lw * ratio;
+      o.drawImage(CAM_LOGO, c0 - lw / 2, c0 - lh / 2, lw, lh);
+    }
+    ctx.save();
+    ctx.globalAlpha = st.alpha;
+    ctx.drawImage(off, cx - r, cy - r, 2 * r, 2 * r);
+    ctx.restore();
+    return canvas;
+  }
+
+  function camSetResultBlob(blob) {
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} }
+    camResultBlob = blob;
+    camResultUrl = URL.createObjectURL(blob);
+    camSave.href = camResultUrl;
+    camSave.setAttribute('download', camResultName);
+  }
+
+  /* 현재 스티커 상태로 업로드용(480×640 JPEG q0.68)과 저장·공유용(1080×1440 JPEG q0.92)을 다시 합성한다. */
+  function camComposeOutputs(cb) {
+    if (!camBaseCanvas) return;
+    camClampSticker();
+    var st = camStickerState();
+    var ver = camOutputVersion;
+    var seq = ++camComposeSeq;
+    try {
+      camUploadPhoto = camComposeWithSticker(UPLOAD_W, UPLOAD_H, camBaseCanvas, st).toDataURL('image/jpeg', UPLOAD_Q);
+    } catch (e) { camUploadPhoto = ''; }
+    var finalCanvas = camComposeWithSticker(1080, 1440, camBaseCanvas, st);
+    finalCanvas.toBlob(function (blob) {
+      if (seq !== camComposeSeq) return;
+      if (!blob) { if (cb) cb(false); return; }
+      camSetResultBlob(blob);
+      if (ver > camComposedVersion) camComposedVersion = ver;
+      if (cb) cb(true);
+    }, 'image/jpeg', 0.92);
+  }
+  function camScheduleOutputs(delay) {
+    if (camComposeTimer) clearTimeout(camComposeTimer);
+    camComposeTimer = setTimeout(function () { camComposeTimer = null; camComposeOutputs(); }, delay == null ? 90 : delay);
+  }
+  function camFlushOutputs(cb) {
+    if (camComposeTimer) { clearTimeout(camComposeTimer); camComposeTimer = null; }
+    camComposeOutputs(cb);
+  }
+
+  /* 결과 화면을 닫거나 다시 찍을 때 결과물·스티커 상태를 모두 비운다. */
+  function camClearResult() {
+    if (camComposeTimer) { clearTimeout(camComposeTimer); camComposeTimer = null; }
+    camComposeSeq += 1;
+    if (camBaseUrl) { try { URL.revokeObjectURL(camBaseUrl); } catch (e) {} camBaseUrl = null; }
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
+    camBaseCanvas = null;
+    camComposedVersion = -1;
+    camResultImg.removeAttribute('src');
+    camSave.removeAttribute('href');
+    camResetSticker();
+    camResultStage.hidden = true;
+  }
+
   function camShowResult(blob, name) {
     camStop();
     closeAltMini(true);
     syncCamAltUI();
-    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} }
-    camResultBlob = blob;
+    if (camBaseUrl) { try { URL.revokeObjectURL(camBaseUrl); } catch (e) {} }
+    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
+    camResultBlob = null;
     camResultName = name;
-    camResultUrl = URL.createObjectURL(blob);
-    camResultImg.src = camResultUrl;
-    camSave.href = camResultUrl;
-    camSave.setAttribute('download', name);
+    camBaseUrl = URL.createObjectURL(blob);
+    camResultImg.src = camBaseUrl;
+    camSave.removeAttribute('href');
     camStage.hidden = true;
     camResultStage.hidden = false;
+    camResetSticker();
+    camMarkOutputsDirty();
+    camComposeOutputs();
   }
+
+  /* 스티커 드래그 이동 (포인터 캡처로 스티커 밖으로 나가도 계속 따라온다) */
+  function camStickerPointerDown(e) {
+    if (!camStickerOn || !camResultWrap || camUploadBusy) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.cancelable) e.preventDefault();
+    var rect = camResultWrap.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var cx = rect.left + camStickerX * rect.width;
+    var cy = rect.top + camStickerY * rect.height;
+    camStickerDragId = e.pointerId;
+    camStickerDragDx = e.clientX - cx;
+    camStickerDragDy = e.clientY - cy;
+    camStickerEl.classList.add('is-dragging');
+    try { camStickerEl.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function camStickerPointerMove(e) {
+    if (camStickerDragId === null || e.pointerId !== camStickerDragId) return;
+    var rect = camResultWrap.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    camStickerX = (e.clientX - camStickerDragDx - rect.left) / rect.width;
+    camStickerY = (e.clientY - camStickerDragDy - rect.top) / rect.height;
+    camClampSticker();
+    camSyncStickerUI();
+    camMarkOutputsDirty();
+    camScheduleOutputs(120);
+  }
+  function camStickerPointerUp(e) {
+    if (camStickerDragId === null || e.pointerId !== camStickerDragId) return;
+    camStickerDragId = null;
+    camStickerEl.classList.remove('is-dragging');
+    try { camStickerEl.releasePointerCapture(e.pointerId); } catch (err) {}
+    camMarkOutputsDirty();
+    camFlushOutputs();
+  }
+  if (camStickerEl) {
+    camStickerEl.addEventListener('pointerdown', camStickerPointerDown);
+    camStickerEl.addEventListener('pointermove', camStickerPointerMove);
+    camStickerEl.addEventListener('pointerup', camStickerPointerUp);
+    camStickerEl.addEventListener('pointercancel', camStickerPointerUp);
+    camStickerEl.addEventListener('keydown', function (e) {
+      if (!camStickerOn) return;
+      var step = e.shiftKey ? 0.05 : 0.015, moved = true;
+      if (e.key === 'ArrowLeft') camStickerX -= step;
+      else if (e.key === 'ArrowRight') camStickerX += step;
+      else if (e.key === 'ArrowUp') camStickerY -= step;
+      else if (e.key === 'ArrowDown') camStickerY += step;
+      else moved = false;
+      if (!moved) return;
+      e.preventDefault();
+      camClampSticker();
+      camSyncStickerUI();
+      camMarkOutputsDirty();
+      camFlushOutputs();
+    });
+  }
+  if (camStickerAdd) {
+    camStickerAdd.addEventListener('click', function () {
+      if (camUploadBusy) return;
+      camStickerOn = true;
+      camStickerX = CAM_STICKER_X_DEFAULT;
+      camStickerY = CAM_STICKER_Y_DEFAULT;
+      camStickerSize = CAM_STICKER_SIZE_DEFAULT;
+      camSyncStickerUI();
+      camMarkOutputsDirty();
+      camFlushOutputs();
+    });
+  }
+  if (camStickerDel) {
+    camStickerDel.addEventListener('click', function () {
+      if (camUploadBusy) return;
+      camStickerOn = false;
+      camSyncStickerUI();
+      camMarkOutputsDirty();
+      camFlushOutputs();
+      try { camStickerAdd.focus({ preventScroll: true }); } catch (e) {}
+    });
+  }
+  if (camStickerSizeEl) {
+    camStickerSizeEl.addEventListener('input', function () {
+      camStickerSize = Math.max(CAM_STICKER_SIZE_MIN, Math.min(CAM_STICKER_SIZE_MAX, (parseFloat(camStickerSizeEl.value) || 26) / 100));
+      camClampSticker();
+      camSyncStickerUI();
+      camMarkOutputsDirty();
+      camScheduleOutputs(70);
+    });
+    camStickerSizeEl.addEventListener('change', function () {
+      camMarkOutputsDirty();
+      camFlushOutputs();
+    });
+  }
+  window.addEventListener('resize', function () {
+    if (!camResultStage.hidden && camStickerOn) camSyncStickerUI();
+  });
 
   /* 촬영 순간의 프레임을 W×H 캔버스로 그리고 워터마크까지 박아 돌려준다. */
   function camComposeFrame(W, H, now, title) {
@@ -2756,13 +3104,12 @@
     var now = new Date();
     var title = (document.getElementById('poseTitle').textContent || '').replace(/\s+/g, ' ').trim();
 
-    /* 미리보기·내 폰 저장·공유용 원본 (1080×1440 q0.92) */
+    /* 미리보기·저장·공유·업로드의 바탕이 되는 기본 프레임 (1080×1440, 워터마크 포함·스티커 제외).
+       업로드용 480×640과 스티커 합성본은 이 기본 캔버스에서 camComposeOutputs()가 만든다. */
     var canvas = camComposeFrame(1080, 1440, now, title);
-
-    /* 사이트 업로드용 — 가로 480 × 세로 640, JPEG quality 0.68 로 가볍게 압축한 Data URL (Firebase 무료 트래픽·용량 절약) */
-    try {
-      camUploadPhoto = camComposeFrame(UPLOAD_W, UPLOAD_H, now, title).toDataURL('image/jpeg', UPLOAD_Q);
-    } catch (e) { camUploadPhoto = ''; }
+    camBaseCanvas = canvas;
+    camUploadPhoto = '';
+    camComposedVersion = -1;
     camUploadTitle = title;
 
     var name = 'pooshe-up-' + camFileStamp(now) + '.jpg';
@@ -2786,10 +3133,7 @@
     camTimerSecs = 0;
     camSyncTimerUI();
     resetCamAlt();
-    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
-    camResultBlob = null;
-    camResultImg.removeAttribute('src');
-    camResultStage.hidden = true;
+    camClearResult();
     camStage.hidden = false;
     camOverlay.hidden = false;
     document.body.classList.add('cam-open');
@@ -2821,10 +3165,7 @@
     camResetZoom();
     camOverlay.hidden = true;
     document.body.classList.remove('cam-open');
-    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
-    camResultBlob = null;
-    camResultImg.removeAttribute('src');
-    camResultStage.hidden = true;
+    camClearResult();
     camStage.hidden = false;
     camStatus.hidden = true;
     camFlash.classList.remove('go');
@@ -2872,10 +3213,7 @@
     /* 다시 찍기: 촬영 화면에서 고른 대체 인증 모드·종류는 그대로 두고 첨부한 증거만 비운다 */
     clearAltProof();
     syncCamAltUI();
-    if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
-    camResultBlob = null;
-    camResultImg.removeAttribute('src');
-    camResultStage.hidden = true;
+    camClearResult();
     camStage.hidden = false;
     camStart();
   });
@@ -2887,13 +3225,25 @@
     camShare.disabled = !!b;
     camRetake.disabled = !!b;
     if (camAltToggle) camAltToggle.disabled = !!b;
+    if (camStickerAdd) camStickerAdd.disabled = !!b;
+    if (camStickerSizeEl) camStickerSizeEl.disabled = !!b;
+    if (camStickerDel) camStickerDel.disabled = !!b;
     camSave.classList.toggle('is-wait', !!b);
     camUpload.textContent = b ? (label || '⏳ 올리는 중…') : camUploadIdleLabel();
   }
 
-  /* 보조 버튼: 내 폰에 저장 (작은 링크) */
+  /* 보조 버튼: 내 폰에 저장 (작은 링크) — 스티커 이동 직후 눌러도 최신 위치가 반영된 파일로 저장되도록 한다. */
   camSave.addEventListener('click', function (e) {
     if (!camResultBlob || camUploadBusy) { e.preventDefault(); return; }
+    if (camOutputsDirty() || camComposeTimer) {
+      e.preventDefault();
+      camFlushOutputs(function (ok) {
+        if (!ok || camOutputsDirty() || !camResultBlob) return;
+        showToast('💾 내 폰에 저장을 시작했어요', 1800);
+        try { camSave.click(); } catch (err) {}
+      });
+      return;
+    }
     showToast('💾 내 폰에 저장을 시작했어요', 1800);
   });
 
@@ -3413,6 +3763,7 @@
      모달을 닫은 뒤 2페이지 현황판(#status)으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
   camUpload.addEventListener('click', function () {
     if (!camResultBlob || camUploadBusy) return;
+    if (camOutputsDirty() || camComposeTimer) camFlushOutputs();  /* 최신 스티커 위치·크기를 업로드용 사진에도 반영 */
     var rawNick = currentNick();
     if (!rawNick) { nickRequired(); return; }
     clearNickError();
@@ -3468,6 +3819,7 @@
   /* 보조 버튼: 공유하기 — 인증 등록은 '사이트에 인증 올리기'에서만 한다. */
   camShare.addEventListener('click', function () {
     if (!camResultBlob || camUploadBusy) return;
+    if (camOutputsDirty() || camComposeTimer) camFlushOutputs();
     var file = null;
     try { file = new File([camResultBlob], camResultName, { type: 'image/jpeg' }); } catch (e) {}
     if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
