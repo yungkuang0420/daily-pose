@@ -1427,6 +1427,75 @@
   .ml-photo-reset{background:#fff;border-color:var(--line);color:var(--ink)}
   .md-photo-hint{margin:0;font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.4}
   /* ==== 👥 멤버 현황 끝 ==== */
+  /* ==== 🎉 인증 완료 재치 팝업 ==== */
+  .cheer-overlay{
+    position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(6,10,8,.68);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+    animation:cheerFade .18s ease both;
+  }
+  .cheer-overlay[hidden]{display:none}
+  .cheer-card{
+    position:relative;width:100%;max-width:340px;max-height:calc(100vh - 36px);overflow-y:auto;
+    -webkit-overflow-scrolling:touch;text-align:center;padding:24px 18px 18px;border-radius:26px;
+    background:radial-gradient(120% 70% at 50% -10%,rgba(217,242,74,.48) 0%,rgba(217,242,74,0) 62%),var(--card);
+    color:var(--ink);border:1.5px solid rgba(168,198,42,.62);
+    box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6);
+    animation:cheerSpring .56s cubic-bezier(.2,1.35,.35,1) both;
+  }
+  @keyframes cheerFade{from{opacity:0}to{opacity:1}}
+  @keyframes cheerSpring{
+    0%{opacity:0;transform:scale(.62) translateY(26px)}
+    55%{opacity:1;transform:scale(1.07) translateY(-6px)}
+    78%{transform:scale(.96) translateY(1px)}
+    100%{opacity:1;transform:scale(1) translateY(0)}
+  }
+  @keyframes cheerAvatarPop{
+    0%{transform:scale(.4) rotate(-12deg)}
+    60%{transform:scale(1.12) rotate(4deg)}
+    100%{transform:scale(1) rotate(0)}
+  }
+  @keyframes cheerFloat{
+    0%,100%{transform:translateY(0) rotate(0);opacity:.75}
+    50%{transform:translateY(-8px) rotate(12deg);opacity:1}
+  }
+  .cheer-x{position:absolute;top:10px;right:10px;z-index:3}
+  .cheer-spark{position:absolute;z-index:1;pointer-events:none;font-size:14px;line-height:1;animation:cheerFloat 2.2s ease-in-out infinite}
+  .cheer-spark.cs1{left:14px;top:16px}
+  .cheer-spark.cs2{right:46px;top:18px;font-size:13px;animation-delay:.35s}
+  .cheer-spark.cs3{left:16px;bottom:88px;font-size:12px;animation-delay:.7s}
+  .cheer-spark.cs4{right:18px;bottom:94px;animation-delay:1s}
+  .cheer-avatar{
+    display:grid;place-items:center;width:86px;height:86px;margin:2px auto 12px;border-radius:50%;overflow:hidden;
+    background:var(--av-bg,#e2e8f0);color:var(--av-fg,#334155);border:3px solid #fff;
+    box-shadow:0 0 0 2px rgba(168,198,42,.68),0 10px 22px rgba(17,27,22,.16);
+    font-size:38px;font-weight:900;line-height:1;user-select:none;
+    animation:cheerAvatarPop .58s cubic-bezier(.2,1.5,.4,1) .08s both;
+  }
+  .cheer-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+  .cheer-avatar.is-emoji{background:var(--lime-soft);font-size:44px}
+  .cheer-badge{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:0 0 10px;padding:6px 12px;
+    border-radius:999px;background:var(--brand);color:var(--lime);
+    font-size:12px;font-weight:900;letter-spacing:-.15px;line-height:1.25;max-width:100%;
+    white-space:normal;word-break:keep-all;box-shadow:0 6px 14px rgba(17,27,22,.18);
+  }
+  .cheer-main{
+    margin:0 0 7px;font-size:19.5px;line-height:1.36;font-weight:900;letter-spacing:-.55px;
+    color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;
+  }
+  .cheer-sub{margin:0 0 16px;font-size:12.5px;font-weight:800;letter-spacing:-.15px;line-height:1.45;color:var(--ink-soft);word-break:keep-all}
+  .cheer-like{
+    display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:14px 12px;border-radius:15px;
+    border:1px solid rgba(168,198,42,.65);
+    background:linear-gradient(135deg,#e6fb74 0%,var(--lime) 55%,#c8e53a 100%);color:#0d150d;
+    font:inherit;font-size:15px;font-weight:900;letter-spacing:-.3px;cursor:pointer;
+    box-shadow:0 10px 20px rgba(168,198,42,.28),inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .cheer-like:active{transform:scale(.98)}
+  @media (prefers-reduced-motion: reduce){
+    .cheer-overlay,.cheer-card,.cheer-avatar,.cheer-spark{animation:none !important}
+  }
+  /* ==== 🎉 인증 완료 재치 팝업 끝 ==== */
 
   @media (max-width:360px){
     .card{padding:24px 16px 18px;border-radius:24px}
@@ -1490,6 +1559,10 @@
     .cam-sticker-add{padding:9px 10px;font-size:12px}
     .cam-sticker-ctrl{gap:6px;padding:6px 6px 6px 9px}
     .cam-sticker-size{font-size:11px;gap:5px}
+    .cheer-overlay{padding:14px}
+    .cheer-card{padding:22px 15px 16px;border-radius:24px}
+    .cheer-avatar{width:80px;height:80px;font-size:36px}
+    .cheer-main{font-size:18.5px;letter-spacing:-.5px}
   }
   @media (max-width:330px){
     .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
@@ -1675,6 +1748,15 @@
     .ml-photo-reset{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
     .md-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
     /* ==== 👥 멤버 현황 끝 ==== */
+    /* ==== 🎉 인증 완료 재치 팝업 (다크 모드) ==== */
+    .cheer-card{
+      background:radial-gradient(120% 70% at 50% -10%,rgba(217,242,74,.20) 0%,rgba(217,242,74,0) 62%),var(--card);
+      border-color:rgba(217,242,74,.42);box-shadow:0 24px 64px rgba(0,0,0,.62);
+    }
+    .cheer-badge{background:var(--lime);color:#0d150d}
+    .cheer-avatar{border-color:#1c2721}
+    .cheer-avatar.is-emoji{background:rgba(217,242,74,.16)}
+    /* ==== 🎉 인증 완료 재치 팝업 끝 ==== */
   }
 </style>
 </head>
@@ -2548,6 +2630,22 @@
         <button class="goal-btn goal-btn-primary" type="button" id="mdEditSave">저장</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- 🎉 인증 완료 상황별 재치 팝업 모달 (인증샷·대체 인증 업로드 직후 자동으로 뜸) -->
+<div class="cheer-overlay" id="cheerPopupModal" hidden>
+  <div class="cheer-card" id="cheerCard" role="dialog" aria-modal="true" aria-labelledby="cheerMainMsg">
+    <span class="cheer-spark cs1" aria-hidden="true">✨</span>
+    <span class="cheer-spark cs2" aria-hidden="true">🎉</span>
+    <span class="cheer-spark cs3" aria-hidden="true">✨</span>
+    <span class="cheer-spark cs4" aria-hidden="true">🎊</span>
+    <button class="cam-close cheer-x" type="button" id="cheerCloseBtn" aria-label="팝업 닫기">✕</button>
+    <div class="cheer-avatar" id="cheerAvatar" aria-hidden="true">🎉</div>
+    <span class="cheer-badge" id="cheerBadge">🥇 이번 주 1등!</span>
+    <p class="cheer-main" id="cheerMainMsg"></p>
+    <p class="cheer-sub" id="cheerSubMsg"></p>
+    <button class="cheer-like" type="button" id="cheerLikeBtn">좋아요! 👍</button>
   </div>
 </div>
 
@@ -4238,6 +4336,14 @@
         var wasAlt = (alt && alt.type) ? alt.type : '';
         saveMyNick(nick); /* 인증 업로드에 성공한 닉네임을 '나의 현황'의 내 닉으로도 기억한다 */
         camCloseModal();
+        /* 🎉 인증 완료 재치 팝업 후보 — 현황탭으로 넘어가 최신 현황을 읽은 뒤 이 업로드 기준으로 판정한다 (쓰기 0건) */
+        queueCheerAfterUpload({
+          nick: nick, key: safeUserKey(nick), altType: wasAlt,
+          ts: (res && res.ts) || Date.now(), count: (res && res.count) || 0,
+          at: Date.now(),
+          weekKey: (res && res.weekKey) || kstWeekStartISO(new Date()),
+          dateKey: (res && res.dateKey) || kstTodayISO(new Date())
+        });
         goStatusAfterUpload();
         showToast((wasAlt
           ? "✅ '" + nick + "'님 대체 인증(" + wasAlt + ")이 올라갔어요!"
@@ -4621,9 +4727,9 @@
                 if (!(e && e.rejected === true)) n++;
               });
             }
-            return metaReq.then(function () { return { ok: true, count: n }; });
+            return metaReq.then(function () { return { ok: true, count: n, ts: payload.ts, weekKey: weekKey, dateKey: dateKey }; });
           }, function () {
-            return metaReq.then(function () { return { ok: true, count: 0 }; });
+            return metaReq.then(function () { return { ok: true, count: 0, ts: payload.ts, weekKey: weekKey, dateKey: dateKey }; });
           });
       }, function () {
         /* 인증 레코드 저장 실패 — 방금 올린 영상이 있으면 지워 둔다(고아 영상 방지) */
@@ -4829,6 +4935,7 @@
   lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (cheerPopupOpen) { closeCheerPopup(); return; }
     if (memberDetailOpen) { closeMemberDetail(); return; }
     if (memberModalOpen) { closeMemberModal(); return; }
     if (restModalOpen) { closeRestModal(); return; }
@@ -5012,7 +5119,7 @@
 
   /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
   function refreshBodyLock() {
-    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen) {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen && !cheerPopupOpen) {
       document.body.classList.remove('lb-open');
     }
   }
@@ -6319,6 +6426,7 @@
         lastStatusWeek = info.key;
         lastStatusDay = info.today;
         setUpdatedText();
+        flushPendingCheer(); /* 업로드 직후 대기 중인 재치 팝업 판정 */
       });
   }
 
@@ -6342,7 +6450,7 @@
       work = metaReq.then(function (m) {
         if (reqId !== statusReqId) return;
         var mv = metaSignal(m);
-        if (mv !== null && mv === lastMetaV) {
+        if (mv !== null && mv === lastMetaV && !pendingCheer) {
           /* 바뀐 것이 없으면 가벼운 meta 확인만으로 끝 — 큰 인증 데이터는 다시 받지 않는다. */
           setUpdatedText();
           return;
@@ -6360,6 +6468,7 @@
         statusLoading = false;
         statusRefresh.disabled = false;
         statusRefresh.classList.remove('spin');
+        flushPendingCheer(); /* 업로드 직후 대기 중인 재치 팝업 판정 */
       });
   }
 
@@ -7565,6 +7674,548 @@
   });
   mdClose.addEventListener('click', function () { closeMemberDetail(); });
   mdModal.addEventListener('click', function (e) { if (e.target === mdModal) closeMemberDetail(); });
+
+  /* ==== 🎉 인증 완료 상황별 재치 팝업 ====
+     · 실시간 인증샷 / 대체 인증 업로드가 성공하면 현황 데이터를 바탕으로 상황을 판정해
+       귀여운 응원·드립 팝업(#cheerPopupModal)을 띄운다. Firebase 쓰기 0건(읽기만).
+     · localStorage['poosheup_popups_' + weekKey] = { count, seenTypes }
+       - 한 사람(이 브라우저)당 한 주 최대 2회(CHEER_WEEK_CAP)
+       - 같은 주에 같은 종류는 한 번만(seenTypes)
+       - 최우선 스페셜(7일 올출 · 1등 목표 달성 · 일요일 막차 목표 달성 · 목표 달성 · 생일 주간)은
+         횟수가 남아 있으면 즉시 100%(7일 올출이 있으면 최우선), 그 외 상황은 후보 풀에서
+         이번 주 남은 횟수·남은 요일에 따른 확률(주 초반 ~60% → 주 후반 90~100%)로 랜덤 1개를 뽑는다.
+       - 시간대(새벽 6시 리셋과 이어지는 KST 구간):
+         아침 오픈런 06:00~07:59 · 모닝 운동 08:00~09:30 · 야간 운동 22:30~01:59 · 마감 직전 세이프 02:00~05:59 */
+  var CHEER_WEEK_CAP = 2;
+  var CHEER_STORE_PREFIX = 'poosheup_popups_';
+  var cheerPopupOpen = false, cheerReturnFocus = null;
+  var cheerCurrentType = '';
+  var pendingCheer = null;      /* 업로드 성공 직후 판정 대기 컨텍스트 */
+  var pendingCheerTimer = null;
+
+  /* 24가지 상황 — badge(컬러 배지) · msgs(랜덤 변주 멘트) · byMbti(E/I 별 멘트) · special(최우선 스페셜) */
+  var CHEER_TYPES = {
+    first_complete: {
+      name: '1등 목표 달성', emoji: '🥇', badge: '🥇 이번 주 1등!', special: true,
+      msgs: [
+        '우와 일빠!! 이번 주 1등으로 목표 달성했어요! 🥇',
+        '1등 목표 달성!! 이번 주 주인공은 바로 나! 🥇✨',
+        '누구보다 빠르게 목표 완료!! 이번 주 1등 등극 🥇🎉'
+      ]
+    },
+    goal_complete: {
+      name: '이번 주 목표 달성', emoji: '👏', badge: '👏 목표 달성!', special: true,
+      msgs: [
+        '이번 주 목표 완료! 진짜 잘했어요!! 👏',
+        '이번 주 미션 클리어!! 꾸준함이 빛나는 순간 ✨',
+        '목표 달성 완료! 오늘 운동도 멋졌어요 💪'
+      ]
+    },
+    sunday_last_train: {
+      name: '일요일 막차 달성', emoji: '🚌', badge: '🚌 일요일 막차!', special: true,
+      msgs: [
+        '일요일 막차 탑승 성공!! 아슬아슬하게 세이프 🚌💨',
+        '막차 타고 목표 달성!! 한 주 마무리 완벽해요 🚌💨',
+        '으아 일요일 목표 완료! 막차 탑승 성공이에요 🚌💨'
+      ]
+    },
+    all_7_days: {
+      name: '7일 올출', emoji: '🏆', badge: '🏆 7일 올출!', special: true,
+      msgs: [
+        '월화수목금토일 7일 올출?! 사람 맞으세요?? 🏆',
+        '7일 개근 올출 달성!! 이 정도면 헬스장 직원이네요 🏆',
+        '월~일 매일 출석 완벽 클리어! 전설의 7일 올출 등장 🏆'
+      ]
+    },
+    today_first: {
+      name: '오늘의 1등 인증자', emoji: '🌅', badge: '🌅 오늘의 1빠!',
+      msgs: [
+        '오늘의 1빠 인증!! 하루를 제일 먼저 여셨네요 🌅',
+        '오늘 전체 멤버 중 가장 먼저 출석! 폼 좋다 💪',
+        '오늘 첫 인증 주인공 등장! 하루 시동 완벽하게 걸었다 🌅'
+      ]
+    },
+    weekend_first_start: {
+      name: '주말 첫 출석', emoji: '🔥', badge: '🔥 주말 첫 출석!',
+      msgs: [
+        '주말에 이번 주 첫 출석! 아직 안 늦었어요 가보자고!! 🔥',
+        '주말 첫 출석 완료! 여기서 시작하면 반전 가능 🔥',
+        '주말에 첫 출석이라니, 늦게라도 시동 건 게 어디야!! 🔥'
+      ]
+    },
+    early_open_run: {
+      name: '아침 오픈런', emoji: '⏰', badge: '⏰ 아침 오픈런!',
+      msgs: [
+        '아침 6~8시 오픈런 성공!! 부지런함 1등이시네요 ⏰',
+        '새벽 포즈 뜨자마자 아침 오픈런! 상쾌한 하루 시작! ☀️',
+        '오픈런 완료!! 이 시간에 이미 인증이라니 오늘 하루도 접수 🏃⏰'
+      ]
+    },
+    early_bird: {
+      name: '모닝 운동', emoji: '☀️', badge: '☀️ 아침형 인간!',
+      msgs: [
+        '아침부터 오~ 부지런한데?! 상쾌한 하루! ☀️',
+        '아침 출석 요정 등장! 하루 시작이 벌써 승리 ☀️',
+        '8~9시 모닝 운동 완료! 출근 전 루틴 멋져요 ☀️'
+      ]
+    },
+    last_minute_safe: {
+      name: '마감 직전 세이프', emoji: '😅', badge: '😅 마감 직전 세이프!',
+      msgs: [
+        '새벽 마감 직전 극적 세이프!! 심장 쫄깃했다 😅',
+        '06시 리셋 전 막차 탑승 완료! 오늘도 지켜냈다 💪',
+        '아슬아슬 마감 직전 통과!! 이걸 해내네요 😅⏳'
+      ]
+    },
+    night_owl: {
+      name: '야간 운동', emoji: '🌙', badge: '🌙 밤운동 고수!',
+      msgs: [
+        '이 밤에 운동이라니... 오늘도 고생하네!! 🌙',
+        '밤 종족 출석! 오늘 하루 진짜 수고했어요 🌙',
+        '밤 10시 반 넘어 운동 완료! 늦은 시간까지 멋지다 🌙'
+      ]
+    },
+    one_left: {
+      name: '목표까지 1회 남음', emoji: '🔥', badge: '🔥 딱 1회 남음!',
+      msgs: [
+        '딱 1번만 더! 힘내!! 한번만 더!! 🔥',
+        '목표까지 딱 1회 남았어요! 코앞이다 코앞!! 🔥'
+      ]
+    },
+    wed_late_start: {
+      name: '수요일 이후 첫 인증', emoji: '👀', badge: '👀 수요일 지나서 첫 출석!',
+      msgs: [
+        '어? 수요일 지나서 첫 출석인데요? 뭐야 분발해!! 👀',
+        '늦게라도 출석 완료! 남은 한 주, 반전 도전해 봐요 👀'
+      ]
+    },
+    monday_half: {
+      name: '월요일 인증 (월반)', emoji: '💪', badge: '💪 월반이다!',
+      msgs: [
+        '월요일부터 출석! 월반이다 월반!! 💪',
+        '월요일 출석 완료!! 이번 주는 다르다, 월반 가자 💪'
+      ]
+    },
+    weekend_workout: {
+      name: '주말 인증', emoji: '😎', badge: '😎 주말 운동러!',
+      msgs: [
+        '오~ 주말에도 운동을?! 역시 갓생러 😎',
+        '주말에도 무장해제 안 됨! 운동하는 주말 멋지다 😎'
+      ]
+    },
+    streak_3: {
+      name: '3일 연속 출석', emoji: '🔥', badge: '🔥 연속 출석!',
+      msgs: [
+        '연속 출석 폼 미쳤다!! 이 기세 그대로 가자고 🔥',
+        '3일 연속 출석 달성! 이 흐름 계속 이어가요 🔥'
+      ]
+    },
+    bonus_over: {
+      name: '목표 초과 추가 인증', emoji: '👑', badge: '👑 진심러!',
+      msgs: [
+        '이미 목표 채웠는데 또 운동?! 진심이시네요 👑',
+        '목표 초과 달성! 이 정도면 운동 상습범이네요 👑'
+      ]
+    },
+    friday_night: {
+      name: '금요일 저녁 인증', emoji: '💪', badge: '💪 불금 운동러!',
+      msgs: [
+        '불금에도 운동이라니... 리스펙! 💪',
+        '불금을 헬스장으로! 이번 주 마무리 멋지다 💪'
+      ]
+    },
+    alt_nightshift: {
+      name: '야근 인증', emoji: '💼', badge: '💼 야근 인증!',
+      msgs: [
+        '야근하고도 인증하는 당신... 진정한 프로 💼💪',
+        '근무 끝나고까지 챙기다니! 프로의 끈기 인정합니다 💼',
+        '야근 날에도 빠지지 않는 성실함! 회사도 감동했을 듯 💼🔥'
+      ]
+    },
+    alt_homet: {
+      name: '홈트 장인', emoji: '🏠', badge: '🏠 홈트 장인!',
+      msgs: [
+        '집에서도 운동 완료! 홈트 장인 인정합니다 🏠🔥',
+        '거실이 헬스장으로 변신! 홈트로도 완벽한 인증 🏠',
+        '집에서 땀 흘리는 중! 홈트 장인 다운 자세였어요 🏠💪'
+      ]
+    },
+    alt_travel: {
+      name: '여행 열정', emoji: '✈️', badge: '✈️ 여행 열정!',
+      msgs: [
+        '여행 가서도 인증 챙기는 열정! 즐거운 여행 되세요 ✈️',
+        '여행지에서도 운동 인증 완료! 이 열정 어디 안 가요 ✈️',
+        '쉬는 날에도 챙기는 여행 인증! 여행도 운동도 즐겁게 ✈️😎'
+      ]
+    },
+    alt_cheer: {
+      name: '대체 인증', emoji: '👍', badge: '👍 대체 인증!',
+      msgs: [
+        '바쁜 와중에도 대체 인증 챙기는 끈기 인정!! 👍',
+        '대체 인증까지 완벽하게! 챙길 건 다 챙기네요 👍'
+      ]
+    },
+    mbti_cheer: {
+      name: 'MBTI 한 마디', emoji: '✨', badge: '✨ MBTI 한 마디',
+      byMbti: {
+        E: [
+          '에너지 넘치는 운동러! 오늘도 텐션 최고 🔥',
+          'E형 에너지 폭발! 운동방 분위기 메이커 등판 🔥',
+          '오늘도 에너지 가득! E형 특유의 텐션으로 출석 완료 🔥'
+        ],
+        I: [
+          '조용히 묵묵하게 해내는 갓생러! 멋져요 🌿',
+          'I형의 조용한 몰입력… 오늘도 말없이 해냈다 🌿',
+          '조용히 꾸준히 쌓아가는 갓생 루틴, 멋져요 🌿'
+        ]
+      }
+    },
+    lucky_bonus: {
+      name: '럭키 운동러', emoji: '🍀', badge: '🍀 럭키 운동러!',
+      msgs: [
+        '🍀 오늘의 럭키 운동러 당첨! 좋은 일 생길 거예요 ✨',
+        '당신은 상위 1% 꾸준함의 소유자! 오늘도 최고예요 🌟',
+        '오늘의 행운 에너지 충전 완료! 기분 좋은 하루 보내요 🍀✨'
+      ]
+    },
+    birthday_week: {
+      name: '생일 주간', emoji: '🎂', badge: '🎂 생일 주간!', special: true,
+      msgs: [
+        '🎂 생일 주간 특혜(-1회) 적용 중! 생일 축하해요!! 🎉',
+        '생일 주간 기념 출석! 생일 진심으로 축하해요 🎂🎉'
+      ]
+    }
+  };
+
+  var cheerOverlay = document.getElementById('cheerPopupModal');
+  var cheerCard = document.getElementById('cheerCard');
+  var cheerAvatar = document.getElementById('cheerAvatar');
+  var cheerBadge = document.getElementById('cheerBadge');
+  var cheerMainMsg = document.getElementById('cheerMainMsg');
+  var cheerSubMsg = document.getElementById('cheerSubMsg');
+  var cheerLikeBtn = document.getElementById('cheerLikeBtn');
+  var cheerCloseBtn = document.getElementById('cheerCloseBtn');
+
+  /* ---- localStorage 상태 { count, seenTypes } ---- */
+  function cheerStateKey(weekKey) { return CHEER_STORE_PREFIX + weekKey; }
+  function readCheerState(weekKey) {
+    var out = { count: 0, seenTypes: [] };
+    try {
+      var raw = localStorage.getItem(cheerStateKey(weekKey));
+      if (!raw) return out;
+      var j = JSON.parse(raw);
+      if (j && typeof j === 'object') {
+        var c = parseInt(j.count, 10);
+        out.count = isFinite(c) ? Math.max(0, Math.min(CHEER_WEEK_CAP, c)) : 0;
+        if (Array.isArray(j.seenTypes)) {
+          var seen = {};
+          j.seenTypes.forEach(function (t) {
+            t = String(t || '');
+            if (t && CHEER_TYPES[t] && !seen[t]) { seen[t] = true; out.seenTypes.push(t); }
+          });
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+  function writeCheerState(weekKey, st) {
+    try { localStorage.setItem(cheerStateKey(weekKey), JSON.stringify({ count: st.count, seenTypes: st.seenTypes })); } catch (e) {}
+  }
+  function recordCheerShown(weekKey, type) {
+    var st = readCheerState(weekKey);
+    st.count = Math.min(CHEER_WEEK_CAP, st.count + 1);
+    if (st.seenTypes.indexOf(type) < 0) st.seenTypes.push(type);
+    writeCheerState(weekKey, st);
+  }
+
+  /* ---- 날짜·확률 도우미 ---- */
+  function cheerKstMinutes(d) {
+    var k = new Date((d || new Date()).getTime() + 9 * 3600 * 1000);
+    return k.getUTCHours() * 60 + k.getUTCMinutes();
+  }
+  function cheerWeekdayOf(dateKey) {
+    var p = String(dateKey || '').split('-');
+    if (p.length !== 3) return new Date().getUTCDay();
+    return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay();
+  }
+  /* 오늘 포함 이번 주 남은 일수 — 월 7 … 토 2, 일 1 */
+  function cheerDaysLeft(wd) { return wd === 0 ? 1 : 8 - wd; }
+  /* 그 외 상황(일반 풀) 노출 확률 — 주 초반 ~60%, 주 후반이고 0~1회면 90~100% */
+  function cheerGeneralChance(count, daysLeft) {
+    var slotsLeft = Math.max(0, CHEER_WEEK_CAP - count);
+    if (slotsLeft <= 0) return 0;
+    if (daysLeft <= 1 || slotsLeft >= daysLeft) return 1;
+    if (count <= 0) {
+      if (daysLeft >= 6) return 0.6;
+      if (daysLeft === 5) return 0.65;
+      if (daysLeft === 4) return 0.75;
+      if (daysLeft === 3) return 0.9;
+      return 1;
+    }
+    if (daysLeft >= 6) return 0.55;
+    if (daysLeft === 5) return 0.6;
+    if (daysLeft === 4) return 0.65;
+    if (daysLeft === 3) return 0.8;
+    if (daysLeft === 2) return 0.95;
+    return 1;
+  }
+  /* 오늘(운동방 날짜)부터 거꾸로 이어지는 연속 출석 일수 — 이번 주 기록 범위(월~일) 안에서 센다 */
+  function cheerStreakDays(entries, todayDateKey) {
+    if (!entries || !todayDateKey) return 0;
+    var ms = Date.UTC(+todayDateKey.slice(0, 4), +todayDateKey.slice(5, 7) - 1, +todayDateKey.slice(8, 10));
+    var streak = 0;
+    for (var i = 0; i < 40; i++) {
+      var iso = isoFromMs(ms - i * DAY_MS);
+      var e = entries[iso];
+      if (e && e.rejected !== true) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  /* ---- 업로드 성공 직후: 현황 모델이 이 업로드를 담고 있는지 확인하고 스냅샷 생성 ---- */
+  function queueCheerAfterUpload(ctx) {
+    pendingCheer = ctx;
+    if (pendingCheerTimer) clearTimeout(pendingCheerTimer);
+    pendingCheerTimer = setTimeout(function () {
+      pendingCheerTimer = null;
+      flushPendingCheer();
+      /* 30초가 지나도록 현황이 안 왔으면 대기 해제 */
+      if (pendingCheer && Date.now() - pendingCheer.at > 30000) clearPendingCheer();
+    }, 8000);
+  }
+  function clearPendingCheer() {
+    pendingCheer = null;
+    if (pendingCheerTimer) { clearTimeout(pendingCheerTimer); pendingCheerTimer = null; }
+  }
+  function cheerModelFresh(pc) {
+    var m = lastStatusModel;
+    if (!m || !m.info) return false;
+    if (m.info.key !== pc.weekKey || m.info.today !== pc.dateKey) return false;
+    var mem = null;
+    for (var i = 0; i < m.members.length; i++) {
+      if (m.members[i].key === pc.key) { mem = m.members[i]; break; }
+    }
+    if (!mem || !mem.entries) return false;
+    var e = mem.entries[pc.dateKey];
+    return !!(e && +e.ts === +pc.ts && e.rejected !== true);
+  }
+  function buildCheerSnapshot(pc) {
+    var m = lastStatusModel;
+    var info = m.info;
+    var own = null, i;
+    for (i = 0; i < m.members.length; i++) if (m.members[i].key === pc.key) { own = m.members[i]; break; }
+    var rec = findMemberRecord(pc.nick);
+    var birthdayWeek = rec ? isBirthdayWeekMember(rec, info) : !!(own && own.birthdayWeek);
+    var mbti = rec ? String(rec.mbti || '').trim().toUpperCase() : '';
+    var goal = normalizeGoal(m.goal == null ? DEFAULT_GOAL : m.goal);
+    var personalGoal = personalGoalFor(goal, birthdayWeek);
+    var count = own ? own.count : pc.count;
+    var entries = own ? own.entries : {};
+    /* 이번 주 목표에 먼저 도달한 순서(목표 도달 시각 ts) — 1등 목표 달성 판정용 */
+    var reachedBy = [];
+    var active = m.activeMembers || m.members || [];
+    for (i = 0; i < active.length; i++) {
+      var mm = active[i];
+      if (!mm.entries) continue;
+      var acc = [];
+      Object.keys(mm.entries).forEach(function (dk) {
+        var e = mm.entries[dk];
+        if (e && e.rejected !== true) acc.push({ ts: +e.ts || 0 });
+      });
+      acc.sort(function (a, b) { return a.ts - b.ts; });
+      if (acc.length >= mm.goal) reachedBy.push({ key: mm.key, ts: acc[mm.goal - 1].ts });
+    }
+    var ownReached = null;
+    for (i = 0; i < reachedBy.length; i++) if (reachedBy[i].key === pc.key) { ownReached = reachedBy[i]; break; }
+    var ownReachedNow = !!(ownReached && ownReached.ts === +pc.ts);
+    var firstComplete = false;
+    if (ownReachedNow) {
+      var others = reachedBy.filter(function (r) { return r.key !== pc.key; });
+      firstComplete = others.every(function (r) { return r.ts > ownReached.ts; });
+    }
+    /* 🌅 오늘의 1등 인증자 — 오늘(dateKey) 인증 중 이번 업로드 ts 가 가장 빠른지 */
+    var todayCount = 0, todayMinTs = 0;
+    for (i = 0; i < m.members.length; i++) {
+      var dayEntries = m.members[i].entries;
+      var dayEntry = dayEntries ? dayEntries[pc.dateKey] : null;
+      if (dayEntry && dayEntry.rejected !== true && +dayEntry.ts > 0) {
+        todayCount++;
+        if (!todayMinTs || +dayEntry.ts < todayMinTs) todayMinTs = +dayEntry.ts;
+      }
+    }
+    var todayFirst = todayCount > 0 && todayMinTs === +pc.ts;
+    return {
+      weekKey: pc.weekKey, dateKey: pc.dateKey, nick: pc.nick, key: pc.key,
+      altType: pc.altType || '', at: pc.at, mbti: mbti,
+      weekday: cheerWeekdayOf(info.today),
+      minutes: cheerKstMinutes(new Date(+pc.ts || pc.at)),
+      info: info, goal: goal, personalGoal: personalGoal, birthdayWeek: birthdayWeek,
+      count: count, entries: entries,
+      ownReachedNow: ownReachedNow, firstComplete: firstComplete,
+      todayFirst: todayFirst, todayCount: todayCount
+    };
+  }
+
+  /* ---- 상황 판정: 스페셜 후보 / 일반 후보 풀 ---- */
+  function collectCheerCandidates(snap) {
+    var specials = [], generals = [];
+    function add(arr, t) { if (arr.indexOf(t) < 0) arr.push(t); }
+    var count = snap.count, pgoal = snap.personalGoal, wd = snap.weekday, mins = snap.minutes;
+
+    /* 1) 최우선 스페셜 — 7일 올출 / 1등 목표 달성 / 일요일 막차 / 목표 달성 / 생일 주간
+       (일요일에 목표를 달성하면 일반 '목표 달성' 대신 '일요일 막차' 멘트로 띄운다) */
+    var all7 = false;
+    if (snap.entries && snap.info && snap.info.days && snap.info.days.length === 7) {
+      all7 = snap.info.days.every(function (d) {
+        var e = snap.entries[d.iso];
+        return !!(e && e.rejected !== true);
+      });
+    }
+    if (all7) add(specials, 'all_7_days');
+    if (snap.ownReachedNow) {
+      if (snap.firstComplete) add(specials, 'first_complete');
+      else if (wd === 0) add(specials, 'sunday_last_train');
+      else add(specials, 'goal_complete');
+    }
+    if (snap.birthdayWeek) add(specials, 'birthday_week');
+
+    /* 2) 그 외 상황 후보 풀 */
+    if (snap.todayFirst) add(generals, 'today_first');
+    if (count === pgoal - 1 && count >= 1) add(generals, 'one_left');
+    if (count === 1 && (wd === 3 || wd === 4 || wd === 5)) add(generals, 'wed_late_start');
+    /* 주말(토·일)에 이번 주 첫 인증이면 수요일 이후 첫 출석 대신 '주말 첫 출석' */
+    if (count === 1 && (wd === 6 || wd === 0)) add(generals, 'weekend_first_start');
+    if (wd === 1) add(generals, 'monday_half');
+    if (wd === 6 || wd === 0) add(generals, 'weekend_workout');
+    /* 시간대 — KST 분(mins) 기준, 새벽 6시 리셋 기준으로 빈틈없이 이어진다 */
+    if (mins >= 360 && mins < 480) add(generals, 'early_open_run');    /* 06:00~07:59 */
+    if (mins >= 480 && mins <= 570) add(generals, 'early_bird');       /* 08:00~09:30 */
+    if (mins >= 120 && mins < 360) add(generals, 'last_minute_safe');  /* 02:00~05:59 */
+    if (mins >= 1350 || mins < 120) add(generals, 'night_owl');        /* 22:30~01:59 */
+    if (cheerStreakDays(snap.entries, snap.dateKey) >= 3) add(generals, 'streak_3');
+    if (count > pgoal) add(generals, 'bonus_over');
+    if (wd === 5 && mins >= 1080) add(generals, 'friday_night');
+    /* 대체 인증 — 야근/홈트/여행은 종류별 맞춤 드립, 기타 운동·동아리 활동은 공통 alt_cheer */
+    if (snap.altType === '야근') add(generals, 'alt_nightshift');
+    else if (snap.altType === '홈트') add(generals, 'alt_homet');
+    else if (snap.altType === '여행') add(generals, 'alt_travel');
+    else if (snap.altType) add(generals, 'alt_cheer');
+    /* MBTI 한 마디 — 프로필 mbti 가 E 또는 I 로 시작할 때 */
+    if (/^[EI]/.test(snap.mbti || '')) add(generals, 'mbti_cheer');
+    /* 럭키 운동러 — 조건 없이 20% 확률로 후보에 추가 */
+    if (Math.random() < 0.2) add(generals, 'lucky_bonus');
+    return { specials: specials, generals: generals };
+  }
+  function pickCheerRandom(list) {
+    if (!list || !list.length) return '';
+    var i = Math.floor(Math.random() * list.length);
+    if (i < 0) i = 0;
+    if (i >= list.length) i = list.length - 1;
+    return list[i];
+  }
+  function chooseCheerType(snap) {
+    var st = readCheerState(snap.weekKey);
+    if (st.count >= CHEER_WEEK_CAP) return null;
+    var seen = {};
+    st.seenTypes.forEach(function (t) { seen[t] = true; });
+    var cand = collectCheerCandidates(snap);
+    var specials = cand.specials.filter(function (t) { return !seen[t]; });
+    var generals = cand.generals.filter(function (t) { return !seen[t]; });
+    if (specials.length) {
+      if (specials.indexOf('all_7_days') >= 0) return 'all_7_days';  /* 7일 올출은 최우선 */
+      return pickCheerRandom(specials);
+    }
+    if (!generals.length) return null;
+    var p = cheerGeneralChance(st.count, cheerDaysLeft(snap.weekday));
+    return Math.random() < p ? pickCheerRandom(generals) : null;
+  }
+  function cheerMessageFor(type, ctx) {
+    var def = CHEER_TYPES[type];
+    if (!def) return '';
+    if (def.byMbti) {
+      var mt = String((ctx && ctx.mbti) || '').toUpperCase();
+      var bank = def.byMbti[mt.charAt(0) === 'I' ? 'I' : 'E'] || def.byMbti.E;
+      return bank && bank.length ? pickCheerRandom(bank) : '';
+    }
+    return def.msgs && def.msgs.length ? pickCheerRandom(def.msgs) : '';
+  }
+
+  /* ---- 팝업 표시 ---- */
+  function setCheerAvatar(nick, emoji) {
+    if (!cheerAvatar) return;
+    cheerAvatar.textContent = '';
+    cheerAvatar.classList.remove('is-emoji', 'is-initials', 'is-fallback');
+    var rec = nick ? findMemberRecord(nick) : null;
+    if (rec && memberAvatarSrc(rec)) {
+      fillMemberAvatar(cheerAvatar, rec);
+      return;
+    }
+    cheerAvatar.classList.add('is-emoji');
+    cheerAvatar.textContent = emoji || '🎉';
+  }
+  function openCheerPopup(type, opts) {
+    opts = opts || {};
+    var def = CHEER_TYPES[type];
+    if (!def || !cheerOverlay) return;
+    cheerCurrentType = type;
+    cheerBadge.textContent = def.badge;
+    cheerMainMsg.textContent = opts.msg || cheerMessageFor(type, { mbti: opts.mbti || '' });
+    var subNick = opts.nick ? (opts.nick + '님 · ') : '';
+    var c = (opts.count != null) ? opts.count : 2;
+    var g = (opts.goal != null) ? opts.goal : 3;
+    cheerSubMsg.textContent = subNick + '이번 주 ' + c + ' / ' + g + '회 달성!';
+    cheerCard.setAttribute('data-type', type);
+    setCheerAvatar(opts.nick || '', def.emoji);
+    /* 스프링 애니메이션 재시작 */
+    cheerCard.style.animation = 'none';
+    void cheerCard.offsetWidth;
+    cheerCard.style.animation = '';
+    cheerReturnFocus = document.activeElement;
+    cheerOverlay.hidden = false;
+    cheerPopupOpen = true;
+    document.body.classList.add('lb-open');
+    try { cheerLikeBtn.focus({ preventScroll: true }); } catch (e) {}
+    if (opts.weekKey) recordCheerShown(opts.weekKey, type);
+  }
+  function closeCheerPopup() {
+    if (!cheerPopupOpen) return;
+    cheerPopupOpen = false;
+    cheerCurrentType = '';
+    if (cheerOverlay) cheerOverlay.hidden = true;
+    refreshBodyLock();
+    try {
+      if (cheerReturnFocus && cheerReturnFocus.focus && document.body.contains(cheerReturnFocus)) {
+        cheerReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    cheerReturnFocus = null;
+  }
+  function flushPendingCheer() {
+    if (!pendingCheer) return;
+    var pc = pendingCheer;
+    if (Date.now() - pc.at > 30000) { clearPendingCheer(); return; }
+    if (cheerPopupOpen) return;
+    if (!cheerModelFresh(pc)) return;
+    clearPendingCheer();
+    var snap = buildCheerSnapshot(pc);
+    var type = chooseCheerType(snap);
+    if (!type) return;
+    setTimeout(function () {
+      if (cheerPopupOpen) return;
+      openCheerPopup(type, {
+        weekKey: snap.weekKey, nick: snap.nick,
+        count: snap.count, goal: snap.personalGoal,
+        mbti: snap.mbti,
+        msg: cheerMessageFor(type, { mbti: snap.mbti })
+      });
+    }, 240);
+  }
+
+  if (cheerLikeBtn) cheerLikeBtn.addEventListener('click', closeCheerPopup);
+  if (cheerCloseBtn) cheerCloseBtn.addEventListener('click', closeCheerPopup);
+  if (cheerOverlay) cheerOverlay.addEventListener('click', function (e) { if (e.target === cheerOverlay) closeCheerPopup(); });
+  /* ==== 🎉 인증 완료 상황별 재치 팝업 끝 ==== */
 
   membersState = defaultMembersCopy();
   membersLastSig = membersSig(membersState);
