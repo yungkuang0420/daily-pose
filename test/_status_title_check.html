@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>status title check (temporary)</title>
+<style>
+  html,body{margin:0;background:#0c1013;color:#d9f24a;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #wrap{display:flex;justify-content:flex-start}
+  iframe{border:0;background:#fff;display:block}
+  #out{white-space:pre-wrap;font-size:12px;line-height:1.45;padding:10px 14px;color:#dbe7de;margin:0}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<pre id="out"></pre>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var out = document.getElementById('out');
+  var res = {}; window.__res = res;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function L(k, v) { res[k] = v; out.textContent = JSON.stringify(res, null, 1); }
+  function rectOf(W, el) {
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    return { top: Math.round(r.top + W.scrollY), vtop: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), bottom: Math.round(r.bottom + W.scrollY) };
+  }
+  var vw = parseInt(qs.get('w') || '360', 10);
+  var vh = parseInt(qs.get('vh') || '900', 10);
+  if (qs.get('hideout') === '1') out.style.display = 'none';
+
+  (async function () {
+    var frame = document.createElement('iframe');
+    frame.style.width = vw + 'px';
+    frame.style.height = vh + 'px';
+    document.getElementById('wrap').appendChild(frame);
+    frame.src = 'index.html?chk=' + Date.now() + '#status';
+    for (var boot = 0; boot < 100; boot++) {
+      await wait(100);
+      try {
+        var D0 = frame.contentDocument;
+        if (D0 && D0.getElementById('statusPage') && D0.readyState !== 'loading') break;
+      } catch (e0) {}
+    }
+    var W = frame.contentWindow, D = frame.contentDocument;
+    W.__errs = [];
+    W.addEventListener('error', function (e) { W.__errs.push(String(e.message || e)); });
+    W.addEventListener('unhandledrejection', function (e) { W.__errs.push('rejection:' + String(e.reason)); });
+    await wait(800);
+    for (var t = 0; t < 80; t++) { if (/마지막 확인|불러오지 못했어요/.test(D.getElementById('statusUpdated').textContent)) break; await wait(200); }
+    await wait(700);
+
+    /* 새로고침 버튼을 눌러 fetch 기록(메서드·경로) 수집 — 쓰기 0건 확인용 */
+    var orig = W.fetch ? W.fetch.bind(W) : null;
+    W.__fbLog = [];
+    if (orig) {
+      W.fetch = function (url, opts) {
+        opts = opts || {};
+        var u = String(url);
+        if (u.indexOf('firebaseio.com') >= 0 || u.indexOf('firebasedatabase.app') >= 0) {
+          W.__fbLog.push(((opts.method || 'GET').toUpperCase()) + ' /pooshe-up-test' + (u.split('/pooshe-up-test')[1] || '').split('?')[0]);
+        }
+        return orig(url, opts);
+      };
+    }
+    D.getElementById('statusRefresh').click();
+    await wait(1800);
+
+    var sp = D.getElementById('statusPage');
+    var kickerRow = sp.querySelector('.kicker-row');
+    var kicker = sp.querySelector('.kicker');
+    var weekRange = D.getElementById('weekRange');
+    var dayLegend = D.getElementById('dayLegend');
+    var myStatus = D.getElementById('myStatus');
+    var headerH1 = sp.querySelector('h1');
+    var h1Matches = [];
+    for (var i = 0; i < D.querySelectorAll('h1').length; i++) {
+      var h = D.querySelectorAll('h1')[i];
+      var inSp = sp.contains(h);
+      h1Matches.push({ inStatusPage: inSp, text: h.textContent.replace(/\s+/g, ' ').trim().slice(0, 40), id: h.id || null });
+    }
+    var spText = sp.innerText.replace(/\s+/g, ' ');
+    var bigTitleCount = (spText.match(/이번 주 운동 현황/g) || []).length;
+    L('title', {
+      h1InStatusPage: !!headerH1,
+      h1List: h1Matches,
+      kickerText: kicker.textContent.trim(),
+      kickerRowButtons: Array.prototype.map.call(kickerRow.querySelectorAll('button'), function (b) { return b.textContent.replace(/\s+/g, ' ').trim(); }),
+      bigTitleTextCountInStatusPage: bigTitleCount,
+      bigTitleInnerHtml: sp.innerHTML.indexOf('이번 주 <em>운동 현황</em>') >= 0,
+      pageH1Size: headerH1 ? W.getComputedStyle(headerH1).fontSize : null
+    });
+    L('cutoff', {
+      weekCutoffElExists: !!D.getElementById('weekCutoff'),
+      weekCutoffClassEls: D.querySelectorAll('.week-cutoff').length,
+      cutoffTextInStatusPage: spText.indexOf('하루·한 주 기준은 새벽 6시') >= 0,
+      cutoffFullTextInStatusPage: spText.indexOf('새벽 6시 전에는 전날로 쳐요') >= 0,
+      cutoffTextInVisibleBody: D.body.innerText.indexOf('새벽 6시 전에는 전날로 쳐요') >= 0
+    });
+    L('kept', {
+      weekRangeText: weekRange ? weekRange.textContent.trim() : null,
+      weekRangeVisible: weekRange ? !!(weekRange.offsetWidth || weekRange.offsetHeight) : false,
+      dayLegendText: dayLegend ? dayLegend.textContent.replace(/\s+/g, ' ').trim() : null,
+      dayLegendDots: dayLegend ? dayLegend.querySelectorAll('.dot').length : 0,
+      adminPill: D.getElementById('adminPill') ? D.getElementById('adminPill').textContent.trim() : null,
+      refreshBtn: D.getElementById('statusRefresh') ? D.getElementById('statusRefresh').textContent.replace(/\s+/g, ' ').trim() : null
+    });
+    var rK = rectOf(W, kickerRow), rW = rectOf(W, weekRange), rL = rectOf(W, dayLegend), rM = rectOf(W, myStatus);
+    L('spacing', {
+      kickerRow: rK, weekRange: rW, dayLegend: rL, myStatus: rM,
+      gap_kickerRow_to_weekRange: rW.top - rK.bottom,
+      gap_weekRange_to_dayLegend: rL.top - rW.bottom,
+      gap_dayLegend_to_myStatus: rM.top - rL.bottom,
+      weekRangeMargin: weekRange ? W.getComputedStyle(weekRange).margin : null,
+      dayLegendMargin: dayLegend ? W.getComputedStyle(dayLegend).margin : null,
+      kickerRowMargin: W.getComputedStyle(kickerRow).margin
+    });
+    L('layout', {
+      innerWidth: W.innerWidth,
+      docScrollW: D.documentElement.scrollWidth,
+      docClientW: D.documentElement.clientWidth,
+      hOverflow: D.documentElement.scrollWidth > W.innerWidth,
+      statusOverflow: sp.scrollWidth > sp.clientWidth,
+      myStatusVisible: !myStatus.hidden && myStatus.offsetHeight > 0,
+      myStatusHeight: myStatus.offsetHeight,
+      weekRangeLeft: rW.left, weekRangeRight: Math.round(rW.left + rW.w)
+    });
+    L('updated', D.getElementById('statusUpdated').textContent.trim());
+    L('errs', W.__errs);
+    L('fbLog', W.__fbLog);
+  })();
+})();
+</script>
+</body>
+</html>
