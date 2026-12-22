@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sticker verify</title>
+<style>
+  html,body{margin:0;background:#0c1013;color:#d9f24a;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #wrap{display:flex;justify-content:center}
+  iframe{border:0;background:#fff;display:block}
+  #out{white-space:pre-wrap;font-size:12px;line-height:1.45;padding:10px 14px;color:#dbe7de;margin:0}
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<pre id="out"></pre>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var vw = parseInt(qs.get('w') || '0', 10);
+  var phase = qs.get('phase') || 'full';
+  var out = document.getElementById('out');
+  var log = [];
+  var res = {};
+  window.__res = res;
+  if (phase !== 'full') out.style.display = 'none';
+  function L(k, v) {
+    log.push(k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)));
+    out.textContent = log.join('\n');
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* 가짜 카메라: 사람 얼굴(피부·눈·미소·볼터치·점)을 그린 960×1280 캔버스 스트림.
+     스티커의 35% 반투명으로 얼굴이 비쳐 보이는지 픽셀·스크린샷으로 확인하기 위한 타깃. */
+  function drawFace(c) {
+    var x = c.getContext('2d'), W = c.width, H = c.height;
+    var g = x.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#3b4a42'); g.addColorStop(1, '#18211c');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 4;
+    for (var i = 0; i < W; i += 120) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); }
+    for (var j = 0; j < H; j += 120) { x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); }
+    /* shoulders (blue tee) */
+    x.fillStyle = '#2f6fb3'; x.beginPath(); x.ellipse(480, 1210, 390, 250, 0, 0, Math.PI * 2); x.fill();
+    /* neck */
+    x.fillStyle = '#d99f76'; x.fillRect(408, 760, 144, 180);
+    /* ears */
+    x.fillStyle = '#e9b48c';
+    x.beginPath(); x.ellipse(272, 560, 34, 56, 0, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.ellipse(688, 560, 34, 56, 0, 0, Math.PI * 2); x.fill();
+    /* hair */
+    x.fillStyle = '#2a2018'; x.beginPath(); x.ellipse(480, 470, 240, 268, 0, 0, Math.PI * 2); x.fill();
+    /* face */
+    x.fillStyle = '#f2c39d'; x.beginPath(); x.ellipse(480, 548, 208, 242, 0, 0, Math.PI * 2); x.fill();
+    /* fringe */
+    x.fillStyle = '#2a2018'; x.beginPath(); x.ellipse(480, 330, 212, 104, 0, 0, Math.PI * 2); x.fill();
+    /* eyebrows */
+    x.strokeStyle = '#2a2018'; x.lineWidth = 18; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(342, 470); x.quadraticCurveTo(398, 446, 452, 466); x.stroke();
+    x.beginPath(); x.moveTo(508, 466); x.quadraticCurveTo(562, 446, 618, 470); x.stroke();
+    /* eyes */
+    x.fillStyle = '#ffffff';
+    x.beginPath(); x.ellipse(398, 528, 50, 32, 0, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.ellipse(562, 528, 50, 32, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#3a2a1c';
+    x.beginPath(); x.arc(402, 530, 21, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(558, 530, 21, 0, Math.PI * 2); x.fill();
+    x.fillStyle = '#ffffff';
+    x.beginPath(); x.arc(409, 522, 7, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(565, 522, 7, 0, Math.PI * 2); x.fill();
+    /* cheeks */
+    x.fillStyle = 'rgba(240,140,120,.38)';
+    x.beginPath(); x.arc(340, 620, 36, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(620, 620, 36, 0, Math.PI * 2); x.fill();
+    /* nose */
+    x.strokeStyle = '#cf9068'; x.lineWidth = 12;
+    x.beginPath(); x.moveTo(480, 540); x.quadraticCurveTo(456, 600, 486, 606); x.stroke();
+    /* big smile */
+    x.fillStyle = '#7c2d2d';
+    x.beginPath(); x.moveTo(378, 648); x.quadraticCurveTo(480, 784, 582, 648); x.quadraticCurveTo(480, 690, 378, 648); x.fill();
+    x.fillStyle = '#ffffff';
+    x.beginPath(); x.moveTo(404, 660); x.quadraticCurveTo(480, 704, 556, 660); x.quadraticCurveTo(480, 682, 404, 660); x.fill();
+    /* mole on left cheek */
+    x.fillStyle = '#5a3b26'; x.beginPath(); x.arc(322, 662, 9, 0, Math.PI * 2); x.fill();
+  }
+
+  async function openFrame() {
+    var frame = document.createElement('iframe');
+    frame.id = 'frame';
+    frame.style.width = vw ? (vw + 'px') : '1900px';
+    frame.style.height = vw ? '800px' : '1150px';
+    document.getElementById('wrap').appendChild(frame);
+    frame.src = './index.html?stickerverify=' + Date.now() + '#pose';
+    await new Promise(function (r) { frame.onload = r; });
+    var W = frame.contentWindow, D = frame.contentDocument;
+    W.__errs = [];
+    W.addEventListener('error', function (e) { W.__errs.push(String(e.message || e)); });
+    W.addEventListener('unhandledrejection', function (e) { W.__errs.push('rejection:' + String(e.reason)); });
+    var tick = 0;
+    W.MediaDevices.prototype.getUserMedia = function () {
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          var c = D.createElement('canvas'); c.width = 960; c.height = 1280;
+          drawFace(c);
+          var iv = setInterval(function () {
+            tick += 1;
+            drawFace(c);
+            var x = c.getContext('2d');
+            x.fillStyle = '#ef4444'; x.beginPath(); x.arc(80, 80, 18 + (tick % 2) * 2, 0, Math.PI * 2); x.fill();
+          }, 200);
+          W.__fakeTimer = iv;
+          resolve(c.captureStream(20));
+        }, 150);
+      });
+    };
+    await wait(3200); /* 스플래시(최대 2200ms)가 사라진 뒤 */
+    res.diagOpen = {
+      docTitle: frame.contentDocument && frame.contentDocument.title,
+      sameDoc: frame.contentDocument === D,
+      docReady: D.readyState,
+      fakeInstalled: /captureStream/.test(String(W.MediaDevices && W.MediaDevices.prototype.getUserMedia)),
+      shootExists: !!D.getElementById('shootBtn'),
+      splashExists: !!D.getElementById('splash'),
+      fakeInFrameWindow: /captureStream/.test(String(W.navigator && W.navigator.mediaDevices && W.navigator.mediaDevices.getUserMedia))
+    };
+    return { frame: frame, W: W, D: D };
+  }
+
+  async function waitReady(ctx) {
+    var D = ctx.D;
+    for (var i = 0; i < 150; i++) {
+      await wait(100);
+      var v = D.getElementById('camVideo');
+      if (v.videoWidth > 0 && v.readyState >= 2 && !D.getElementById('camFlip').disabled && !D.getElementById('camShutter').disabled) break;
+    }
+    await wait(180);
+  }
+  async function waitResult(ctx) {
+    var D = ctx.D;
+    for (var i = 0; i < 100; i++) {
+      await wait(200);
+      if (!D.getElementById('camResultStage').hidden && D.getElementById('camResultImg').naturalWidth) break;
+    }
+    await wait(450);
+  }
+
+  function stickerSnap(ctx) {
+    var W = ctx.W, D = ctx.D;
+    var wrap = D.getElementById('camResultWrap'), img = D.getElementById('camResultImg'), st = D.getElementById('camSticker');
+    var add = D.getElementById('camStickerAdd'), ctrl = D.getElementById('camStickerCtrl'), layer = D.getElementById('camStickerLayer');
+    var hint = D.getElementById('camStickerHint'), slider = D.getElementById('camStickerSize'), so = D.getElementById('camStickerSizeOut');
+    var wr = wrap.getBoundingClientRect(), sr = st.getBoundingClientRect();
+    var badge = D.querySelector('.cam-sticker-badge'), bs = W.getComputedStyle(badge), ss = W.getComputedStyle(st);
+    var after = W.getComputedStyle(st, '::after');
+    return {
+      resultVisible: !D.getElementById('camResultStage').hidden,
+      stageHidden: D.getElementById('camStage').hidden,
+      addHidden: add.hidden, addText: add.textContent.trim(), addPressed: add.getAttribute('aria-pressed'),
+      ctrlHidden: ctrl.hidden, layerHidden: layer.hidden, hintHidden: hint.hidden,
+      slider: { value: slider.value, min: slider.min, max: slider.max, out: so.textContent },
+      style: { left: st.style.left, top: st.style.top, width: st.style.width, ringVar: st.style.getPropertyValue('--ring') },
+      wrap: { w: Math.round(wr.width * 10) / 10, h: Math.round(wr.height * 10) / 10 },
+      stickerBox: { w: Math.round(sr.width * 10) / 10, h: Math.round(sr.height * 10) / 10, cx: Math.round((sr.left + sr.width / 2) * 10) / 10, cy: Math.round((sr.top + sr.height / 2) * 10) / 10 },
+      ratioFromBox: {
+        xRatio: +(((sr.left + sr.width / 2) - wr.left) / wr.width).toFixed(4),
+        yRatio: +(((sr.top + sr.height / 2) - wr.top) / wr.height).toFixed(4),
+        sizeRatio: +(sr.width / wr.width).toFixed(4)
+      },
+      badge: { opacity: bs.opacity, bg: bs.backgroundColor, borderColor: bs.borderTopColor, borderWidth: bs.borderTopWidth },
+      sticker: { cursor: ss.cursor, touchAction: ss.touchAction, outline: ss.outlineStyle, afterBorder: after.borderTopStyle, afterContent: after.content },
+      imgNatural: { w: img.naturalWidth, h: img.naturalHeight },
+      imgSrcIsPreviewBlob: /^blob:/.test(img.src),
+      saveHref: D.getElementById('camSave').getAttribute('href'),
+      saveDownload: D.getElementById('camSave').getAttribute('download')
+    };
+  }
+
+  function ptr(ctx, type, x, y) {
+    var W = ctx.W, D = ctx.D, el = D.getElementById('camSticker');
+    var ev = new W.PointerEvent(type, {
+      bubbles: true, cancelable: true, clientX: x, clientY: y,
+      pointerId: 7, pointerType: 'mouse', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1
+    });
+    el.dispatchEvent(ev);
+    return ev.defaultPrevented;
+  }
+  async function dragTo(ctx, rx, ry) {
+    var D = ctx.D, wr = D.getElementById('camResultWrap').getBoundingClientRect();
+    var sr = D.getElementById('camSticker').getBoundingClientRect();
+    var sx = sr.left + sr.width / 2, sy = sr.top + sr.height / 2;
+    var tx = wr.left + rx * wr.width, ty = wr.top + ry * wr.height;
+    ptr(ctx, 'pointerdown', sx, sy);
+    for (var i = 1; i <= 6; i++) {
+      var t = i / 6;
+      ptr(ctx, 'pointermove', sx + (tx - sx) * t, sy + (ty - sy) * t);
+      await wait(20);
+    }
+    ptr(ctx, 'pointerup', tx, ty);
+    await wait(300);
+  }
+  async function setSlider(ctx, v) {
+    var D = ctx.D, s = D.getElementById('camStickerSize');
+    s.value = String(v);
+    s.dispatchEvent(new ctx.W.Event('input', { bubbles: true }));
+    await wait(60);
+    s.dispatchEvent(new ctx.W.Event('change', { bubbles: true }));
+    await wait(350);
+  }
+
+  function sampleBlend(baseC, compC, Wd, Hd, ratio) {
+    var b = baseC.getContext('2d'), c = compC.getContext('2d');
+    function pt(ctrl, x, y) { var d = ctrl.getImageData(Math.round(x), Math.round(y), 1, 1).data; return [d[0], d[1], d[2]]; }
+    var xr = ratio.xRatio, yr = ratio.yRatio, szr = ratio.sizeRatio;
+    var cx = xr * Wd, cy = yr * Hd, r = szr * Wd / 2, ring = Math.max(1.5, r * 0.10);
+    function alphaOf(base, comp, color) {
+      var est = [];
+      for (var k = 0; k < 3; k++) {
+        var den = color[k] - base[k];
+        if (Math.abs(den) > 50) est.push((comp[k] - base[k]) / den);
+      }
+      if (!est.length) return null;
+      return +(est.reduce(function (a, x) { return a + x; }, 0) / est.length).toFixed(3);
+    }
+    function sample(label, x, y, color, type) {
+      var bb = pt(b, x, y), cc = pt(c, x, y);
+      var o = { label: label, type: type, x: Math.round(x), y: Math.round(y), base: bb, comp: cc };
+      o.diff = [cc[0] - bb[0], cc[1] - bb[1], cc[2] - bb[2]];
+      if (color) o.alphaEst = alphaOf(bb, cc, color);
+      return o;
+    }
+    var BADGE = [17, 27, 22], RING = [217, 242, 74];
+    var out = { box: { cx: +cx.toFixed(1), cy: +cy.toFixed(1), r: +r.toFixed(1), ring: +ring.toFixed(1) } };
+    /* 로고 박스를 피한 배지 내부(어두운 원) 샘플 3곳 — 얼굴(피부) 위 */
+    out.badgeFill = [
+      sample('fill left of logo', cx - r * 0.80, cy, BADGE, 'fill'),
+      sample('fill right of logo', cx + r * 0.80, cy, BADGE, 'fill'),
+      sample('fill below-right of logo', cx + r * 0.62, cy + r * 0.58, BADGE, 'fill')
+    ];
+    /* 라임 링 위 4곳 */
+    out.ring = [
+      sample('ring top', cx, cy - (r - ring / 2), RING, 'ring'),
+      sample('ring bottom', cx, cy + (r - ring / 2), RING, 'ring'),
+      sample('ring left', cx - (r - ring / 2), cy, RING, 'ring'),
+      sample('ring right', cx + (r - ring / 2), cy, RING, 'ring')
+    ];
+    /* 배지 바깥 — 점선 선택 링이 합성되지 않아 베이스와 같아야 한다 */
+    out.outside = [
+      sample('outside right', cx + r + Math.max(8, r * 0.14), cy, null, 'outside'),
+      sample('outside top', cx, cy - r - Math.max(8, r * 0.14), null, 'outside'),
+      sample('outside bottom-left', cx - (r + Math.max(8, r * 0.14)), cy + r * 0.7, null, 'outside')
+    ];
+    /* 로고 박스 안 라임(ㅍㅅㅇ) 픽셀 수 */
+    var limeIn = 0, box = 0;
+    var id = c.getImageData(0, 0, Wd, Hd).data;
+    var logoHalfW = r * 0.64, logoHalfH = logoHalfW * (264 / 512) + 4;
+    for (var yy = Math.max(0, Math.round(cy - logoHalfH)); yy <= Math.min(Hd - 1, Math.round(cy + logoHalfH)); yy++) {
+      for (var xx = Math.max(0, Math.round(cx - logoHalfW)); xx <= Math.min(Wd - 1, Math.round(cx + logoHalfW)); xx++) {
+        var i = (yy * Wd + xx) * 4; box++;
+        var rr = id[i], gg = id[i + 1], bb2 = id[i + 2];
+        if (gg > rr * 1.15 && gg > bb2 * 1.35 && gg > 110) limeIn++;
+      }
+    }
+    out.logoBox = { w: Math.round(logoHalfW * 2), h: Math.round(logoHalfH * 2), limePixels: limeIn, limeRatio: +(limeIn / box).toFixed(3) };
+    out.alphaSummary = {
+      badgeFillAlpha: +(out.badgeFill.reduce(function (a, s) { return a + (s.alphaEst || 0); }, 0) / out.badgeFill.length).toFixed(3),
+      ringAlpha: +(out.ring.reduce(function (a, s) { return a + (s.alphaEst || 0); }, 0) / out.ring.length).toFixed(3)
+    };
+    out.maxOutsideDiff = Math.max.apply(null, out.outside.map(function (s) { return Math.max(Math.abs(s.diff[0]), Math.abs(s.diff[1]), Math.abs(s.diff[2])); }));
+    return out;
+  }
+
+  async function analyzeComposed(ctx, ratio) {
+    var W = ctx.W, D = ctx.D;
+    var img = D.getElementById('camResultImg');
+    var href = D.getElementById('camSave').getAttribute('href');
+    var blob = await W.fetch(href).then(function (r) { return r.blob(); });
+    var bmp = await W.createImageBitmap(blob);
+    var Wd = bmp.width, Hd = bmp.height;
+    var baseC = D.createElement('canvas'); baseC.width = Wd; baseC.height = Hd; baseC.getContext('2d').drawImage(img, 0, 0, Wd, Hd);
+    var compC = D.createElement('canvas'); compC.width = Wd; compC.height = Hd; compC.getContext('2d').drawImage(bmp, 0, 0, Wd, Hd);
+    var out = { blobBytes: blob.size, w: Wd, h: Hd };
+    var blend = sampleBlend(baseC, compC, Wd, Hd, ratio);
+    Object.keys(blend).forEach(function (k) { out[k] = blend[k]; });
+    return out;
+  }
+
+  async function analyzeUpload(ctx, dataUrl, ratio, baseCanvas) {
+    var W = ctx.W, D = ctx.D;
+    var out = { prefix: dataUrl.slice(0, 30), len: dataUrl.length };
+    var img = new W.Image();
+    await new Promise(function (resolve, reject) { img.onload = resolve; img.onerror = reject; img.src = dataUrl; });
+    out.w = img.naturalWidth; out.h = img.naturalHeight;
+    var Wd = out.w, Hd = out.h;
+    var compC = D.createElement('canvas'); compC.width = Wd; compC.height = Hd; compC.getContext('2d').drawImage(img, 0, 0, Wd, Hd);
+    var blend = sampleBlend(baseCanvas, compC, Wd, Hd, ratio);
+    Object.keys(blend).forEach(function (k) { out[k] = blend[k]; });
+    return out;
+  }
+
+  async function run() {
+    var ctx = await openFrame();
+    var W = ctx.W, D = ctx.D;
+    res.vw = vw || 'desktop'; res.phase = phase;
+    res.helper = { innerW: window.innerWidth, innerH: window.innerHeight };
+    L('site', 'test · ' + (vw ? vw + 'px' : 'desktop') + ' · phase=' + phase + ' · helper ' + window.innerWidth + 'x' + window.innerHeight);
+    res.dpr = window.devicePixelRatio;
+
+    D.getElementById('shootBtn').click();
+    await wait(300);
+    res.openState = { title: D.title, ready: D.readyState, href: W.location.href, hasShoot: !!D.getElementById('shootBtn'), bodyClass: D.body.className, errs: W.__errs.slice() };
+    res.afterShootClick = { overlayHidden: D.getElementById('camOverlay').hidden, statusHidden: D.getElementById('camStatus').hidden, statusTitle: D.getElementById('camStatusTitle').textContent, bodyClass: D.body.className, errs: W.__errs.slice() };
+    var shootEl = D.getElementById('shootBtn');
+    var mev = new W.MouseEvent('click', { bubbles: true, cancelable: true, view: W });
+    var dispRet = shootEl.dispatchEvent(mev);
+    await wait(400);
+    res.afterShootDispatch = { dispatchReturn: dispRet, overlayHidden: D.getElementById('camOverlay').hidden, bodyClass: D.body.className, statusTitle: D.getElementById('camStatusTitle').textContent, errs: W.__errs.slice() };
+    L('openState', res.diagOpen);
+    L('openState2', res.openState);
+    L('afterShootClick', res.afterShootClick);
+    L('afterShootDispatch', res.afterShootDispatch);
+    await waitReady(ctx);
+    res.camera = { videoW: D.getElementById('camVideo').videoWidth, videoH: D.getElementById('camVideo').videoHeight, overlayHidden: D.getElementById('camOverlay').hidden, flipDisabled: D.getElementById('camFlip').disabled, shutterDisabled: D.getElementById('camShutter').disabled };
+    L('cameraReady', res.camera);
+    D.getElementById('camShutter').click();
+    await waitResult(ctx);
+    res.afterCapture = stickerSnap(ctx);
+    L('afterCapture(no sticker)', res.afterCapture);
+
+    if (phase === 's1') { window.__done = true; return; }
+
+    D.getElementById('camStickerAdd').click();
+    await wait(450);
+    res.afterAdd = stickerSnap(ctx);
+    L('afterAdd(default 26%)', res.afterAdd);
+
+    if (phase === 's2') { window.__done = true; return; }
+
+    await dragTo(ctx, 0.5, 0.43);
+    res.afterDragFace = stickerSnap(ctx);
+    L('afterDrag(0.5,0.43)', res.afterDragFace);
+
+    await setSlider(ctx, 40);
+    res.afterSlider40 = stickerSnap(ctx);
+    L('afterSlider(40%)', res.afterSlider40);
+
+    if (phase === 's3' || phase === 's4') { window.__done = true; return; }
+
+    /* ---- 1) 클램프: 이미지 밖으로 끌어도 배지가 박스 안에 머문다 ---- */
+    await dragTo(ctx, -3, -3);
+    res.clampTopLeft = stickerSnap(ctx).ratioFromBox;
+    L('clampTopLeft(26%)', res.clampTopLeft);
+    await dragTo(ctx, 4, 4);
+    res.clampBottomRight = stickerSnap(ctx).ratioFromBox;
+    L('clampBottomRight(26%)', res.clampBottomRight);
+
+    /* ---- 2) 슬라이더 12% / 55% 경계 ---- */
+    await setSlider(ctx, 55);
+    res.size55 = stickerSnap(ctx);
+    L('size55', { ratio: res.size55.ratioFromBox, slider: res.size55.slider, ringVar: res.size55.style.ringVar });
+    await dragTo(ctx, 4, 4);
+    res.clampBR55 = stickerSnap(ctx).ratioFromBox;
+    L('clampBottomRight(55%)', res.clampBR55);
+    await setSlider(ctx, 12);
+    res.size12 = stickerSnap(ctx);
+    L('size12', { ratio: res.size12.ratioFromBox, slider: res.size12.slider });
+    await setSlider(ctx, 40);
+
+    /* ---- 3) 얼굴 위로 드래그 + 40% → 미리보기 좌표 ---- */
+    await dragTo(ctx, 0.5, 0.43);
+    await wait(300);
+    var snapFinal = stickerSnap(ctx);
+    res.finalSticker = snapFinal;
+    L('finalSticker(face,40%)', { ratio: snapFinal.ratioFromBox, slider: snapFinal.slider, style: snapFinal.style, badge: snapFinal.badge, sticker: snapFinal.sticker });
+
+    /* ---- 4) 저장·공유용 1080×1440 합성본 픽셀 검증 ---- */
+    res.composed = await analyzeComposed(ctx, snapFinal.ratioFromBox);
+    L('composed-1080x1440', res.composed);
+
+    /* ---- 5) 실제 '내 폰에 저장' 링크 클릭 ---- */
+    res.saveClick = { download: D.getElementById('camSave').getAttribute('download'), hrefBlob: /^blob:/.test(D.getElementById('camSave').href) };
+    D.getElementById('camSave').click();
+    L('saveClicked', res.saveClick);
+    await wait(900);
+
+    /* ---- 6) 다시 찍기·닫기에서 스티커 초기화 ---- */
+    D.getElementById('camRetake').click();
+    await waitReady(ctx);
+    res.afterRetake = stickerSnap(ctx);
+    L('afterRetake', { stageHidden: res.afterRetake.stageHidden, resultVisible: res.afterRetake.resultVisible, addHidden: res.afterRetake.addHidden, ctrlHidden: res.afterRetake.ctrlHidden, layerHidden: res.afterRetake.layerHidden, slider: res.afterRetake.slider, left: res.afterRetake.style.left, top: res.afterRetake.style.top, width: res.afterRetake.style.width });
+
+    D.getElementById('camShutter').click();
+    await waitResult(ctx);
+    res.capture2AfterRetake = stickerSnap(ctx);
+    L('capture#2 after retake', { addHidden: res.capture2AfterRetake.addHidden, ctrlHidden: res.capture2AfterRetake.ctrlHidden, layerHidden: res.capture2AfterRetake.layerHidden, slider: res.capture2AfterRetake.slider });
+
+    D.getElementById('camStickerAdd').click();
+    await wait(250);
+    await dragTo(ctx, 0.33, 0.30);
+    await setSlider(ctx, 50);
+    D.getElementById('camClose').click();
+    await wait(350);
+    res.afterClose = {
+      overlayHidden: D.getElementById('camOverlay').hidden,
+      addHidden: D.getElementById('camStickerAdd').hidden, ctrlHidden: D.getElementById('camStickerCtrl').hidden, layerHidden: D.getElementById('camStickerLayer').hidden,
+      sliderValue: D.getElementById('camStickerSize').value, sliderOut: D.getElementById('camStickerSizeOut').textContent,
+      stickerLeft: D.getElementById('camSticker').style.left, stickerTop: D.getElementById('camSticker').style.top, stickerWidth: D.getElementById('camSticker').style.width
+    };
+    L('afterClose', res.afterClose);
+
+    D.getElementById('shootBtn').click();
+    await waitReady(ctx);
+    D.getElementById('camShutter').click();
+    await waitResult(ctx);
+    res.capture3AfterReopen = stickerSnap(ctx);
+    L('capture#3 after close→reopen', { addHidden: res.capture3AfterReopen.addHidden, ctrlHidden: res.capture3AfterReopen.ctrlHidden, layerHidden: res.capture3AfterReopen.layerHidden, slider: res.capture3AfterReopen.slider });
+
+    /* ---- 7) 스티커 제거 버튼 ---- */
+    D.getElementById('camStickerAdd').click();
+    await wait(300);
+    var afterReAdd = stickerSnap(ctx);
+    D.getElementById('camStickerDel').click();
+    await wait(450);
+    res.afterDel = stickerSnap(ctx);
+    L('afterDel', { addHidden: res.afterDel.addHidden, ctrlHidden: res.afterDel.ctrlHidden, layerHidden: res.afterDel.layerHidden, addPressed: res.afterDel.addPressed, slider: res.afterDel.slider });
+
+    /* ---- 8) 다시 붙여 얼굴 위 40% → 업로드용 480×640 사진 확인 (Firebase 쓰기는 가로채 기록만) ---- */
+    D.getElementById('camStickerAdd').click();
+    await wait(250);
+    await dragTo(ctx, 0.5, 0.43);
+    await setSlider(ctx, 40);
+    await wait(350);
+    var snapFinal2 = stickerSnap(ctx);
+    res.finalSticker2 = snapFinal2.ratioFromBox;
+    /* 업로드용 480×640 픽셀 비교 기준 — 업로드 성공 후 모달이 닫히면 camResultImg가 비워지므로 미리 만들어 둔다 */
+    var base480 = D.createElement('canvas'); base480.width = 480; base480.height = 640;
+    base480.getContext('2d').drawImage(D.getElementById('camResultImg'), 0, 0, 480, 640);
+
+    W.__cap = { writes: [], reads: 0 };
+    var origFetch = W.fetch.bind(W);
+    W.fetch = function (url, opts) {
+      var u = String((url && url.url) || url);
+      var m = String((opts && opts.method) || 'GET').toUpperCase();
+      if (u.indexOf('firebaseio.com') >= 0) {
+        if (m === 'GET') { W.__cap.reads++; return origFetch(url, opts); }
+        var body = (opts && opts.body) ? String(opts.body) : '';
+        var rec = { url: u, method: m, bytes: body.length };
+        if (m === 'PUT') {
+          try {
+            var j = JSON.parse(body);
+            rec.nickname = j.nickname; rec.poseTitle = j.poseTitle; rec.ts = j.ts;
+            if (j.photo) { rec.photoLen = j.photo.length; rec.photoPrefix = j.photo.slice(0, 30); W.__cap.photo = j.photo; }
+          } catch (e) {}
+        }
+        W.__cap.writes.push(rec);
+        return Promise.resolve(new W.Response('{"ok":true}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      return origFetch(url, opts);
+    };
+    var nickInput = D.getElementById('camNickname');
+    nickInput.value = '융쾅';
+    nickInput.dispatchEvent(new W.Event('input', { bubbles: true }));
+    await wait(120);
+    D.getElementById('camUpload').click();
+    for (var i = 0; i < 80 && !W.__cap.writes.length; i++) await wait(200);
+    await wait(700);
+    res.firebaseIntercepted = {
+      writeCount: W.__cap.writes.length,
+      writes: W.__cap.writes.map(function (w) {
+        return { path: w.url.replace('https://chordg-10-schedule-default-rtdb.firebaseio.com', ''), method: w.method, bytes: w.bytes, nickname: w.nickname, poseTitle: w.poseTitle, ts: w.ts, photoLen: w.photoLen, photoPrefix: w.photoPrefix };
+      }),
+      reads: W.__cap.reads
+    };
+    L('firebaseWrites(intercepted, not sent)', res.firebaseIntercepted);
+    if (W.__cap.photo) {
+      res.uploadPhoto = await analyzeUpload(ctx, W.__cap.photo, snapFinal2.ratioFromBox, base480);
+      L('uploadPhoto-480x640', res.uploadPhoto);
+    }
+    res.errs = W.__errs.slice();
+    L('errs', res.errs);
+    L('DONE', true);
+    window.__done = true;
+  }
+
+  run().catch(function (e) {
+    L('ERROR', String(e && e.stack || e));
+    window.__failed = String(e);
+  });
+})();
+</script>
+</body>
+</html>
