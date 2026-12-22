@@ -285,7 +285,7 @@
     return out;
   }
 
-  async function analyzeUpload(ctx, dataUrl, ratio) {
+  async function analyzeUpload(ctx, dataUrl, ratio, baseCanvas) {
     var W = ctx.W, D = ctx.D;
     var out = { prefix: dataUrl.slice(0, 30), len: dataUrl.length };
     var img = new W.Image();
@@ -293,8 +293,7 @@
     out.w = img.naturalWidth; out.h = img.naturalHeight;
     var Wd = out.w, Hd = out.h;
     var compC = D.createElement('canvas'); compC.width = Wd; compC.height = Hd; compC.getContext('2d').drawImage(img, 0, 0, Wd, Hd);
-    var baseC = D.createElement('canvas'); baseC.width = Wd; baseC.height = Hd; baseC.getContext('2d').drawImage(D.getElementById('camResultImg'), 0, 0, Wd, Hd);
-    var blend = sampleBlend(baseC, compC, Wd, Hd, ratio);
+    var blend = sampleBlend(baseCanvas, compC, Wd, Hd, ratio);
     Object.keys(blend).forEach(function (k) { out[k] = blend[k]; });
     return out;
   }
@@ -433,6 +432,9 @@
     await wait(350);
     var snapFinal2 = stickerSnap(ctx);
     res.finalSticker2 = snapFinal2.ratioFromBox;
+    /* 업로드용 480×640 픽셀 비교 기준 — 업로드 성공 후 모달이 닫히면 camResultImg가 비워지므로 미리 만들어 둔다 */
+    var base480 = D.createElement('canvas'); base480.width = 480; base480.height = 640;
+    base480.getContext('2d').drawImage(D.getElementById('camResultImg'), 0, 0, 480, 640);
 
     W.__cap = { writes: [], reads: 0 };
     var origFetch = W.fetch.bind(W);
@@ -471,7 +473,7 @@
     };
     L('firebaseWrites(intercepted, not sent)', res.firebaseIntercepted);
     if (W.__cap.photo) {
-      res.uploadPhoto = await analyzeUpload(ctx, W.__cap.photo, snapFinal2.ratioFromBox);
+      res.uploadPhoto = await analyzeUpload(ctx, W.__cap.photo, snapFinal2.ratioFromBox, base480);
       L('uploadPhoto-480x640', res.uploadPhoto);
     }
     res.errs = W.__errs.slice();
