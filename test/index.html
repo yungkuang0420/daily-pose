@@ -580,8 +580,8 @@
     box-shadow:0 3px 8px rgba(225,29,72,.28);
   }
   .feed-new-pill[hidden]{display:none}
-  /* 📸 오늘의 인증샷 피드 — 한 줄 3열 큼직한 그리드 */
-  .feed-grid-3{grid-template-columns:repeat(3,1fr);gap:8px}
+  /* 📸 오늘의 인증샷 피드 — 한 줄 3열 큼직한 그리드 (기본 6열 .feed-grid 뒤에서도 이기도록 특이도 ↑) */
+  .feed-grid.feed-grid-3{grid-template-columns:repeat(3,1fr);gap:8px}
   .feed-grid-3 .feed-item{border-radius:12px}
   .feed-grid-3 .feed-alt-badge,.feed-grid-3 .feed-rej-badge{top:5px;left:5px;padding:2px 6px;font-size:10px;border-radius:6px}
   .feed-grid-3 .feed-item.is-alt .feed-rej-badge{top:27px}
@@ -1319,7 +1319,7 @@
     .my-count{font-size:13.5px}
     .my-day .day-check{width:26px;height:26px;font-size:10px}
     .my-quick-label{font-size:10px}
-    .feed-grid-3{gap:6px}
+    .feed-grid.feed-grid-3{gap:6px}
     .feed-pager{gap:8px}
     .feed-page-btn{padding:7px 10px;font-size:11px}
     .member-name{font-size:12.5px}
