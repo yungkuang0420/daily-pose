@@ -52,11 +52,7 @@
     try {
       var w = win();
       w.addEventListener('error', function (e) { errors.push(String(e.message || e)); });
-      if (fixtureMode) {
-        /* srcdoc 문서는 해시가 없으니 #status 탭으로 바로 이동 */
-        try { w.location.hash = '#status'; } catch (e) {}
-        try { var tab = doc().getElementById('tabStatus'); if (tab) tab.click(); } catch (e) {}
-      }
+      /* fixture(srcdoc) 문서는 스텁이 URLSearchParams page=status 를 흉내 내 처음부터 #status 로 연다 */
     } catch (e) {}
   });
   document.querySelectorAll('[data-w]').forEach(function (b) {
@@ -73,6 +69,8 @@
   var FIXTURE_WEEKS = ['2026-12-21', '2026-12-14', '2026-11-30'];
   function fixtureStub() {
     return '<scr' + 'ipt>(function(){\n' +
+      'var _origGet = URLSearchParams.prototype.get;\n' +
+      'URLSearchParams.prototype.get = function(k){ if (k === "page") return "status"; return _origGet.apply(this, arguments); };\n' +
       'var origFetch = window.fetch ? window.fetch.bind(window) : null;\n' +
       'var FB = "https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test";\n' +
       'var log = []; window.__stubLog = log;\n' +
