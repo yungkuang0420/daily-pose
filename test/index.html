@@ -734,7 +734,7 @@
     flex:none;display:inline-flex;align-items:center;padding:1px 4px;border-radius:5px;
     background:var(--brand);color:#fff;font-size:9px;font-weight:900;letter-spacing:0;line-height:1.35;
   }
-  .member-score{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;max-width:156px}
+  .member-score{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px;row-gap:2px;white-space:nowrap;font-variant-numeric:tabular-nums;min-width:0;max-width:156px}
   .count-text{flex:none;font-size:11px;font-weight:900;color:var(--ink);letter-spacing:-.25px}
   .member.is-done .count-text{color:#3f6212}
   .done-badge{
@@ -748,6 +748,54 @@
     flex:0 1 auto;min-width:0;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
     font-size:11px;font-weight:700;letter-spacing:-.2px;line-height:1.25;color:#b91c1c;
   }
+  /* 🎂 생일 주간 -1회 배지 */
+  .bday-badge{
+    flex:none;display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:999px;
+    background:#fce7f3;border:1px solid rgba(219,39,119,.45);color:#9d174d;
+    font-size:9px;font-weight:900;letter-spacing:-.15px;line-height:1.25;white-space:nowrap;
+  }
+  /* 😴 이번 주 휴식 인원 — 전체 멤버 이번 주 인증현황 목록 맨 아래, 이번 주 인증샷 피드 위 */
+  .rest-card{margin-top:10px;padding:8px 10px 9px;border-radius:12px;background:#fafaf5;border:1.5px dashed rgba(17,27,22,.20)}
+  .rest-card[hidden]{display:none}
+  .rest-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .rest-title{margin:0;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.3}
+  .rest-count{font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px}
+  .rest-manage{
+    flex:none;padding:5px 9px;border-radius:999px;border:1.5px solid rgba(168,198,42,.9);background:#fff;color:var(--ink);
+    font:inherit;font-size:11px;font-weight:900;letter-spacing:-.2px;line-height:1.2;cursor:pointer;white-space:nowrap;
+  }
+  .rest-manage[hidden]{display:none}
+  .rest-manage:active{transform:scale(.96)}
+  .rest-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .rest-list[hidden]{display:none}
+  .rest-item{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;padding:5px 8px;border-radius:9px;background:#fff;border:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:-.2px;color:var(--ink);line-height:1.3}
+  .rest-nick{font-weight:900}
+  .rest-sep{color:var(--ink-soft);font-weight:700}
+  .rest-badge{display:inline-flex;align-items:center;gap:2px;font-weight:900;color:#475569}
+  .rest-note{font-weight:700;color:var(--ink-soft)}
+  /* 😴 휴식 인원 관리 창 */
+  .rest-row{padding:8px 9px;border-radius:12px;border:1.5px solid var(--line);background:#fafaf5;margin:0 0 6px}
+  .rest-row-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .rest-row-name{font-size:13px;font-weight:900;letter-spacing:-.25px;color:var(--ink)}
+  .rest-row-edit{display:flex;align-items:center;gap:6px}
+  .rest-row-edit .cam-nick-input{flex:1 1 auto;min-width:0;padding:9px 10px;font-size:13.5px}
+  .rest-row-edit .goal-btn{flex:none;padding:9px 11px;font-size:12px}
+  .rest-row-del{padding:4px 8px;border-radius:999px;border:1.5px solid rgba(220,38,38,.5);background:#fff;color:#b91c1c;font:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.15px;cursor:pointer}
+  .rest-row-del:active{transform:scale(.96)}
+  .rest-manage-empty{margin:0 0 8px;padding:10px 9px;border-radius:11px;border:1.5px dashed rgba(17,27,22,.18);font-size:11.5px;font-weight:700;color:var(--ink-soft);text-align:center}
+  .rest-add{margin-top:10px;padding:10px 10px 11px;border-radius:14px;border:1.5px solid var(--line);background:#fafaf5}
+  .rest-add-label{margin:0 0 7px;font-size:12px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
+  .rest-add .my-select{margin-top:0}
+  .rest-add .goal-reason-chips{margin:8px 0 7px}
+  .rest-add .cam-nick-input{padding:11px 12px}
+  .rest-add .goal-btn-primary{display:block;width:100%;margin-top:10px}
+  .rest-add .admin-msg{margin:6px 2px 0}
+  .rest-close-btn{display:block;width:100%;margin-top:12px}
+  /* 🙋 나의 현황 — 생일·휴식 배지 줄 */
+  .my-flag-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:5px 0 0}
+  .my-flag{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:-.15px;line-height:1.3;white-space:nowrap}
+  .my-flag-bday{background:#fce7f3;border:1px solid rgba(219,39,119,.45);color:#9d174d}
+  .my-flag-rest{background:#e2e8f0;border:1px solid rgba(100,116,139,.45);color:#334155}
   .member-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
   .day-check{
     display:grid;place-items:center;width:100%;aspect-ratio:1/1;padding:0;
@@ -1544,6 +1592,16 @@
     .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
     .day-check.rejected{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
     .rej-reason{color:#ff9c9c}
+    .bday-badge{background:rgba(244,114,182,.18);border-color:rgba(244,114,182,.55);color:#fbcfe8}
+    .rest-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.18)}
+    .rest-manage{background:rgba(255,255,255,.06);border-color:rgba(217,242,74,.7)}
+    .rest-item{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.10)}
+    .rest-badge{color:#cbd5e1}
+    .rest-row,.rest-add{background:rgba(255,255,255,.045)}
+    .rest-row-del{background:rgba(255,255,255,.06);border-color:rgba(255,122,122,.6);color:#ff9c9c}
+    .rest-manage-empty{border-color:rgba(255,255,255,.16)}
+    .my-flag-bday{background:rgba(244,114,182,.18);border-color:rgba(244,114,182,.55);color:#fbcfe8}
+    .my-flag-rest{background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.5);color:#e2e8f0}
     /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
     /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (다크 모드) ==== */
     .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
@@ -1824,6 +1882,15 @@
       <div class="member-days-head" id="memberDaysHead"></div>
     </div>
     <ul class="member-list" id="memberList" aria-live="polite"></ul>
+
+    <!-- 테스트 사이트 전용: 😴 이번 주 휴식 인원 — 전체 멤버 인증현황 목록 맨 아래(이번 주 인증샷 피드 위) -->
+    <section class="rest-card" id="restCard" aria-labelledby="restTitle" hidden>
+      <div class="rest-head">
+        <h2 class="rest-title" id="restTitle">😴 이번 주 휴식 인원</h2>
+        <button class="rest-manage" type="button" id="restManageBtn" hidden>＋ 휴식 인원 관리</button>
+      </div>
+      <ul class="rest-list" id="restList" hidden></ul>
+    </section>
 
     <!-- 테스트 사이트 전용: 🗂️ 이번 주 인증샷 피드 (6열 × 최대 5줄 = 페이지당 30장) — 현황 탭 맨 밑 -->
     <section class="feed feed-week" id="weekFeed" aria-labelledby="weekFeedTitle">
@@ -2306,6 +2373,31 @@
     <p class="reject-note">확정하면 이 인증은 이번 주 횟수에서 빠지고 피드에 ‘불인정’으로 표시돼요. 같은 날 다시 올리면 새 사진이 자동으로 인정돼요.</p>
   </div>
 </div>
+<!-- 테스트 사이트 전용: 😴 이번 주 휴식 인원 관리 창 (방장 전용) -->
+<div class="goal-overlay admin-overlay" id="restModal" hidden>
+  <div class="goal-sheet" id="restSheet" role="dialog" aria-modal="true" aria-labelledby="restModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="restModalTitle">😴 이번 주 휴식 인원 관리</p>
+      <button class="cam-close" type="button" id="restClose" aria-label="휴식 인원 관리 닫기">✕</button>
+    </div>
+    <p class="goal-sub" id="restModalSub"></p>
+    <div class="rest-manage-list" id="restManageList"></div>
+    <div class="rest-add">
+      <p class="rest-add-label">➕ 휴식 인원 추가</p>
+      <select class="my-select" id="restAddSelect" aria-label="휴식 인원으로 추가할 멤버 선택"></select>
+      <div class="goal-reason-chips" id="restNoteChips" role="group" aria-label="휴식 사유 빠른 선택">
+        <button class="goal-chip" type="button" data-note="부상" aria-pressed="false">부상</button>
+        <button class="goal-chip" type="button" data-note="여행" aria-pressed="false">여행</button>
+        <button class="goal-chip" type="button" data-note="개인 사정" aria-pressed="false">개인 사정</button>
+        <button class="goal-chip" type="button" data-note="컨디션" aria-pressed="false">컨디션</button>
+      </div>
+      <input class="cam-nick-input" id="restNoteInput" type="text" maxlength="30" autocomplete="off" placeholder="사유 (선택 · 예: 개인 사정)" aria-label="휴식 사유">
+      <p class="admin-msg" id="restMsg" role="alert" hidden></p>
+      <button class="goal-btn goal-btn-primary" type="button" id="restAddBtn">휴식 인원으로 추가</button>
+    </div>
+    <button class="goal-btn goal-btn-secondary rest-close-btn" type="button" id="restDoneBtn">닫기</button>
+  </div>
+</div>
 <!-- 테스트 사이트 전용: 👥 멤버 추가·수정 창 -->
 <div class="goal-overlay admin-overlay" id="memberModal" hidden>
   <div class="goal-sheet" id="memberSheet" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
@@ -2333,6 +2425,10 @@
           <input class="cam-nick-input" id="memberAreaInput" type="text" maxlength="14" autocomplete="off" placeholder="예: 서울">
         </label>
       </div>
+      <label class="ml-field">
+        <span class="ml-label">생일 <small>선택 · MM-DD · 생일 주간에 목표 -1회</small></span>
+        <input class="cam-nick-input" id="memberBirthInput" type="text" maxlength="5" autocomplete="off" placeholder="예: 04-20">
+      </label>
       <label class="ml-field">
         <span class="ml-label">사는 곳 <small>상세 표시</small></span>
         <input class="cam-nick-input" id="memberPlaceInput" type="text" maxlength="30" autocomplete="off" placeholder="예: 서울 사당역 인근">
@@ -4413,7 +4509,7 @@
           renderMembers();
         }
         renderNickSuggestions(remote);
-        if (lastStatusModel) renderMyStatusCard(); /* 멤버 목록이 새로 오면 나의 현황 선택지도 맞춘다 */
+        rerenderAfterMembersChange(); /* 멤버 목록이 새로 오면 생일 주간·나의 현황도 맞춘다 */
         return remote;
       }
       var fb = defaultMembersCopy();
@@ -4568,6 +4664,23 @@
   var myStatusBody = document.getElementById('myStatusBody');
   var myStatusWho = document.getElementById('myStatusWho');
   var myChangeBtn = document.getElementById('myChangeBtn');
+  var restCard = document.getElementById('restCard');
+  var restTitle = document.getElementById('restTitle');
+  var restManageBtn = document.getElementById('restManageBtn');
+  var restList = document.getElementById('restList');
+  var restModal = document.getElementById('restModal');
+  var restSheet = document.getElementById('restSheet');
+  var restClose = document.getElementById('restClose');
+  var restDoneBtn = document.getElementById('restDoneBtn');
+  var restModalSub = document.getElementById('restModalSub');
+  var restManageList = document.getElementById('restManageList');
+  var restAddSelect = document.getElementById('restAddSelect');
+  var restNoteChipsEl = document.getElementById('restNoteChips');
+  var restNoteInput = document.getElementById('restNoteInput');
+  var restMsg = document.getElementById('restMsg');
+  var restAddBtn = document.getElementById('restAddBtn');
+  var restModalOpen = false, restBusy = false, restReturnFocus = null;
+  var restChips = restNoteChipsEl ? Array.prototype.slice.call(restNoteChipsEl.querySelectorAll('.goal-chip')) : [];
   var todayFeed = document.getElementById('todayFeed');
   var todayFeedGrid = document.getElementById('todayFeedGrid');
   var todayFeedCount = document.getElementById('todayFeedCount');
@@ -4634,9 +4747,14 @@
   }
   function renderGoalDone(goal) {
     if (!sumGoalDoneEl || !lastGoalCounts) return;
+    goal = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
     var done = 0;
     for (var i = 0; i < lastGoalCounts.length; i++) {
-      if (lastGoalCounts[i] >= goal) done++;
+      var row = lastGoalCounts[i];
+      /* 🎂 생일 주간 멤버는 개인 목표(goal - 1, 최소 1회)로 달성 여부를 센다 */
+      var c = (row && typeof row === 'object') ? row.count : row;
+      var g = (row && typeof row === 'object' && row.bday) ? Math.max(1, goal - 1) : goal;
+      if (c >= g) done++;
     }
     sumGoalDoneEl.textContent = String(done);
   }
@@ -4705,6 +4823,7 @@
     if (e.key !== 'Escape') return;
     if (memberDetailOpen) { closeMemberDetail(); return; }
     if (memberModalOpen) { closeMemberModal(); return; }
+    if (restModalOpen) { closeRestModal(); return; }
     if (rejectModalOpen) { closeRejectModal(); return; }
     if (adminModalOpen) { closeAdminModal(); return; }
     if (goalModalOpen) { closeGoalModal(); return; }
@@ -4885,7 +5004,7 @@
 
   /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
   function refreshBodyLock() {
-    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen) {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen) {
       document.body.classList.remove('lb-open');
     }
   }
@@ -4922,6 +5041,7 @@
     /* 방장 모드가 바뀌면 라이트박스의 홈트 영상 잠금/불러오기 버튼도 바로 바뀐다 */
     syncLightboxAltUI();
     if (typeof syncMembersAdminUI === 'function') syncMembersAdminUI();
+    if (typeof renderRestAdminUI === 'function') renderRestAdminUI();
   }
   /* 라이트박스 안의 불인정 사유 박스 · 불인정/복구 버튼을 현재 사진 상태에 맞춘다 */
   function syncLightboxRejectUI() {
@@ -5366,15 +5486,296 @@
     return chk;
   }
 
+  /* 멤버 목록(birthMMDD 등)이 새로 오면 저장된 현황 데이터로 바로 다시 그린다(추가 요청 없음) */
+  function rerenderAfterMembersChange() {
+    if (lastStatusArg) {
+      renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests);
+    } else if (lastStatusModel) {
+      renderMyStatusCard();
+    }
+  }
+
   /* 내 닉네임을 바꾸면 저장된 현황 데이터로 바로 다시 그린다(추가 요청 없음) */
   function rerenderAfterMyNickChange() {
     if (lastStatusArg) {
-      renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason);
+      renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests);
     } else {
       myNickEditing = false;
       renderMyStatusCard();
     }
   }
+
+  /* ==== 🎂 생일 주간 · 😴 이번 주 휴식 인원 도우미 ==== */
+  /* birthMMDD — "MM-DD" (예: 04-20). "0420"처럼 숫자 4자리도 받아준다 */
+  function normalizeBirthMMDD(v) {
+    var d = String(v == null ? '' : v).replace(/\D/g, '');
+    if (d.length !== 4) return '';
+    var mm = parseInt(d.slice(0, 2), 10), dd = parseInt(d.slice(2, 4), 10);
+    if (mm < 1 || mm > 12 || dd < 1) return '';
+    var max = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mm - 1];
+    if (dd > max) return '';
+    return String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
+  }
+  function memberBirthMMDD(m) { return m ? normalizeBirthMMDD(m.birthMMDD) : ''; }
+  /* 이번 주(월~일) 7일 중 하루라도 생일(MM-DD)과 겹치면 생일 주간.
+     2/29생은 평년에는 02-28을 생일로 본다. */
+  function isBirthdayWeekMember(m, info) {
+    var b = memberBirthMMDD(m);
+    if (!b || !info || !info.days) return false;
+    for (var i = 0; i < info.days.length; i++) {
+      var iso = info.days[i].iso || '';
+      var md = iso.slice(5, 10);
+      if (md === b) return true;
+      if (b === '02-29' && md === '02-28') {
+        var y = parseInt(iso.slice(0, 4), 10);
+        var leap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+        if (!leap) return true;
+      }
+    }
+    return false;
+  }
+  function personalGoalFor(goal, isBirthday) {
+    var g = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
+    return isBirthday ? Math.max(1, g - 1) : g;
+  }
+  function findMemberRecord(nick) {
+    var list = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+    return findMemberByNick(list, nick);
+  }
+  function restsUrl(weekKey) { return FB_ROOT + '/rests/' + encodeURIComponent(weekKey) + '.json'; }
+  function cleanRestNote(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 30); }
+  function normalizeRests(raw) {
+    var arr = null;
+    if (Array.isArray(raw)) arr = raw;
+    else if (raw && typeof raw === 'object' && raw.items != null) arr = Array.isArray(raw.items) ? raw.items : toMemberArray(raw.items);
+    var out = [], seen = {};
+    (arr || []).forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var name = String(it.name == null ? '' : it.name).replace(/\s+/g, ' ').trim();
+      if (!name) return;
+      var k = name.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      out.push({ name: name, note: cleanRestNote(it.note) });
+    });
+    return out;
+  }
+  function restKeyMap(rests) {
+    var map = {};
+    (rests || []).forEach(function (r) { map[safeUserKey(r.name)] = r; });
+    return map;
+  }
+
+  /* 😴 이번 주 휴식 인원 칸 — 전체 멤버 인증현황 목록 바로 아래에 그린다 */
+  function renderRestBox() {
+    if (!restCard) return;
+    var rests = (lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : [];
+    restCard.hidden = false;
+    restTitle.textContent = '';
+    restList.textContent = '';
+    if (rests.length) {
+      restTitle.appendChild(document.createTextNode('😴 이번 주 휴식 인원 '));
+      var cnt = document.createElement('span');
+      cnt.className = 'rest-count';
+      cnt.textContent = rests.length + '명';
+      restTitle.appendChild(cnt);
+      restList.hidden = false;
+      rests.forEach(function (r) {
+        var li = document.createElement('li');
+        li.className = 'rest-item';
+        var nk = document.createElement('span'); nk.className = 'rest-nick'; nk.textContent = r.name;
+        var sep = document.createElement('span'); sep.className = 'rest-sep'; sep.textContent = '·';
+        var bd = document.createElement('span'); bd.className = 'rest-badge'; bd.textContent = '😴 휴식';
+        li.appendChild(nk); li.appendChild(sep); li.appendChild(bd);
+        if (r.note) {
+          var nt = document.createElement('span'); nt.className = 'rest-note'; nt.textContent = '(' + r.note + ')';
+          li.appendChild(nt);
+        }
+        restList.appendChild(li);
+      });
+    } else {
+      restTitle.textContent = '😴 이번 주 휴식 인원 없음';
+      restList.hidden = true;
+    }
+    restManageBtn.hidden = !adminOn;
+  }
+  /* 방장 모드가 바뀌면 휴식 인원 관리 버튼과 열린 관리 창을 맞춘다 */
+  function renderRestAdminUI() {
+    if (restManageBtn) restManageBtn.hidden = !adminOn;
+    if (!adminOn && restModalOpen && !restBusy && restModal) {
+      restModalOpen = false;
+      restModal.hidden = true;
+      restReturnFocus = null;
+      refreshBodyLock();
+    }
+  }
+
+  function syncRestChips() {
+    var v = cleanRestNote(restNoteInput.value);
+    restChips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-note') === v ? 'true' : 'false'); });
+  }
+  function restMembersForAdd() {
+    var rests = (lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : [];
+    var taken = restKeyMap(rests);
+    var list = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+    return sortedMembers(list).filter(function (m) { return !taken[safeUserKey(m.name)]; });
+  }
+  function renderRestManageModal() {
+    if (!restModalOpen) return;
+    var info = (lastStatusModel && lastStatusModel.info) ? lastStatusModel.info : weekInfo(new Date());
+    var rests = (lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : [];
+    restModalSub.textContent = info.label + ' · 방장만 추가·수정·해제할 수 있어요';
+    restManageList.textContent = '';
+    if (!rests.length) {
+      var em = document.createElement('p');
+      em.className = 'rest-manage-empty';
+      em.textContent = '😴 지금은 이번 주 휴식 인원이 없어요';
+      restManageList.appendChild(em);
+    }
+    rests.forEach(function (r, idx) {
+      var row = document.createElement('div');
+      row.className = 'rest-row';
+      var top = document.createElement('div'); top.className = 'rest-row-top';
+      var nm = document.createElement('span'); nm.className = 'rest-row-name'; nm.textContent = '😴 ' + r.name;
+      var del = document.createElement('button'); del.type = 'button'; del.className = 'rest-row-del'; del.textContent = '해제';
+      del.setAttribute('aria-label', r.name + ' 휴식 해제');
+      del.addEventListener('click', function () {
+        var next = rests.filter(function (_, i) { return i !== idx; });
+        saveRests(next, "😴 '" + r.name + "'님 휴식 인원에서 해제했어요");
+      });
+      top.appendChild(nm); top.appendChild(del);
+      var edit = document.createElement('div'); edit.className = 'rest-row-edit';
+      var inp = document.createElement('input'); inp.className = 'cam-nick-input'; inp.type = 'text'; inp.maxLength = 30; inp.placeholder = '사유 (선택)'; inp.setAttribute('autocomplete', 'off');
+      inp.value = r.note || ''; inp.setAttribute('aria-label', r.name + ' 휴식 사유');
+      var sv = document.createElement('button'); sv.type = 'button'; sv.className = 'goal-btn goal-btn-primary'; sv.textContent = '사유 저장';
+      sv.addEventListener('click', function () {
+        var note = cleanRestNote(inp.value);
+        if (note === (r.note || '')) { showToast('바뀐 사유가 없어요', 1800); return; }
+        var next = rests.map(function (x, i) { return i === idx ? { name: x.name, note: note } : x; });
+        saveRests(next, "😴 '" + r.name + "'님 휴식 사유를 저장했어요");
+      });
+      inp.addEventListener('input', function () { if (!restMsg.hidden) restMsg.hidden = true; });
+      inp.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        if (e.isComposing || e.keyCode === 229) return;
+        e.preventDefault(); sv.click();
+      });
+      edit.appendChild(inp); edit.appendChild(sv);
+      row.appendChild(top); row.appendChild(edit);
+      restManageList.appendChild(row);
+    });
+    /* 추가 드롭다운 — 이미 휴식 중인 멤버는 뺀다 */
+    var prevSel = restAddSelect.value;
+    restAddSelect.textContent = '';
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = '멤버 선택'; restAddSelect.appendChild(ph);
+    var avail = restMembersForAdd();
+    avail.forEach(function (m) {
+      var o = document.createElement('option'); o.value = m.name; o.textContent = m.name; restAddSelect.appendChild(o);
+    });
+    if (prevSel && avail.some(function (m) { return m.name === prevSel; })) restAddSelect.value = prevSel;
+    restAddSelect.disabled = restBusy;
+    restAddBtn.disabled = restBusy;
+    restAddBtn.textContent = restBusy ? '⏳ 저장 중…' : '휴식 인원으로 추가';
+    syncRestChips();
+  }
+  function openRestModal() {
+    if (restModalOpen) return;
+    restReturnFocus = document.activeElement;
+    restNoteInput.value = '';
+    restMsg.hidden = true;
+    restBusy = false;
+    restModal.hidden = false;
+    restModalOpen = true;
+    document.body.classList.add('lb-open');
+    renderRestManageModal();
+    try { restAddSelect.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeRestModal(force) {
+    if (!restModalOpen || (restBusy && !force)) return;
+    restModalOpen = false;
+    restModal.hidden = true;
+    restMsg.hidden = true;
+    refreshBodyLock();
+    try {
+      if (restReturnFocus && restReturnFocus.focus && document.body.contains(restReturnFocus)) {
+        restReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    restReturnFocus = null;
+  }
+  /* rests/{weekKey}.json = { items: [{ name, note }], updatedAt } 로 저장하고 meta/{weekKey}.json 을 갱신한다 */
+  function saveRests(items, okMsg) {
+    if (restBusy) return;
+    var info = (lastStatusModel && lastStatusModel.info) ? lastStatusModel.info : weekInfo(new Date());
+    var clean = normalizeRests({ items: items });
+    restBusy = true;
+    restMsg.hidden = true;
+    renderRestManageModal();
+    fetchJson(restsUrl(info.key), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: clean, updatedAt: Date.now() }),
+      cache: 'no-store'
+    }, 10000).then(function () {
+      return bumpMeta(info.key).then(function () { return true; }, function () { return true; });
+    }).then(function () {
+      restBusy = false;
+      if (lastStatusArg) {
+        renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, clean);
+      }
+      if (restModalOpen) renderRestManageModal();
+      showToast(okMsg, 2400);
+    }, function () {
+      restBusy = false;
+      if (restModalOpen) renderRestManageModal();
+      restMsg.textContent = '휴식 인원을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+      restMsg.hidden = false;
+    });
+  }
+  restManageBtn.addEventListener('click', function () {
+    requireAdmin(function () { openRestModal(); });
+  });
+  restClose.addEventListener('click', function () { closeRestModal(); });
+  restDoneBtn.addEventListener('click', function () { closeRestModal(); });
+  restModal.addEventListener('click', function (e) { if (e.target === restModal) closeRestModal(); });
+  restChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      var n = c.getAttribute('data-note') || '';
+      if (cleanRestNote(restNoteInput.value) === n) restNoteInput.value = '';
+      else restNoteInput.value = n;
+      syncRestChips();
+      try { restNoteInput.focus({ preventScroll: true }); } catch (e) {}
+    });
+  });
+  restNoteInput.addEventListener('input', function () {
+    if (!restMsg.hidden) restMsg.hidden = true;
+    syncRestChips();
+  });
+  restNoteInput.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.isComposing || e.keyCode === 229) return;
+    e.preventDefault(); restAddBtn.click();
+  });
+  restAddBtn.addEventListener('click', function () {
+    if (restBusy) return;
+    var name = restAddSelect.value;
+    if (!name) {
+      restMsg.textContent = '휴식 인원으로 추가할 멤버를 선택해 주세요';
+      restMsg.hidden = false;
+      try { restAddSelect.focus({ preventScroll: true }); } catch (e) {}
+      return;
+    }
+    var rests = (lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : [];
+    if (rests.some(function (r) { return r.name.toLowerCase() === name.toLowerCase(); })) {
+      restMsg.textContent = "'" + name + "'님은 이미 휴식 인원이에요";
+      restMsg.hidden = false;
+      return;
+    }
+    var note = cleanRestNote(restNoteInput.value);
+    var next = rests.concat([{ name: name, note: note }]);
+    restNoteInput.value = '';
+    saveRests(next, "😴 '" + name + "'님을 휴식 인원에 추가했어요");
+  });
 
   function renderMyStatusCard() {
     if (!myStatusBody) return;
@@ -5481,7 +5882,17 @@
       }
     }
     var count = mem ? mem.count : 0;
-    var isDone = count >= goal;
+    /* 🎂 본인이 생일 주간이면 개인 목표(goal - 1, 최소 1회) / 😴 휴식 인원이면 배지 */
+    var myRec = findMemberRecord(myNick);
+    var myBirthday = myRec ? isBirthdayWeekMember(myRec, info) : false;
+    var myGoal = personalGoalFor(goal, myBirthday);
+    var myRest = null;
+    if (m && m.rests) {
+      for (var ri = 0; ri < m.rests.length; ri++) {
+        if (safeUserKey(m.rests[ri].name) === myKey) { myRest = m.rests[ri]; break; }
+      }
+    }
+    var isDone = count >= myGoal;
     var photoByUserDay = (m && m.photoByUserDay) ? m.photoByUserDay : {};
 
     if (myStatusWho) {
@@ -5492,15 +5903,36 @@
       myStatusWho.appendChild(nk);
       var ct = document.createElement('span');
       ct.className = 'my-count';
-      ct.textContent = count + ' / ' + goal + '회';
+      ct.textContent = count + ' / ' + myGoal + '회';
       myStatusWho.appendChild(ct);
       if (isDone) {
         var db = document.createElement('span');
         db.className = 'done-badge';
         db.textContent = '✅ 달성';
-        db.title = '이번 주 목표 ' + goal + '회 달성!';
+        db.title = '이번 주 목표 ' + myGoal + '회 달성!';
         myStatusWho.appendChild(db);
       }
+    }
+
+    /* 🎂 생일 -1회 · 😴 이번 주 휴식 중 배지 줄 (해당될 때만) */
+    if (myBirthday || myRest) {
+      var flags = document.createElement('div');
+      flags.className = 'my-flag-row';
+      if (myBirthday) {
+        var fb = document.createElement('span');
+        fb.className = 'my-flag my-flag-bday';
+        fb.textContent = '🎂 생일 -1회';
+        fb.title = '생일 주간 · 이번 주 목표 ' + myGoal + '회';
+        flags.appendChild(fb);
+      }
+      if (myRest) {
+        var fr = document.createElement('span');
+        fr.className = 'my-flag my-flag-rest';
+        fr.textContent = '😴 이번 주 휴식 중';
+        fr.title = myRest.note ? ('휴식 사유: ' + myRest.note) : '이번 주 휴식 인원';
+        flags.appendChild(fr);
+      }
+      myStatusBody.appendChild(flags);
     }
 
     var box = document.createElement('div');
@@ -5591,10 +6023,11 @@
     applyFeedNewState();
   }
 
-  function renderStatus(data, info, goal, reason) {
+  function renderStatus(data, info, goal, reason, rests) {
     var days = info.days;
     goal = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
-    lastStatusArg = { data: data, info: info, goal: goal, reason: reason };
+    rests = normalizeRests(rests);
+    lastStatusArg = { data: data, info: info, goal: goal, reason: reason, rests: rests };
     renderGoalValue(goal, reason);
     var dayMap = {};
     days.forEach(function (d) { dayMap[d.iso] = true; });
@@ -5654,8 +6087,17 @@
       if (b.latest !== a.latest) return b.latest - a.latest;
       return a.nick.localeCompare(b.nick, 'ko');
     });
-    sumPeopleEl.textContent = String(members.length);
-    lastGoalCounts = members.map(function (m) { return m.count; });
+    /* 🎂 생일 주간 개인 목표(goal - 1, 최소 1회) · 😴 이번 주 휴식 인원은 일반 참여 목록에서 뺀다 */
+    members.forEach(function (m) {
+      var rec = findMemberRecord(m.nick);
+      m.birthdayWeek = rec ? isBirthdayWeekMember(rec, info) : false;
+      m.goal = personalGoalFor(goal, m.birthdayWeek);
+    });
+    var restMap = restKeyMap(rests);
+    var restMembers = rests.map(function (r) { return { name: r.name, note: r.note, key: safeUserKey(r.name) }; });
+    var activeMembers = members.filter(function (m) { return !restMap[m.key]; });
+    sumPeopleEl.textContent = String(activeMembers.length);
+    lastGoalCounts = activeMembers.map(function (m) { return { count: m.count, bday: m.birthdayWeek }; });
     renderGoalDone(goal);
 
     var myNick = loadMyNick();
@@ -5686,27 +6128,33 @@
     });
 
     lastStatusModel = {
-      info: info, goal: goal, reason: reason,
-      members: members, photos: photos, photoByUserDay: photoByUserDay
+      info: info, goal: goal, reason: reason, rests: rests,
+      members: members, activeMembers: activeMembers, restMembers: restMembers,
+      photos: photos, photoByUserDay: photoByUserDay
     };
 
     /* 🙋 나의 현황 — 현황 탭 맨 위 카드 */
     myNickEditing = false;
     renderMyStatusCard();
 
-    /* 🏅 전체 멤버 이번 주 인증현황 */
+    /* 🏅 전체 멤버 이번 주 인증현황 — 이번 주 휴식 인원으로 등록된 멤버는 아래 휴식 칸에만 보여 준다 */
     if (!members.length) {
       memberHead.hidden = true;
       memberListTitle.hidden = true;
       statusEmpty.hidden = false;
+    } else if (!activeMembers.length) {
+      memberHead.hidden = true;
+      memberListTitle.hidden = true;
+      statusEmpty.hidden = true;
     } else {
       memberHead.hidden = false;
       memberListTitle.hidden = false;
       statusEmpty.hidden = true;
 
-      members.forEach(function (m) {
+      activeMembers.forEach(function (m) {
         var isMe = !!myKey && m.key === myKey;
-        var isDone = m.count >= goal;
+        var pGoal = m.goal;
+        var isDone = m.count >= pGoal;
         var li = document.createElement('li');
         li.className = 'member' + (isMe ? ' is-me' : '') + (isDone ? ' is-done' : '');
 
@@ -5727,7 +6175,7 @@
         score.className = 'member-score';
         var ct = document.createElement('span');
         ct.className = 'count-text';
-        ct.textContent = m.count + ' / ' + goal + '회';
+        ct.textContent = m.count + ' / ' + pGoal + '회';
         score.appendChild(ct);
         if (m.rejectedReasons && m.rejectedReasons.length) {
           /* 횟수 바로 옆에 불인정 사유를 괄호로 조그맣게 — 여러 건이면 첫 사유 + '외 N' */
@@ -5739,11 +6187,18 @@
           rejReason.title = '불인정 사유: ' + m.rejectedReasons.join(', ') + ' (이번 주 횟수에서 제외)';
           score.appendChild(rejReason);
         }
+        if (m.birthdayWeek) {
+          var bdayBadge = document.createElement('span');
+          bdayBadge.className = 'bday-badge';
+          bdayBadge.textContent = '🎂 생일 -1회';
+          bdayBadge.title = '생일 주간 · 이번 주 목표 ' + pGoal + '회';
+          score.appendChild(bdayBadge);
+        }
         if (isDone) {
           var doneBadge = document.createElement('span');
           doneBadge.className = 'done-badge';
           doneBadge.textContent = '✅ 달성';
-          doneBadge.title = '이번 주 목표 ' + goal + '회 달성!';
+          doneBadge.title = '이번 주 목표 ' + pGoal + '회 달성!';
           score.appendChild(doneBadge);
         }
 
@@ -5759,6 +6214,9 @@
         memberList.appendChild(li);
       });
     }
+
+    /* 😴 이번 주 휴식 인원 — 전체 멤버 인증현황 목록 바로 아래, 이번 주 인증샷 피드 위 */
+    renderRestBox();
 
     /* 라이트박스가 열려 있으면 다시 그린 최신 사진 객체로 갱신(불인정/복구 직후 사유 박스·버튼 동기화) */
     if (lightboxOpen && lightboxPhoto) {
@@ -5831,18 +6289,22 @@
     /* 이번 주 목표 횟수·수정 사유 — 없으면 기본 4회, 읽기 실패 시에는 직전에 보이던 값을 유지 */
     var goalReq = fetchJson(goalUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
       .then(goalStateFromData, function () { return null; });
-    return Promise.all([checkinsReq, goalReq, metaP])
+    /* 😴 이번 주 휴식 인원 — 없으면 빈 목록, 읽기 실패 시에는 직전에 보이던 값을 유지 */
+    var restsReq = fetchJson(restsUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(function (j) { return normalizeRests(j); }, function () { return null; });
+    return Promise.all([checkinsReq, goalReq, metaP, restsReq])
       .then(function (res) {
         if (reqId !== statusReqId) return;
         var data = res[0];
         var gs = res[1] == null ? { goal: currentGoal, reason: currentGoalReason } : res[1];
         var goal = gs.goal;
         var reason = gs.reason;
-        /* 인증 사진(Base64)이 들어 있어 데이터가 크므로, 내용·목표·사유가 그대로면 DOM을 다시 그리지 않는다(이미지 깜빡임 방지). */
-        var raw = info.key + '|' + info.today + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + loadSavedNick() + '|' + loadMyNick();
+        var rests = res[3] == null ? ((lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : []) : res[3];
+        /* 인증 사진(Base64)이 들어 있어 데이터가 크므로, 내용·목표·사유·휴식 인원이 그대로면 DOM을 다시 그리지 않는다(이미지 깜빡임 방지). */
+        var raw = info.key + '|' + info.today + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + JSON.stringify(rests) + '|' + loadSavedNick() + '|' + loadMyNick();
         if (raw !== lastStatusKey) {
           lastStatusKey = raw;
-          renderStatus(data, info, goal, reason);
+          renderStatus(data, info, goal, reason, rests);
         }
         lastMetaV = metaSignal(res[2]);
         lastStatusWeek = info.key;
@@ -6027,33 +6489,33 @@
   /* 멤버 추가·수정·삭제 때 갱신하는 가벼운 변경 신호 — 탭을 열 때 이 값이 바뀐 경우에만 members.json을 다시 받는다 */
   var MEMBERS_META_URL = FB_ROOT + '/meta/members.json';
   var DEFAULT_MEMBERS = [
-    { id: 'd01', name: '융쾅', displayName: '융쾅', year: '90', area: '서울', place: '서울', mbti: '', insta: '', bio: '', note: '', admin: true, pwHash: '5bcb72ae5f45cbe7839d9482382f7ff7341a238913bfc97c4124be28ab938222' },
-    { id: 'd02', name: '알렌', displayName: 'allen', year: '81', area: '건대', place: '서울 광진구 자양동', mbti: 'ESTJ', insta: 'allen.0729', bio: '꾸준히 운동합시다!', note: '', pwHash: 'eebcaa1b28a3c68849b406989e8497c2ad330e35eccfcfd2b88c552656a01fb7' },
-    { id: 'd03', name: '버터', displayName: '버터', year: '85', area: '일산', place: '일산 구도시', mbti: 'INFP', insta: 'lee_8ight', bio: '빛나는 오늘을 사세요', note: '', pwHash: '5f22715192b1ae6096618891368e0bbf79a3e3885863f2bd05467ca395520ef6' },
-    { id: 'd04', name: '길', displayName: 'Gil', year: '85', area: '서울', place: '서울 강서구 등촌동', mbti: 'ISTJ', insta: 'gil._.leee', bio: '몸짱되고싶어요', note: '', pwHash: '271db3771e70044746b3f7e7d44df5ee070f5ebb2caf9e818a8d9ce6acc617b4' },
-    { id: 'd05', name: '크림', displayName: '크림', year: '86', area: '수원', place: '동탄', mbti: 'ENFP', insta: 'cream_kr__', bio: '노랑색 사고싶어', note: '', pwHash: 'ae87ee5c6a95f98ebb193173e4c057877d4f6a2510e38de54abf8f6cd446ad26' },
-    { id: 'd06', name: '토라', displayName: 'torajoa', year: '86', area: '양재', place: '서울 양재', mbti: 'ISFP', insta: 'torajoa', bio: '번개하실분', note: '', pwHash: 'd35b2371f502b98d29d02586275fd7eb965f01e847177d73186b095643c32ba7' },
-    { id: 'd07', name: '토할', displayName: '토할', year: '86', area: '서울', place: '서울', mbti: 'ISFJ', insta: 'tohal___', bio: '다치지말자!', note: '', pwHash: 'ec98f0c7c3b519707ddc55adac97793d58aa1edb9224ce6c11eded7bc29a63b9' },
-    { id: 'd08', name: '존', displayName: '존 (John)', year: '86', area: '안양', place: '안양', mbti: 'ISTP', insta: 'john_kim_86', bio: 'le phoque m‘a poussé', note: '', pwHash: '497c59a17ad03e3f29eb11546df6415762bad2bd7191104838f2a296636a3590' },
-    { id: 'd09', name: '라이언', displayName: '라이언', year: '87', area: '서울', place: '서울 중구 약수동', mbti: 'INFJ', insta: 'ryan_lee_n', bio: '무슨일이 있어도 벌금은 내지 않으리 ㅋ', note: '', pwHash: '571a7a89b30bb516c34f5fbe49360b0be008648f60c8a35b175a3ed4fb9edd56' },
+    { id: 'd01', name: '융쾅', displayName: '융쾅', year: '90', area: '서울', place: '서울', mbti: '', insta: '', bio: '', note: '', admin: true, pwHash: '5bcb72ae5f45cbe7839d9482382f7ff7341a238913bfc97c4124be28ab938222', birthMMDD: '04-20' },
+    { id: 'd02', name: '알렌', displayName: 'allen', year: '81', area: '건대', place: '서울 광진구 자양동', mbti: 'ESTJ', insta: 'allen.0729', bio: '꾸준히 운동합시다!', note: '', pwHash: 'eebcaa1b28a3c68849b406989e8497c2ad330e35eccfcfd2b88c552656a01fb7', birthMMDD: '07-29' },
+    { id: 'd03', name: '버터', displayName: '버터', year: '85', area: '일산', place: '일산 구도시', mbti: 'INFP', insta: 'lee_8ight', bio: '빛나는 오늘을 사세요', note: '', pwHash: '5f22715192b1ae6096618891368e0bbf79a3e3885863f2bd05467ca395520ef6', birthMMDD: '12-03' },
+    { id: 'd04', name: '길', displayName: 'Gil', year: '85', area: '서울', place: '서울 강서구 등촌동', mbti: 'ISTJ', insta: 'gil._.leee', bio: '몸짱되고싶어요', note: '', pwHash: '271db3771e70044746b3f7e7d44df5ee070f5ebb2caf9e818a8d9ce6acc617b4', birthMMDD: '03-09' },
+    { id: 'd05', name: '크림', displayName: '크림', year: '86', area: '수원', place: '동탄', mbti: 'ENFP', insta: 'cream_kr__', bio: '노랑색 사고싶어', note: '', pwHash: 'ae87ee5c6a95f98ebb193173e4c057877d4f6a2510e38de54abf8f6cd446ad26', birthMMDD: '03-27' },
+    { id: 'd06', name: '토라', displayName: 'torajoa', year: '86', area: '양재', place: '서울 양재', mbti: 'ISFP', insta: 'torajoa', bio: '번개하실분', note: '', pwHash: 'd35b2371f502b98d29d02586275fd7eb965f01e847177d73186b095643c32ba7', birthMMDD: '09-23' },
+    { id: 'd07', name: '토할', displayName: '토할', year: '86', area: '서울', place: '서울', mbti: 'ISFJ', insta: 'tohal___', bio: '다치지말자!', note: '', pwHash: 'ec98f0c7c3b519707ddc55adac97793d58aa1edb9224ce6c11eded7bc29a63b9', birthMMDD: '06-19' },
+    { id: 'd08', name: '존', displayName: '존 (John)', year: '86', area: '안양', place: '안양', mbti: 'ISTP', insta: 'john_kim_86', bio: 'le phoque m‘a poussé', note: '', pwHash: '497c59a17ad03e3f29eb11546df6415762bad2bd7191104838f2a296636a3590', birthMMDD: '10-01' },
+    { id: 'd09', name: '라이언', displayName: '라이언', year: '87', area: '서울', place: '서울 중구 약수동', mbti: 'INFJ', insta: 'ryan_lee_n', bio: '무슨일이 있어도 벌금은 내지 않으리 ㅋ', note: '', pwHash: '571a7a89b30bb516c34f5fbe49360b0be008648f60c8a35b175a3ed4fb9edd56', birthMMDD: '03-27' },
     { id: 'd10', name: '공늘보', displayName: '공늘보', year: '88', area: '용인', place: '용인', mbti: '', insta: '', bio: '', note: '' },
-    { id: 'd11', name: '지오', displayName: '지오', year: '89', area: '서울', place: '군자', mbti: 'ISTJ', insta: 'jiio.wo', bio: 'NPNC', note: '', pwHash: '160266ce9231b350e19705761fae72008f23742190eee5e4d1af00b2ad0c0eab' },
-    { id: 'd12', name: '셩', displayName: '셩', year: '90', area: '서울', place: '상암', mbti: 'INTJ', insta: 'shootingstar_is', bio: '화이팅', note: '', pwHash: 'c02dcd64c45b84de0bfbc1cb2346233e49d394320a7a2cc29b65b90edab4a91d' },
-    { id: 'd13', name: '톰', displayName: 'Tom', year: '90', area: '서울', place: '영등포', mbti: 'ISFJ', insta: 'sung.yu.7965', bio: '♡', note: '', pwHash: '0e085122501ca845f60cddc41147d6059f16ab6fe0e3c8590c904bbed0db648c' },
-    { id: 'd14', name: '네모', displayName: '네모', year: '92', area: '서울', place: '서울 사당역 인근', mbti: 'ENTP', insta: 'nem._.mo', bio: '간장게장 좋아해요', note: '', pwHash: '49e1f08e0ae6f7ba35ae5af6552d28e82e7f9c3a895f896263314b6596f79e95' },
-    { id: 'd15', name: '하랑', displayName: '이하랑', year: '92', area: '사당', place: '사당', mbti: 'ENTP', insta: 'leeee_harang', bio: '배고프다', note: '', pwHash: 'eacd25dac1f172b58adc6370996be4262f37a43140f9f5546afc190e8928f858' },
+    { id: 'd11', name: '지오', displayName: '지오', year: '89', area: '서울', place: '군자', mbti: 'ISTJ', insta: 'jiio.wo', bio: 'NPNC', note: '', pwHash: '160266ce9231b350e19705761fae72008f23742190eee5e4d1af00b2ad0c0eab', birthMMDD: '04-12' },
+    { id: 'd12', name: '셩', displayName: '셩', year: '90', area: '서울', place: '상암', mbti: 'INTJ', insta: 'shootingstar_is', bio: '화이팅', note: '', pwHash: 'c02dcd64c45b84de0bfbc1cb2346233e49d394320a7a2cc29b65b90edab4a91d', birthMMDD: '06-01' },
+    { id: 'd13', name: '톰', displayName: 'Tom', year: '90', area: '서울', place: '영등포', mbti: 'ISFJ', insta: 'sung.yu.7965', bio: '♡', note: '', pwHash: '0e085122501ca845f60cddc41147d6059f16ab6fe0e3c8590c904bbed0db648c', birthMMDD: '04-04' },
+    { id: 'd14', name: '네모', displayName: '네모', year: '92', area: '서울', place: '서울 사당역 인근', mbti: 'ENTP', insta: 'nem._.mo', bio: '간장게장 좋아해요', note: '', pwHash: '49e1f08e0ae6f7ba35ae5af6552d28e82e7f9c3a895f896263314b6596f79e95', birthMMDD: '08-22' },
+    { id: 'd15', name: '하랑', displayName: '이하랑', year: '92', area: '사당', place: '사당', mbti: 'ENTP', insta: 'leeee_harang', bio: '배고프다', note: '', pwHash: 'eacd25dac1f172b58adc6370996be4262f37a43140f9f5546afc190e8928f858', birthMMDD: '05-02' },
     { id: 'd16', name: '강준', displayName: '강준', year: '93', area: '강동', place: '강동', mbti: '', insta: '', bio: '', note: '' },
-    { id: 'd17', name: '우앙', displayName: '김우앙', year: '93', area: '하남', place: '경기도 하남', mbti: 'ISTP', insta: 'kimu__93', bio: '힘내세요', note: '', pwHash: 'a4c82fe0a69334166b1629d15d6d66411de2948f9ba815722f0e105de5ec5e03' },
-    { id: 'd18', name: '추추', displayName: '추추', year: '93', area: '서울', place: '잠실새내', mbti: 'ENFP', insta: 'huwer516', bio: '화이팅!!', note: '', pwHash: 'cf114b4f262cf010b035c1010d45de3a9908ec2656b9d6b324d4b5ad808ddc8d' },
-    { id: 'd19', name: '승키', displayName: '승키', year: '94', area: '서울', place: '영등포구청', mbti: 'ENFP', insta: 'seung_kee94', bio: '메리크리스마스', note: '', pwHash: 'b6157508ea1124211610078aa05f18ae61aaa9c2a6f1db7ac809c02f9d5ae914' },
-    { id: 'd20', name: '준', displayName: '준', year: '94', area: '구리', place: '구리', mbti: 'ENTP', insta: 'jha_shun', bio: '낯은 조금 가리지만 친해지면 말 많아요. 같이 즐겁게 운동하고 좋은 인연 만들어가요! 💪🏻', note: '', pwHash: '2612f476abef6cd3113b124886919adb6b709ea1900ece2e64ee89533b1f66b8' },
-    { id: 'd21', name: '인사', displayName: '인사', year: '95', area: '서울', place: '서울 군자동', mbti: 'ENFJ', insta: 'hi_insa', bio: '운동 열심히 하겠습니다 화이팅', note: '', pwHash: '4f24515309d22da6e513c73de0b88615220378439eeaec6c676e9a28eb505f72' },
-    { id: 'd22', name: '타투', displayName: '타투', year: '95', area: '대전', place: '대전', mbti: 'INTP', insta: 'tattooer_xinew', bio: '파이팅', note: '', pwHash: 'ce29750d74c1f80bf7faa7ea2849426d8db8683b1c2382a762af6a3448a584bb' },
-    { id: 'd23', name: '헨도', displayName: '헨도', year: '97', area: '서울', place: '서울', mbti: 'INFJ', insta: 'mmnouye', bio: '하체를하자!', note: '', pwHash: 'a1017570b4642d92b90078f5174dea963177f6d3873f2c81836fc3df1dc4db11' },
-    { id: 'd24', name: '팡', displayName: '팡', year: '98', area: '광명', place: '광명', mbti: 'ENFP', insta: 'lights_mean', bio: '우리 함께 친해져요...?', note: '', pwHash: '63762de6c06152686f21cd95292e33c69a5471f8f2a6e81000db44ffbee6f52b' },
-    { id: 'd25', name: '땡구', displayName: '땡구', year: '00', area: '서울', place: '서울', mbti: 'ESTP', insta: 'angddaeng', bio: '', note: '', pwHash: 'a7f6db2b3060b255f17b5fc575c250c76fd8eaa5a806688779dc244ba99c9fe2' },
-    { id: 'd26', name: '테루', displayName: 'teru_song', year: '77', area: '서울', place: '고양이시', mbti: 'INFJ', insta: 'teru_song', bio: '고생이 많오~', note: '', pwHash: '422d229b090cc5482ab12b34b3d80187ea3d1bdd6e57763eb0204fe3096a1b63' },
-    { id: 'd27', name: '쏘', displayName: '쏘', year: '87', area: '영등포', place: '영등포', mbti: 'ENTP', insta: 'shaw_1031', bio: '득근합시다', note: '', pwHash: '10052ca2856d123fcf6ed185a35dfa8d3b8e9dbd531d2503371943c7a1bb5a65' }
+    { id: 'd17', name: '우앙', displayName: '김우앙', year: '93', area: '하남', place: '경기도 하남', mbti: 'ISTP', insta: 'kimu__93', bio: '힘내세요', note: '', pwHash: 'a4c82fe0a69334166b1629d15d6d66411de2948f9ba815722f0e105de5ec5e03', birthMMDD: '06-06' },
+    { id: 'd18', name: '추추', displayName: '추추', year: '93', area: '서울', place: '잠실새내', mbti: 'ENFP', insta: 'huwer516', bio: '화이팅!!', note: '', pwHash: 'cf114b4f262cf010b035c1010d45de3a9908ec2656b9d6b324d4b5ad808ddc8d', birthMMDD: '04-17' },
+    { id: 'd19', name: '승키', displayName: '승키', year: '94', area: '서울', place: '영등포구청', mbti: 'ENFP', insta: 'seung_kee94', bio: '메리크리스마스', note: '', pwHash: 'b6157508ea1124211610078aa05f18ae61aaa9c2a6f1db7ac809c02f9d5ae914', birthMMDD: '10-11' },
+    { id: 'd20', name: '준', displayName: '준', year: '94', area: '구리', place: '구리', mbti: 'ENTP', insta: 'jha_shun', bio: '낯은 조금 가리지만 친해지면 말 많아요. 같이 즐겁게 운동하고 좋은 인연 만들어가요! 💪🏻', note: '', pwHash: '2612f476abef6cd3113b124886919adb6b709ea1900ece2e64ee89533b1f66b8', birthMMDD: '03-29' },
+    { id: 'd21', name: '인사', displayName: '인사', year: '95', area: '서울', place: '서울 군자동', mbti: 'ENFJ', insta: 'hi_insa', bio: '운동 열심히 하겠습니다 화이팅', note: '', pwHash: '4f24515309d22da6e513c73de0b88615220378439eeaec6c676e9a28eb505f72', birthMMDD: '06-02' },
+    { id: 'd22', name: '타투', displayName: '타투', year: '95', area: '대전', place: '대전', mbti: 'INTP', insta: 'tattooer_xinew', bio: '파이팅', note: '', pwHash: 'ce29750d74c1f80bf7faa7ea2849426d8db8683b1c2382a762af6a3448a584bb', birthMMDD: '04-06' },
+    { id: 'd23', name: '헨도', displayName: '헨도', year: '97', area: '서울', place: '서울', mbti: 'INFJ', insta: 'mmnouye', bio: '하체를하자!', note: '', pwHash: 'a1017570b4642d92b90078f5174dea963177f6d3873f2c81836fc3df1dc4db11', birthMMDD: '06-24' },
+    { id: 'd24', name: '팡', displayName: '팡', year: '98', area: '광명', place: '광명', mbti: 'ENFP', insta: 'lights_mean', bio: '우리 함께 친해져요...?', note: '', pwHash: '63762de6c06152686f21cd95292e33c69a5471f8f2a6e81000db44ffbee6f52b', birthMMDD: '09-30' },
+    { id: 'd25', name: '땡구', displayName: '땡구', year: '00', area: '서울', place: '서울', mbti: 'ESTP', insta: 'angddaeng', bio: '', note: '', pwHash: 'a7f6db2b3060b255f17b5fc575c250c76fd8eaa5a806688779dc244ba99c9fe2', birthMMDD: '04-10' },
+    { id: 'd26', name: '테루', displayName: 'teru_song', year: '77', area: '서울', place: '고양이시', mbti: 'INFJ', insta: 'teru_song', bio: '고생이 많오~', note: '', pwHash: '422d229b090cc5482ab12b34b3d80187ea3d1bdd6e57763eb0204fe3096a1b63', birthMMDD: '08-17' },
+    { id: 'd27', name: '쏘', displayName: '쏘', year: '87', area: '영등포', place: '영등포', mbti: 'ENTP', insta: 'shaw_1031', bio: '득근합시다', note: '', pwHash: '10052ca2856d123fcf6ed185a35dfa8d3b8e9dbd531d2503371943c7a1bb5a65', birthMMDD: '05-25' }
   ];
   /* 이니셜 아바타 색상 — 연한 배경 + 진한 글자 조합 */
   var AVATAR_PALETTE = [
@@ -6079,6 +6541,7 @@
   var memberMsg = document.getElementById('memberMsg');
   var memberNameInput = document.getElementById('memberNameInput');
   var memberYearInput = document.getElementById('memberYearInput');
+  var memberBirthInput = document.getElementById('memberBirthInput');
   var memberAreaInput = document.getElementById('memberAreaInput');
   var memberNoteInput = document.getElementById('memberNoteInput');
   var memberDisplayInput = document.getElementById('memberDisplayInput');
@@ -6140,6 +6603,7 @@
         note: cleanMemberText(m.note, 12),
         admin: m.admin === true,
         pwHash: /^[0-9a-f]{64}$/.test(pw) ? pw : '',
+        birthMMDD: normalizeBirthMMDD(m.birthMMDD),
         avatarDataUrl: av,
         _ord: out.length
       });
@@ -6154,7 +6618,7 @@
   }
   function membersSig(list) {
     return JSON.stringify((list || []).map(function (m) {
-      return [m.id, m.name, m.displayName, m.year, m.area, m.place, m.mbti, m.insta, m.bio, m.note, m.admin === true, m.pwHash, memberTextHash(m.avatarDataUrl)];
+      return [m.id, m.name, m.displayName, m.year, m.area, m.place, m.mbti, m.insta, m.bio, m.note, m.admin === true, m.pwHash, m.birthMMDD || '', memberTextHash(m.avatarDataUrl)];
     }));
   }
 
@@ -6397,7 +6861,7 @@
           renderMembers();
         }
         renderNickSuggestions(list);
-        if (lastStatusModel) renderMyStatusCard();
+        rerenderAfterMembersChange();
         setMembersUpdated(false);
         if (reqId === membersReqId) lastMembersMetaV = mv;
       }, function () {
@@ -6419,6 +6883,7 @@
       admin: m.admin === true
     };
     if (m.pwHash) o.pwHash = m.pwHash;
+    if (m.birthMMDD) o.birthMMDD = normalizeBirthMMDD(m.birthMMDD);
     if (m.avatarDataUrl) o.avatarDataUrl = m.avatarDataUrl;
     return o;
   }
@@ -6438,7 +6903,7 @@
       membersLastSig = membersSig(saved);
       renderMembers();
       renderNickSuggestions(saved);
-      if (lastStatusModel) renderMyStatusCard();
+      rerenderAfterMembersChange();
       setMembersUpdated(false);
       /* 다른 접속자가 다음에 탭을 열 때 meta/members.json 의 v가 달라져 members.json을 다시 받도록 신호를 남긴다(보조 쓰기, 실패해도 저장 성공 유지). */
       var newV = Date.now();
@@ -6473,6 +6938,7 @@
     memberModalSub.textContent = m ? '내용을 바꾸면 접속 중인 모두에게 바로 공유돼요' : '추가하면 접속 중인 모두에게 바로 공유돼요';
     memberNameInput.value = m ? m.name : '';
     memberYearInput.value = m ? (m.year || '') : '';
+    memberBirthInput.value = m ? (m.birthMMDD || '') : '';
     memberAreaInput.value = m ? (m.area || '') : '';
     memberNoteInput.value = m ? (m.note || '') : '';
     memberDisplayInput.value = m ? (m.displayName || '') : '';
@@ -6510,7 +6976,7 @@
     return String(el.value || '').replace(/\s+/g, ' ').trim();
   }
   function clearMemberMsg() { if (!memberMsg.hidden) memberMsg.hidden = true; }
-  [memberNameInput, memberYearInput, memberAreaInput, memberNoteInput, memberDisplayInput, memberPlaceInput, memberMbtiInput, memberInstaInput, memberBioInput, memberPwInput].forEach(function (el) {
+  [memberNameInput, memberYearInput, memberBirthInput, memberAreaInput, memberNoteInput, memberDisplayInput, memberPlaceInput, memberMbtiInput, memberInstaInput, memberBioInput, memberPwInput].forEach(function (el) {
     el.addEventListener('input', clearMemberMsg);
     el.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
@@ -6527,6 +6993,8 @@
     if (memberSaving || !memberModalOpen) return;
     var name = memberInputClean(memberNameInput);
     var year = memberInputClean(memberYearInput);
+    var birthRaw = memberInputClean(memberBirthInput);
+    var birthMMDD = normalizeBirthMMDD(birthRaw);
     var area = memberInputClean(memberAreaInput);
     var note = memberInputClean(memberNoteInput);
     var displayName = cleanMemberText(memberDisplayInput.value, 24);
@@ -6539,6 +7007,12 @@
       memberMsg.textContent = '닉네임을 입력해 주세요';
       memberMsg.hidden = false;
       try { memberNameInput.focus(); } catch (e) {}
+      return;
+    }
+    if (birthRaw && !birthMMDD) {
+      memberMsg.textContent = '생일은 MM-DD 형식으로 입력해 주세요 (예: 04-20)';
+      memberMsg.hidden = false;
+      try { memberBirthInput.focus(); } catch (e) {}
       return;
     }
     if (mbti && !/^[A-Za-z]{4}$/.test(mbti)) {
@@ -6583,7 +7057,7 @@
           return {
             id: m.id, name: name, displayName: displayName, year: year, area: area, place: place,
             mbti: mbti, insta: insta, bio: bio, note: note, admin: m.admin === true,
-            pwHash: newHash || m.pwHash || '', avatarDataUrl: m.avatarDataUrl || ''
+            pwHash: newHash || m.pwHash || '', birthMMDD: birthMMDD, avatarDataUrl: m.avatarDataUrl || ''
           };
         });
         if (!next.some(function (m) { return m.id === memberEditingId; })) {
@@ -6596,7 +7070,7 @@
           id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           name: name, displayName: displayName, year: year, area: area, place: place,
           mbti: mbti, insta: insta, bio: bio, note: note, admin: false,
-          pwHash: newHash || '', avatarDataUrl: ''
+          pwHash: newHash || '', birthMMDD: birthMMDD, avatarDataUrl: ''
         }]);
       }
       memberSaving = true;
