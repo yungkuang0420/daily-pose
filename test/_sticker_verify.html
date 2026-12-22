@@ -114,6 +114,15 @@
       });
     };
     await wait(3200); /* 스플래시(최대 2200ms)가 사라진 뒤 */
+    res.diagOpen = {
+      docTitle: frame.contentDocument && frame.contentDocument.title,
+      sameDoc: frame.contentDocument === D,
+      docReady: D.readyState,
+      fakeInstalled: /captureStream/.test(String(W.MediaDevices && W.MediaDevices.prototype.getUserMedia)),
+      shootExists: !!D.getElementById('shootBtn'),
+      splashExists: !!D.getElementById('splash'),
+      fakeInFrameWindow: /captureStream/.test(String(W.navigator && W.navigator.mediaDevices && W.navigator.mediaDevices.getUserMedia))
+    };
     return { frame: frame, W: W, D: D };
   }
 
@@ -300,10 +309,17 @@
 
     D.getElementById('shootBtn').click();
     await wait(300);
-    res.openState = { title: D.title, ready: D.readyState, href: W.location.href, hasShoot: !!D.getElementById('shootBtn') };
-    res.afterShootClick = { overlayHidden: D.getElementById('camOverlay').hidden, statusHidden: D.getElementById('camStatus').hidden, statusTitle: D.getElementById('camStatusTitle').textContent };
-    L('openState', res.openState);
+    res.openState = { title: D.title, ready: D.readyState, href: W.location.href, hasShoot: !!D.getElementById('shootBtn'), bodyClass: D.body.className, errs: W.__errs.slice() };
+    res.afterShootClick = { overlayHidden: D.getElementById('camOverlay').hidden, statusHidden: D.getElementById('camStatus').hidden, statusTitle: D.getElementById('camStatusTitle').textContent, bodyClass: D.body.className, errs: W.__errs.slice() };
+    var shootEl = D.getElementById('shootBtn');
+    var mev = new W.MouseEvent('click', { bubbles: true, cancelable: true, view: W });
+    var dispRet = shootEl.dispatchEvent(mev);
+    await wait(400);
+    res.afterShootDispatch = { dispatchReturn: dispRet, overlayHidden: D.getElementById('camOverlay').hidden, bodyClass: D.body.className, statusTitle: D.getElementById('camStatusTitle').textContent, errs: W.__errs.slice() };
+    L('openState', res.diagOpen);
+    L('openState2', res.openState);
     L('afterShootClick', res.afterShootClick);
+    L('afterShootDispatch', res.afterShootDispatch);
     await waitReady(ctx);
     res.camera = { videoW: D.getElementById('camVideo').videoWidth, videoH: D.getElementById('camVideo').videoHeight, overlayHidden: D.getElementById('camOverlay').hidden, flipDisabled: D.getElementById('camFlip').disabled, shutterDisabled: D.getElementById('camShutter').disabled };
     L('cameraReady', res.camera);
