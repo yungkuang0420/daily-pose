@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><title>seen setup (temp)</title>
+<body style="font:14px monospace;padding:20px;white-space:pre-wrap">
+<div id="out">loading…</div>
+<script>
+(function () {
+  var KEY = 'poosheup_feed_seen_ts';
+  var p = new URLSearchParams(location.search);
+  var op = p.get('op') || 'read';
+  var out = document.getElementById('out');
+  if (op === 'set') {
+    localStorage.setItem(KEY, p.get('ts'));
+    out.textContent = 'SET ' + KEY + '=' + localStorage.getItem(KEY);
+  } else if (op === 'clear') {
+    localStorage.removeItem(KEY);
+    out.textContent = 'CLEARED ' + KEY + ' -> ' + String(localStorage.getItem(KEY));
+  } else if (op === 'all') {
+    var o = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); o[k] = localStorage.getItem(k); }
+    out.textContent = JSON.stringify(o);
+  } else {
+    out.textContent = 'READ ' + KEY + '=' + String(localStorage.getItem(KEY));
+  }
+  var go = p.get('to');
+  if (go) { setTimeout(function () { location.replace(go); }, p.get('delay') ? +p.get('delay') : 50); }
+})();
+</script></html>
