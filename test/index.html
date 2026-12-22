@@ -1040,6 +1040,11 @@
   .feed-grid-3 .feed-reactions .feed-reaction-chip:nth-child(n+4){display:none}
   .feed-grid-3 .feed-reaction-chip{font-size:10px;padding:1px 5px;border-radius:6px;gap:2px}
   .feed-grid-3 .feed-reaction-chip .r-emoji{font-size:10.5px}
+  /* 대체 인증 증거 썸네일(.feed-proof)이 있는 카드 — 공감 배지와 겹치지 않게 자리를 비워 둔다 */
+  .feed-grid-3 .feed-item.has-proof.has-rx .feed-proof{bottom:46px}
+  .feed-grid-3 .feed-item.has-proof.has-rx .feed-reactions .feed-reaction-chip:nth-child(n+3){display:none}
+  .feed-grid:not(.feed-grid-3) .feed-item.has-proof.has-rx .feed-reactions{justify-content:flex-start}
+  .feed-grid:not(.feed-grid-3) .feed-item.has-proof.has-rx .feed-reactions .feed-reaction-chip:nth-child(n+2){display:none}
   .feed-empty{margin:0;padding:16px 14px;border-radius:14px;border:1.5px dashed rgba(17,27,22,.18);background:#fafaf5;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.65;letter-spacing:-.15px}
   .feed-empty[hidden]{display:none}
   .member-section-title{margin:12px 2px 9px}
@@ -5730,6 +5735,7 @@
     rxBox.className = 'feed-reactions';
     rxBox.setAttribute('aria-hidden', 'true');
     fillFeedReactionChips(rxBox, entryKey);
+    btn.classList.toggle('has-rx', reactionSummary(entryKey).length > 0);
     meta.appendChild(rxBox);
     var nk = document.createElement('span');
     nk.className = 'feed-nick';
@@ -5892,6 +5898,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.feed-item'), function (el) {
       var key = el.getAttribute('data-entry-key') || '';
       fillFeedReactionChips(el.querySelector('.feed-reactions'), key);
+      el.classList.toggle('has-rx', reactionSummary(key).length > 0);
       syncFeedItemAria(el);
     });
     if (lightboxOpen) syncLightboxReactions();
