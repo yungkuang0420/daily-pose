@@ -2774,17 +2774,13 @@
          xRatio = 중심 x / 이미지 폭, yRatio = 중심 y / 이미지 높이, sizeRatio = 지름 / 이미지 폭.
        미리보기 오버레이(DOM)와 캔버스 합성(camComposeWithSticker)이 같은 값을 써서 보이는 그대로 찍힌다.
      - 점선 선택 링(.cam-sticker의 dashed border)은 미리보기 전용이라 캔버스에는 그리지 않는다. */
-  function camStickerAspect() {
-    var r = camResultWrap ? camResultWrap.getBoundingClientRect() : null;
-    return (r && r.width && r.height) ? (r.width / r.height) : 0.75;
-  }
   function camClampSticker() {
     camStickerSize = Math.max(CAM_STICKER_SIZE_MIN, Math.min(CAM_STICKER_SIZE_MAX, camStickerSize));
-    /* xRatio는 이미지 폭, yRatio는 이미지 높이 기준이라 반지름을 각각 환산해 클램프 */
-    var rx = camStickerSize / 2;
-    var ry = camStickerSize * camStickerAspect() / 2;
-    camStickerX = Math.max(rx, Math.min(1 - rx, camStickerX));
-    camStickerY = Math.max(ry, Math.min(1 - ry, camStickerY));
+    /* 스티커 중심은 사진 영역 어디든(가장자리·모서리 0,0 ~ 1,1 포함) 갈 수 있다.
+       사진 밖으로 나간 부분은 .cam-result-wrap(overflow:hidden)과 캔버스 경계에서 자연스럽게 잘리고,
+       중심이 0..1 안에 있으므로 사진 안에 남은 부분(모서리에서도 1/4)을 항상 다시 잡을 수 있다. */
+    camStickerX = Math.max(0, Math.min(1, camStickerX));
+    camStickerY = Math.max(0, Math.min(1, camStickerY));
   }
   function camStickerRingPx() {
     var r = camResultWrap ? camResultWrap.getBoundingClientRect() : null;
