@@ -1447,6 +1447,11 @@
     .ml-bubble{margin-left:5px;max-width:calc(100% - 5px);padding:3px 8px 4px 8px;border-radius:10px}
     .ml-bubble-txt{font-size:11px;line-height:1.4}
     .ml-edit{width:26px;height:26px}
+    /* 방장 모드에서 ✏️ 수정 버튼이 보일 때도 360px에서 닉네임이 잘리지 않게 조금씩 줄인다 */
+    .ml-row:has(.ml-edit:not([hidden])) .ml-top{gap:3px}
+    .ml-row:has(.ml-edit:not([hidden])) .ml-detail-btn{padding:4px 5px;font-size:10px}
+    .ml-row:has(.ml-edit:not([hidden])) .ml-edit{width:24px}
+    .ml-row:has(.ml-edit:not([hidden])) .ml-meta{font-size:10.5px}
     .ml-detail-btn{padding:4px 7px;font-size:10.5px}
     .md-avatar{width:96px;height:96px;font-size:34px}
     .md-avatar.md-avatar-sm{width:84px;height:84px;font-size:30px}
