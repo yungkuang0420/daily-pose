@@ -242,8 +242,9 @@
   .cam-view{
     position:relative;width:min(100%,calc(56vh * 3 / 4));aspect-ratio:3/4;margin:0 auto;
     background:#0b100d;border-radius:18px;overflow:hidden;border:1px solid rgba(17,27,22,.10);
+    touch-action:none;-webkit-user-select:none;user-select:none;
   }
-  .cam-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000}
+  .cam-view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#000;transform-origin:center center}
   .cam-view.is-mirror video{transform:scaleX(-1)}
   .cam-live{
     position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;
@@ -267,6 +268,32 @@
     box-shadow:0 0 0 2px rgba(217,242,74,.35),0 4px 10px rgba(0,0,0,.30);
   }
   .cam-timer:disabled{opacity:.55;cursor:default}
+  /* 디지털 줌 (1x·1.5x·2x + 핀치) — 뷰파인더 하단 중앙 반투명 다크 알약 바, iPhone 카메라 스타일 */
+  .cam-zoom-bar{
+    position:absolute;bottom:11px;left:50%;transform:translateX(-50%);z-index:2;
+    display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+    background:rgba(17,27,22,.62);border:1px solid rgba(255,255,255,.22);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 4px 14px rgba(0,0,0,.28);
+  }
+  .cam-zoom-btn{
+    min-width:34px;height:26px;padding:0 8px;border:0;border-radius:999px;background:transparent;
+    color:rgba(255,255,255,.88);font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.1px;line-height:1;
+    white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background .15s ease,color .15s ease,transform .1s ease;
+  }
+  .cam-zoom-btn:active{transform:scale(.93)}
+  .cam-zoom-btn[aria-pressed="true"]{
+    background:var(--lime);color:#0d150d;box-shadow:0 2px 8px rgba(0,0,0,.30);
+  }
+  /* 핀치로 프리셋(1·1.5·2) 밖의 배율이 됐을 때 바 위에 뜨는 현재 배율 알약 (예: 1.8x) */
+  .cam-zoom-readout{
+    position:absolute;bottom:48px;left:50%;transform:translateX(-50%);z-index:2;
+    display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:999px;
+    background:var(--lime);color:#0d150d;font-size:11.5px;font-weight:900;letter-spacing:-.1px;line-height:1;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(0,0,0,.32);pointer-events:none;
+  }
+  .cam-zoom-readout[hidden]{display:none}
   /* 카운트다운 숫자 오버레이 */
   .cam-count{
     position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
@@ -1173,6 +1200,9 @@
     .cam-flip{font-size:12px;padding:10px 6px;gap:4px}
     .cam-shutter{width:64px;height:64px}
     .cam-count-num{width:112px;height:112px;font-size:64px}
+    .cam-zoom-bar{gap:1px;padding:2px}
+    .cam-zoom-btn{min-width:31px;height:24px;padding:0 6px;font-size:11px}
+    .cam-zoom-readout{bottom:44px;height:22px;padding:0 9px;font-size:11px}
   }
   @media (max-width:330px){
     .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
@@ -1727,6 +1757,12 @@
           <span class="cam-count-num" id="camCountNum"></span>
           <span class="cam-count-hint">셔터를 다시 누르면 취소</span>
         </div>
+        <div class="cam-zoom-bar" id="camZoomBar" role="group" aria-label="카메라 줌 배율">
+          <button class="cam-zoom-btn" type="button" data-zoom="1" aria-pressed="true" aria-label="줌 1배">1x</button>
+          <button class="cam-zoom-btn" type="button" data-zoom="1.5" aria-pressed="false" aria-label="줌 1.5배">1.5x</button>
+          <button class="cam-zoom-btn" type="button" data-zoom="2" aria-pressed="false" aria-label="줌 2배">2x</button>
+        </div>
+        <span class="cam-zoom-readout" id="camZoomReadout" hidden></span>
         <div class="cam-flash" id="camFlash"></div>
         <div class="cam-status" id="camStatus" hidden>
           <div>
@@ -2192,6 +2228,9 @@
   var camTimerBtn = document.getElementById('camTimerBtn');
   var camCount = document.getElementById('camCount');
   var camCountNum = document.getElementById('camCountNum');
+  var camZoomBar = document.getElementById('camZoomBar');
+  var camZoomReadout = document.getElementById('camZoomReadout');
+  var camZoomButtons = camZoomBar ? Array.prototype.slice.call(camZoomBar.querySelectorAll('.cam-zoom-btn')) : [];
 
   /* 워터마크용 로고 — 로드에 실패해도 촬영·저장에는 지장이 없도록 onerror를 비워 둔다. */
   var CAM_LOGO = new Image();
@@ -2202,6 +2241,9 @@
 
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
   var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
+  /* 디지털 줌 (1.0x ~ 3.0x, 1x·1.5x·2x 버튼 + 두 손가락 핀치) */
+  var CAM_ZOOM_MIN = 1, CAM_ZOOM_MAX = 3, CAM_ZOOM_PRESETS = [1, 1.5, 2];
+  var camZoom = 1, camZoomPinchActive = false, camZoomPinchStartDist = 0, camZoomPinchStartZoom = 1;
   /* 실시간 촬영 타이머 (0=끄기, 3·5·10초 순환) */
   var CAM_TIMER_STEPS = [0, 3, 5, 10];
   var camTimerSecs = 0;
@@ -2311,7 +2353,98 @@
     camShutter.disabled = true;
   }
 
-  function camApplyMirror() { camView.classList.toggle('is-mirror', !!camMirror); }
+  function camApplyMirror() {
+    camView.classList.toggle('is-mirror', !!camMirror);
+    camApplyZoom();
+  }
+
+  /* ==== 디지털 줌 (1x·1.5x·2x 버튼 + 핀치) ====
+     - 미리보기 <video>는 중앙 기준 transform 확대(전면은 좌우 반전 유지), 캔버스 캡처(camComposeFrame)도 같은 배율로 중앙 크롭한다.
+     - 핀치는 두 손가락 거리 비율로 1.0~3.0배 연속 조절. 프리셋(1·1.5·2) 밖이면 바 위 #camZoomReadout 알약에 현재 배율(예: 1.8x)을 표시.
+     - 모달 열기/닫기·다시 찍기·카메라 전환(camStart) 시 1.0x로 초기화. */
+  function camZoomClamp(z) {
+    if (!isFinite(z)) return 1;
+    return Math.max(CAM_ZOOM_MIN, Math.min(CAM_ZOOM_MAX, z));
+  }
+  function camZoomLabel(z) {
+    var r = Math.round(z * 10) / 10;
+    return (Math.abs(r - Math.round(r)) < 0.05 ? String(Math.round(r)) : r.toFixed(1)) + 'x';
+  }
+  function camApplyZoom() {
+    var z = camZoom;
+    /* 전면 카메라: 좌우 반전을 유지한 채 확대 — scaleX(-zoom) scaleY(zoom), 후면: scale(zoom) */
+    camVideo.style.transform = camMirror
+      ? ('scaleX(-' + z + ') scaleY(' + z + ')')
+      : ('scale(' + z + ')');
+  }
+  function camSyncZoomUI() {
+    var exact = false;
+    for (var i = 0; i < camZoomButtons.length; i++) {
+      var bz = parseFloat(camZoomButtons[i].getAttribute('data-zoom'));
+      var on = Math.abs(camZoom - bz) < 0.001;
+      camZoomButtons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) exact = true;
+    }
+    if (exact) {
+      camZoomReadout.hidden = true;
+      camZoomReadout.textContent = '';
+    } else {
+      camZoomReadout.textContent = camZoomLabel(camZoom);
+      camZoomReadout.hidden = false;
+    }
+    camZoomBar.setAttribute('aria-label', '카메라 줌 배율 ' + camZoomLabel(camZoom));
+  }
+  function camSetZoom(z, snapPreset) {
+    z = camZoomClamp(z);
+    if (snapPreset) {
+      var near = null;
+      for (var i = 0; i < CAM_ZOOM_PRESETS.length; i++) {
+        if (Math.abs(z - CAM_ZOOM_PRESETS[i]) <= 0.08) { near = CAM_ZOOM_PRESETS[i]; break; }
+      }
+      z = near !== null ? near : Math.round(z * 10) / 10;
+    }
+    camZoom = z;
+    camApplyZoom();
+    camSyncZoomUI();
+  }
+  function camResetZoom() {
+    camZoomPinchActive = false;
+    camZoom = 1;
+    camApplyZoom();
+    camSyncZoomUI();
+  }
+  function camTouchDist(t) {
+    var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+  function camOnZoomTouchStart(e) {
+    if (e.touches && e.touches.length === 2) {
+      camZoomPinchActive = true;
+      camZoomPinchStartDist = camTouchDist(e.touches) || 1;
+      camZoomPinchStartZoom = camZoom;
+    } else if (e.touches && e.touches.length < 2) {
+      camZoomPinchActive = false;
+    }
+  }
+  function camOnZoomTouchMove(e) {
+    if (!camZoomPinchActive || !e.touches || e.touches.length < 2) return;
+    if (e.cancelable) e.preventDefault();
+    var d = camTouchDist(e.touches);
+    if (!d) return;
+    var z = camZoomPinchStartZoom * (d / camZoomPinchStartDist);
+    camSetZoom(Math.round(z * 100) / 100, false);
+  }
+  function camOnZoomTouchEnd(e) {
+    if (!camZoomPinchActive) return;
+    if (e.touches && e.touches.length >= 2) {
+      camZoomPinchStartDist = camTouchDist(e.touches) || 1;
+      camZoomPinchStartZoom = camZoom;
+      return;
+    }
+    camZoomPinchActive = false;
+    /* 핀치를 놓으면 프리셋 근처(±0.08)는 프리셋에 스냅, 나머지는 0.1 단위로 정리 */
+    camSetZoom(camZoom, true);
+  }
 
   function camErrorInfo(err) {
     var name = (err && err.name) || '';
@@ -2333,6 +2466,7 @@
 
   function camStart() {
     camStop();
+    camResetZoom();
     camShutter.disabled = true;
     camFlip.disabled = true;
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) {
@@ -2585,6 +2719,10 @@
     /* 미리보기(3:4)와 똑같이 가운데 크롭 */
     if (vw / vh > ar) { sh = vh; sw = vh * ar; sx = (vw - sw) / 2; sy = 0; }
     else { sw = vw; sh = vw / ar; sx = 0; sy = (vh - sh) / 2; }
+    /* 디지털 줌: 미리보기(scale)와 똑같이 중앙 영역을 camZoom배로 좁혀 크롭 → 보이는 그대로 확대 촬영 */
+    var z = Math.max(1, camZoom);
+    var cropW = sw / z, cropH = sh / z;
+    var cropX = sx + (sw - cropW) / 2, cropY = sy + (sh - cropH) / 2;
 
     var canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
@@ -2593,7 +2731,7 @@
     ctx.fillRect(0, 0, W, H);
     ctx.save();
     if (camMirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
-    ctx.drawImage(v, sx, sy, sw, sh, 0, 0, W, H);
+    ctx.drawImage(v, cropX, cropY, cropW, cropH, 0, 0, W, H);
     ctx.restore();
     camDrawWatermark(ctx, W, H, { stamp: camStampText(now), title: title });
     return canvas;
@@ -2658,6 +2796,7 @@
     camFacing = 'user';
     camMirror = true;
     camApplyMirror();
+    camResetZoom();
     /* 마지막에 입력했던 닉네임을 자동으로 채워 둔다 */
     try {
       if (!currentNick()) camNickname.value = loadSavedNick();
@@ -2679,6 +2818,7 @@
     camSyncTimerUI();
     resetCamAlt();
     camStop();
+    camResetZoom();
     camOverlay.hidden = true;
     document.body.classList.remove('cam-open');
     if (camResultUrl) { try { URL.revokeObjectURL(camResultUrl); } catch (e) {} camResultUrl = null; }
@@ -2701,12 +2841,26 @@
   });
   camRetry.addEventListener('click', camStart);
   camTimerBtn.addEventListener('click', camCycleTimer);
+  /* 디지털 줌 버튼 + 핀치 */
+  for (var camZi = 0; camZi < camZoomButtons.length; camZi++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        camZoomPinchActive = false;
+        camSetZoom(parseFloat(btn.getAttribute('data-zoom')), true);
+      });
+    })(camZoomButtons[camZi]);
+  }
+  camView.addEventListener('touchstart', camOnZoomTouchStart, { passive: true });
+  camView.addEventListener('touchmove', camOnZoomTouchMove, { passive: false });
+  camView.addEventListener('touchend', camOnZoomTouchEnd, { passive: true });
+  camView.addEventListener('touchcancel', camOnZoomTouchEnd, { passive: true });
   camShutter.addEventListener('click', function () {
     if (camCountdownActive) { camCancelCountdown(); return; }
     if (camTimerSecs > 0) { camStartCountdown(camTimerSecs); return; }
     camCapture();
   });
   camSyncTimerUI();
+  camSyncZoomUI();
   camFlip.addEventListener('click', function () {
     if (camFlip.disabled) return;
     camFacing = camFacing === 'user' ? 'environment' : 'user';
