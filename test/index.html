@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>[테스트] pooshe-up (푸쉬업) · 오늘의 인증 포즈 · 2026년 12월 21일</title>
 <meta name="theme-color" content="#111b16">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261222">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=20261222">
-<link rel="apple-touch-icon" sizes="180x180" href="https://yungkuang0420.github.io/daily-pose/test/apple-touch-icon.png?v=20261222">
-<link rel="apple-touch-icon-precomposed" sizes="180x180" href="https://yungkuang0420.github.io/daily-pose/test/apple-touch-icon.png?v=20261222">
-<link rel="manifest" href="../manifest.json?v=20261222">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261222b">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png?v=20261222b">
+<link rel="apple-touch-icon" sizes="180x180" href="https://yungkuang0420.github.io/daily-pose/test/apple-touch-icon.png?v=20261222b">
+<link rel="apple-touch-icon-precomposed" sizes="180x180" href="https://yungkuang0420.github.io/daily-pose/test/apple-touch-icon.png?v=20261222b">
+<link rel="manifest" href="../manifest.json?v=20261222b">
 <meta name="apple-mobile-web-app-title" content="poohshe-up">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,9 +92,9 @@
   }
   .brand .brand-logo{
     flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;
-    background:var(--lime);overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.14) inset;
+    background:#0d150d;overflow:hidden;box-shadow:0 0 0 1px rgba(217,242,74,.30) inset;
   }
-  .brand .brand-logo img{display:block;width:15px;height:auto}
+  .brand .brand-logo img{display:block;width:16px;height:auto}
   .brand .brand-kr{
     font-size:10.5px;font-weight:900;letter-spacing:0;color:#0d150d;
     background:var(--lime);border-radius:6px;padding:2.5px 6px;line-height:1.2;
@@ -1251,7 +1251,7 @@
 </style>
 </head>
 <body>
-<!-- ==== 스플래시(로딩) 화면 — 테스트 사이트 전용 예시. 페이지 로드 때 약 1초 보여주고 0.35초 페이드아웃 ==== -->
+<!-- ==== 스플래시(로딩) 화면 — 페이지 로드 때 약 1초 보여주고 0.35초 페이드아웃 ==== -->
 <style>
   html.splash-on{overflow:hidden}
   #splash{
@@ -1311,7 +1311,7 @@
 <div id="splash" role="status" aria-live="polite" aria-label="pooshe-up 불러오는 중">
   <div class="sp-mark-wrap" aria-hidden="true">
     <span class="sp-halo"></span>
-    <span class="sp-mark"><img src="apple-touch-icon.png" alt="" width="96" height="96"></span>
+    <span class="sp-mark"><img src="apple-touch-icon.png?v=20261222b" alt="" width="96" height="96"></span>
   </div>
   <div class="sp-brand">pooshe-up <span class="sp-kr">푸쉬업</span></div>
   <p class="sp-sub">매일 아침 6시, 오늘의 포즈</p>
@@ -1346,7 +1346,7 @@
   if (document.readyState === 'complete') onReady();
   else window.addEventListener('load', onReady);
   setTimeout(hide, SPLASH_MAX_MS);
-  /* 본 사이트에 반영할 때 세션당 1회로 바꾸려면:
+  /* 세션당 1회(첫 방문만)로 바꾸려면:
      var seen = false; try { seen = sessionStorage.getItem('poosheup_splash_seen') === '1'; } catch (e) {}
      if (seen) { sp.parentNode.removeChild(sp); return; }
      hide() 안에서 try { sessionStorage.setItem('poosheup_splash_seen', '1'); } catch (e) {} */
@@ -1357,7 +1357,7 @@
   <div class="top">
     <div class="brand-row">
       <p class="brand">
-        <picture class="brand-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png"><img src="logo.png" alt="pooshe-up 로고" width="15" height="8"></picture><span>pooshe-up</span><span class="brand-kr">푸쉬업</span>
+        <picture class="brand-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png?v=20261222b"><img src="logo.png?v=20261222b" alt="pooshe-up 로고" width="15" height="8"></picture><span>pooshe-up</span><span class="brand-kr">푸쉬업</span>
       </p>
       <!-- TEST 배지: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
       <span class="test-badge" aria-label="테스트용 사이트">TEST</span>
@@ -1461,7 +1461,7 @@
   <div class="page" id="noticePage" role="tabpanel" aria-labelledby="tabNotice" hidden>
     <section class="notice-banner" aria-labelledby="noticeBannerTitle">
       <div class="notice-banner-top">
-        <h1 class="notice-banner-title" id="noticeBannerTitle"><span class="notice-logo-badge"><img src="logo-light.png" alt="" width="24" height="13"></span>pooshe-up 운동방 공지</h1>
+        <h1 class="notice-banner-title" id="noticeBannerTitle"><span class="notice-logo-badge"><img src="logo-light.png?v=20261222b" alt="" width="24" height="12"></span>pooshe-up 운동방 공지</h1>
         <span class="notice-must">★ 공지 필독 ★</span>
       </div>
       <div class="notice-banner-body">
@@ -1629,7 +1629,7 @@
   <footer>
     <!-- TEST 안내: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
     <span class="test-note">🧪 테스트용 페이지 — 여기서 바꾼 내용은 본 사이트에 반영되지 않아요</span>
-    <span class="brand-line"><picture class="footer-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png"><img src="logo.png" alt="" width="18" height="10"></picture>pooshe-up <span class="kr">푸쉬업</span> 운동방 전용 · 매일 아침 6시(KST) 업데이트</span>
+    <span class="brand-line"><picture class="footer-logo"><source media="(prefers-color-scheme: dark)" srcset="logo-light.png?v=20261222b"><img src="logo.png?v=20261222b" alt="" width="18" height="9"></picture>pooshe-up <span class="kr">푸쉬업</span> 운동방 전용 · 매일 아침 6시(KST) 업데이트</span>
     하루·한 주 인증 기준은 새벽 6시(KST)예요<br>
     최소 3개월간 같은 포즈 없음<br>
     모든 포즈는 한 손에 스마트폰을 들고 셀카를 찍는 상황 기준이에요
@@ -2115,7 +2115,7 @@
   var camLogoReady = false;
   CAM_LOGO.onload = function () { camLogoReady = !!(CAM_LOGO.naturalWidth && CAM_LOGO.naturalHeight); };
   CAM_LOGO.onerror = function () { camLogoReady = false; };
-  CAM_LOGO.src = 'logo.png';
+  CAM_LOGO.src = 'logo.png?v=20261222b';
 
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
   var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
@@ -2323,24 +2323,29 @@
     var brandTxt = 'pooshe-up';
     var brandX = pad;
     if (camLogoReady) {
-      /* 어두운 워터마크 바탕에서도 선명하게 — 라임 원배지 안에 로고를 그린다. */
+      /* 어두운 워터마크 바탕에서도 선명하게 — 3D 라임 로고를 어두운 잉크 원배지 + 라임 링 안에 그린다. */
       try {
         var chip = Math.round(brandSize * 1.22);
         var chipCx = pad + chip / 2;
         var chipCy = yBrand - brandSize * 0.34;
         var logoRatio = CAM_LOGO.naturalHeight / CAM_LOGO.naturalWidth;
-        var lw = chip * 0.74, lh = lw * logoRatio;
+        var lw = chip * 0.76, lh = lw * logoRatio;
         ctx.save();
         ctx.shadowColor = 'rgba(0,0,0,0.35)';
         ctx.shadowBlur = Math.round(6 * u);
         ctx.shadowOffsetY = Math.round(2 * u);
-        ctx.fillStyle = '#d9f24a';
+        ctx.fillStyle = '#111b16';
         ctx.beginPath();
         ctx.arc(chipCx, chipCy, chip / 2, 0, Math.PI * 2);
         ctx.fill();
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
+        ctx.lineWidth = Math.max(1.5, 2.4 * u);
+        ctx.strokeStyle = 'rgba(217,242,74,0.92)';
+        ctx.beginPath();
+        ctx.arc(chipCx, chipCy, chip / 2 - ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.drawImage(CAM_LOGO, chipCx - lw / 2, chipCy - lh / 2, lw, lh);
         ctx.restore();
         ctx.shadowColor = 'rgba(0,0,0,0.62)';
