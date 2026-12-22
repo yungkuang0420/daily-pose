@@ -23,6 +23,13 @@
   if (qs.get('hideout') === '1') out.style.display = 'none';
   res.site = site; res.mode = mode; res.theme = theme;
   try { res.myNickAtStart = localStorage.getItem('poosheup_my_nick'); } catch (e) {}
+  if (qs.has('mynick')) {
+    try {
+      if (qs.get('mynick')) localStorage.setItem('poosheup_my_nick', qs.get('mynick'));
+      else localStorage.removeItem('poosheup_my_nick');
+    } catch (e) { res.mynickErr = String(e); }
+    try { res.myNickAfterSet = localStorage.getItem('poosheup_my_nick'); } catch (e) {}
+  }
   function T(el) { return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; }
 
   var FBROOT = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/' + (site === 'test' ? 'pooshe-up-test' : 'pooshe-up');
@@ -119,6 +126,15 @@
     FakeDate.UTC = RealDate.UTC; FakeDate.parse = RealDate.parse;
     FakeDate.prototype = RealDate.prototype;
     W.Date = FakeDate;
+
+    /* 회원 명부(생일 주간 등)를 스텁 members.json 으로 다시 받게 #members 를 한 번 거친다 */
+    W.location.hash = '#members';
+    for (var m0 = 0; m0 < 80; m0++) {
+      await wait(100);
+      try { if (D.getElementById('membersPage') && !D.getElementById('membersPage').hidden && D.querySelectorAll('#membersList .ml-row').length >= 7) break; } catch (e) {}
+    }
+    await wait(900);
+    res.membersRowsBeforeStatus = D.querySelectorAll('#membersList .ml-row').length;
 
     W.location.hash = '#status';
     for (var s0 = 0; s0 < 120; s0++) {
