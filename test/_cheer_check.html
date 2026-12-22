@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>cheer popup check (temporary)</title>
+<style>
+  html,body{margin:0;background:#0c1013;color:#dbe7de;font-family:ui-monospace,Menlo,Consolas,monospace}
+  #wrap{display:flex}
+  #frame{border:0;background:#fff;display:block}
+  #out{white-space:pre-wrap;font-size:12px;line-height:1.45;padding:10px 14px;margin:0}
+</style></head><body>
+<div id="wrap"></div>
+<pre id="out"></pre>
+<script>
+(async function () {
+  var qs = new URLSearchParams(location.search);
+  var out = document.getElementById('out');
+  var res = {}; window.__res = res;
+  function L(k, v) { res[k] = v; out.textContent = JSON.stringify(res, null, 1); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  var vw = parseInt(qs.get('w') || '360', 10), vh = parseInt(qs.get('h') || '820', 10);
+  if (qs.get('hideout') === '1') out.style.display = 'none';
+
+  if (qs.has('nick')) {
+    var nk = qs.get('nick');
+    try { if (nk) localStorage.setItem('poosheup_my_nick', nk); else localStorage.removeItem('poosheup_my_nick'); } catch (e) {}
+  }
+  try { sessionStorage.removeItem('poosheup_test_admin'); } catch (e) {}
+
+  var frame = document.createElement('iframe');
+  frame.id = 'frame'; frame.style.width = vw + 'px'; frame.style.height = vh + 'px';
+  document.getElementById('wrap').appendChild(frame);
+  frame.src = 'index.html?chk=' + Date.now() + (qs.get('hash') || '#pose');
+  for (var b = 0; b < 140; b++) {
+    await wait(100);
+    try { var D0 = frame.contentDocument; if (D0 && D0.getElementById('posePage') && D0.readyState !== 'loading' && !D0.getElementById('splash')) break; } catch (e) {}
+  }
+  var W = frame.contentWindow, D = frame.contentDocument;
+  W.__errs = [];
+  W.addEventListener('error', function (e) { W.__errs.push(String(e.message || e)); });
+  W.addEventListener('unhandledrejection', function (e) { W.__errs.push('rejection:' + String(e.reason)); });
+  await wait(1400);
+
+  function T(el) { return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; }
+  function R(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), bottom: Math.round(r.bottom), w: Math.round(r.width), h: Math.round(r.height) }; }
+  function popupState() {
+    var modal = D.getElementById('cheerPopupModal');
+    var card = D.getElementById('cheerCard');
+    var av = D.getElementById('cheerAvatar');
+    var img = av ? av.querySelector('img') : null;
+    var cR = R(card);
+    return {
+      open: !!(modal && !modal.hidden),
+      type: card ? card.getAttribute('data-type') : null,
+      badge: T(D.getElementById('cheerBadge')),
+      main: T(D.getElementById('cheerMainMsg')),
+      sub: T(D.getElementById('cheerSubMsg')),
+      like: T(D.getElementById('cheerLikeBtn')),
+      previewTagHidden: D.getElementById('cheerPreviewTag') ? D.getElementById('cheerPreviewTag').hidden : null,
+      avatar: av ? {
+        cls: av.className,
+        hasImg: !!(img && img.complete && img.naturalWidth > 0),
+        imgSrc: img ? String(img.getAttribute('src') || '').slice(0, 60) : null,
+        imgNatural: img ? [img.naturalWidth, img.naturalHeight] : null,
+        text: T(av)
+      } : null,
+      card: cR,
+      viewport: { w: W.innerWidth, h: W.innerHeight },
+      fits: !!(cR && cR.left >= 0 && cR.right <= W.innerWidth && cR.top >= 0 && cR.bottom <= W.innerHeight),
+      hOverflow: D.documentElement.scrollWidth > W.innerWidth,
+      bodyLocked: D.body.classList.contains('lb-open'),
+      fontMain: D.getElementById('cheerMainMsg') ? W.getComputedStyle(D.getElementById('cheerMainMsg')).fontSize : null
+    };
+  }
+  function popupStorage() {
+    var o = {};
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('poosheup_popups_') === 0) o[k] = localStorage.getItem(k); } } catch (e) {}
+    return o;
+  }
+  function setPopupStorage(weekKey, st) {
+    try {
+      if (st == null) localStorage.removeItem('poosheup_popups_' + weekKey);
+      else localStorage.setItem('poosheup_popups_' + weekKey, JSON.stringify(st));
+    } catch (e) {}
+  }
+
+  var mode = qs.get('mode') || 'preview';
+  if (mode === 'preview') {
+    var before = JSON.stringify(popupStorage());
+    var btn = D.getElementById('cheerPreviewBtn');
+    L('previewBtnText', T(btn));
+    L('previewBtnVisible', !!(btn && btn.offsetParent !== null));
+    btn.click();
+    await wait(350);
+    var modal = D.getElementById('cheerPreviewModal');
+    var sheet = D.querySelector('.cheer-picker-sheet');
+    var sR = R(sheet);
+    L('picker', {
+      open: !!modal && !modal.hidden,
+      title: T(D.getElementById('cheerPickerTitle')),
+      count: D.querySelectorAll('#cheerPickGrid .cheer-pick-btn').length,
+      labels: Array.prototype.map.call(D.querySelectorAll('#cheerPickGrid .cheer-pick-btn'), T),
+      randomBtn: T(D.getElementById('cheerPickRandom')),
+      fits: !!(sR && sR.left >= 0 && sR.right <= W.innerWidth),
+      sheet: sR,
+      hOverflow: D.documentElement.scrollWidth > W.innerWidth
+    });
+    var want = qs.get('type') || '';
+    if (want === 'random') {
+      D.getElementById('cheerPickRandom').click();
+    } else if (want) {
+      var pb = D.querySelector('#cheerPickGrid .cheer-pick-btn[data-preview-type="' + want + '"]');
+      if (pb) pb.click();
+    }
+    await wait(900);
+    L('popup', popupState());
+    if (qs.get('like') === '1') {
+      var likeBtn = D.getElementById('cheerLikeBtn');
+      if (likeBtn) likeBtn.click();
+      await wait(300);
+      L('afterLike', popupState());
+    }
+    if (qs.get('esc') === '1') {
+      D.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await wait(300);
+      L('afterEsc', popupState());
+    }
+    L('storageUnchanged', before === JSON.stringify(popupStorage()));
+    L('storage', popupStorage());
+    L('errs', W.__errs);
+    window.__frameReady = true;
+    return;
+  }
+
+  /* ==== upload 모드: 스텁 fetch + 캔버스 카메라로 실제 업로드 흐름 구동 ==== */
+  var scenario = qs.get('scenario') || 'first_complete';
+  var nick = qs.get('nick') || '네모';
+  var weekKey = '2026-12-21';
+  var altType = qs.get('alt') || '';
+  var goalNo = 3, goalReason = '연말 주간';
+  var checkins = {};
+  var fakeNow = qs.get('fakeNow') || '';
+  var randVal = qs.has('rand') ? parseFloat(qs.get('rand')) : null;
+  var initState = null;
+
+  var liveMembers = await (await W.fetch('https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test/members.json?t=' + Date.now())).json();
+  var members = liveMembers.members.map(function (m) { return Object.assign({}, m); });
+  var palette = ['#1e3a5f', '#14532d', '#4c1d95', '#7f1d1d', '#134e4a', '#78350f', '#3f3f46'];
+  var seq = 0;
+  function photo(label, bg) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="100%" height="100%" fill="' + bg + '"/><text x="50%" y="54%" font-size="44" fill="#fff" text-anchor="middle" font-family="sans-serif">' + label + '</text></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function add(nickName, days, extra) {
+    var uk = encodeURIComponent(nickName);
+    checkins[uk] = checkins[uk] || {};
+    days.forEach(function (dk) {
+      seq++;
+      var base = Date.UTC(2026, 11, 20, 23, 10);
+      var rec = { nickname: nickName, ts: base + seq * 60000, poseTitle: '초록색 물건 찾아서 같이 찍기!', photo: photo(nickName + ' ' + dk.slice(5), palette[seq % palette.length]) };
+      if (extra) Object.assign(rec, extra);
+      checkins[uk][dk] = rec;
+    });
+  }
+
+  if (scenario === 'first_complete') {
+    goalNo = 2;
+    add('네모', ['2026-12-21']); add('지오', ['2026-12-21']);
+    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 1 : randVal;
+  } else if (scenario === 'dedupe_no_repeat') {
+    goalNo = 2;
+    add('네모', ['2026-12-21']); add('지오', ['2026-12-21']);
+    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 0 : randVal;
+    initState = qs.has('state') ? JSON.parse(qs.get('state')) : { count: 1, seenTypes: ['first_complete'] };
+  } else if (scenario === 'general_one_left') {
+    goalNo = 3;
+    add('지오', ['2026-12-21']); add('네모', ['2026-12-21']);
+    nick = qs.get('nick') || '지오'; randVal = randVal == null ? 0 : randVal;
+    initState = null;
+  } else if (scenario === 'alt_second_and_cap') {
+    goalNo = 3;
+    add('쏘', ['2026-12-21']); add('지오', ['2026-12-21']);
+    nick = qs.get('nick') || '쏘'; altType = altType || '기타 운동';
+    randVal = randVal == null ? 0 : randVal;
+    initState = qs.has('state') ? JSON.parse(qs.get('state')) : { count: 1, seenTypes: ['one_left'] };
+  } else if (scenario === 'cap_third') {
+    goalNo = 3;
+    add('하랑', ['2026-12-21']); add('지오', ['2026-12-21']);
+    nick = qs.get('nick') || '하랑'; randVal = randVal == null ? 0 : randVal;
+    initState = qs.has('state') ? JSON.parse(qs.get('state')) : { count: 2, seenTypes: ['one_left', 'alt_cheer'] };
+  } else if (scenario === 'birthday_special') {
+    goalNo = 3;
+    members.forEach(function (m) { if (m.name === '네모') m.birthMMDD = '12-22'; });
+    add('네모', ['2026-12-21']); add('지오', ['2026-12-21']);
+    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 0.99 : randVal;
+    initState = null;
+  } else if (scenario === 'sunday_last_train') {
+    goalNo = 3;
+    fakeNow = fakeNow || '2026-12-27T11:00:00.000Z'; /* 2026-12-27(일) 20:00 KST */
+    add('지오', ['2026-12-21', '2026-12-22', '2026-12-23']);
+    add('네모', ['2026-12-24', '2026-12-25']);
+    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 0.99 : randVal;
+    initState = null;
+  }
+
+  var stubMeta = { v: 1798000000001 };
+  var stubMetaMembers = { v: 1798000000002 };
+  var stubGoal = { goal: goalNo, reason: goalReason, updatedAt: 1797861913152 };
+  var stubWrites = [];
+  var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
+  function keysOf(rel) { return rel.split('/').filter(Boolean).map(function (x) { var y = x; try { y = decodeURIComponent(y); } catch (e) {} try { y = decodeURIComponent(y); } catch (e) {} return y; }); }
+  function jsonRes(body, status) { return Promise.resolve({ ok: (status || 200) < 400, status: status || 200, json: function () { return Promise.resolve(body); } }); }
+  W.fetch = function (url, opts) {
+    url = String(url); opts = opts || {};
+    var method = (opts.method || 'GET').toUpperCase();
+    var u = url.split('?')[0];
+    var rel = u.indexOf(FB) === 0 ? u.slice(FB.length) : '';
+    var k = keysOf(rel);
+    if (method === 'GET') {
+      if (k[0] === 'members') return jsonRes({ updatedAt: Date.now(), members: members });
+      if (k[0] === 'meta' && k[1] === 'members') return jsonRes(stubMetaMembers);
+      if (k[0] === 'meta' && k[1] === weekKey) return jsonRes(stubMeta);
+      if (k[0] === 'goals' && k[1] === weekKey) return jsonRes(stubGoal);
+      if (k[0] === 'rests' && k[1] === weekKey) return jsonRes(null);
+      if (k[0] === 'checkins' && k[1] === weekKey) {
+        if (k.length === 2) return jsonRes(checkins);
+        var un = encodeURIComponent(k[2]);
+        if (k.length === 3) return jsonRes(checkins[un] || null);
+        if (k.length === 4) return jsonRes((checkins[un] && checkins[un][k[3]]) || null);
+      }
+      return jsonRes(null, 404);
+    }
+    /* 쓰기 요청은 전부 여기서 가로채 메모리에만 반영 (실제 Firebase 쓰기 0건) */
+    stubWrites.push(method + ' ' + rel);
+    if (method === 'PUT') {
+      var payload = null;
+      try { payload = JSON.parse(opts.body); } catch (e) {}
+      if (k[0] === 'meta' && k[1] === weekKey) { stubMeta = payload; return jsonRes(stubMeta); }
+      if (k[0] === 'checkins' && k[1] === weekKey && k.length === 4) {
+        var un2 = encodeURIComponent(k[2]);
+        checkins[un2] = checkins[un2] || {};
+        checkins[un2][k[3]] = payload;
+        return jsonRes(payload);
+      }
+      if (k[0] === 'videos') return jsonRes(true);
+      return jsonRes(payload);
+    }
+    if (method === 'DELETE') return jsonRes(true);
+    return jsonRes(null, 404);
+  };
+  if (initState != null) setPopupStorage(weekKey, initState); else setPopupStorage(weekKey, null);
+  if (randVal != null) W.Math.random = function () { return randVal; };
+  if (fakeNow) {
+    var RealDate = W.Date;
+    var fixedMs = new Date(fakeNow).getTime();
+    function FakeDate() {
+      if (!(this instanceof FakeDate)) return new RealDate(fixedMs).toString();
+      if (arguments.length === 0) return new RealDate(fixedMs);
+      var a = Array.prototype.slice.call(arguments);
+      return new (Function.prototype.bind.apply(RealDate, [null].concat(a)))();
+    }
+    FakeDate.now = function () { return fixedMs; };
+    FakeDate.UTC = RealDate.UTC; FakeDate.parse = RealDate.parse;
+    FakeDate.prototype = RealDate.prototype;
+    W.Date = FakeDate;
+  }
+  L('scenario', scenario); L('nick', nick); L('goal', goalNo); L('alt', altType || null); L('initState', initState); L('rand', randVal); L('fakeNow', fakeNow || null);
+  L('stubInitialCheckins', Object.keys(checkins).map(function (uk) { return decodeURIComponent(uk) + ':' + Object.keys(checkins[uk]).join(','); }));
+
+  /* 스텁 데이터로 현황 한 번 받아 두기 */
+  W.location.hash = '#status';
+  for (var s0 = 0; s0 < 80; s0++) { await wait(120); if (!D.getElementById('statusPage').hidden && !D.getElementById('statusRefresh').disabled && /마지막 확인/.test(D.getElementById('statusUpdated').textContent)) break; }
+  await wait(400);
+  L('stubStatusBeforeUpload', { goal: T(D.getElementById('sumGoal')), who: T(D.getElementById('myStatusWho')), updated: T(D.getElementById('statusUpdated')) });
+  W.location.hash = '#pose';
+  await wait(400);
+
+  /* 카메라 대신 캔버스 스트림 (captureStream) */
+  var cv = D.createElement('canvas'); cv.width = 480; cv.height = 640;
+  var cx = cv.getContext('2d');
+  function drawCam() { cx.fillStyle = '#1d4ed8'; cx.fillRect(0, 0, 480, 640); cx.fillStyle = '#fff'; cx.font = 'bold 40px sans-serif'; cx.textAlign = 'center'; cx.fillText('CHEER TEST', 240, 320); }
+  drawCam();
+  var stream = cv.captureStream(10);
+  try {
+    W.navigator.mediaDevices.getUserMedia = function () { return Promise.resolve(stream); };
+  } catch (e) { L('gumOverrideErr', String(e)); }
+  var drew = setInterval(function () { drawCam(); try { var tr = stream.getVideoTracks()[0]; if (tr && tr.requestFrame) tr.requestFrame(); } catch (e) {} }, 250);
+
+  D.getElementById('shootBtn').click();
+  var camReady = false;
+  for (var c0 = 0; c0 < 80; c0++) {
+    await wait(120);
+    var vs = D.getElementById('camShutter'); var vv = D.getElementById('camVideo');
+    if (!D.getElementById('camOverlay').hidden && vs && !vs.disabled && vv && vv.videoWidth > 0 && vv.readyState >= 2) { camReady = true; break; }
+  }
+  L('camReady', camReady);
+  if (!camReady) {
+    L('camStatusText', D.getElementById('camStatus') ? T(D.getElementById('camStatus')) : null);
+    clearInterval(drew); L('errs', W.__errs); window.__frameReady = true; return;
+  }
+  await wait(300);
+  D.getElementById('camShutter').click();
+  var gotResult = false;
+  for (var r0 = 0; r0 < 80; r0++) { await wait(150); if (!D.getElementById('camResultStage').hidden) { gotResult = true; break; } }
+  L('gotResult', gotResult);
+  await wait(1100);
+  var nickInput = D.getElementById('camNickname');
+  nickInput.value = nick;
+  nickInput.dispatchEvent(new W.Event('input', { bubbles: true }));
+  await wait(200);
+  if (altType) {
+    D.getElementById('camAltToggle').click();
+    await wait(200);
+    var tb = D.querySelector('#camAltTypes .cam-alt-type[data-alt="' + altType + '"]');
+    if (tb) tb.click();
+    await wait(200);
+    var pcv = D.createElement('canvas'); pcv.width = 120; pcv.height = 120;
+    var pctx = pcv.getContext('2d'); pctx.fillStyle = '#16a34a'; pctx.fillRect(0, 0, 120, 120);
+    var pblob = await new Promise(function (res2) { pcv.toBlob(res2, 'image/png'); });
+    var file = new W.File([pblob], 'proof.png', { type: 'image/png' });
+    var dt = new W.DataTransfer(); dt.items.add(file);
+    var af = D.getElementById('camAltFile');
+    af.files = dt.files;
+    af.dispatchEvent(new W.Event('change', { bubbles: true }));
+    await wait(1000);
+    L('altProofMeta', T(D.getElementById('camAltProofMeta')));
+  }
+  L('uploadBtnLabel', T(D.getElementById('camUpload')));
+  D.getElementById('camUpload').click();
+
+  for (var p0 = 0; p0 < 90; p0++) { await wait(150); var pm = D.getElementById('cheerPopupModal'); if (pm && !pm.hidden) break; }
+  await wait(800);
+  L('popup', popupState());
+  L('popupStorage', popupStorage());
+  L('stubWrites', stubWrites);
+  L('toast', T(D.getElementById('toast')));
+  L('statusUpdatedText', T(D.getElementById('statusUpdated')));
+  L('statusSummary', { people: T(D.getElementById('sumPeople')), done: T(D.getElementById('sumGoalDone')), goal: T(D.getElementById('sumGoal')), reason: T(D.getElementById('sumGoalReason')) });
+  L('myStatusWho', T(D.getElementById('myStatusWho')));
+  clearInterval(drew);
+  L('errs', W.__errs);
+  window.__frameReady = true;
+})();
+</script>
+</body></html>
