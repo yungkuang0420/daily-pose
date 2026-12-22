@@ -27,6 +27,28 @@
 <meta name="twitter:title" content="[테스트] pooshe-up (푸쉬업) · 오늘의 인증 포즈">
 <meta name="twitter:description" content="[테스트] 💪 pooshe-up(푸쉬업) 운동방의 오늘 인증 포즈. 매일 아침 6시(KST) 업데이트.">
 <meta name="twitter:image" content="https://yungkuang0420.github.io/daily-pose/poses/2026-12-21.png?v=20261221a">
+<script>
+/* 🌙☀️ 테마 초기화 — 첫 페인트 전에 html[data-theme]를 정해 깜빡임을 막는다.
+   localStorage['poosheup_theme']의 'dark'|'light'가 있으면 우선 적용하고, 없으면 OS 설정을 따른다. */
+(function () {
+  var KEY = 'poosheup_theme';
+  var root = document.documentElement;
+  function getStored() {
+    try { var v = localStorage.getItem(KEY); return (v === 'dark' || v === 'light') ? v : null; } catch (e) { return null; }
+  }
+  function osDark() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; }
+  }
+  function set(t, save) {
+    t = (t === 'dark') ? 'dark' : 'light';
+    root.setAttribute('data-theme', t);
+    if (save) { try { localStorage.setItem(KEY, t); } catch (e) {} }
+    return t;
+  }
+  set(getStored() || (osDark() ? 'dark' : 'light'), false);
+  window.poosheupTheme = { key: KEY, getStored: getStored, osDark: osDark, set: set };
+})();
+</script>
 <style>
   :root{
     --paper:#f3f2ec;
@@ -103,6 +125,20 @@
     margin:0;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.25px;
     background:#fafaf5;border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap;
   }
+
+  /* 🌙☀️ 상단 헤더 — 날짜 옆 수동 다크/라이트 모드 전환 버튼 */
+  .top-tools{display:flex;align-items:center;gap:6px}
+  .theme-toggle{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    padding:4px 9px;border-radius:999px;border:1px solid var(--line);
+    background:#fafaf5;color:var(--ink);
+    font:inherit;font-size:11px;font-weight:900;letter-spacing:-.2px;line-height:1.2;
+    white-space:nowrap;cursor:pointer;min-height:26px;
+    transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
+  }
+  .theme-toggle .tt-ico{font-size:12px;line-height:1}
+  .theme-toggle:active{transform:scale(.95)}
+  .theme-toggle:focus-visible{outline:2px solid rgba(168,198,42,.9);outline-offset:2px}
   /* ==== 테스트 사이트 전용 (TEST 배지) — 본 사이트에 반영할 때 이 블록을 통째로 제거 ==== */
   .brand-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .test-badge{
@@ -988,6 +1024,22 @@
     display:block;font-size:9px;line-height:1.25;font-weight:800;color:#fff;letter-spacing:-.2px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.65);
   }
+  /* 👍😂🔥😡❌ 인증샷 공감 이모티콘 — 피드 카드 하단 작은 배지 (count>0인 것만) */
+  .feed-reactions{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin:0 0 2px}
+  .feed-reactions[hidden]{display:none}
+  .feed-reaction-chip{
+    display:inline-flex;align-items:center;gap:1px;padding:0 3px;border-radius:5px;
+    background:rgba(6,11,9,.74);border:1px solid rgba(255,255,255,.22);color:#fff;
+    font-size:8px;font-weight:900;letter-spacing:-.1px;line-height:1.4;white-space:nowrap;
+    font-variant-numeric:tabular-nums;
+  }
+  .feed-reaction-chip .r-emoji{font-size:8.5px;line-height:1;font-weight:400}
+  .feed-reaction-chip .r-count{line-height:1}
+  /* 6열 피드는 가장 많은 2개, 3열 오늘 피드는 3개까지 컴팩트하게 */
+  .feed-grid:not(.feed-grid-3) .feed-reactions .feed-reaction-chip:nth-child(n+3){display:none}
+  .feed-grid-3 .feed-reactions .feed-reaction-chip:nth-child(n+4){display:none}
+  .feed-grid-3 .feed-reaction-chip{font-size:10px;padding:1px 5px;border-radius:6px;gap:2px}
+  .feed-grid-3 .feed-reaction-chip .r-emoji{font-size:10.5px}
   .feed-empty{margin:0;padding:16px 14px;border-radius:14px;border:1.5px dashed rgba(17,27,22,.18);background:#fafaf5;text-align:center;font-size:12.5px;font-weight:700;color:var(--ink-soft);line-height:1.65;letter-spacing:-.15px}
   .feed-empty[hidden]{display:none}
   .member-section-title{margin:12px 2px 9px}
@@ -1082,6 +1134,21 @@
     background:#d9f24a;color:#111b16;text-decoration:none;font-size:12px;font-weight:900;letter-spacing:-.2px;
   }
   .lightbox-save:active{transform:scale(.96)}
+  /* 👍😂🔥😡❌ 인증샷 공감 이모티콘 바 (라이트박스) — 한 번 탭하면 +1, 다시 탭하면 취소 */
+  .lightbox-reactions{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+  .lb-reaction{
+    display:flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:8px 2px;
+    border-radius:12px;border:1.5px solid rgba(255,255,255,.20);background:rgba(255,255,255,.07);
+    color:#eef4ef;font:inherit;cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,transform .12s ease;
+  }
+  .lb-reaction .r-emoji{font-size:17px;line-height:1}
+  .lb-reaction .r-count{font-size:11.5px;font-weight:900;letter-spacing:-.2px;line-height:1;font-variant-numeric:tabular-nums;color:#cfdcd4}
+  .lb-reaction.is-zero .r-count{opacity:.55;font-weight:800}
+  .lb-reaction.is-mine{background:var(--lime);border-color:var(--lime);color:#0d150d;box-shadow:0 6px 14px rgba(168,198,42,.35)}
+  .lb-reaction.is-mine .r-count{color:#0d150d;opacity:1}
+  .lb-reaction:active{transform:scale(.94)}
+  .lb-reaction:focus-visible{outline:2px solid #d9f24a;outline-offset:2px}
   /* 🚫 불인정 사진 — 피드 썸네일 어둡게 + 빨간 '불인정' 배지 */
   .feed-item.is-rejected img{filter:grayscale(.45) brightness(.52)}
   .feed-item.is-rejected{border-color:rgba(220,38,38,.55)}
@@ -1618,215 +1685,227 @@
   @media (max-width:330px){
     .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
   }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --paper:#0a100d;
-      --card:#151d19;
-      --ink:#eef4ef;
-      --ink-soft:#94a79d;
-      --line:rgba(255,255,255,.09);
-      --brand:#d9f24a;
-      --brand-2:#c9e63e;
-      --lime-soft:rgba(217,242,74,.16);
-      --pose-red:#ff7a7a;
-    }
-    body{
-      background:
-        radial-gradient(85% 55% at 100% -8%, rgba(217,242,74,.10) 0%, rgba(217,242,74,0) 62%),
-        linear-gradient(170deg,#0a100d 0%,#0d1512 60%,#0b120f 100%);
-    }
-    body::before{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px)}
-    .card{background:var(--card);border-color:rgba(255,255,255,.07);box-shadow:0 24px 58px rgba(0,0,0,.55)}
-    .card::before{background:linear-gradient(90deg,#1d2a22 0%,#1d2a22 40%,var(--lime) 40%,var(--lime) 100%)}
-    .brand{background:var(--lime);color:#0d150d;box-shadow:0 8px 18px rgba(0,0,0,.45)}
-    .brand .brand-logo{background:#0d150d;box-shadow:none}
-    .brand .brand-kr{background:#0d150d;color:var(--lime)}
-    .date{background:rgba(255,255,255,.05);color:var(--ink-soft);border-color:rgba(255,255,255,.09)}
-    .kicker{color:#8fa398}
-    h1{color:var(--ink)}
-    h1 em{background:linear-gradient(180deg,transparent 60%,rgba(217,242,74,.28) 60%)}
-    .photo{background:#0f1613;border-color:rgba(255,255,255,.08)}
-    .desc{color:#d3e2da}
-    .desc b{color:#cfe9a8}
-    .desc .pose-point{color:var(--pose-red);background:linear-gradient(180deg,transparent 70%,rgba(255,122,122,.16) 70%)}
-    .badge{color:#e9f7b0;border-color:rgba(217,242,74,.30);background:rgba(217,242,74,.12)}
-    .badge::before{background:var(--lime)}
-    .share{color:#0d150d;background:linear-gradient(135deg,#e3fa5e 0%,var(--lime) 55%,#bcdc2f 100%);box-shadow:0 12px 24px rgba(0,0,0,.5)}
-    .share::before{background:#111b16;box-shadow:0 0 0 3px rgba(17,27,22,.14)}
-    .next strong{background:rgba(217,242,74,.85);color:#0d150d}
-    footer{color:#83988e}
-    footer .brand-line{color:var(--lime)}
-    footer .brand-line .kr{background:var(--lime);color:#0d150d}
-    .toast{background:rgba(238,244,239,.95);color:#0d150d}
-    /* ==== 테스트 사이트 전용 (다크 모드) ==== */
-    .test-badge{background:rgba(249,115,22,.18);color:#fdba74;border-color:#fb923c}
-    footer .test-note{color:#fdba74}
-    /* ==== 테스트 사이트 전용 끝 ==== */
-    /* ==== 실시간 인증샷 촬영 (다크 모드) ==== */
-    .cam-close{background:rgba(255,255,255,.06);color:var(--ink);border-color:rgba(255,255,255,.09)}
-    .cam-flip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
-    .cam-btn-primary{color:#0d150d;background:linear-gradient(135deg,#e3fa5e 0%,var(--lime) 55%,#bcdc2f 100%);box-shadow:0 10px 20px rgba(0,0,0,.45)}
-    .cam-btn-secondary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
-    .cam-result-wrap,.cam-view{border-color:rgba(255,255,255,.08)}
-    .cam-sticker-add{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
-    .cam-sticker-ctrl{background:rgba(255,255,255,.045)}
-    .cam-sticker-del{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-    .cam-sticker-range{accent-color:var(--lime)}
-    /* ==== 테스트 사이트 전용 — 🔄 대체 인증 (다크 모드) ==== */
-    .cam-alt-toggle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
-    .cam-alt-toggle[aria-pressed="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
-    .cam-alt-panel{background:rgba(255,255,255,.045)}
-    .cam-alt-live[aria-pressed="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
-    .cam-alt-mini-normal{background:rgba(255,255,255,.06)}
-    .cam-alt-type{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-    .cam-alt-type[aria-checked="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
-    .cam-alt-pick{background:rgba(217,242,74,.12)}
-    .cam-alt-clear{background:rgba(255,255,255,.06)}
-    .cam-alt-msg{color:#ff8a8a}
-    .cam-alt-weekwarn{background:rgba(249,115,22,.18);border-color:rgba(251,146,60,.72);color:#fdba74}
-    /* ==== 테스트 사이트 전용 — 🔄 대체 인증 끝 ==== */
-    /* ==== 실시간 인증샷 촬영 끝 ==== */
-    /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 (다크 모드) ==== */
-    .tabs{background:rgba(255,255,255,.05)}
-    .tab[aria-selected="true"]{background:var(--lime);color:#0d150d;box-shadow:0 6px 14px rgba(0,0,0,.45)}
-    .refresh-btn{background:rgba(255,255,255,.06)}
-    .sum-card,.member,.empty{background:rgba(255,255,255,.045)}
-    .sum-card-goal::after{background:rgba(255,122,122,.14)}
-    .sum-card-goal .sum-value,
-    .sum-card-goal .sum-unit{color:var(--pose-red)}
-    .me-badge{background:var(--lime);color:#0d150d}
-    .member.is-me{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.75);box-shadow:0 0 0 2px rgba(217,242,74,.16)}
-    /* 🥇 이번 주 목표 달성 멤버 — 다크 모드에선 밝은 골드 테두리와 글로우로 보정 */
-    .member.is-done{
-      border:1.5px solid #e8c24a;
-      background:linear-gradient(135deg, rgba(250,204,21,.18), rgba(180,130,20,.08));
-      box-shadow:0 0 0 1px rgba(232,194,74,.20), 0 2px 12px rgba(234,179,8,.26), inset 0 1px 0 rgba(255,224,130,.16);
-    }
-    .member.is-me.is-done{
-      border-color:#f0c94a;
-      background:linear-gradient(135deg, rgba(250,204,21,.22), rgba(217,242,74,.10));
-      box-shadow:0 0 0 2px rgba(217,242,74,.30), 0 2px 12px rgba(234,179,8,.28);
-    }
-    .member.is-done .count-text{color:#d9f24a}
-    .day-check{background:rgba(255,255,255,.08)}
-    .day-check.is-today{border-color:rgba(255,255,255,.30)}
-    .day-check.on{background:#2563eb;border-color:#60a5fa;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
-    .day-check.on.is-today{border-color:#93c5fd;box-shadow:0 0 0 1.5px rgba(96,165,250,.38)}
-    .day-check.on.day-has-photo{border-color:#60a5fa}
-    .day-check.on.alt{background:var(--lime);border-color:rgba(217,242,74,.82);color:#0d150d;box-shadow:none}
-    .day-check.on.alt.is-today{border-color:rgba(217,242,74,.95);box-shadow:0 0 0 1.5px rgba(217,242,74,.32)}
-    .day-check.on.alt.day-has-photo{border-color:rgba(217,242,74,.88)}
-    .day-legend .dot.done{background:#2563eb;border-color:#60a5fa;color:#fff}
-    .day-legend .dot.alt{background:var(--lime);border-color:rgba(217,242,74,.82);color:#0d150d}
-    .day-legend .dot.rej{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
-    .goal-edit-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
-    .goal-opt{background:rgba(255,255,255,.06)}
-    .goal-opt[aria-checked="true"]{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9)}
-    .goal-reason{background:rgba(255,255,255,.045)}
-    .goal-chip{background:rgba(255,255,255,.06)}
-    .goal-chip[aria-pressed="true"]{background:var(--lime);border-color:rgba(217,242,74,.9);color:#0d150d}
-    .goal-btn-secondary{background:rgba(255,255,255,.06)}
-    .empty{border-color:rgba(255,255,255,.16)}
-    .cam-nick-label span{color:var(--ink-soft)}
-    .cam-nick-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
-    .cam-nick-input::placeholder{color:#7f9389}
-    .cam-nick-msg{color:#ff8a8a}
-    .cam-nick.is-error .cam-nick-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
-    .cam-nick-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-    .cam-nick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:var(--lime)}
-    .admin-pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-    .admin-pill.is-on{background:var(--lime);color:#0d150d;border-color:var(--lime)}
-    .admin-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
-    .admin-input::placeholder{color:#7f9389}
-    .admin-msg{color:#ff8a8a}
-    .admin-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
-    .reject-chip{background:rgba(255,255,255,.06)}
-    .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
-    .day-check.rejected{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
-    .rej-reason{color:#ff9c9c}
-    .bday-badge{background:rgba(244,114,182,.18);border-color:rgba(244,114,182,.55);color:#fbcfe8}
-    .rest-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.18)}
-    .rest-manage{background:rgba(255,255,255,.06);border-color:rgba(217,242,74,.7)}
-    .rest-item{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.10)}
-    .rest-badge{color:#cbd5e1}
-    .rest-row,.rest-add{background:rgba(255,255,255,.045)}
-    .rest-row-del{background:rgba(255,255,255,.06);border-color:rgba(255,122,122,.6);color:#ff9c9c}
-    .rest-manage-empty{border-color:rgba(255,255,255,.16)}
-    .my-flag-bday{background:rgba(244,114,182,.18);border-color:rgba(244,114,182,.55);color:#fbcfe8}
-    .my-flag-rest{background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.5);color:#e2e8f0}
-    /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
-    /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (다크 모드) ==== */
-    .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
-    .feed-item{border-color:rgba(255,255,255,.09)}
-    .feed-item.is-new{border-color:#ff6b8f;box-shadow:0 0 0 2px rgba(255,107,143,.28),0 4px 12px rgba(0,0,0,.45)}
-    .feed-item.is-new.is-rejected{border-color:rgba(220,38,38,.55)}
-    .feed-new-badge{background:#ff6b8f;color:#1a0710;box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.22) inset}
-    .feed-new-pill{background:#ff6b8f;color:#1a0710;box-shadow:0 3px 8px rgba(0,0,0,.4)}
-    .feed-page-btn{background:rgba(255,255,255,.06)}
-    .my-status{background:linear-gradient(180deg,rgba(217,242,74,.14) 0%,rgba(255,255,255,.045) 100%);border-color:rgba(217,242,74,.42);box-shadow:none}
-    .my-status-change{background:rgba(255,255,255,.06)}
-    .my-select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--ink)}
-    .my-quick-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-    .my-quick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:var(--lime)}
-    .my-cancel-btn{background:rgba(255,255,255,.06)}
-    .my-status-who.is-done .my-count{color:var(--lime)}
-    .my-today-done{background:rgba(217,242,74,.18);border-color:rgba(217,242,74,.55);color:#e9f7b0}
-    .my-today-alt{color:#cfe08a}
-    .my-go-pose{background:var(--lime);color:#0d150d}
-    .my-today-note{color:#ff9c9c}
-    .lightbox-reject{background:rgba(220,38,38,.24);border-color:rgba(255,122,122,.66);color:#ffd4d4}
-    .lightbox-reject .lr-label,.lightbox-reject .lr-when{color:#ff9c9c}
-    .lb-btn{background:rgba(255,255,255,.08)}
-    .lb-btn.lb-btn-reject{background:#b91c1c}
-    .lb-btn.lb-btn-restore{background:#d9f24a}
-    /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
-    /* ==== 테스트 사이트 전용 — 📋 공지·회칙 (다크 모드) ==== */
-    .notice-banner{border-color:rgba(217,242,74,.26);box-shadow:0 14px 28px rgba(0,0,0,.5)}
-    .notice-num{background:var(--lime);color:#0d150d}
-    .notice-tri{color:var(--lime)}
-    .notice-card{background:rgba(255,255,255,.045)}
-    .notice-list li::before{box-shadow:none}
-    .notice-kv .nk,.notice-kakao-txt .nk{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
-    .notice-note{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.30);color:#e9f7b0}
-    .notice-fine strong{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.45)}
-    .notice-account{background:rgba(255,255,255,.05);border-color:rgba(217,242,74,.50)}
-    .notice-copy{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9);box-shadow:0 6px 12px rgba(0,0,0,.4)}
-    .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
-    .notice-outro{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32)}
-    .notice-app-lead strong{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
-    .notice-app-steps li::before{background:var(--lime);color:#0d150d}
-    .notice-key{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32);color:#e9f7b0}
-    /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
-    /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (다크 모드) ==== */
-    .ml-row{background:rgba(255,255,255,.045)}
-    .ml-row.is-admin{background:linear-gradient(90deg,rgba(217,242,74,.15) 0%,rgba(255,255,255,.045) 62%);border-color:rgba(217,242,74,.46)}
-    .ml-search{background:rgba(255,255,255,.06)}
-    .ml-search::placeholder{color:#7f9389}
-    .ml-edit{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
-    .ml-badge-note{background:rgba(255,255,255,.09)}
-    .ml-avatar{border-color:rgba(255,255,255,.14)}
-    .ml-bubble{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 5px rgba(0,0,0,.3)}
-    .ml-detail-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
-    .md-tag{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
-    .md-tag-mbti{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.6);color:#e9f7b0}
-    .md-tag-admin{background:var(--lime);color:#0d150d}
-    .md-bio,.md-photo-row{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
-    .ml-photo-reset{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
-    .md-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
-    /* ==== 테스트 사이트 전용 — 👥 멤버 현황 끝 ==== */
-    /* ==== 테스트 사이트 전용 — 🎉 인증 완료 재치 팝업 (다크 모드) ==== */
-    .cheer-card{
-      background:radial-gradient(120% 70% at 50% -10%,rgba(217,242,74,.20) 0%,rgba(217,242,74,0) 62%),var(--card);
-      border-color:rgba(217,242,74,.42);box-shadow:0 24px 64px rgba(0,0,0,.62);
-    }
-    .cheer-badge{background:var(--lime);color:#0d150d}
-    .cheer-avatar{border-color:#1c2721}
-    .cheer-avatar.is-emoji{background:rgba(217,242,74,.16)}
-    .cheer-preview-tag{background:rgba(249,115,22,.18);border-color:rgba(251,146,60,.75);color:#fdba74}
-    .cheer-preview-btn{background:rgba(249,115,22,.16);border-color:rgba(251,146,60,.75);color:#fdba74}
-    .cheer-pick-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-    /* ==== 테스트 사이트 전용 — 🎉 인증 완료 재치 팝업 끝 ==== */
+  /* ==== 다크 모드 — html[data-theme="dark"]일 때 적용 ====
+     기존 @media (prefers-color-scheme:dark) 블록을 수동 테마 전환에서도 쓸 수 있게 옮긴 것.
+     첫 페인트 전 <head>의 인라인 스크립트가 localStorage 'poosheup_theme' → OS 설정 순으로
+     html[data-theme="dark"|"light"]를 정하므로, OS가 다크여도 라이트를 고르면 아래 규칙은 적용되지 않는다. */
+  html[data-theme="dark"]{
+    --paper:#0a100d;
+    --card:#151d19;
+    --ink:#eef4ef;
+    --ink-soft:#94a79d;
+    --line:rgba(255,255,255,.09);
+    --brand:#d9f24a;
+    --brand-2:#c9e63e;
+    --lime-soft:rgba(217,242,74,.16);
+    --pose-red:#ff7a7a;
   }
+  html[data-theme="dark"] body{
+    background:
+      radial-gradient(85% 55% at 100% -8%, rgba(217,242,74,.10) 0%, rgba(217,242,74,0) 62%),
+      linear-gradient(170deg,#0a100d 0%,#0d1512 60%,#0b120f 100%);
+  }
+  html[data-theme="dark"] body::before{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px)}
+  html[data-theme="dark"] .card{background:var(--card);border-color:rgba(255,255,255,.07);box-shadow:0 24px 58px rgba(0,0,0,.55)}
+  html[data-theme="dark"] .card::before{background:linear-gradient(90deg,#1d2a22 0%,#1d2a22 40%,var(--lime) 40%,var(--lime) 100%)}
+  html[data-theme="dark"] .brand{background:var(--lime);color:#0d150d;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+  html[data-theme="dark"] .brand .brand-logo{background:#0d150d;box-shadow:none}
+  html[data-theme="dark"] .brand .brand-kr{background:#0d150d;color:var(--lime)}
+  html[data-theme="dark"] .date{background:rgba(255,255,255,.05);color:var(--ink-soft);border-color:rgba(255,255,255,.09)}
+  html[data-theme="dark"] .kicker{color:#8fa398}
+  html[data-theme="dark"] h1{color:var(--ink)}
+  html[data-theme="dark"] h1 em{background:linear-gradient(180deg,transparent 60%,rgba(217,242,74,.28) 60%)}
+  html[data-theme="dark"] .photo{background:#0f1613;border-color:rgba(255,255,255,.08)}
+  html[data-theme="dark"] .desc{color:#d3e2da}
+  html[data-theme="dark"] .desc b{color:#cfe9a8}
+  html[data-theme="dark"] .desc .pose-point{color:var(--pose-red);background:linear-gradient(180deg,transparent 70%,rgba(255,122,122,.16) 70%)}
+  html[data-theme="dark"] .badge{color:#e9f7b0;border-color:rgba(217,242,74,.30);background:rgba(217,242,74,.12)}
+  html[data-theme="dark"] .badge::before{background:var(--lime)}
+  html[data-theme="dark"] .share{color:#0d150d;background:linear-gradient(135deg,#e3fa5e 0%,var(--lime) 55%,#bcdc2f 100%);box-shadow:0 12px 24px rgba(0,0,0,.5)}
+  html[data-theme="dark"] .share::before{background:#111b16;box-shadow:0 0 0 3px rgba(17,27,22,.14)}
+  html[data-theme="dark"] .next strong{background:rgba(217,242,74,.85);color:#0d150d}
+  html[data-theme="dark"] footer{color:#83988e}
+  html[data-theme="dark"] footer .brand-line{color:var(--lime)}
+  html[data-theme="dark"] footer .brand-line .kr{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .toast{background:rgba(238,244,239,.95);color:#0d150d}
+  /* ==== 테스트 사이트 전용 (다크 모드) ==== */
+  html[data-theme="dark"] .test-badge{background:rgba(249,115,22,.18);color:#fdba74;border-color:#fb923c}
+  html[data-theme="dark"] footer .test-note{color:#fdba74}
+  /* ==== 테스트 사이트 전용 끝 ==== */
+  /* ==== 실시간 인증샷 촬영 (다크 모드) ==== */
+  html[data-theme="dark"] .cam-close{background:rgba(255,255,255,.06);color:var(--ink);border-color:rgba(255,255,255,.09)}
+  html[data-theme="dark"] .cam-flip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+  html[data-theme="dark"] .cam-btn-primary{color:#0d150d;background:linear-gradient(135deg,#e3fa5e 0%,var(--lime) 55%,#bcdc2f 100%);box-shadow:0 10px 20px rgba(0,0,0,.45)}
+  html[data-theme="dark"] .cam-btn-secondary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+  html[data-theme="dark"] .cam-result-wrap,
+  html[data-theme="dark"] .cam-view{border-color:rgba(255,255,255,.08)}
+  html[data-theme="dark"] .cam-sticker-add{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
+  html[data-theme="dark"] .cam-sticker-ctrl{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .cam-sticker-del{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .cam-sticker-range{accent-color:var(--lime)}
+  /* ==== 테스트 사이트 전용 — 🔄 대체 인증 (다크 모드) ==== */
+  html[data-theme="dark"] .cam-alt-toggle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
+  html[data-theme="dark"] .cam-alt-toggle[aria-pressed="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
+  html[data-theme="dark"] .cam-alt-panel{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .cam-alt-live[aria-pressed="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
+  html[data-theme="dark"] .cam-alt-mini-normal{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .cam-alt-type{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .cam-alt-type[aria-checked="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
+  html[data-theme="dark"] .cam-alt-pick{background:rgba(217,242,74,.12)}
+  html[data-theme="dark"] .cam-alt-clear{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .cam-alt-msg{color:#ff8a8a}
+  html[data-theme="dark"] .cam-alt-weekwarn{background:rgba(249,115,22,.18);border-color:rgba(251,146,60,.72);color:#fdba74}
+  /* ==== 테스트 사이트 전용 — 🔄 대체 인증 끝 ==== */
+  /* ==== 실시간 인증샷 촬영 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 (다크 모드) ==== */
+  html[data-theme="dark"] .tabs{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .tab[aria-selected="true"]{background:var(--lime);color:#0d150d;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+  html[data-theme="dark"] .refresh-btn{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .sum-card,
+  html[data-theme="dark"] .member,
+  html[data-theme="dark"] .empty{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .sum-card-goal::after{background:rgba(255,122,122,.14)}
+  html[data-theme="dark"] .sum-card-goal .sum-value,
+  html[data-theme="dark"] .sum-card-goal .sum-unit{color:var(--pose-red)}
+  html[data-theme="dark"] .me-badge{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .member.is-me{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.75);box-shadow:0 0 0 2px rgba(217,242,74,.16)}
+  /* 🥇 이번 주 목표 달성 멤버 — 다크 모드에선 밝은 골드 테두리와 글로우로 보정 */
+  html[data-theme="dark"] .member.is-done{
+    border:1.5px solid #e8c24a;
+    background:linear-gradient(135deg, rgba(250,204,21,.18), rgba(180,130,20,.08));
+    box-shadow:0 0 0 1px rgba(232,194,74,.20), 0 2px 12px rgba(234,179,8,.26), inset 0 1px 0 rgba(255,224,130,.16);
+  }
+  html[data-theme="dark"] .member.is-me.is-done{
+    border-color:#f0c94a;
+    background:linear-gradient(135deg, rgba(250,204,21,.22), rgba(217,242,74,.10));
+    box-shadow:0 0 0 2px rgba(217,242,74,.30), 0 2px 12px rgba(234,179,8,.28);
+  }
+  html[data-theme="dark"] .member.is-done .count-text{color:#d9f24a}
+  html[data-theme="dark"] .day-check{background:rgba(255,255,255,.08)}
+  html[data-theme="dark"] .day-check.is-today{border-color:rgba(255,255,255,.30)}
+  html[data-theme="dark"] .day-check.on{background:#2563eb;border-color:#60a5fa;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+  html[data-theme="dark"] .day-check.on.is-today{border-color:#93c5fd;box-shadow:0 0 0 1.5px rgba(96,165,250,.38)}
+  html[data-theme="dark"] .day-check.on.day-has-photo{border-color:#60a5fa}
+  html[data-theme="dark"] .day-check.on.alt{background:var(--lime);border-color:rgba(217,242,74,.82);color:#0d150d;box-shadow:none}
+  html[data-theme="dark"] .day-check.on.alt.is-today{border-color:rgba(217,242,74,.95);box-shadow:0 0 0 1.5px rgba(217,242,74,.32)}
+  html[data-theme="dark"] .day-check.on.alt.day-has-photo{border-color:rgba(217,242,74,.88)}
+  html[data-theme="dark"] .day-legend .dot.done{background:#2563eb;border-color:#60a5fa;color:#fff}
+  html[data-theme="dark"] .day-legend .dot.alt{background:var(--lime);border-color:rgba(217,242,74,.82);color:#0d150d}
+  html[data-theme="dark"] .day-legend .dot.rej{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
+  html[data-theme="dark"] .goal-edit-btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+  html[data-theme="dark"] .goal-opt{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .goal-opt[aria-checked="true"]{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9)}
+  html[data-theme="dark"] .goal-reason{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .goal-chip{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .goal-chip[aria-pressed="true"]{background:var(--lime);border-color:rgba(217,242,74,.9);color:#0d150d}
+  html[data-theme="dark"] .goal-btn-secondary{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .empty{border-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .cam-nick-label span{color:var(--ink-soft)}
+  html[data-theme="dark"] .cam-nick-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+  html[data-theme="dark"] .cam-nick-input::placeholder{color:#7f9389}
+  html[data-theme="dark"] .cam-nick-msg{color:#ff8a8a}
+  html[data-theme="dark"] .cam-nick.is-error .cam-nick-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+  html[data-theme="dark"] .cam-nick-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .cam-nick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:var(--lime)}
+  html[data-theme="dark"] .admin-pill{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .admin-pill.is-on{background:var(--lime);color:#0d150d;border-color:var(--lime)}
+  html[data-theme="dark"] .admin-input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.09);color:var(--ink)}
+  html[data-theme="dark"] .admin-input::placeholder{color:#7f9389}
+  html[data-theme="dark"] .admin-msg{color:#ff8a8a}
+  html[data-theme="dark"] .admin-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+  html[data-theme="dark"] .reject-chip{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .reject-chip[aria-pressed="true"]{background:#dc2626;border-color:#dc2626;color:#fff}
+  html[data-theme="dark"] .day-check.rejected{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.78);color:#ff8a8a}
+  html[data-theme="dark"] .rej-reason{color:#ff9c9c}
+  html[data-theme="dark"] .bday-badge{background:rgba(244,114,182,.18);border-color:rgba(244,114,182,.55);color:#fbcfe8}
+  html[data-theme="dark"] .rest-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.18)}
+  html[data-theme="dark"] .rest-manage{background:rgba(255,255,255,.06);border-color:rgba(217,242,74,.7)}
+  html[data-theme="dark"] .rest-item{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.10)}
+  html[data-theme="dark"] .rest-badge{color:#cbd5e1}
+  html[data-theme="dark"] .rest-row,
+  html[data-theme="dark"] .rest-add{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .rest-row-del{background:rgba(255,255,255,.06);border-color:rgba(255,122,122,.6);color:#ff9c9c}
+  html[data-theme="dark"] .rest-manage-empty{border-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .my-flag-bday{background:rgba(244,114,182,.18);border-color:rgba(244,114,182,.55);color:#fbcfe8}
+  html[data-theme="dark"] .my-flag-rest{background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.5);color:#e2e8f0}
+  /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 (다크 모드) ==== */
+  html[data-theme="dark"] .feed-empty{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .feed-item{border-color:rgba(255,255,255,.09)}
+  html[data-theme="dark"] .feed-item.is-new{border-color:#ff6b8f;box-shadow:0 0 0 2px rgba(255,107,143,.28),0 4px 12px rgba(0,0,0,.45)}
+  html[data-theme="dark"] .feed-item.is-new.is-rejected{border-color:rgba(220,38,38,.55)}
+  html[data-theme="dark"] .feed-new-badge{background:#ff6b8f;color:#1a0710;box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.22) inset}
+  html[data-theme="dark"] .feed-new-pill{background:#ff6b8f;color:#1a0710;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  html[data-theme="dark"] .feed-page-btn{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .my-status{background:linear-gradient(180deg,rgba(217,242,74,.14) 0%,rgba(255,255,255,.045) 100%);border-color:rgba(217,242,74,.42);box-shadow:none}
+  html[data-theme="dark"] .my-status-change{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .my-select{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:var(--ink)}
+  html[data-theme="dark"] .my-quick-chip{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .my-quick-chip.is-picked{background:var(--lime);color:#0d150d;border-color:var(--lime)}
+  html[data-theme="dark"] .my-cancel-btn{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .my-status-who.is-done .my-count{color:var(--lime)}
+  html[data-theme="dark"] .my-today-done{background:rgba(217,242,74,.18);border-color:rgba(217,242,74,.55);color:#e9f7b0}
+  html[data-theme="dark"] .my-today-alt{color:#cfe08a}
+  html[data-theme="dark"] .my-go-pose{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .my-today-note{color:#ff9c9c}
+  html[data-theme="dark"] .lightbox-reject{background:rgba(220,38,38,.24);border-color:rgba(255,122,122,.66);color:#ffd4d4}
+  html[data-theme="dark"] .lightbox-reject .lr-label,
+  html[data-theme="dark"] .lightbox-reject .lr-when{color:#ff9c9c}
+  html[data-theme="dark"] .lb-btn{background:rgba(255,255,255,.08)}
+  html[data-theme="dark"] .lb-btn.lb-btn-reject{background:#b91c1c}
+  html[data-theme="dark"] .lb-btn.lb-btn-restore{background:#d9f24a}
+  /* ==== 테스트 사이트 전용 — 인증샷 피드 · 크게 보기 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 📋 공지·회칙 (다크 모드) ==== */
+  html[data-theme="dark"] .notice-banner{border-color:rgba(217,242,74,.26);box-shadow:0 14px 28px rgba(0,0,0,.5)}
+  html[data-theme="dark"] .notice-num{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .notice-tri{color:var(--lime)}
+  html[data-theme="dark"] .notice-card{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .notice-list li::before{box-shadow:none}
+  html[data-theme="dark"] .notice-kv .nk,
+  html[data-theme="dark"] .notice-kakao-txt .nk{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
+  html[data-theme="dark"] .notice-note{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.30);color:#e9f7b0}
+  html[data-theme="dark"] .notice-fine strong{background:rgba(255,122,122,.16);border-color:rgba(255,122,122,.45)}
+  html[data-theme="dark"] .notice-account{background:rgba(255,255,255,.05);border-color:rgba(217,242,74,.50)}
+  html[data-theme="dark"] .notice-copy{background:var(--lime);color:#0d150d;border-color:rgba(217,242,74,.9);box-shadow:0 6px 12px rgba(0,0,0,.4)}
+  html[data-theme="dark"] .notice-copy.is-copied{background:#3f6212;color:#fff;border-color:#3f6212}
+  html[data-theme="dark"] .notice-outro{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32)}
+  html[data-theme="dark"] .notice-app-lead strong{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.24) 62%)}
+  html[data-theme="dark"] .notice-app-steps li::before{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .notice-key{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32);color:#e9f7b0}
+  /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (다크 모드) ==== */
+  html[data-theme="dark"] .ml-row{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .ml-row.is-admin{background:linear-gradient(90deg,rgba(217,242,74,.15) 0%,rgba(255,255,255,.045) 62%);border-color:rgba(217,242,74,.46)}
+  html[data-theme="dark"] .ml-search{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .ml-search::placeholder{color:#7f9389}
+  html[data-theme="dark"] .ml-edit{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] .ml-badge-note{background:rgba(255,255,255,.09)}
+  html[data-theme="dark"] .ml-avatar{border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] .ml-bubble{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 5px rgba(0,0,0,.3)}
+  html[data-theme="dark"] .ml-detail-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] .md-tag{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] .md-tag-mbti{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.6);color:#e9f7b0}
+  html[data-theme="dark"] .md-tag-admin{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .md-bio,
+  html[data-theme="dark"] .md-photo-row{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+  html[data-theme="dark"] .ml-photo-reset{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] .md-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+  /* ==== 테스트 사이트 전용 — 👥 멤버 현황 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 🎉 인증 완료 재치 팝업 (다크 모드) ==== */
+  html[data-theme="dark"] .cheer-card{
+    background:radial-gradient(120% 70% at 50% -10%,rgba(217,242,74,.20) 0%,rgba(217,242,74,0) 62%),var(--card);
+    border-color:rgba(217,242,74,.42);box-shadow:0 24px 64px rgba(0,0,0,.62);
+  }
+  html[data-theme="dark"] .cheer-badge{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .cheer-avatar{border-color:#1c2721}
+  html[data-theme="dark"] .cheer-avatar.is-emoji{background:rgba(217,242,74,.16)}
+  html[data-theme="dark"] .cheer-preview-tag{background:rgba(249,115,22,.18);border-color:rgba(251,146,60,.75);color:#fdba74}
+  html[data-theme="dark"] .cheer-preview-btn{background:rgba(249,115,22,.16);border-color:rgba(251,146,60,.75);color:#fdba74}
+  html[data-theme="dark"] .cheer-pick-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  /* ==== 테스트 사이트 전용 — 🎉 인증 완료 재치 팝업 끝 ==== */
+  /* 🌙☀️ 수동 테마 전환 버튼 (다크) */
+  html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--ink)}
+  /* ==== 다크 모드 끝 ==== */
 </style>
 </head>
 <body>
@@ -1875,6 +1954,21 @@
     background:linear-gradient(90deg,#b4d22c 0%,#d9f24a 55%,#f0ffa0 100%);
     box-shadow:0 0 12px rgba(217,242,74,.7);
     animation:sp-slide 1.05s cubic-bezier(.55,0,.35,1) infinite}
+  /* 라이트 테마 스플래시 — 수동/OS 라이트일 때는 밝은 바탕으로 자연스럽게 전환 */
+  html[data-theme="light"] #splash{
+    background:
+      radial-gradient(64% 46% at 50% 42%, rgba(217,242,74,.55) 0%, rgba(217,242,74,.18) 42%, rgba(217,242,74,0) 72%),
+      radial-gradient(120% 70% at 50% 112%, rgba(34,52,41,.16) 0%, rgba(20,24,20,0) 62%),
+      #f3f2ec;
+    color:#121a16;
+  }
+  html[data-theme="light"] #splash::before{background-image:linear-gradient(rgba(17,27,22,.05) 1px,transparent 1px)}
+  html[data-theme="light"] .sp-halo{background:radial-gradient(circle,rgba(217,242,74,.55) 0%,rgba(217,242,74,.20) 36%,rgba(217,242,74,0) 68%)}
+  html[data-theme="light"] .sp-mark{background:#111b16;box-shadow:0 0 0 1px rgba(17,27,22,.16),0 0 0 5px rgba(217,242,74,.22),0 22px 46px rgba(17,27,22,.22),0 0 46px rgba(217,242,74,.4)}
+  html[data-theme="light"] .sp-brand{color:#121a16}
+  html[data-theme="light"] .sp-brand .sp-kr{background:#111b16;color:#d9f24a}
+  html[data-theme="light"] .sp-sub{color:#5f7168}
+  html[data-theme="light"] .sp-bar{background:rgba(17,27,22,.10);box-shadow:inset 0 0 0 1px rgba(17,27,22,.06)}
   @keyframes sp-in{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
   @keyframes sp-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
   @keyframes sp-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.032)}}
@@ -1941,7 +2035,10 @@
       <!-- TEST 배지: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
       <span class="test-badge" aria-label="테스트용 사이트">TEST</span>
     </div>
-    <p class="date" id="poseDate">2026년 12월 21일 월요일</p>
+    <div class="top-tools">
+      <p class="date" id="poseDate">2026년 12월 21일 월요일</p>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="다크 모드로 전환" title="다크 모드로 전환"><span class="tt-ico" aria-hidden="true">🌙</span><span class="tt-txt">다크</span></button>
+    </div>
   </div>
 
   <!-- 테스트 사이트 전용: 4페이지 탭 (본 사이트 반영 시 이 블록 제거) -->
@@ -2459,6 +2556,8 @@
       </p>
       <a class="lightbox-save" id="lightboxSave" href="#" download>💾 내 폰에 저장</a>
     </div>
+    <!-- 테스트 사이트 전용: 👍😂🔥😡❌ 인증샷 공감 이모티콘 바 -->
+    <div class="lightbox-reactions" id="lightboxReactions" role="group" aria-label="인증샷 공감 이모티콘"></div>
     <!-- 테스트 사이트 전용: 방장 컨트롤 (불인정 처리 · 인정 복구) -->
     <div class="lightbox-admin" id="lightboxAdmin">
       <span class="lb-admin-state" id="lightboxAdminState">🔒 방장 잠금</span>
@@ -2896,6 +2995,53 @@
         .catch(function () { showToast(data.url); });
     } else { showToast(data.url); }
   });
+
+  /* ==== 🌙☀️ 수동 다크/라이트 모드 전환 버튼 ====
+     초기 data-theme은 <head>의 인라인 스크립트가 localStorage['poosheup_theme'] → OS 설정 순으로 정한다.
+     버튼을 누르면 즉시 전환하고 localStorage['poosheup_theme']에 저장한다. */
+  var themeToggleBtn = document.getElementById('themeToggle');
+  function currentThemeName() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function syncThemeToggle() {
+    if (!themeToggleBtn) return;
+    var dark = currentThemeName() === 'dark';
+    var ico = themeToggleBtn.querySelector('.tt-ico');
+    var txt = themeToggleBtn.querySelector('.tt-txt');
+    if (ico) ico.textContent = dark ? '☀️' : '🌙';
+    if (txt) txt.textContent = dark ? '라이트' : '다크';
+    var label = dark ? '라이트 모드로 전환' : '다크 모드로 전환';
+    themeToggleBtn.setAttribute('aria-label', label);
+    themeToggleBtn.title = label;
+  }
+  function applyThemeChoice(next, save) {
+    next = next === 'dark' ? 'dark' : 'light';
+    if (window.poosheupTheme) {
+      window.poosheupTheme.set(next, save);
+    } else {
+      document.documentElement.setAttribute('data-theme', next);
+      if (save) { try { localStorage.setItem('poosheup_theme', next); } catch (e) {} }
+    }
+    syncThemeToggle();
+  }
+  if (themeToggleBtn) {
+    syncThemeToggle();
+    themeToggleBtn.addEventListener('click', function () {
+      applyThemeChoice(currentThemeName() === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+  /* 수동으로 고른 값이 없을 때는 OS의 다크/라이트 변경에도 따라간다 */
+  var themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  if (themeMedia) {
+    var onThemeMediaChange = function () {
+      var saved = null;
+      try { saved = localStorage.getItem('poosheup_theme'); } catch (e) {}
+      if (saved === 'dark' || saved === 'light') return; /* 수동 설정 우선 */
+      applyThemeChoice(themeMedia.matches ? 'dark' : 'light', false);
+    };
+    if (themeMedia.addEventListener) themeMedia.addEventListener('change', onThemeMediaChange);
+    else if (themeMedia.addListener) themeMedia.addListener(onThemeMediaChange);
+  }
 
   /* ==== 실시간 인증샷 촬영 + 워터마크 (테스트) ====
      카메라 스트림(getUserMedia)으로만 촬영하고, 촬영 순간의 프레임 위에
@@ -5002,6 +5148,7 @@
     lightboxSave.setAttribute('download', fn);
     syncLightboxRejectUI();
     syncLightboxAltUI();
+    syncLightboxReactions();
     lightbox.hidden = false;
     lightboxOpen = true;
     document.body.classList.add('lb-open');
@@ -5564,9 +5711,13 @@
       + (p.altType && p.hasVideo ? ' has-vid' : '')
       + (p.altType && p.altProofPhoto ? ' has-proof' : '');
     btn.setAttribute('data-ts', String(p.ts || 0));
-    btn.setAttribute('aria-label', p.nick + '님 ' + photoWhenText(p)
+    var entryKey = reactionEntryKey(p);
+    var baseLabel = p.nick + '님 ' + photoWhenText(p)
       + (p.altType ? ' 대체 ' + p.altType + (p.hasVideo ? ' 동영상' : ' 증거 사진') + ' 포함' : '')
-      + (p.rejected ? ' 불인정 인증샷 사유 크게 보기' : ' 인증샷 크게 보기'));
+      + (p.rejected ? ' 불인정 인증샷 사유 크게 보기' : ' 인증샷 크게 보기');
+    btn.setAttribute('data-entry-key', entryKey);
+    btn.setAttribute('data-base-label', baseLabel);
+    btn.setAttribute('aria-label', baseLabel);
     var img = document.createElement('img');
     img.src = p.photo;
     img.alt = p.nick + '님 인증샷' + (p.rejected ? ' (불인정)' : '');
@@ -5574,6 +5725,12 @@
     img.decoding = 'async';
     var meta = document.createElement('span');
     meta.className = 'feed-meta';
+    /* 👍😂🔥😡❌ 누군가 누른 공감만 카드 하단에 작게 — 0개면 숨김 */
+    var rxBox = document.createElement('span');
+    rxBox.className = 'feed-reactions';
+    rxBox.setAttribute('aria-hidden', 'true');
+    fillFeedReactionChips(rxBox, entryKey);
+    meta.appendChild(rxBox);
     var nk = document.createElement('span');
     nk.className = 'feed-nick';
     nk.textContent = p.nick;
@@ -5618,7 +5775,191 @@
     }
     btn.appendChild(meta);
     btn.addEventListener('click', function () { openLightbox(p); });
+    syncFeedItemAria(btn);
     return btn;
+  }
+
+  /* ==== 테스트 사이트 전용 — 👍😂🔥😡❌ 인증샷 공감 이모티콘 (리액션) ====
+     경로: /pooshe-up-test/reactions/{weekKey}/{entryKey}/{emojiKey}/{reactorId}.json = true
+     - entryKey: 같은 주 안에서 사진 한 장을 구분하는 키 — "{dateKey}__{safeUserKey(닉네임)}"
+     - emojiKey: URL 안전한 영문 키 (like·laugh·fire·angry·nope)
+     - reactorId: localStorage['poosheup_reactor_id']에 기기당 1개를 만들어 저장(로그인 없이 1표 토글)
+     - reactions/{weekKey}.json 은 현황 전체를 불러올 때(fetchStatusFull) 1번만 GET 하고,
+       누를 때는 화면을 먼저 바꾼(낙관적) 뒤 해당 잎(leaf)만 PUT/DELETE 한다. meta 는 건드리지 않는다. */
+  var REACTOR_ID_KEY = 'poosheup_reactor_id';
+  var REACTION_TYPES = [
+    { key: 'like', emoji: '👍', name: '따봉' },
+    { key: 'laugh', emoji: '😂', name: '웃겨요' },
+    { key: 'fire', emoji: '🔥', name: '멋져요' },
+    { key: 'angry', emoji: '😡', name: '화나요' },
+    { key: 'nope', emoji: '❌', name: '별로예요' }
+  ];
+  var reactionsWeekKey = '';
+  var reactionsData = {};   /* { entryKey: { emojiKey: { reactorId: true } } } */
+  var reactionWriteChains = {}; /* 같은 잎에 대한 PUT/DELETE 순서를 보장 */
+  var lightboxReactionsEl = document.getElementById('lightboxReactions');
+  var lightboxReactionBtns = {};
+
+  function getReactorId() {
+    var id = '';
+    try { id = localStorage.getItem(REACTOR_ID_KEY) || ''; } catch (e) {}
+    if (/^[A-Za-z0-9_-]{6,64}$/.test(id)) return id;
+    id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    try { localStorage.setItem(REACTOR_ID_KEY, id); } catch (e) {}
+    return id;
+  }
+  function reactionEntryKey(p) {
+    var uk = (p && p.uk) ? p.uk : safeUserKey((p && p.nick) || '');
+    return String((p && p.dateKey) || '') + '__' + String(uk);
+  }
+  function reactionsUrl(weekKey) {
+    return FB_ROOT + '/reactions/' + encodeURIComponent(weekKey) + '.json';
+  }
+  function reactionLeafUrl(weekKey, entryKey, emojiKey, reactorId) {
+    return FB_ROOT + '/reactions/' + encodeURIComponent(weekKey) + '/' + encodeURIComponent(entryKey)
+      + '/' + encodeURIComponent(emojiKey) + '/' + encodeURIComponent(reactorId) + '.json';
+  }
+  function reactionMap(entryKey, emojiKey) {
+    var e = reactionsData && reactionsData[entryKey];
+    var m = (e && typeof e === 'object') ? e[emojiKey] : null;
+    return (m && typeof m === 'object') ? m : null;
+  }
+  function reactionCountAt(entryKey, emojiKey) {
+    var m = reactionMap(entryKey, emojiKey);
+    if (!m) return 0;
+    var n = 0;
+    Object.keys(m).forEach(function (k) { if (m[k]) n++; });
+    return n;
+  }
+  function myReactionOn(entryKey, emojiKey) {
+    var m = reactionMap(entryKey, emojiKey);
+    return !!(m && m[getReactorId()]);
+  }
+  function reactionSetLocal(entryKey, emojiKey, active) {
+    if (!reactionsData || typeof reactionsData !== 'object') reactionsData = {};
+    var e = reactionsData[entryKey];
+    if (!e || typeof e !== 'object') {
+      if (!active) return;
+      e = reactionsData[entryKey] = {};
+    }
+    var m = e[emojiKey];
+    var rid = getReactorId();
+    if (active) {
+      if (!m || typeof m !== 'object') m = e[emojiKey] = {};
+      m[rid] = true;
+    } else if (m && typeof m === 'object') {
+      delete m[rid];
+      if (!Object.keys(m).length) delete e[emojiKey];
+      if (!Object.keys(e).length) delete reactionsData[entryKey];
+    }
+  }
+  /* count>0 인 이모지들만, 많은 순 → 기본 순서(👍😂🔥😡❌)로 돌려준다 */
+  function reactionSummary(entryKey) {
+    var out = [];
+    REACTION_TYPES.forEach(function (t, i) {
+      var n = reactionCountAt(entryKey, t.key);
+      if (n > 0) out.push({ key: t.key, emoji: t.emoji, name: t.name, count: n, mine: myReactionOn(entryKey, t.key), order: i });
+    });
+    out.sort(function (a, b) { return (b.count - a.count) || (a.order - b.order); });
+    return out;
+  }
+  function reactionSummaryText(entryKey) {
+    return reactionSummary(entryKey).map(function (r) { return r.emoji + r.count; }).join(' ');
+  }
+  /* 피드 카드 하단 캡션 줄에 작은 배지(👍3 😂1)를 채운다 — 6열 2개·3열 3개까지는 CSS가 잘라서 보여준다 */
+  function fillFeedReactionChips(box, entryKey) {
+    if (!box) return;
+    box.textContent = '';
+    var items = reactionSummary(entryKey);
+    items.forEach(function (it) {
+      var chip = document.createElement('span');
+      chip.className = 'feed-reaction-chip';
+      var em = document.createElement('span'); em.className = 'r-emoji'; em.textContent = it.emoji;
+      var ct = document.createElement('span'); ct.className = 'r-count'; ct.textContent = String(it.count);
+      chip.appendChild(em); chip.appendChild(ct);
+      box.appendChild(chip);
+    });
+    box.hidden = !items.length;
+  }
+  function syncFeedItemAria(el) {
+    var base = el.getAttribute('data-base-label') || '';
+    if (!base) return;
+    var txt = reactionSummaryText(el.getAttribute('data-entry-key') || '');
+    el.setAttribute('aria-label', base + (txt ? ' · 공감 ' + txt : ''));
+  }
+  /* 모든 피드 카드 배지 + 열려 있는 라이트박스 공감 바를 현재 reactionsData로 다시 그린다 */
+  function refreshReactionUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('.feed-item'), function (el) {
+      var key = el.getAttribute('data-entry-key') || '';
+      fillFeedReactionChips(el.querySelector('.feed-reactions'), key);
+      syncFeedItemAria(el);
+    });
+    if (lightboxOpen) syncLightboxReactions();
+  }
+  function syncLightboxReactions() {
+    if (!lightboxReactionsEl) return;
+    var p = lightboxPhoto;
+    var entryKey = p ? reactionEntryKey(p) : '';
+    REACTION_TYPES.forEach(function (t) {
+      var b = lightboxReactionBtns[t.key];
+      if (!b) return;
+      var n = p ? reactionCountAt(entryKey, t.key) : 0;
+      var mine = p ? myReactionOn(entryKey, t.key) : false;
+      b.querySelector('.r-count').textContent = String(n);
+      b.classList.toggle('is-mine', mine);
+      b.classList.toggle('is-zero', n === 0 && !mine);
+      b.setAttribute('aria-pressed', mine ? 'true' : 'false');
+      b.setAttribute('aria-label', t.emoji + ' ' + t.name + ' ' + n + '개' + (mine ? ' · 누르면 공감 취소' : ' · 공감하기'));
+    });
+  }
+  function toggleReaction(p, emojiKey) {
+    if (!p) return;
+    var weekKey = p.weekKey || reactionsWeekKey || weekInfo(new Date()).key;
+    var entryKey = reactionEntryKey(p);
+    var rid = getReactorId();
+    var next = !myReactionOn(entryKey, emojiKey);
+    reactionSetLocal(entryKey, emojiKey, next); /* 낙관적 UI — 화면을 먼저 바꾼다 */
+    refreshReactionUI();
+    var leaf = weekKey + '|' + entryKey + '|' + emojiKey + '|' + rid;
+    var run = function () {
+      /* 요청을 보내는 시점의 최신 로컬 상태를 저장(빠르게 두 번 눌러도 순서대로 PUT → DELETE) */
+      var want = myReactionOn(entryKey, emojiKey);
+      var url = reactionLeafUrl(weekKey, entryKey, emojiKey, rid);
+      var opts = want
+        ? { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: 'true', cache: 'no-store' }
+        : { method: 'DELETE', cache: 'no-store' };
+      return fetch(url, opts).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return true;
+      }).catch(function () {
+        /* 저장 실패 — 원래 상태로 되돌리고 알린다 */
+        if (myReactionOn(entryKey, emojiKey) === want) {
+          reactionSetLocal(entryKey, emojiKey, !want);
+          refreshReactionUI();
+        }
+        showToast('공감을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요', 2400);
+        return false;
+      });
+    };
+    var chain = (reactionWriteChains[leaf] || Promise.resolve()).then(run, run);
+    reactionWriteChains[leaf] = chain;
+    return chain;
+  }
+  /* 라이트박스 공감 바 — 5종 버튼을 한 번만 만들어 둔다 */
+  if (lightboxReactionsEl) {
+    REACTION_TYPES.forEach(function (t) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lb-reaction';
+      b.setAttribute('data-emoji', t.key);
+      var em = document.createElement('span'); em.className = 'r-emoji'; em.textContent = t.emoji;
+      em.setAttribute('aria-hidden', 'true');
+      var ct = document.createElement('span'); ct.className = 'r-count'; ct.textContent = '0';
+      b.appendChild(em); b.appendChild(ct);
+      b.addEventListener('click', function () { if (lightboxPhoto) toggleReaction(lightboxPhoto, t.key); });
+      lightboxReactionsEl.appendChild(b);
+      lightboxReactionBtns[t.key] = b;
+    });
   }
 
   function currentPage() {
@@ -6432,7 +6773,7 @@
       for (var lbi = 0; lbi < photos.length; lbi++) {
         if (photos[lbi].uk === lightboxPhoto.uk && photos[lbi].dateKey === lightboxPhoto.dateKey) { lbCur = photos[lbi]; break; }
       }
-      if (lbCur) { lightboxPhoto = lbCur; syncLightboxRejectUI(); syncLightboxAltUI(); }
+      if (lbCur) { lightboxPhoto = lbCur; syncLightboxRejectUI(); syncLightboxAltUI(); syncLightboxReactions(); }
       else { closeLightbox(); }
     }
 
@@ -6490,7 +6831,7 @@
     return null;
   }
 
-  /* checkins·goals 를 받아 화면을 그리고, 함께 받은 meta.v 를 lastMetaV 에 저장한다. */
+  /* checkins·goals·reactions 를 받아 화면을 그리고, 함께 받은 meta.v 를 lastMetaV 에 저장한다. */
   function fetchStatusFull(info, reqId, metaP) {
     var checkinsReq = fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(info.key) + '.json?t=' + Date.now(),
       { cache: 'no-store' }, 8000);
@@ -6500,7 +6841,10 @@
     /* 😴 이번 주 휴식 인원 — 없으면 빈 목록, 읽기 실패 시에는 직전에 보이던 값을 유지 */
     var restsReq = fetchJson(restsUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
       .then(function (j) { return normalizeRests(j); }, function () { return null; });
-    return Promise.all([checkinsReq, goalReq, metaP, restsReq])
+    /* 👍😂🔥😡❌ 공감 이모티콘 — reactions/{weekKey}.json 1번만 가볍게 받아 온다(실패하면 직전 값 유지) */
+    var reactionsReq = fetchJson(reactionsUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(function (j) { return (j && typeof j === 'object') ? j : {}; }, function () { return null; });
+    return Promise.all([checkinsReq, goalReq, metaP, restsReq, reactionsReq])
       .then(function (res) {
         if (reqId !== statusReqId) return;
         var data = res[0];
@@ -6508,11 +6852,22 @@
         var goal = gs.goal;
         var reason = gs.reason;
         var rests = res[3] == null ? ((lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : []) : res[3];
+        /* 공감 이모티콘 — 받아 오면 이번 주 것으로 교체, 실패하면 직전 값 유지(주가 바뀌면 빈 값에서 시작) */
+        var rx = res[4];
+        if (rx !== null) {
+          reactionsWeekKey = info.key;
+          reactionsData = rx;
+        } else if (reactionsWeekKey !== info.key) {
+          reactionsWeekKey = info.key;
+          reactionsData = {};
+        }
         /* 인증 사진(Base64)이 들어 있어 데이터가 크므로, 내용·목표·사유·휴식 인원이 그대로면 DOM을 다시 그리지 않는다(이미지 깜빡임 방지). */
         var raw = info.key + '|' + info.today + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + JSON.stringify(rests) + '|' + loadSavedNick() + '|' + loadMyNick();
         if (raw !== lastStatusKey) {
           lastStatusKey = raw;
           renderStatus(data, info, goal, reason, rests);
+        } else {
+          refreshReactionUI(); /* checkins 등은 그대로이고 공감만 새로 받아온 경우 */
         }
         lastMetaV = metaSignal(res[2]);
         lastStatusWeek = info.key;
