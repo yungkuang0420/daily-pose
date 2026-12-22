@@ -111,9 +111,18 @@
     L('order', { myStatus: tops[0], todayFeed: tops[1], weekFeed: tops[2], summary: tops[3], memberTitle: tops[4],
       ok: tops[0] < tops[1] && tops[1] < tops[2] && tops[2] < tops[3] && tops[3] < tops[4] });
     L('myStatus', {
-      head: myBody ? myBody.innerText.replace(/\s+/g, ' ').trim() : '',
+      head: (function () {
+        if (!myBody) return '';
+        var parts = [];
+        Array.prototype.forEach.call(myBody.children, function (el) {
+          if (el.tagName === 'SELECT' || el.classList.contains('my-quick-chips')) return;
+          parts.push(el.innerText.replace(/\s+/g, ' ').trim());
+        });
+        return parts.join(' | ');
+      })(),
       hasSelect: !!D.getElementById('myNickSelect'),
       selectOptions: D.getElementById('myNickSelect') ? D.getElementById('myNickSelect').options.length : 0,
+      quickChips: myBody ? Array.prototype.map.call(myBody.querySelectorAll('.my-quick-chip'), function (c) { return c.textContent; }) : [],
       changeHidden: D.getElementById('myChangeBtn').hidden,
       days: myBody ? Array.prototype.map.call(myBody.querySelectorAll('.my-days .day-check'), function (c) { return c.className.replace('day-check', '').trim() + ':' + c.textContent; }) : [],
       todayDone: myBody ? !!myBody.querySelector('.my-today-done') : false,
