@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SETTLE PROD CHECK (TEMP)</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e9e9;font-family:system-ui,sans-serif}
+  #frame{display:block;width:360px;height:820px;border:0;background:#fff}
+  #panel{position:fixed;left:372px;top:8px;right:8px;bottom:8px;overflow:auto;background:#fff;border:1px solid #ccc;border-radius:8px;padding:10px;font-size:12px}
+  #panel h1{font-size:13px;margin:0 0 8px}
+  .row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .row button{padding:5px 9px;font-size:12px;border:1px solid #888;border-radius:6px;background:#fafafa;cursor:pointer}
+  .row button.hot{background:#fee2e2;border-color:#b91c1c}
+  #out{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0}
+</style>
+</head>
+<body>
+<iframe id="frame" width="360" height="820" src="about:blank"></iframe>
+<div id="panel">
+  <h1>TEMP — 본 사이트 주간 정산 · 방장 삭제 버튼 검증 헬퍼 (검증 후 삭제)</h1>
+  <div class="row">
+    <button type="button" data-w="360">폭 360</button>
+    <button type="button" data-w="390">390</button>
+    <button type="button" data-w="430">430</button>
+  </div>
+  <div class="row">
+    <button type="button" id="btnReal">실제 페이지 열기 (일반 모드, #status)</button>
+    <button type="button" id="btnFixture">가짜 주차 fixture 열기 (fetch 스텁)</button>
+    <button type="button" id="btnPose">#pose</button>
+    <button type="button" id="btnMembers">#members</button>
+  </div>
+  <div class="row">
+    <button type="button" id="btnAdminUnlock">방장 ON (PIN 900420)</button>
+    <button type="button" id="btnAdminLock">방장 잠그기</button>
+    <button type="button" id="btnTheme">🌙/☀️ 테마 토글</button>
+  </div>
+  <div class="row">
+    <button type="button" id="btnRowCurrent">이번 주 행 펼침/접힘</button>
+    <button type="button" id="btnRowPrev">12-14 행 펼침/접힘</button>
+    <button type="button" id="btnRow1130">11-30 행 펼침/접힘</button>
+    <button type="button" id="btnCopyCurrent">📋 명단 복사(이번 주)</button>
+    <button type="button" id="btnCopyPrev">📋 명단 복사(12-14)</button>
+  </div>
+  <div class="row">
+    <button type="button" id="btnConfirmOff">confirm = 취소(false)</button>
+    <button type="button" id="btnConfirmOn" class="hot">confirm = 확인(true)</button>
+    <button type="button" id="btnDelCurrent" class="hot">🗑 이번 주 삭제 클릭</button>
+    <button type="button" id="btnDelPrev" class="hot">🗑 12-14 삭제 클릭</button>
+    <button type="button" id="btnDel1130" class="hot">🗑 11-30 삭제 클릭</button>
+  </div>
+  <div class="row">
+    <button type="button" id="btnMeasure">측정 (정산 카드)</button>
+    <button type="button" id="btnHeader">헤더 측정</button>
+    <button type="button" id="btnAudit">페이지 감사(테마·카드·라이트박스)</button>
+    <button type="button" id="btnMark">로그 마크</button>
+    <button type="button" id="btnLogSince">마크 이후 요청 로그</button>
+    <button type="button" id="btnConfirmLog">confirm 문구 로그</button>
+  </div>
+  <div class="row">
+    <button type="button" id="btnFixtureState">fixture 상태</button>
+    <button type="button" id="btnStorage">storage 스냅샷</button>
+    <button type="button" id="btnReset">admin 세션·theme 키 정리</button>
+    <button type="button" id="btnScrollSettle">정산 카드로 스크롤</button>
+    <button type="button" id="btnBottom">맨 밑으로 스크롤</button>
+    <button type="button" id="btnErr">오류 기록 보기</button>
+  </div>
+  <pre id="out">준비됨</pre>
+</div>
+
+<!-- Fixture stub injected before index.html's own scripts (never executed here) -->
+<script type="text/plain" id="stubSrc">
+(function(){
+  window.__errors = [];
+  window.addEventListener('error', function(e){ window.__errors.push(String(e.message || e)); });
+  var origFetch = window.fetch ? window.fetch.bind(window) : null;
+  var FB = "https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up";
+  var log = []; window.__stubLog = log;
+  var confirmLog = []; window.__confirmLog = confirmLog;
+  window.__confirmAnswer = false;
+  window.confirm = function(msg){ confirmLog.push(String(msg)); return !!window.__confirmAnswer; };
+  /* clipboard stub: capture copied text inside fixture */
+  window.__copied = [];
+  try {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: function(t){ window.__copied.push(String(t)); return Promise.resolve(); } }
+    });
+  } catch (e) {}
+
+  function rlog(method, path, body){ log.push({ method: method, path: path, body: (body === undefined ? null : body) }); }
+  function jsonResp(o){ return Promise.resolve(new Response(JSON.stringify(o === undefined ? null : o), { status: 200, headers: { "Content-Type": "application/json" } })); }
+  function enc(n){ return encodeURIComponent(String(n)); }
+  function userDays(nick, dates, rejDates){
+    var o = {};
+    (dates || []).forEach(function(d){ o[d] = { nickname: nick, ts: Date.parse(d + "T07:00:00+09:00"), poseTitle: "fixture" }; });
+    (rejDates || []).forEach(function(d){ o[d] = { nickname: nick, ts: Date.parse(d + "T07:00:00+09:00"), rejected: true, rejectReason: "포즈 다름" }; });
+    return o;
+  }
+  var FIX_MEMBERS = [{"id": "d01", "name": "융쾅", "displayName": "융쾅", "year": "90", "area": "서울", "place": "서울", "mbti": "ENFJ", "insta": "yyyung_kuang", "bio": "운동을 하라 닝겐들!!😡", "note": "", "admin": true, "birthMMDD": "04-20"}, {"id": "d02", "name": "알렌", "displayName": "allen", "year": "81", "area": "건대", "place": "서울 광진구 자양동", "mbti": "ESTJ", "insta": "allen.0729", "bio": "꾸준히 운동합시다!", "note": "", "admin": false, "birthMMDD": "07-29"}, {"id": "d03", "name": "버터", "displayName": "버터", "year": "85", "area": "일산", "place": "일산 구도시", "mbti": "INFP", "insta": "lee_8ight", "bio": "빛나는 오늘을 사세요", "note": "", "admin": false, "birthMMDD": "12-03"}, {"id": "d04", "name": "길", "displayName": "Gil", "year": "85", "area": "서울", "place": "서울 강서구 등촌동", "mbti": "ISTJ", "insta": "gil._.leee", "bio": "몸짱되고싶어요", "note": "", "admin": false, "birthMMDD": "03-09"}, {"id": "d05", "name": "크림", "displayName": "크림", "year": "86", "area": "수원", "place": "동탄", "mbti": "ENFP", "insta": "cream_kr__", "bio": "노랑색 사고싶어", "note": "", "admin": false, "birthMMDD": "03-27"}, {"id": "d06", "name": "토라", "displayName": "torajoa", "year": "86", "area": "양재", "place": "서울 양재", "mbti": "ISFP", "insta": "torajoa", "bio": "번개하실분", "note": "", "admin": false, "birthMMDD": "09-23"}, {"id": "d07", "name": "토할", "displayName": "토할", "year": "86", "area": "서울", "place": "서울", "mbti": "ISFJ", "insta": "tohal___", "bio": "다치지말자!", "note": "", "admin": false, "birthMMDD": "06-19"}, {"id": "d08", "name": "존", "displayName": "존 (John)", "year": "86", "area": "안양", "place": "안양", "mbti": "ISTP", "insta": "john_kim_86", "bio": "le phoque m‘a poussé", "note": "", "admin": false, "birthMMDD": "10-01"}, {"id": "d09", "name": "라이언", "displayName": "라이언", "year": "87", "area": "서울", "place": "서울 중구 약수동", "mbti": "INFJ", "insta": "ryan_lee_n", "bio": "무슨일이 있어도 벌금은 내지 않으리 ㅋ", "note": "", "admin": false, "birthMMDD": "03-27"}, {"id": "d10", "name": "공늘보", "displayName": "공늘보", "year": "88", "area": "용인", "place": "용인", "mbti": "", "insta": "", "bio": "", "note": "", "admin": false}, {"id": "d11", "name": "지오", "displayName": "지오", "year": "89", "area": "서울", "place": "군자", "mbti": "ISTJ", "insta": "jiio.wo", "bio": "NPNC", "note": "", "admin": false, "birthMMDD": "04-12"}, {"id": "d12", "name": "셩", "displayName": "셩", "year": "90", "area": "서울", "place": "상암", "mbti": "INTJ", "insta": "shootingstar_is", "bio": "화이팅", "note": "", "admin": false, "birthMMDD": "06-01"}, {"id": "d13", "name": "톰", "displayName": "Tom", "year": "90", "area": "서울", "place": "영등포", "mbti": "ISFJ", "insta": "sung.yu.7965", "bio": "♡", "note": "", "admin": false, "birthMMDD": "04-04"}, {"id": "d14", "name": "네모", "displayName": "네모", "year": "92", "area": "서울", "place": "서울 사당역 인근", "mbti": "ENTP", "insta": "nem._.mo", "bio": "간장게장 좋아해요", "note": "", "admin": false, "birthMMDD": "08-22"}, {"id": "d15", "name": "하랑", "displayName": "이하랑", "year": "92", "area": "사당", "place": "사당", "mbti": "ENTP", "insta": "leeee_harang", "bio": "배고프다", "note": "", "admin": false, "birthMMDD": "05-02"}, {"id": "d16", "name": "강준", "displayName": "강준", "year": "93", "area": "강동", "place": "강동", "mbti": "", "insta": "", "bio": "", "note": "", "admin": false}, {"id": "d17", "name": "우앙", "displayName": "김우앙", "year": "93", "area": "하남", "place": "경기도 하남", "mbti": "ISTP", "insta": "kimu__93", "bio": "힘내세요", "note": "", "admin": false, "birthMMDD": "06-06"}, {"id": "d18", "name": "추추", "displayName": "추추", "year": "93", "area": "서울", "place": "잠실새내", "mbti": "ENFP", "insta": "huwer516", "bio": "화이팅!!", "note": "", "admin": false, "birthMMDD": "04-17"}, {"id": "d19", "name": "승키", "displayName": "승키", "year": "94", "area": "서울", "place": "영등포구청", "mbti": "ENFP", "insta": "seung_kee94", "bio": "메리크리스마스", "note": "", "admin": false, "birthMMDD": "10-11"}, {"id": "d20", "name": "준", "displayName": "준", "year": "94", "area": "구리", "place": "구리", "mbti": "ENTP", "insta": "jha_shun", "bio": "낯은 조금 가리지만 친해지면 말 많아요. 같이 즐겁게 운동하고 좋은 인연 만들어가요! 💪🏻", "note": "", "admin": false, "birthMMDD": "03-29"}, {"id": "d21", "name": "인사", "displayName": "인사", "year": "95", "area": "서울", "place": "서울 군자동", "mbti": "ENFJ", "insta": "hi_insa", "bio": "운동 열심히 하겠습니다 화이팅", "note": "", "admin": false, "birthMMDD": "06-02"}, {"id": "d22", "name": "타투", "displayName": "타투", "year": "95", "area": "대전", "place": "대전", "mbti": "INTP", "insta": "tattooer_xinew", "bio": "파이팅", "note": "", "admin": false, "birthMMDD": "04-06"}, {"id": "d23", "name": "헨도", "displayName": "헨도", "year": "97", "area": "서울", "place": "서울", "mbti": "INFJ", "insta": "mmnouye", "bio": "하체를하자!", "note": "", "admin": false, "birthMMDD": "06-24"}, {"id": "d24", "name": "팡", "displayName": "팡", "year": "98", "area": "광명", "place": "광명", "mbti": "ENFP", "insta": "lights_mean", "bio": "우리 함께 친해져요...?", "note": "", "admin": false, "birthMMDD": "09-30"}, {"id": "d25", "name": "땡구", "displayName": "땡구", "year": "00", "area": "서울", "place": "서울", "mbti": "ESTP", "insta": "angddaeng", "bio": "", "note": "", "admin": false, "birthMMDD": "04-10"}, {"id": "d26", "name": "테루", "displayName": "teru_song", "year": "77", "area": "서울", "place": "고양이시", "mbti": "INFJ", "insta": "teru_song", "bio": "고생이 많오~", "note": "", "admin": false, "birthMMDD": "08-17"}, {"id": "d27", "name": "쏘", "displayName": "쏘", "year": "87", "area": "영등포", "place": "영등포", "mbti": "ENTP", "insta": "shaw_1031", "bio": "득근합시다", "note": "", "admin": false, "birthMMDD": "05-25"}];
+
+  var state = {
+    checkins: { "2026-12-21": {}, "2026-12-14": {}, "2026-11-30": {} },
+    videos: {},
+    goals: {
+      "2026-12-21": { goal: 3, reason: "연말 주간", updatedAt: 1797861913152 },
+      "2026-12-14": { goal: 4, reason: null, updatedAt: 1797000000000 }
+    },
+    rests: {
+      "2026-12-21": { items: [{ name: "크림", note: "개인 사정, 1/4 시작" }], updatedAt: 1797000000000 },
+      "2026-12-14": { items: [{ name: "크림", note: "여행" }], updatedAt: 1797000000000 }
+    },
+    reactions: { "2026-12-21": {}, "2026-12-14": {} },
+    meta: { "2026-12-21": { v: 5000000 }, "2026-12-14": { v: 4000000 } },
+    membersMeta: { v: 100 },
+    members: FIX_MEMBERS
+  };
+  state.checkins["2026-12-21"][enc("지오")] = userDays("지오", ["2026-12-21", "2026-12-22"]);
+  state.checkins["2026-12-21"][enc("네모")] = userDays("네모", ["2026-12-21", "2026-12-22"]);
+  state.checkins["2026-12-21"][enc("토할")] = userDays("토할", ["2026-12-22"], ["2026-12-21"]);
+  state.checkins["2026-12-21"][enc("땡구")] = userDays("땡구", ["2026-12-21", "2026-12-22", "2026-12-23"]);
+  state.checkins["2026-12-14"][enc("지오")] = userDays("지오", ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"]);
+  state.checkins["2026-12-14"][enc("네모")] = userDays("네모", ["2026-12-14", "2026-12-16", "2026-12-18", "2026-12-20"]);
+  state.checkins["2026-12-14"][enc("땡구")] = userDays("땡구", ["2026-12-15", "2026-12-16", "2026-12-17"], ["2026-12-18"]);
+  state.checkins["2026-12-14"][enc("토할")] = userDays("토할", ["2026-12-19"]);
+  state.checkins["2026-11-30"][enc("버터")] = userDays("버터", ["2026-12-01", "2026-12-02", "2026-12-03"]);
+  state.checkins["2026-11-30"][enc("융쾅")] = userDays("융쾅", ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]);
+  state.reactions["2026-12-21"]["2026-12-22__" + enc("지오")] = { fire: { rFixture1: true } };
+  state.reactions["2026-12-14"]["2026-12-15__" + enc("지오")] = { like: { rFixture1: true } };
+  state.videos["2026-12-14"] = { "지오": { "2026-12-15": { sizeBytes: 123456, mimeType: "video/mp4", ts: 1797000000000 } } };
+  state.videos["2026-12-21"] = { "네모": { "2026-12-22": { sizeBytes: 234567, mimeType: "video/mp4", ts: 1797000000000 } } };
+  window.__fixtureState = state;
+
+  window.fetch = function(input, opts){
+    var url = (typeof input === "string") ? input : ((input && input.url) || "");
+    var method = String((opts && opts.method) || "GET").toUpperCase();
+    if (url.indexOf(FB) !== 0) return origFetch ? origFetch(input, opts) : Promise.reject(new Error("no fetch"));
+    var path = url.slice(FB.length).split("?")[0];
+    if (method === "GET") {
+      var isShallow = url.indexOf("shallow=true") >= 0;
+      rlog("GET", path + (isShallow ? "?shallow" : ""));
+      if (path === "/members.json") return jsonResp({ updatedAt: 1797000000000, members: state.members });
+      if (path === "/meta/members.json") return jsonResp(state.membersMeta);
+      if (path === "/checkins.json" && isShallow) {
+        var keys = {};
+        Object.keys(state.checkins).forEach(function(k){ if (state.checkins[k] && Object.keys(state.checkins[k]).length) keys[k] = true; });
+        return jsonResp(keys);
+      }
+      var m;
+      if ((m = /^\/checkins\/([^\/]+)\.json$/.exec(path))) return jsonResp(state.checkins[decodeURIComponent(m[1])] || null);
+      if ((m = /^\/videos\/([^\/]+)\.json$/.exec(path))) return jsonResp(state.videos[decodeURIComponent(m[1])] || null);
+      if ((m = /^\/goals\/([^\/]+)\.json$/.exec(path))) return jsonResp(state.goals[decodeURIComponent(m[1])] || null);
+      if ((m = /^\/rests\/([^\/]+)\.json$/.exec(path))) return jsonResp(state.rests[decodeURIComponent(m[1])] || null);
+      if ((m = /^\/reactions\/([^\/]+)\.json$/.exec(path))) return jsonResp(state.reactions[decodeURIComponent(m[1])] || null);
+      if ((m = /^\/meta\/([^\/]+)\.json$/.exec(path))) return jsonResp(state.meta[decodeURIComponent(m[1])] || null);
+      return jsonResp(null);
+    }
+    if (method === "DELETE") {
+      rlog("DELETE", path);
+      var dm = /^\/(checkins|videos|goals|rests|reactions|meta)\/([^\/]+)\.json$/.exec(path);
+      if (dm) {
+        var node = dm[1], wk = decodeURIComponent(dm[2]);
+        if (node === "meta") delete state.meta[wk]; else delete state[node][wk];
+        return jsonResp(null);
+      }
+      rlog("DELETE_UNEXPECTED", path);
+      return Promise.reject(new Error("unexpected DELETE " + path));
+    }
+    var body = null;
+    try { body = (opts && opts.body) ? JSON.parse(opts.body) : null; } catch (e) {}
+    rlog(method, path, body);
+    var pm = /^\/meta\/([^\/]+)\.json$/.exec(path);
+    if (method === "PUT" && pm) {
+      var pk = decodeURIComponent(pm[1]);
+      state.meta[pk] = body;
+      return jsonResp(body);
+    }
+    rlog("BLOCKED_" + method, path);
+    return Promise.reject(new Error("blocked in fixture: " + method + " " + path));
+  };
+})();
+</script>
+
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var out = document.getElementById('out');
+  var errors = [];
+  var loadCount = 0;
+  var fixtureMode = false;
+  function show(o) { out.textContent = (typeof o === 'string') ? o : JSON.stringify(o, null, 2); }
+  function doc() { return frame.contentDocument; }
+  function win() { return frame.contentWindow; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function waitFor(pred, ms) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      (function tick() {
+        var ok = false;
+        try { ok = !!pred(); } catch (e) {}
+        if (ok) return resolve(true);
+        if (Date.now() - t0 > (ms || 8000)) return resolve(false);
+        setTimeout(tick, 100);
+      })();
+    });
+  }
+  function r1(v) { return Math.round(v * 10) / 10; }
+  function rect(el) { if (!el) return null; var b = el.getBoundingClientRect(); return { x: r1(b.x), y: r1(b.y), w: r1(b.width), h: r1(b.height), right: r1(b.right), bottom: r1(b.bottom) }; }
+  function cs(el, props) { if (!el) return null; var s = win().getComputedStyle(el), o = {}; props.forEach(function (p) { o[p] = s.getPropertyValue(p); }); return o; }
+  frame.addEventListener('load', function () {
+    loadCount++;
+    try {
+      var w = win();
+      if (w) w.addEventListener('error', function (e) { errors.push(String(e.message || e)); });
+    } catch (e) {}
+  });
+  document.querySelectorAll('[data-w]').forEach(function (b) {
+    b.addEventListener('click', function () { frame.style.width = b.getAttribute('data-w') + 'px'; });
+  });
+
+  function loadReal(hash) {
+    fixtureMode = false;
+    try { sessionStorage.removeItem('poosheup_admin'); } catch (e) {}
+    try { localStorage.setItem('poosheup_theme', 'light'); } catch (e) {}
+    frame.removeAttribute('srcdoc');
+    frame.src = 'index.html?chk=' + (++loadCount) + '&r=' + Date.now() + (hash || '#status');
+    return true;
+  }
+  function loadFixture() {
+    fixtureMode = true;
+    try { sessionStorage.removeItem('poosheup_admin'); } catch (e) {}
+    try { localStorage.setItem('poosheup_theme', 'light'); } catch (e) {}
+    return fetch('index.html?fx=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (html) {
+      var stub = document.getElementById('stubSrc').textContent;
+      var injected = html.replace('<head>', '<head><scr' + 'ipt>' + stub + '</scr' + 'ipt>');
+      frame.removeAttribute('src');
+      frame.srcdoc = injected;
+      /* prod routes by location.hash; srcdoc starts at #pose default → click the 현황 tab */
+      return waitFor(function () { var d = doc(); return d && d.readyState !== 'loading' && d.getElementById('tabStatus'); }, 8000).then(function () {
+        try {
+          var d = doc();
+          d.getElementById('tabStatus').click();
+          try { win().location.hash = '#status'; } catch (e) {}
+        } catch (e) {}
+        return true;
+      });
+    }, function (err) { show('fixture fetch 실패: ' + err); return false; });
+  }
+
+  function statusControls() {
+    var d = doc(); if (!d) return null;
+    var card = d.getElementById('settleCard');
+    var rb = d.getElementById('statusRefresh');
+    var pill = d.getElementById('adminPill');
+    return {
+      cardHidden: card ? card.hidden : null,
+      rows: d.querySelectorAll('#settleList .settle-week').length,
+      refreshDisabled: rb ? rb.disabled : null,
+      adminPressed: pill ? pill.getAttribute('aria-pressed') : null
+    };
+  }
+  function waitSettled(ms) {
+    return waitFor(function () {
+      var st = statusControls();
+      return st && st.cardHidden === false && st.rows > 0 && st.refreshDisabled === false;
+    }, ms || 20000);
+  }
+  function waitNotLoading(ms) {
+    return waitFor(function () {
+      var d = doc(); if (!d) return false;
+      var b = d.getElementById('statusRefresh');
+      return b && !b.disabled;
+    }, ms || 15000);
+  }
+  function adminUnlock(pin) {
+    var d = doc(), w = win();
+    if (!d || !w) return Promise.resolve(false);
+    var pill = d.getElementById('adminPill');
+    if (pill.getAttribute('aria-pressed') === 'true') return Promise.resolve(true);
+    pill.click();
+    return waitFor(function () { return !d.getElementById('adminModal').hidden; }, 2500).then(function (opened) {
+      if (!opened) return false;
+      var inp = d.getElementById('adminPin');
+      inp.value = String(pin || '900420');
+      try { inp.dispatchEvent(new w.Event('input', { bubbles: true })); } catch (e) {}
+      d.getElementById('adminOk').click();
+      return waitFor(function () { return pill.getAttribute('aria-pressed') === 'true'; }, 5000);
+    });
+  }
+  function adminLock() {
+    var d = doc(); if (!d) return Promise.resolve(false);
+    var pill = d.getElementById('adminPill');
+    if (pill.getAttribute('aria-pressed') !== 'true') return Promise.resolve(true);
+    pill.click();
+    return waitFor(function () { return pill.getAttribute('aria-pressed') !== 'true'; }, 2500);
+  }
+  function clickRow(wk) {
+    var d = doc(); if (!d) return false;
+    var row = d.querySelector('.settle-week[data-week="' + wk + '"] .settle-row');
+    if (!row) return false;
+    row.click();
+    return true;
+  }
+  function clickDel(wk) {
+    var d = doc(); if (!d) return false;
+    var btn = d.querySelector('.settle-del[data-settle-del="' + wk + '"]');
+    if (!btn) return false;
+    btn.click();
+    return true;
+  }
+  function clickCopy(wk) {
+    var d = doc(); if (!d) return false;
+    var b = d.querySelector('.settle-copy[data-settle-copy="' + wk + '"]');
+    if (!b) return false;
+    b.click();
+    return true;
+  }
+  function setConfirm(v) { var w = win(); if (!w) return false; w.__confirmAnswer = !!v; return true; }
+  function markLog() { var w = win(); if (!w || !w.__stubLog) return null; w.__mark = w.__stubLog.length; return w.__mark; }
+  function logSince() { var w = win(); if (!w || !w.__stubLog) return null; var m = (w.__mark == null) ? 0 : w.__mark; return w.__stubLog.slice(m); }
+  function confirmLog() { var w = win(); return (w && w.__confirmLog) ? w.__confirmLog.slice() : null; }
+  function clearConfirmLog() { var w = win(); if (w && w.__confirmLog) w.__confirmLog.length = 0; return true; }
+  function scrollToSel(sel, block) {
+    var d = doc(), w = win(); if (!d || !w) return false;
+    var el = d.querySelector(sel); if (!el) return false;
+    var b = el.getBoundingClientRect();
+    var top = b.top + w.scrollY - (block === 'center' ? Math.max(0, (w.innerHeight - b.height) / 2) : 70);
+    w.scrollTo(0, Math.max(0, top));
+    return Math.round(w.scrollY);
+  }
+  function scrollBottom() {
+    var d = doc(), w = win(); if (!d || !w) return false;
+    w.scrollTo(0, d.documentElement.scrollHeight);
+    return Math.round(w.scrollY);
+  }
+  function summary() {
+    var d = doc(); if (!d) return null;
+    var g = function (id) { return d.getElementById(id); };
+    var rows = Array.prototype.map.call(d.querySelectorAll('#memberList .member'), function (li) {
+      var nm = li.querySelector('.member-name-txt'), sc = li.querySelector('.count-text'), rej = li.querySelector('.rej-reason');
+      return { name: nm ? nm.textContent.trim() : '', count: sc ? sc.textContent.trim() : '', rejected: rej ? rej.textContent.trim() : '' };
+    });
+    return {
+      sumPeople: g('sumPeople') ? g('sumPeople').textContent.trim() : null,
+      sumGoalDone: g('sumGoalDone') ? g('sumGoalDone').textContent.trim() : null,
+      sumGoal: g('sumGoal') ? g('sumGoal').textContent.trim() : null,
+      sumGoalReason: g('sumGoalReason') ? { hidden: g('sumGoalReason').hidden, text: g('sumGoalReason').textContent.trim() } : null,
+      todayFeedCount: g('todayFeedCount') ? g('todayFeedCount').textContent.trim() : null,
+      restCardHidden: g('restCard') ? g('restCard').hidden : null,
+      restTitle: g('restTitle') ? g('restTitle').textContent.trim() : null,
+      restListHidden: g('restList') ? g('restList').hidden : null,
+      memberCount: rows.length,
+      members: rows
+    };
+  }
+  function fixtureState() {
+    var w = win(); if (!w || !w.__fixtureState) return null;
+    var st = w.__fixtureState;
+    return {
+      checkinWeeks: Object.keys(st.checkins),
+      videoWeeks: Object.keys(st.videos),
+      goalWeeks: Object.keys(st.goals),
+      restWeeks: Object.keys(st.rests),
+      reactionWeeks: Object.keys(st.reactions),
+      meta: JSON.parse(JSON.stringify(st.meta)),
+      videos: JSON.parse(JSON.stringify(st.videos)),
+      copied: (w.__copied || []).slice()
+    };
+  }
+  function measure() {
+    var d = doc(), w = win();
+    if (!d || !w) return { err: 'no doc' };
+    var de = d.documentElement;
+    var card = d.getElementById('settleCard');
+    var cardRect = rect(card);
+    var cardContent = null;
+    if (card) {
+      var s = w.getComputedStyle(card), b = card.getBoundingClientRect();
+      cardContent = { left: r1(b.left + parseFloat(s.paddingLeft)), right: r1(b.right - parseFloat(s.paddingRight)) };
+    }
+    var overflowEls = [];
+    if (card) {
+      Array.prototype.forEach.call(card.querySelectorAll('*'), function (el) {
+        var b = el.getBoundingClientRect();
+        if (b.width === 0 && b.height === 0) return;
+        if (b.right > cardContent.right + 0.6 || b.left < cardContent.left - 0.6) {
+          overflowEls.push({ cls: String(el.className || el.tagName), tag: el.tagName, left: r1(b.left), right: r1(b.right) });
+        }
+      });
+    }
+    var weeks = Array.prototype.map.call(d.querySelectorAll('#settleList .settle-week'), function (wkEl) {
+      var wk = wkEl.getAttribute('data-week');
+      var rowBtn = wkEl.querySelector('.settle-row');
+      var body = wkEl.querySelector('.settle-body');
+      var pills = Array.prototype.map.call(wkEl.querySelectorAll('.settle-pill'), function (p) { return p.textContent.trim(); });
+      var dels = Array.prototype.map.call(wkEl.querySelectorAll('.settle-del'), function (b) {
+        var rb = b.getBoundingClientRect();
+        return {
+          week: b.getAttribute('data-settle-del'),
+          text: b.textContent.trim(),
+          ariaLabel: b.getAttribute('aria-label'),
+          disabled: b.disabled,
+          rect: rect(b),
+          colors: cs(b, ['background-color', 'border-top-color', 'color']),
+          inCardContent: cardContent ? (rb.left >= cardContent.left - 0.6 && rb.right <= cardContent.right + 0.6) : null
+        };
+      });
+      var groups = Array.prototype.map.call(wkEl.querySelectorAll('.settle-group'), function (g) {
+        return {
+          title: g.querySelector('.settle-group-title') ? g.querySelector('.settle-group-title').textContent.trim() : null,
+          chipCount: g.querySelectorAll('.settle-chip').length,
+          chips: Array.prototype.map.call(g.querySelectorAll('.settle-chip'), function (c) { return c.textContent.trim().replace(/\s+/g, ' '); }),
+          copyBtn: g.querySelector('.settle-copy') ? { text: g.querySelector('.settle-copy').textContent.trim(), cls: g.querySelector('.settle-copy').className } : null
+        };
+      });
+      return {
+        week: wk,
+        classes: wkEl.className,
+        isOpen: wkEl.classList.contains('is-open'),
+        ariaExpanded: rowBtn ? rowBtn.getAttribute('aria-expanded') : null,
+        range: rowBtn ? (((rowBtn.querySelector('.settle-range') || {}).textContent) || '').trim() : null,
+        pills: pills,
+        delCount: dels.length,
+        dels: dels,
+        bodyHeight: body ? r1(body.getBoundingClientRect().height) : null,
+        groups: groups,
+        meta: (function () { var m = wkEl.querySelector('.settle-meta'); return m ? m.textContent.trim() : null; })()
+      };
+    });
+    var toast = d.getElementById('toast');
+    var st = statusControls() || {};
+    return {
+      mode: fixtureMode ? 'fixture' : 'real',
+      href: w.location.href,
+      hash: w.location.hash,
+      dataTheme: de.getAttribute('data-theme'),
+      viewport: { innerWidth: w.innerWidth, clientWidth: de.clientWidth, scrollWidth: de.scrollWidth, hOverflow: de.scrollWidth > de.clientWidth, scrollHeight: de.scrollHeight, scrollY: Math.round(w.scrollY) },
+      cardHidden: card ? card.hidden : null,
+      card: cardRect,
+      cardContent: cardContent,
+      settleScrollW: card ? card.scrollWidth : null,
+      settleClientW: card ? card.clientWidth : null,
+      cardIsLastInStatusPage: (function () { var sp = d.getElementById('statusPage'); return sp && card ? sp.lastElementChild === card : null; })(),
+      overflowEls: overflowEls,
+      rowCount: weeks.length,
+      weeks: weeks,
+      delTotal: d.querySelectorAll('.settle-del').length,
+      toast: toast ? { text: toast.textContent, cls: toast.className } : null,
+      adminPressed: st.adminPressed,
+      adminPillText: d.getElementById('adminPill') ? d.getElementById('adminPill').textContent.trim() : null,
+      errors: errors.concat((w.__errors || []).slice()),
+      confirmLog: (w.__confirmLog || []).slice(),
+      stubLogLen: w.__stubLog ? w.__stubLog.length : null
+    };
+  }
+  function headerMeasure() {
+    var d = doc(), w = win();
+    if (!d) return null;
+    var top = d.querySelector('.top');
+    var brand = d.querySelector('.brand'), date = d.querySelector('#poseDate'), tg = d.querySelector('#themeToggle');
+    var row = d.querySelector('.brand-row');
+    var els = { brand: rect(brand), brandRow: rect(row), datePill: rect(date), themeToggle: rect(tg) };
+    var arr = [els.brandRow, els.datePill, els.themeToggle].filter(Boolean);
+    var sameRow = arr.length === 3 && Math.abs((arr[0].y + arr[0].h / 2) - (arr[1].y + arr[1].h / 2)) < 3 && Math.abs((arr[1].y + arr[1].h / 2) - (arr[2].y + arr[2].h / 2)) < 3;
+    var overlap = false;
+    for (var i = 0; i < arr.length; i++) for (var j = i + 1; j < arr.length; j++) {
+      var a = arr[i], b = arr[j];
+      if (a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) overlap = true;
+    }
+    return {
+      href: w.location.href, dataTheme: d.documentElement.getAttribute('data-theme'),
+      viewport: { innerWidth: w.innerWidth, clientWidth: d.documentElement.clientWidth, scrollWidth: d.documentElement.scrollWidth, hOverflow: d.documentElement.scrollWidth > d.documentElement.clientWidth },
+      els: els, top: rect(top), card: rect(d.querySelector('.card')),
+      dateText: date ? date.textContent : null, dateTitle: date ? date.title : null, dateAria: date ? date.getAttribute('aria-label') : null,
+      toggleAria: tg ? tg.getAttribute('aria-label') : null, toggleIcon: tg ? tg.textContent : null,
+      topFlexWrap: top ? w.getComputedStyle(top).flexWrap : null,
+      sameRow: sameRow, overlap: overlap,
+      gapBrandToDate: (els.datePill && els.brandRow) ? Math.round((els.datePill.x - (els.brandRow.x + els.brandRow.w)) * 10) / 10 : null,
+      gapDateToToggle: (els.themeToggle && els.datePill) ? Math.round((els.themeToggle.x - (els.datePill.x + els.datePill.w)) * 10) / 10 : null,
+      rightEdge: els.themeToggle ? Math.round((els.themeToggle.x + els.themeToggle.w) * 10) / 10 : null,
+      cardContentRight: (function () { var c = d.querySelector('.card'); if (!c) return null; var s = w.getComputedStyle(c); return Math.round((c.getBoundingClientRect().right - parseFloat(s.paddingRight)) * 10) / 10; })()
+    };
+  }
+  function audit() {
+    var d = doc(), w = win();
+    if (!d) return null;
+    var body = d.body, card = d.querySelector('.card');
+    var lb = d.getElementById('lightboxReactions');
+    var lbBtns = lb ? Array.prototype.map.call(lb.querySelectorAll('.lb-reaction'), function (b) { return b.getAttribute('data-emoji') + ':' + b.querySelector('.r-count').textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : ''); }) : null;
+    var feedItems = d.querySelectorAll('.feed-item');
+    var rxChips = Array.prototype.map.call(d.querySelectorAll('.feed-reactions'), function (x) { return x.hidden ? '' : x.textContent; }).filter(Boolean);
+    var c = card ? w.getComputedStyle(card) : null;
+    return {
+      href: w.location.href, hash: w.location.hash,
+      dataTheme: d.documentElement.getAttribute('data-theme'),
+      poseDateAttr: d.documentElement.getAttribute('data-pose-date'),
+      title: d.getElementById('poseTitle') ? d.getElementById('poseTitle').textContent : null,
+      poseBadge: d.getElementById('poseBadge') ? d.getElementById('poseBadge').textContent : null,
+      poseImg: d.querySelector('.photo img') ? d.querySelector('.photo img').getAttribute('src') : null,
+      dateText: d.getElementById('poseDate') ? d.getElementById('poseDate').textContent : null,
+      themeToggleAria: d.getElementById('themeToggle') ? d.getElementById('themeToggle').getAttribute('aria-label') : null,
+      themeToggleIcon: d.getElementById('themeToggle') ? d.getElementById('themeToggle').textContent : null,
+      styles: { bodyBg: c ? w.getComputedStyle(body).backgroundColor : null, cardBg: c ? c.backgroundColor : null, brandBg: d.querySelector('.brand') ? w.getComputedStyle(d.querySelector('.brand')).backgroundColor : null, dateBg: d.getElementById('poseDate') ? w.getComputedStyle(d.getElementById('poseDate')).backgroundColor : null, toggleBg: d.getElementById('themeToggle') ? w.getComputedStyle(d.getElementById('themeToggle')).backgroundColor : null, tabSelBg: d.querySelector('.tab[aria-selected="true"]') ? w.getComputedStyle(d.querySelector('.tab[aria-selected="true"]')).backgroundColor : null, h1Color: d.getElementById('poseTitle') ? w.getComputedStyle(d.getElementById('poseTitle')).color : null },
+      lightboxReactionButtons: lbBtns,
+      feedItemCount: feedItems.length,
+      feedReactionChipsVisible: rxChips.slice(0, 20),
+      feedCardArias: Array.prototype.slice.call(feedItems, 0, 3).map(function (el) { return el.getAttribute('aria-label'); }),
+      membersBubbles: d.querySelectorAll('.ml-bubble').length,
+      memberCount: d.querySelectorAll('.ml-row').length,
+      statusWeek: d.getElementById('weekRange') ? d.getElementById('weekRange').textContent : null,
+      statusUpdated: d.getElementById('statusUpdated') ? d.getElementById('statusUpdated').textContent : null,
+      toast: d.getElementById('toast') ? d.getElementById('toast').textContent : null,
+      overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth,
+      errors: errors.concat((w.__errors || []).slice())
+    };
+  }
+  function storageSnapshot() {
+    var o = { local: {}, session: {} };
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); o.local[k] = localStorage.getItem(k); } } catch (e) { o.err = String(e); }
+    try { for (var j = 0; j < sessionStorage.length; j++) { var s = sessionStorage.key(j); o.session[s] = sessionStorage.getItem(s); } } catch (e) { o.err = String(e); }
+    return o;
+  }
+  function resetKeys() {
+    try { sessionStorage.removeItem('poosheup_admin'); } catch (e) {}
+    try { localStorage.removeItem('poosheup_theme'); } catch (e) {}
+    return storageSnapshot();
+  }
+  function toggleTheme() { var d = doc(); var b = d && d.getElementById('themeToggle'); if (b) { b.click(); return true; } return false; }
+
+  window.helpers = {
+    measure: measure, summary: summary, fixtureState: fixtureState, statusControls: statusControls,
+    loadReal: loadReal, loadFixture: loadFixture, waitSettled: waitSettled, waitNotLoading: waitNotLoading,
+    adminUnlock: adminUnlock, adminLock: adminLock, clickRow: clickRow, clickDel: clickDel, clickCopy: clickCopy,
+    setConfirm: setConfirm, markLog: markLog, logSince: logSince, confirmLog: confirmLog, clearConfirmLog: clearConfirmLog,
+    scrollToSel: scrollToSel, scrollBottom: scrollBottom,
+    scrollSettle: function () { return scrollToSel('#settleCard', 'start'); },
+    scrollCenter: function (sel) { return scrollToSel(sel, 'center'); },
+    sleep: sleep, waitFor: waitFor, toggleTheme: toggleTheme,
+    headerMeasure: headerMeasure, audit: audit, storageSnapshot: storageSnapshot, resetKeys: resetKeys,
+    frameBox: function () { return rect(frame); }
+  };
+
+  function bind(id, fn) { var el = document.getElementById(id); if (el) el.onclick = function () { Promise.resolve(fn()).then(function (r) { if (r !== undefined) show(r); }); }; }
+  bind('btnReal', function () { return loadReal('#status'); });
+  bind('btnFixture', loadFixture);
+  bind('btnPose', function () { return loadReal('#pose'); });
+  bind('btnMembers', function () { return loadReal('#members'); });
+  bind('btnAdminUnlock', function () { return adminUnlock('900420').then(function (ok) { return { unlocked: ok, controls: statusControls() }; }); });
+  bind('btnAdminLock', function () { return adminLock().then(function (ok) { return { locked: ok, controls: statusControls() }; }); });
+  bind('btnTheme', function () { toggleTheme(); return { toggled: true }; });
+  bind('btnRowCurrent', function () { var d = doc(); var wk = d && d.querySelector('#settleList .settle-week') ? d.querySelector('#settleList .settle-week').getAttribute('data-week') : ''; return { week: wk, clicked: clickRow(wk) }; });
+  bind('btnRowPrev', function () { return { clicked: clickRow('2026-12-14') }; });
+  bind('btnRow1130', function () { return { clicked: clickRow('2026-11-30') }; });
+  bind('btnCopyCurrent', function () { var d = doc(); var wk = d && d.querySelector('#settleList .settle-week') ? d.querySelector('#settleList .settle-week').getAttribute('data-week') : ''; return { week: wk, clicked: clickCopy(wk) }; });
+  bind('btnCopyPrev', function () { return { clicked: clickCopy('2026-12-14') }; });
+  bind('btnConfirmOff', function () { return { confirm: setConfirm(false) }; });
+  bind('btnConfirmOn', function () { return { confirm: setConfirm(true) }; });
+  bind('btnDelCurrent', function () { var d = doc(); var wk = d && d.querySelector('#settleList .settle-week') ? d.querySelector('#settleList .settle-week').getAttribute('data-week') : ''; return { week: wk, clicked: clickDel(wk) }; });
+  bind('btnDelPrev', function () { return { clicked: clickDel('2026-12-14') }; });
+  bind('btnDel1130', function () { return { clicked: clickDel('2026-11-30') }; });
+  bind('btnMeasure', measure);
+  bind('btnHeader', headerMeasure);
+  bind('btnAudit', audit);
+  bind('btnMark', function () { return { mark: markLog() }; });
+  bind('btnLogSince', logSince);
+  bind('btnConfirmLog', confirmLog);
+  bind('btnFixtureState', fixtureState);
+  bind('btnStorage', storageSnapshot);
+  bind('btnReset', resetKeys);
+  bind('btnScrollSettle', function () { return { scrollY: scrollToSel('#settleCard', 'start') }; });
+  bind('btnBottom', function () { return { scrollY: scrollBottom() }; });
+  bind('btnErr', function () { return { loadCount: loadCount, errors: errors }; });
+})();
+</script>
+</body>
+</html>
