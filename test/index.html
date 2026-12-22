@@ -3069,6 +3069,8 @@
           saveNick(nm);
           clearNickError();
           syncNickChipPicked();
+          /* 칩으로 닉네임을 바꿔도 대체 인증 주 1회 안내를 그 닉네임 기준으로 다시 확인한다 */
+          scheduleAltWeekWarn();
           try { camNickname.focus({ preventScroll: true }); } catch (e) {}
         });
         camNickChipsEl.appendChild(b);
