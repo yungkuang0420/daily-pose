@@ -164,11 +164,11 @@
   if (scenario === 'first_complete') {
     goalNo = 2;
     add('네모', ['2026-12-21']); add('지오', ['2026-12-21']);
-    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 1 : randVal;
+    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 0.99 : randVal;
   } else if (scenario === 'dedupe_no_repeat') {
     goalNo = 2;
     add('네모', ['2026-12-21']); add('지오', ['2026-12-21']);
-    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 0 : randVal;
+    nick = qs.get('nick') || '네모'; randVal = randVal == null ? 0.99 : randVal;
     initState = qs.has('state') ? JSON.parse(qs.get('state')) : { count: 1, seenTypes: ['first_complete'] };
   } else if (scenario === 'general_one_left') {
     goalNo = 3;
