@@ -1709,6 +1709,73 @@
   @media (max-width:330px){
     .cam-flip{font-size:10.5px;padding:10px 4px;gap:3px;letter-spacing:-.3px}
   }
+  /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 (현황 탭 맨 밑) ==== */
+  .settle-card{margin-top:14px;padding:9px 10px 10px;border-radius:14px;background:#fafaf5;border:1.5px solid rgba(17,27,22,.12)}
+  .settle-card[hidden]{display:none}
+  .settle-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px}
+  .settle-title{margin:0;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:900;letter-spacing:-.3px;color:var(--ink);line-height:1.3}
+  .settle-sub{flex:none;font-size:10px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;white-space:nowrap}
+  .settle-list{display:flex;flex-direction:column;gap:6px}
+  .settle-week{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+  .settle-week.is-current{border-color:rgba(168,198,42,.75);box-shadow:0 2px 8px rgba(168,198,42,.14)}
+  .settle-row{
+    display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;margin:0;padding:9px 10px;
+    border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+  }
+  .settle-row:active{background:rgba(17,27,22,.035)}
+  .settle-row-top{display:flex;align-items:center;gap:6px;min-width:0}
+  .settle-range{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:0;font-size:12.5px;font-weight:900;letter-spacing:-.25px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
+  .settle-now{display:inline-flex;align-items:center;padding:1px 5px;border-radius:999px;background:var(--lime);border:1px solid rgba(168,198,42,.8);color:#0d150d;font-size:9px;font-weight:900;letter-spacing:-.1px;line-height:1.3;white-space:nowrap}
+  .settle-arrow{margin-left:auto;flex:none;font-size:12px;font-weight:900;color:var(--ink-soft);line-height:1;transition:transform .22s ease}
+  .settle-week.is-open .settle-arrow{transform:rotate(180deg)}
+  .settle-pills{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+  .settle-pill{display:inline-flex;align-items:center;gap:2px;padding:2.5px 7px;border-radius:999px;font-size:10.5px;font-weight:900;letter-spacing:-.15px;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .settle-pill.is-done{background:rgba(217,242,74,.32);border:1px solid rgba(168,198,42,.85);color:#3f6212}
+  .settle-pill.is-miss{background:rgba(249,115,22,.13);border:1px solid rgba(234,88,12,.5);color:#c2410c}
+  .settle-pill.is-rest{background:#e2e8f0;border:1px solid rgba(100,116,139,.42);color:#334155}
+  .settle-pill.is-idle{background:rgba(17,27,22,.05);border:1px dashed rgba(17,27,22,.20);color:var(--ink-soft)}
+  .settle-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+  .settle-week.is-open .settle-body{grid-template-rows:1fr}
+  .settle-body-in{min-height:0;overflow:hidden}
+  .settle-body-pad{padding:9px 10px 10px;border-top:1px solid var(--line)}
+  .settle-meta{margin:0 0 8px;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.45}
+  .settle-meta b{color:var(--ink);font-weight:900}
+  .settle-group + .settle-group{margin-top:9px}
+  .settle-group-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 5px;flex-wrap:wrap}
+  .settle-group-title{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:900;letter-spacing:-.2px;line-height:1.3;color:var(--ink)}
+  .settle-group-title.is-done{color:#3f6212}
+  .settle-group-title.is-miss{color:#c2410c}
+  .settle-group-title.is-rest{color:#334155}
+  .settle-copy{flex:none;padding:4px 8px;border-radius:999px;border:1.5px solid rgba(234,88,12,.5);background:#fff7ed;color:#c2410c;font:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.15px;line-height:1.2;cursor:pointer;white-space:nowrap;-webkit-appearance:none;appearance:none}
+  .settle-copy:active{transform:scale(.96)}
+  .settle-copy.is-copied{background:#dcfce7;border-color:rgba(22,163,74,.55);color:#166534}
+  .settle-chips{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+  .settle-chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:3px 7px;border-radius:8px;font-size:11px;font-weight:800;letter-spacing:-.2px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .settle-chip.is-done{background:rgba(217,242,74,.24);border:1px solid rgba(168,198,42,.65);color:#365a0a}
+  .settle-chip.is-miss{background:rgba(249,115,22,.09);border:1px solid rgba(234,88,12,.30);color:#9a3412}
+  .settle-chip.is-zero{background:rgba(220,38,38,.07);border-color:rgba(220,38,38,.26);color:#b91c1c}
+  .settle-chip.is-rest{background:#f1f5f9;border:1px solid rgba(100,116,139,.32);color:#334155}
+  .settle-chip .nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+  .settle-chip .cnt{font-weight:900;opacity:.9}
+  .settle-chip .bday{font-size:10px;line-height:1}
+  .settle-chip .rnote{font-weight:700;color:var(--ink-soft);font-size:10px}
+  .settle-none{margin:0;font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.4}
+  .settle-msg{margin:2px 0 4px;font-size:11.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.45;text-align:center}
+  @media (max-width:360px){
+    .settle-card{padding:8px 8px 9px}
+    .settle-head{margin:0 1px 7px}
+    .settle-title{font-size:12.5px}
+    .settle-sub{font-size:9.5px}
+    .settle-row{padding:8px 8px}
+    .settle-range{font-size:12px}
+    .settle-body-pad{padding:8px 8px 9px}
+    .settle-pill{font-size:10px;padding:2px 6px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .settle-body,.settle-arrow{transition:none}
+  }
+  /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 끝 ==== */
   /* ==== 다크 모드 — html[data-theme="dark"]일 때 적용 ====
      기존 @media (prefers-color-scheme:dark) 블록을 수동 테마 전환에서도 쓸 수 있게 옮긴 것.
      첫 페인트 전 <head>의 인라인 스크립트가 localStorage 'poosheup_theme' → OS 설정 순으로
@@ -1929,6 +1996,29 @@
   /* ==== 테스트 사이트 전용 — 🎉 인증 완료 재치 팝업 끝 ==== */
   /* 🌙☀️ 수동 테마 전환 버튼 (다크) */
   html[data-theme="dark"] .theme-toggle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:var(--ink)}
+  /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 (다크 모드) ==== */
+  html[data-theme="dark"] .settle-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.14)}
+  html[data-theme="dark"] .settle-week{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.10)}
+  html[data-theme="dark"] .settle-week.is-current{border-color:rgba(217,242,74,.55);box-shadow:0 2px 10px rgba(0,0,0,.30)}
+  html[data-theme="dark"] .settle-row:active{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .settle-pill.is-done{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.75);color:#e9f7b0}
+  html[data-theme="dark"] .settle-pill.is-miss{background:rgba(249,115,22,.18);border-color:rgba(251,146,60,.72);color:#fdba74}
+  html[data-theme="dark"] .settle-pill.is-rest{background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.5);color:#e2e8f0}
+  html[data-theme="dark"] .settle-pill.is-idle{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.18)}
+  html[data-theme="dark"] .settle-body-pad{border-top-color:rgba(255,255,255,.08)}
+  html[data-theme="dark"] .settle-group-title.is-done{color:#d9f24a}
+  html[data-theme="dark"] .settle-group-title.is-miss{color:#fdba74}
+  html[data-theme="dark"] .settle-group-title.is-rest{color:#e2e8f0}
+  html[data-theme="dark"] .settle-chip.is-done{background:rgba(217,242,74,.14);border-color:rgba(168,198,42,.55);color:#e9f7b0}
+  html[data-theme="dark"] .settle-chip.is-miss{background:rgba(249,115,22,.14);border-color:rgba(251,146,60,.45);color:#fdba74}
+  html[data-theme="dark"] .settle-chip.is-zero{background:rgba(255,122,122,.13);border-color:rgba(255,122,122,.45);color:#ffb4b4}
+  html[data-theme="dark"] .settle-chip.is-rest{background:rgba(148,163,184,.16);border-color:rgba(148,163,184,.4);color:#e2e8f0}
+  html[data-theme="dark"] .settle-chip .rnote{color:#9fb2a5}
+  html[data-theme="dark"] .settle-copy{background:rgba(249,115,22,.16);border-color:rgba(251,146,60,.75);color:#fdba74}
+  html[data-theme="dark"] .settle-copy.is-copied{background:rgba(34,197,94,.2);border-color:rgba(74,222,128,.6);color:#86efac}
+  html[data-theme="dark"] .settle-meta{color:#9fb2a5}
+  html[data-theme="dark"] .settle-meta b{color:var(--ink)}
+  /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 끝 ==== */
   /* ==== 다크 모드 끝 ==== */
 </style>
 </head>
@@ -2200,6 +2290,15 @@
     </section>
 
     <p class="status-updated" id="statusUpdated">현황을 불러오는 중…</p>
+
+    <!-- 테스트 사이트 전용: 📋 주간 달성 · 미달성 정산 — 현황 탭 맨 밑(푸터 바로 위), 주차별 아코디언 -->
+    <section class="settle-card" id="settleCard" aria-labelledby="settleTitle" hidden>
+      <div class="settle-head">
+        <h2 class="settle-title" id="settleTitle">📋 주간 달성 · 미달성 정산</h2>
+        <span class="settle-sub">눌러서 명단 펼치기</span>
+      </div>
+      <div class="settle-list" id="settleList"></div>
+    </section>
   </div><!-- /statusPage -->
 
   <!-- 테스트 사이트 전용: 세 번째 페이지 — 📋 공지·회칙 -->
@@ -5073,6 +5172,8 @@
   var weekPrevBtn = document.getElementById('weekPrevBtn');
   var weekNextBtn = document.getElementById('weekNextBtn');
   var weekPageNum = document.getElementById('weekPageNum');
+  var settleCard = document.getElementById('settleCard');
+  var settleList = document.getElementById('settleList');
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
   var lightboxNick = document.getElementById('lightboxNick');
@@ -6065,6 +6166,7 @@
 
   /* 멤버 목록(birthMMDD 등)이 새로 오면 저장된 현황 데이터로 바로 다시 그린다(추가 요청 없음) */
   function rerenderAfterMembersChange() {
+    settleCache = {}; /* 멤버 목록이 바뀌면 과거 주차 정산 캐시도 새로 계산하게 비운다 */
     if (lastStatusArg) {
       renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests);
     } else if (lastStatusModel) {
@@ -6600,6 +6702,368 @@
     applyFeedNewState();
   }
 
+  /* ==== 📋 주간 달성 · 미달성 정산 — 현황 탭 맨 밑, 주차별 아코디언 ====
+     - 이번 주: 이미 불러온 checkins·goals·rests 로 즉시 계산한다.
+     - 과거 주차: checkins.json?shallow=true 로 주차 키만 가볍게 확인해 목록에 두고,
+       데이터(인증/목표/휴식)는 사용자가 그 주차를 눌러 펼칠 때만 1회 조회해서 캐시한다.
+     - 전체 멤버(현재 27명) 기준: 휴식은 미달성에서 제외, 목표(생일 주간 -1회) 미만·0회 모두 미달성. */
+  var SETTLE_MAX_WEEKS = 8;
+  var settleShallowWeek = '';       /* shallow 목록을 마지막으로 확인한 이번 주 키 */
+  var settleShallowLoading = false;
+  var settleShallowKeys = null;     /* checkins.json?shallow=true 로 확인한 주차 키 목록 */
+  var settleShallowFailed = false;
+  var settleCache = {};             /* 과거 주차 { calc } — 펼칠 때 1회만 조회하고 캐시 */
+  var settleLoading = {};           /* 주차별 불러오는 중 */
+  var settleLoadError = {};         /* 주차별 불러오기 실패 */
+  var settleOpen = {};              /* 주차별 펼침 상태 */
+
+  function shortWeekRange(info) {
+    if (!info || !info.days || !info.days.length) return '';
+    var s = info.days[0], e = info.days[info.days.length - 1];
+    function fmt(x) { return (+x.iso.slice(5, 7)) + '.' + x.iso.slice(8, 10) + '(' + x.label + ')'; }
+    return fmt(s) + ' ~ ' + fmt(e);
+  }
+  function weekInfoFromKey(weekKey) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(weekKey || ''));
+    if (!m) return null;
+    /* 그 주 월요일 낮 12시(KST) = 03:00 UTC → weekInfo 가 보는 운동방 날짜도 같은 월요일 */
+    return weekInfo(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 3, 0, 0)));
+  }
+  function calcWeekSettlement(data, info, goal, reason, rests) {
+    goal = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
+    rests = normalizeRests(rests);
+    var dayMap = {};
+    info.days.forEach(function (d) { dayMap[d.iso] = true; });
+    var countByKey = {};
+    var map = (data && typeof data === 'object') ? data : {};
+    Object.keys(map).forEach(function (uk) {
+      var entries = map[uk];
+      if (!entries || typeof entries !== 'object') return;
+      var c = 0, nickKey = '';
+      Object.keys(entries).forEach(function (dk) {
+        if (!dayMap[dk]) return;
+        var e = entries[dk];
+        if (!e || typeof e !== 'object') return;
+        if (e.nickname) nickKey = safeUserKey(e.nickname);
+        if (e.rejected === true) return;
+        c++;
+      });
+      countByKey[uk] = c;
+      if (nickKey && countByKey[nickKey] == null) countByKey[nickKey] = c;
+    });
+    var list = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+    var restMap = restKeyMap(rests);
+    var done = [], miss = [], restList = [], total = 0;
+    list.forEach(function (rec) {
+      var name = String(rec.name == null ? '' : rec.name).trim();
+      if (!name) return;
+      total++;
+      var key = safeUserKey(name);
+      var restRec = restMap[key];
+      if (restRec) {
+        restList.push({ name: name, note: restRec.note || '', key: key });
+        return;
+      }
+      var bday = isBirthdayWeekMember(rec, info);
+      var pGoal = personalGoalFor(goal, bday);
+      var count = countByKey[key] == null ? 0 : countByKey[key];
+      var item = { name: name, count: count, goal: pGoal, birthday: bday, key: key };
+      if (count >= pGoal) done.push(item); else miss.push(item);
+    });
+    done.sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'ko'); });
+    miss.sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'ko'); });
+    restList.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+    return { info: info, weekKey: info.key, goal: goal, reason: reason || '', total: total, done: done, miss: miss, rests: restList };
+  }
+  function settleCopyText(calc) {
+    var range = shortWeekRange(calc.info);
+    var lines = ['📋 ' + range + ' 미달성 명단 (' + calc.miss.length + '명)'];
+    if (calc.miss.length) {
+      lines.push(calc.miss.map(function (m) { return m.name + ' (' + m.count + '/' + m.goal + ')'; }).join(', '));
+    } else {
+      lines.push('없음 · 전원 달성!');
+    }
+    return lines.join('\n');
+  }
+  function buildSettleGroup(kind, titleText, items, opts) {
+    opts = opts || {};
+    var group = document.createElement('div');
+    group.className = 'settle-group';
+    var head = document.createElement('div');
+    head.className = 'settle-group-head';
+    var title = document.createElement('span');
+    title.className = 'settle-group-title is-' + kind;
+    title.textContent = titleText + ' (' + items.length + '명)';
+    head.appendChild(title);
+    if (opts.copy) {
+      var copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'settle-copy';
+      copyBtn.setAttribute('data-settle-copy', opts.weekKey || '');
+      copyBtn.textContent = '📋 명단 복사';
+      copyBtn.setAttribute('aria-label', titleText + ' 닉네임 명단 복사');
+      head.appendChild(copyBtn);
+    }
+    group.appendChild(head);
+    if (!items.length) {
+      var none = document.createElement('p');
+      none.className = 'settle-none';
+      none.textContent = opts.emptyText || '없어요';
+      group.appendChild(none);
+      return group;
+    }
+    var chips = document.createElement('div');
+    chips.className = 'settle-chips';
+    items.forEach(function (it) {
+      var chip = document.createElement('span');
+      if (kind === 'done') {
+        chip.className = 'settle-chip is-done';
+        if (it.birthday) {
+          var bd = document.createElement('span'); bd.className = 'bday'; bd.textContent = '🎂';
+          bd.title = '생일 주간 · 목표 ' + it.goal + '회';
+          chip.appendChild(bd);
+        }
+        var n1 = document.createElement('span'); n1.className = 'nick'; n1.textContent = it.name;
+        var c1 = document.createElement('span'); c1.className = 'cnt'; c1.textContent = '(' + it.count + '/' + it.goal + ')';
+        chip.appendChild(n1); chip.appendChild(c1);
+      } else if (kind === 'miss') {
+        chip.className = 'settle-chip is-miss' + (it.count === 0 ? ' is-zero' : '');
+        var n2 = document.createElement('span'); n2.className = 'nick'; n2.textContent = it.name;
+        var c2 = document.createElement('span'); c2.className = 'cnt'; c2.textContent = '(' + it.count + '/' + it.goal + ')';
+        chip.appendChild(n2); chip.appendChild(c2);
+      } else {
+        chip.className = 'settle-chip is-rest';
+        var n3 = document.createElement('span'); n3.className = 'nick'; n3.textContent = it.name;
+        chip.appendChild(n3);
+        if (it.note) {
+          var nt = document.createElement('span'); nt.className = 'rnote'; nt.textContent = '(' + it.note + ')';
+          chip.appendChild(nt);
+        }
+      }
+      chips.appendChild(chip);
+    });
+    group.appendChild(chips);
+    return group;
+  }
+  function buildSettleBodyContent(calc) {
+    var frag = document.createDocumentFragment();
+    var meta = document.createElement('p');
+    meta.className = 'settle-meta';
+    meta.appendChild(document.createTextNode('전체 '));
+    var b1 = document.createElement('b'); b1.textContent = calc.total + '명'; meta.appendChild(b1);
+    meta.appendChild(document.createTextNode(' · 목표 '));
+    var b2 = document.createElement('b'); b2.textContent = calc.goal + '회'; meta.appendChild(b2);
+    if (calc.reason && calc.goal !== DEFAULT_GOAL) meta.appendChild(document.createTextNode(' (' + calc.reason + ')'));
+    meta.appendChild(document.createTextNode(' · 생일 주간 -1회 · 휴식은 미달성 제외'));
+    frag.appendChild(meta);
+    frag.appendChild(buildSettleGroup('done', '✅ 달성', calc.done, { emptyText: '아직 목표를 채운 멤버가 없어요.' }));
+    frag.appendChild(buildSettleGroup('miss', '⚠️ 미달성', calc.miss, {
+      emptyText: '전원 달성! 미달성 멤버가 없어요 🎉', copy: calc.miss.length > 0, weekKey: calc.weekKey
+    }));
+    if (calc.rests.length) {
+      frag.appendChild(buildSettleGroup('rest', '😴 휴식', calc.rests, {}));
+    }
+    return frag;
+  }
+  function settleWeekKeyList(currentKey) {
+    var all = [], seen = {};
+    function add(k) {
+      if (!k || !/^\d{4}-\d{2}-\d{2}$/.test(k) || k > currentKey || seen[k]) return;
+      seen[k] = true; all.push(k);
+    }
+    add(currentKey);
+    (settleShallowKeys || []).forEach(add);
+    all.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+    return all.slice(0, SETTLE_MAX_WEEKS);
+  }
+  function ensureSettleShallow(currentKey) {
+    if (settleShallowWeek === currentKey && (settleShallowKeys || settleShallowFailed)) return;
+    if (settleShallowLoading) return;
+    settleShallowWeek = currentKey;
+    settleShallowFailed = false;
+    settleShallowLoading = true;
+    fetchJson(FB_ROOT + '/checkins.json?shallow=true&t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(function (j) {
+        settleShallowLoading = false;
+        if (settleShallowWeek !== currentKey) return;
+        var keys = [];
+        if (j && typeof j === 'object') {
+          Object.keys(j).forEach(function (k) {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(k) && k <= currentKey) keys.push(k);
+          });
+        }
+        keys.sort().reverse();
+        settleShallowKeys = keys;
+        renderSettlement();
+      }, function () {
+        settleShallowLoading = false;
+        settleShallowFailed = true;
+        if (settleShallowWeek === currentKey) renderSettlement();
+      });
+  }
+  function loadSettlePastWeek(wk) {
+    if (settleCache[wk] || settleLoading[wk]) return;
+    var info = weekInfoFromKey(wk);
+    if (!info) return;
+    settleLoading[wk] = true;
+    settleLoadError[wk] = false;
+    var pCheck = fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(wk) + '.json?t=' + Date.now(), { cache: 'no-store' }, 12000);
+    var pGoal = fetchJson(goalUrl(wk) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(goalStateFromData, function () { return { goal: DEFAULT_GOAL, reason: '' }; });
+    var pRests = fetchJson(restsUrl(wk) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(function (j) { return normalizeRests(j); }, function () { return []; });
+    Promise.all([pCheck, pGoal, pRests]).then(function (res) {
+      settleLoading[wk] = false;
+      settleCache[wk] = { calc: calcWeekSettlement(res[0], info, res[1].goal, res[1].reason, res[2]) };
+      if (settleOpen[wk]) renderSettlement();
+    }, function () {
+      settleLoading[wk] = false;
+      settleLoadError[wk] = true;
+      if (settleOpen[wk]) renderSettlement();
+    });
+  }
+  function renderSettlement() {
+    if (!settleCard || !settleList) return;
+    var arg = lastStatusArg;
+    if (!arg || !arg.info) { settleCard.hidden = true; return; }
+    var curInfo = arg.info;
+    var curKey = curInfo.key;
+    ensureSettleShallow(curKey);
+    var curCalc = calcWeekSettlement(arg.data, curInfo, arg.goal, arg.reason, arg.rests);
+    var keys = settleWeekKeyList(curKey);
+    settleCard.hidden = false;
+    settleList.textContent = '';
+    keys.forEach(function (wk) {
+      var isCurrent = wk === curKey;
+      var info = isCurrent ? curInfo : weekInfoFromKey(wk);
+      if (!info) return;
+      var calc = isCurrent ? curCalc : (settleCache[wk] ? settleCache[wk].calc : null);
+      var open = !!settleOpen[wk];
+      var loading = !!settleLoading[wk];
+      var failed = !!settleLoadError[wk];
+
+      var item = document.createElement('div');
+      item.className = 'settle-week' + (isCurrent ? ' is-current' : '') + (open ? ' is-open' : '');
+      item.setAttribute('data-week', wk);
+
+      var bodyId = 'settleBody_' + wk.replace(/-/g, '');
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'settle-row';
+      row.setAttribute('data-settle-week', wk);
+      row.setAttribute('aria-expanded', open ? 'true' : 'false');
+      row.setAttribute('aria-controls', bodyId);
+
+      var topLine = document.createElement('span');
+      topLine.className = 'settle-row-top';
+      var range = document.createElement('span');
+      range.className = 'settle-range';
+      range.appendChild(document.createTextNode(shortWeekRange(info)));
+      if (isCurrent) {
+        var nowTag = document.createElement('span');
+        nowTag.className = 'settle-now';
+        nowTag.textContent = '이번 주';
+        range.appendChild(nowTag);
+      }
+      topLine.appendChild(range);
+      var arrow = document.createElement('span');
+      arrow.className = 'settle-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '▾';
+      topLine.appendChild(arrow);
+      row.appendChild(topLine);
+
+      var pills = document.createElement('span');
+      pills.className = 'settle-pills';
+      if (calc) {
+        var pDone = document.createElement('span');
+        pDone.className = 'settle-pill is-done';
+        pDone.textContent = '달성 ' + calc.done.length + '명';
+        pills.appendChild(pDone);
+        var pMiss = document.createElement('span');
+        pMiss.className = 'settle-pill is-miss';
+        pMiss.textContent = '미달성 ' + calc.miss.length + '명';
+        pills.appendChild(pMiss);
+        if (calc.rests.length) {
+          var pRest = document.createElement('span');
+          pRest.className = 'settle-pill is-rest';
+          pRest.textContent = '휴식 ' + calc.rests.length + '명';
+          pills.appendChild(pRest);
+        }
+      } else {
+        var pIdle = document.createElement('span');
+        pIdle.className = 'settle-pill is-idle';
+        pIdle.textContent = loading ? '불러오는 중…' : (failed ? '불러오기 실패 · 다시 누르기' : '눌러서 명단 보기');
+        pills.appendChild(pIdle);
+      }
+      row.appendChild(pills);
+      item.appendChild(row);
+
+      var body = document.createElement('div');
+      body.className = 'settle-body';
+      body.id = bodyId;
+      var inner = document.createElement('div');
+      inner.className = 'settle-body-in';
+      var pad = document.createElement('div');
+      pad.className = 'settle-body-pad';
+      if (calc) {
+        pad.appendChild(buildSettleBodyContent(calc));
+      } else {
+        var msg = document.createElement('p');
+        msg.className = 'settle-msg';
+        msg.textContent = loading ? '⏳ 이 주차 기록을 불러오는 중…'
+          : (failed ? '불러오지 못했어요 · 이 주차를 다시 눌러 시도해 주세요' : '이 주차를 누르면 기록을 불러와 정산해요');
+        pad.appendChild(msg);
+      }
+      inner.appendChild(pad);
+      body.appendChild(inner);
+      item.appendChild(body);
+
+      settleList.appendChild(item);
+    });
+  }
+  if (settleList) {
+    settleList.addEventListener('click', function (e) {
+      var target = e.target;
+      var copyBtn = target && target.closest ? target.closest('.settle-copy') : null;
+      if (copyBtn) {
+        var cwk = copyBtn.getAttribute('data-settle-copy') || '';
+        var calc = settleCache[cwk] ? settleCache[cwk].calc : null;
+        if (!calc && lastStatusArg && lastStatusArg.info && lastStatusArg.info.key === cwk) {
+          calc = calcWeekSettlement(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests);
+        }
+        if (!calc) return;
+        copyText(settleCopyText(calc)).then(function () {
+          showToast('📋 미달성 명단을 복사했어요', 2200);
+          copyBtn.classList.add('is-copied');
+          copyBtn.textContent = '✅ 복사됨';
+          if (copyBtn._t) clearTimeout(copyBtn._t);
+          copyBtn._t = setTimeout(function () { copyBtn.classList.remove('is-copied'); copyBtn.textContent = '📋 명단 복사'; }, 1800);
+        }, function () { showToast('복사하지 못했어요', 2000); });
+        return;
+      }
+      var row = target && target.closest ? target.closest('.settle-row') : null;
+      if (!row) return;
+      var wk = row.getAttribute('data-settle-week') || '';
+      if (!wk) return;
+      var willOpen = !settleOpen[wk];
+      settleOpen[wk] = willOpen;
+      var itemEl = row.closest('.settle-week');
+      if (itemEl) itemEl.classList.toggle('is-open', willOpen);
+      row.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      var isCurrent = !!(lastStatusArg && lastStatusArg.info && lastStatusArg.info.key === wk);
+      if (willOpen && !isCurrent && !settleCache[wk] && !settleLoading[wk]) {
+        settleLoadError[wk] = false;
+        var msgEl = itemEl ? itemEl.querySelector('.settle-msg') : null;
+        if (msgEl) msgEl.textContent = '⏳ 이 주차 기록을 불러오는 중…';
+        var pillEl = row.querySelector('.settle-pill.is-idle');
+        if (pillEl) pillEl.textContent = '불러오는 중…';
+        loadSettlePastWeek(wk);
+      }
+    });
+  }
+  /* ==== 📋 주간 달성 · 미달성 정산 끝 ==== */
+
   function renderStatus(data, info, goal, reason, rests) {
     var days = info.days;
     goal = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
@@ -6845,6 +7309,9 @@
       renderWeekFeedPage();
     }
     applyFeedNewState();
+
+    /* 📋 주간 달성 · 미달성 정산 — 현황 탭 맨 밑 */
+    renderSettlement();
   }
 
   function setUpdatedText() {
