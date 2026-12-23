@@ -417,6 +417,10 @@
     window.__DONE = true;
     save();
     out.textContent = 'DONE\n' + JSON.stringify(res, null, 1);
+    /* 검증 결과를 테스트 DB 임시 노드에 남겨 밖에서 읽어 보관한다 (루트 스냅샷 원복 때 함께 사라짐) */
+    try {
+      await fetch(FB + '/__verifySwipeRxResults.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(res) });
+    } catch (e) {}
     return res;
   };
   document.getElementById('btnRun').addEventListener('click', function () { window.__runSuite(); });
