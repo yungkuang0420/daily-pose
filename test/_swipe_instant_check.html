@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWIPE INSTANT CHECK (TEMP)</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e9e9;font-family:system-ui,sans-serif}
+  #wrap{display:flex;gap:8px;align-items:flex-start}
+  #frame{display:block;width:360px;height:820px;border:0;background:#fff;flex:none}
+  #panel{flex:1 1 auto;padding:10px;font-size:12px;overflow:auto;height:820px;box-sizing:border-box}
+  #panel h1{font-size:13px;margin:0 0 8px}
+  .row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .row button{padding:5px 9px;font-size:12px;border:1px solid #888;border-radius:6px;background:#fafafa;cursor:pointer}
+  #out{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0}
+  body.only #panel{display:none}
+</style>
+</head>
+<body>
+<!-- TEMP 검증 헬퍼 — 360px 모바일 iframe으로 테스트 사이트의 즉시 전환 스와이프(애니메이션 없음)를 확인한다. 검증 후 삭제한다. -->
+<div id="wrap">
+  <iframe id="frame" width="360" height="820" title="pooshe-up test site 360px swipe instant check"></iframe>
+  <div id="panel">
+    <h1>TEMP — 👆 스와이프 효과 제거(즉시 전환) 검증용 360px iframe 헬퍼 (검증 후 삭제)</h1>
+    <div class="row">
+      <button type="button" id="btnRun">RUN SUITE</button>
+      <button type="button" data-hash="notice">#notice</button>
+      <button type="button" data-hash="members">#members</button>
+      <button type="button" data-hash="pose">#pose</button>
+      <button type="button" data-hash="status">#status</button>
+      <button type="button" data-hash="events">#events</button>
+      <button type="button" id="btnLight">라이트</button>
+      <button type="button" id="btnDark">다크</button>
+    </div>
+    <pre id="out">ready</pre>
+  </div>
+</div>
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var out = document.getElementById('out');
+  var qs = new URLSearchParams(location.search);
+  var hash = qs.get('hash') || 'pose';
+  var only = qs.get('only') === '1';
+  if (only) document.body.classList.add('only');
+  var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
+  function load(h) {
+    if (h) hash = h;
+    frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hash]'), function (b) {
+    b.addEventListener('click', function () {
+      var cw = frame.contentWindow; if (!cw) return;
+      var h = '#' + b.getAttribute('data-hash');
+      try { cw.location.hash = h; } catch (e) {}
+      out.textContent = 'hash=' + h;
+    });
+  });
+  document.getElementById('btnLight').addEventListener('click', function () { lsSet('poosheup_theme', 'light'); load(); });
+  document.getElementById('btnDark').addEventListener('click', function () { lsSet('poosheup_theme', 'dark'); load(); });
+
+  function W() { return frame.contentWindow; }
+  function D() { return frame.contentDocument; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function waitFor(fn, ms, step) {
+    ms = ms || 15000; step = step || 100;
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(step);
+    }
+    return null;
+  }
+  async function iframeLoad(h) {
+    if (h) hash = h;
+    var p = new Promise(function (res) { frame.onload = function () { frame.onload = null; res(); }; });
+    frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
+    await Promise.race([p, sleep(12000)]);
+    await sleep(350);
+    /* 스플래시(html.splash-on → overflow:hidden)가 끝나 스크롤바 폭까지 안정된 뒤 진행 */
+    await waitFor(function () { try { return !D().documentElement.classList.contains('splash-on'); } catch (e) { return false; } }, 5000);
+    await sleep(250);
+  }
+  async function gotoHash(h, waitMs) {
+    if (W().location.hash === '#' + h) return;
+    W().location.hash = '#' + h;
+    await sleep(waitMs == null ? 500 : waitMs);
+  }
+  async function waitRows() {
+    await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+  }
+  async function waitMembersLoaded() {
+    await waitFor(function () {
+      var el = D().getElementById('membersUpdated');
+      return el && /마지막 확인/.test(el.textContent);
+    }, 15000);
+  }
+  async function fbGet(p) {
+    var r = await fetch(FB + p + '.json?cb=' + Date.now(), { cache: 'no-store' });
+    return r.json();
+  }
+  var PAGE_IDS = ['noticePage', 'membersPage', 'posePage', 'statusPage', 'eventsPage'];
+  function visPages(d) { return PAGE_IDS.filter(function (id) { return !d.getElementById(id).hidden; }); }
+  function selTabs(d) {
+    return Array.prototype.filter.call(d.querySelectorAll('.tab'), function (t) { return t.getAttribute('aria-selected') === 'true'; }).map(function (t) { return t.id; });
+  }
+  function snap() {
+    var d = D(), w = W();
+    return { hash: w.location.hash, visible: visPages(d), selTabs: selTabs(d) };
+  }
+  function touchEv(el, type, x, y) {
+    var w = el.ownerDocument.defaultView;
+    var t = new w.Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y, radiusX: 2, radiusY: 2, rotationAngle: 0, force: 1 });
+    var empty = (type === 'touchend' || type === 'touchcancel');
+    var ev = new w.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: empty ? [] : [t], targetTouches: empty ? [] : [t], changedTouches: [t] });
+    el.dispatchEvent(ev);
+    return ev;
+  }
+  /* 한 번의 스와이프: move(들) → touchend 직후(동기) 즉시 스냅과 잠시 뒤 상태를 모두 돌려준다 */
+  function swipe(el, x1, y1, x2, y2) {
+    touchEv(el, 'touchstart', x1, y1);
+    touchEv(el, 'touchmove', Math.round((x1 + (x1 + x2) / 2) / 2), Math.round((y1 + y2) / 2));
+    touchEv(el, 'touchmove', Math.round((x1 + x2) / 2), Math.round((y1 + y2) / 2));
+    touchEv(el, 'touchmove', x2, y2);
+    touchEv(el, 'touchend', x2, y2);
+  }
+  function styleInfo(el) {
+    var cs = W().getComputedStyle(el);
+    return {
+      hidden: el.hidden, tf: cs.transform, op: cs.opacity, cls: el.className, pos: cs.position,
+      inlineTf: el.style.transform, inlineOp: el.style.opacity, inlinePos: el.style.position,
+      inlineWC: el.style.willChange, styleAttr: el.getAttribute('style'),
+      willChange: cs.willChange || cs.webkitWillChange, backface: cs.backfaceVisibility || cs.webkitBackfaceVisibility,
+      transformStyle: cs.transformStyle, animationName: cs.animationName
+    };
+  }
+  function pageAnims() {
+    var d = D();
+    if (!d.getAnimations) return 'no-getAnimations';
+    try {
+      return d.getAnimations().filter(function (a) {
+        var t = a.effect && a.effect.target;
+        return t && t.classList && t.classList.contains('page');
+      }).map(function (a) {
+        var tim = a.effect.getTiming();
+        return { id: a.effect.target.id, dur: tim.duration, easing: tim.easing, state: a.playState, fill: tim.fill };
+      });
+    } catch (e) { return 'err:' + e; }
+  }
+  function allClean() {
+    var d = D(), o = {};
+    PAGE_IDS.forEach(function (id) {
+      var el = d.getElementById(id), cs = W().getComputedStyle(el);
+      o[id] = {
+        hidden: el.hidden, tf: cs.transform, inlineTf: el.style.transform, inlineOp: el.style.opacity,
+        pos: cs.position, inlinePos: el.style.position, cls: el.className, willChange: cs.willChange,
+        backface: cs.backfaceVisibility, styleAttr: el.getAttribute('style'),
+        inlineTop: el.style.top, inlineLeft: el.style.left, inlineWidth: el.style.width, inlineZ: el.style.zIndex
+      };
+    });
+    o.animsOnPages = pageAnims();
+    return o;
+  }
+  function cleanSummary() {
+    var c = allClean();
+    var dirty = [];
+    PAGE_IDS.forEach(function (id) {
+      var p = c[id];
+      if (p.tf !== 'none' || p.cls !== 'page' || p.pos !== 'static' || p.willChange !== 'auto' || p.inlineTf || p.styleAttr) dirty.push({ id: id, tf: p.tf, cls: p.cls, pos: p.pos, wc: p.willChange, inlineTf: p.inlineTf, styleAttr: p.styleAttr });
+    });
+    var anims = c.animsOnPages || [];
+    return { dirtyPages: dirty, animsOnPages: anims, clean: dirty.length === 0 && anims.length === 0, full: c };
+  }
+  function rectOf(el) {
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    return { l: Math.round(r.left * 10) / 10, t: Math.round(r.top * 10) / 10, r: Math.round(r.right * 10) / 10, b: Math.round(r.bottom * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 };
+  }
+  /* rAF 프레임 샘플러 — 전환 순간 매 프레임 visible/tf/anims 기록 */
+  function makeSampler(maxFrames) {
+    var d = D(), w = W();
+    var rec = { frames: [], running: true };
+    var t0 = w.performance.now();
+    function tick() {
+      if (!rec.running) return;
+      try {
+        var f = { t: Math.round(w.performance.now() - t0), vis: visPages(d) };
+        var tfBad = [];
+        PAGE_IDS.forEach(function (id) {
+          var el = d.getElementById(id), cs = w.getComputedStyle(el);
+          if (cs.transform !== 'none' || el.style.transform || el.className !== 'page') tfBad.push(id + ':' + cs.transform + ':' + el.className);
+        });
+        f.tfBad = tfBad;
+        var an = d.getAnimations ? d.getAnimations().filter(function (a) { var tg = a.effect && a.effect.target; return tg && tg.classList && tg.classList.contains('page'); }).length : 0;
+        f.anims = an;
+        rec.frames.push(f);
+      } catch (e) { rec.frames.push({ err: String(e) }); }
+      if (rec.frames.length < (maxFrames || 14)) w.requestAnimationFrame(tick);
+      else rec.running = false;
+    }
+    w.requestAnimationFrame(tick);
+    rec.stop = function () { rec.running = false; };
+    return rec;
+  }
+  function analyzeFrames(frames, expectVisible) {
+    var n = frames.length, ok = n > 0, bad = [];
+    frames.forEach(function (f, i) {
+      var good = !f.err && f.vis && f.vis.length === 1 && f.vis[0] === expectVisible && f.tfBad && f.tfBad.length === 0 && f.anims === 0;
+      if (!good) { ok = false; bad.push(i); }
+    });
+    return { nFrames: n, allInstantClean: ok, badFrames: bad, first: frames[0] || null, last: frames[n - 1] || null };
+  }
+  function rxBtn(memberId, key) {
+    return D().querySelector('#membersList .ml-rx[data-mrx-member="' + memberId + '"] .ml-rx-btn[data-rx-key="' + key + '"]');
+  }
+  function rxState(memberId, key) {
+    var b = rxBtn(memberId, key);
+    if (!b) return null;
+    var ct = b.querySelector('.rx-ct');
+    return {
+      cls: b.className, pressed: b.getAttribute('aria-pressed'),
+      count: ct ? ct.textContent : null,
+      countShown: ct ? W().getComputedStyle(ct).display !== 'none' : null,
+      rect: (function () { var r = b.getBoundingClientRect(); return [Math.round(r.left * 10) / 10, Math.round(r.top * 10) / 10, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; })()
+    };
+  }
+
+  window.__runSuite = async function () {
+    var res = window.__RES = {};
+    window.__DONE = false;
+    function save() { out.textContent = JSON.stringify(res, null, 1); }
+    function set(k, v) { res[k] = v; save(); }
+    try {
+      lsSet('poosheup_theme', 'light');
+      lsSet('poosheup_reactor_id', 'verify_instant_dev1');
+      lsRemove('poosheup_members_seen_ts'); lsRemove('poosheup_members_seen_map');
+
+      /* ================= Phase A: 드래그 중 따라오지 않음 + touchend 즉시 전환 (notice → members) ================= */
+      await iframeLoad('notice'); await waitRows(); await sleep(700);
+      var A = res.A = {};
+      A.start = { snap: snap(), clean: cleanSummary() };
+      touchEv(D().getElementById('noticePage'), 'touchstart', 280, 430);
+      touchEv(D().getElementById('noticePage'), 'touchmove', 240, 432);
+      A.drag40 = { snap: snap(), clean: cleanSummary(), notice: styleInfo(D().getElementById('noticePage')) };
+      touchEv(D().getElementById('noticePage'), 'touchmove', 180, 434);
+      A.drag100 = { snap: snap(), clean: cleanSummary(), notice: styleInfo(D().getElementById('noticePage')) };
+      var samplerA = makeSampler(14);
+      touchEv(D().getElementById('noticePage'), 'touchend', 180, 434);
+      A.immediate = { snap: snap(), clean: cleanSummary(), notice: styleInfo(D().getElementById('noticePage')), members: styleInfo(D().getElementById('membersPage')) };
+      await sleep(350);
+      samplerA.stop();
+      A.frameAnalysis = analyzeFrames(samplerA.frames, 'membersPage');
+      A.after = { snap: snap(), clean: cleanSummary() };
+
+      /* ================= Phase B: 전체 탭 연속 스와이프 (앞 → 뒤, 뒤 → 앞) — 매번 즉시 확인 ================= */
+      await iframeLoad('notice'); await waitRows(); await sleep(600);
+      var B = res.B = { start: snap(), steps: [] };
+      function step(label, fromId, x1, x2, expectHash, expectTab, expectVisible) {
+        var before = snap();
+        swipe(D().getElementById(fromId), x1, 430, x2, 434);
+        var imm = { snap: snap(), clean: cleanSummary() };
+        B.steps.push({ label: label, before: before, imm: imm, expect: { hash: expectHash, tab: expectTab, visible: expectVisible } });
+        return imm;
+      }
+      await (async function () {
+        step('left1', 'noticePage', 280, 170, '#members', 'tabMembers', 'membersPage'); await sleep(650);
+        step('left2', 'membersPage', 280, 170, '#pose', 'tabPose', 'posePage'); await sleep(650);
+        step('left3', 'posePage', 280, 170, '#status', 'tabStatus', 'statusPage'); await sleep(800);
+        step('left4', 'statusPage', 280, 170, '#events', 'tabEvents', 'eventsPage'); await sleep(800);
+        step('right1', 'eventsPage', 80, 190, '#status', 'tabStatus', 'statusPage'); await sleep(800);
+        step('right2', 'statusPage', 80, 190, '#pose', 'tabPose', 'posePage'); await sleep(650);
+        step('right3', 'posePage', 80, 190, '#members', 'tabMembers', 'membersPage'); await sleep(650);
+        step('right4', 'membersPage', 80, 190, '#notice', 'tabNotice', 'noticePage'); await sleep(400);
+      })();
+      B.after = { snap: snap(), clean: cleanSummary() };
+
+      /* ================= Phase C: 임계값·방향·대각선·세로·빠른 플릭 ================= */
+      await gotoHash('notice', 500);
+      var C = res.C = {};
+      swipe(D().getElementById('noticePage'), 120, 430, 200, 432);
+      C.firstEdgeRight80 = { snap: snap(), clean: cleanSummary() };
+      await gotoHash('events', 500);
+      swipe(D().getElementById('eventsPage'), 280, 430, 200, 432);
+      C.lastEdgeLeft80 = { snap: snap(), clean: cleanSummary() };
+      await gotoHash('members', 500); await waitMembersLoaded();
+      var mb = D().getElementById('membersPage');
+      /* 느린 40px */
+      touchEv(mb, 'touchstart', 280, 430); touchEv(mb, 'touchmove', 260, 431); await sleep(60);
+      touchEv(mb, 'touchmove', 240, 432); await sleep(60); touchEv(mb, 'touchend', 240, 432);
+      C.small40 = { snap: snap(), clean: cleanSummary() };
+      /* 빠른 플릭 48px (~12ms) — 되돌린 첫 버전에는 플릭 규칙 없음 → 넘어가지 않아야 한다 */
+      touchEv(mb, 'touchstart', 310, 430); touchEv(mb, 'touchmove', 280, 431); await sleep(12); touchEv(mb, 'touchend', 262, 431);
+      C.fastFlick48 = { snap: snap(), clean: cleanSummary() };
+      /* 54px → 아직 미달 */
+      touchEv(mb, 'touchstart', 280, 430); touchEv(mb, 'touchmove', 250, 432); await sleep(30); touchEv(mb, 'touchmove', 226, 433); await sleep(30); touchEv(mb, 'touchend', 226, 433);
+      C.below54 = { snap: snap(), clean: cleanSummary() };
+      /* 대각선 dx -90 dy +90 */
+      touchEv(mb, 'touchstart', 280, 300); touchEv(mb, 'touchmove', 235, 345); touchEv(mb, 'touchmove', 190, 390); touchEv(mb, 'touchend', 190, 390);
+      C.diagonal = { snap: snap(), clean: cleanSummary() };
+      /* 세로 dx -20 dy -120 */
+      touchEv(mb, 'touchstart', 280, 460); touchEv(mb, 'touchmove', 270, 400); touchEv(mb, 'touchmove', 260, 340); touchEv(mb, 'touchend', 260, 340);
+      C.vertical = { snap: snap(), clean: cleanSummary() };
+      /* 정확히 55px → 다음 탭 */
+      touchEv(mb, 'touchstart', 280, 430); touchEv(mb, 'touchmove', 252, 431); await sleep(30); touchEv(mb, 'touchmove', 225, 432); await sleep(30); touchEv(mb, 'touchend', 225, 432);
+      C.at55 = { snap: snap(), clean: cleanSummary() };
+      await sleep(500);
+      /* 오른쪽 60px → 이전 탭 */
+      touchEv(D().getElementById('posePage'), 'touchstart', 120, 430); touchEv(D().getElementById('posePage'), 'touchmove', 150, 431); await sleep(30); touchEv(D().getElementById('posePage'), 'touchmove', 180, 432); await sleep(30); touchEv(D().getElementById('posePage'), 'touchend', 180, 432);
+      C.right60 = { snap: snap(), clean: cleanSummary() };
+      await sleep(300);
+
+      /* ================= Phase D: 탭 바 클릭(해시 변경) 즉시 전환 ================= */
+      await gotoHash('notice', 500);
+      var E = res.D = {};
+      var samplerD = makeSampler(14);
+      D().getElementById('tabMembers').click();
+      await sleep(30);
+      E.fwd = { snap: snap(), clean: cleanSummary() };
+      await sleep(300); samplerD.stop();
+      E.fwd.frames = analyzeFrames(samplerD.frames, 'membersPage');
+      D().getElementById('tabNotice').click(); await sleep(30);
+      E.back = { snap: snap(), clean: cleanSummary() };
+      await sleep(250);
+      D().getElementById('tabEvents').click(); await sleep(40);
+      E.jump = { snap: snap(), clean: cleanSummary() };
+      await sleep(400);
+      D().getElementById('tabPose').click(); await sleep(10); D().getElementById('tabStatus').click(); await sleep(40);
+      E.rapid = { snap: snap(), clean: cleanSummary() };
+      await sleep(300);
+
+      /* ================= Phase E: 차단 조건 유지 ================= */
+      var F = res.E = {};
+      await gotoHash('members', 600); await waitMembersLoaded(); await sleep(300);
+      swipe(D().getElementById('membersSearch'), 260, 240, 150, 242); await sleep(300);
+      F.input = { snap: snap(), clean: cleanSummary() };
+      swipe(D().getElementById('tabMembers'), 220, 30, 110, 32); await sleep(300);
+      F.tabs = { snap: snap(), clean: cleanSummary() };
+      D().querySelector('.ml-row[data-id="d27"] .ml-name').click();
+      await waitFor(function () { return !D().getElementById('memberDetailModal').hidden; }, 4000);
+      await sleep(250);
+      F.modalOpen = !D().getElementById('memberDetailModal').hidden;
+      swipe(D().getElementById('memberDetailSheet'), 280, 430, 170, 434); await sleep(300);
+      F.modal = { snap: snap(), clean: cleanSummary() };
+      F.modalSheet = { rect: rectOf(D().getElementById('memberDetailSheet')), pos: W().getComputedStyle(D().getElementById('memberDetailModal')).position };
+      D().getElementById('mdClose').click(); await sleep(350);
+      F.modalClosed = D().getElementById('memberDetailModal').hidden;
+
+      await gotoHash('pose', 600);
+      D().getElementById('shootBtn').click();
+      await waitFor(function () { return !D().getElementById('camOverlay').hidden; }, 4000);
+      await sleep(500);
+      F.camOpen = !D().getElementById('camOverlay').hidden;
+      swipe(D().getElementById('camOverlay'), 280, 430, 170, 434); await sleep(300);
+      F.camera = { snap: snap(), clean: cleanSummary() };
+      D().getElementById('camClose').click(); await sleep(450);
+      F.camClosed = D().getElementById('camOverlay').hidden;
+
+      await gotoHash('status', 800);
+      await waitFor(function () { return D().querySelector('#statusPage .feed-item'); }, 14000);
+      await sleep(600);
+      var fi = D().querySelector('#statusPage .feed-item');
+      F.feedItemFound = !!fi;
+      if (fi) {
+        fi.click();
+        await waitFor(function () { return !D().getElementById('lightbox').hidden; }, 4000);
+        await sleep(350);
+        F.lightboxOpen = !D().getElementById('lightbox').hidden;
+        swipe(D().getElementById('lightboxPanel'), 280, 430, 170, 434); await sleep(300);
+        F.lightbox = { snap: snap(), clean: cleanSummary() };
+        F.lightboxPanel = { rect: rectOf(D().getElementById('lightboxPanel')), hidden: D().getElementById('lightbox').hidden };
+        D().getElementById('lightboxClose').click(); await sleep(350);
+        F.lightboxClosed = D().getElementById('lightbox').hidden;
+      }
+      await gotoHash('pose', 600);
+      var hdoc = D();
+      var sc = hdoc.createElement('div'); sc.style.cssText = 'width:200px;overflow-x:auto;white-space:nowrap';
+      var inner = hdoc.createElement('div'); inner.style.cssText = 'width:600px;height:30px;background:#ccc'; inner.textContent = 'hscroll'; sc.appendChild(inner);
+      hdoc.getElementById('posePage').appendChild(sc);
+      swipe(inner, 190, 430, 80, 432); await sleep(300);
+      F.hscroll = { snap: snap(), clean: cleanSummary() };
+      sc.remove();
+      var stk = hdoc.createElement('div'); stk.className = 'cam-sticker is-dragging'; stk.style.cssText = 'width:60px;height:60px;background:#aaa';
+      hdoc.getElementById('posePage').appendChild(stk);
+      swipe(stk, 280, 430, 170, 432); await sleep(300);
+      F.sticker = { snap: snap(), clean: cleanSummary() };
+      stk.remove();
+
+      /* ================= Phase F: 전환 후 모달/라이트박스 위치 정상 (transform:none) ================= */
+      var G = res.F = {};
+      await gotoHash('members', 600); await waitMembersLoaded(); await sleep(350);
+      swipe(D().getElementById('membersPage'), 280, 430, 170, 434); await sleep(500);
+      G.afterSwipeSnap = snap();
+      await gotoHash('members', 600); await waitMembersLoaded(); await sleep(300);
+      D().querySelector('.ml-row[data-id="d27"] .ml-name').click();
+      await waitFor(function () { return !D().getElementById('memberDetailModal').hidden; }, 4000);
+      await sleep(300);
+      G.detailOpen = !D().getElementById('memberDetailModal').hidden;
+      G.detailSheetRect = rectOf(D().getElementById('memberDetailSheet'));
+      G.detailOverlayPos = W().getComputedStyle(D().getElementById('memberDetailModal')).position;
+      G.pagesWithModalOpen = cleanSummary();
+      G.viewport = { w: W().innerWidth, h: W().innerHeight };
+      D().getElementById('mdClose').click(); await sleep(300);
+
+      /* ================= Phase G: NEW 배지 + 탭 점 (로컬 저장값만 조작) ================= */
+      var H = res.G = {};
+      lsSet('poosheup_members_seen_ts', '1');
+      lsSet('poosheup_members_seen_map', JSON.stringify({ d01: 'stale_sig', d02: 'stale_sig' }));
+      await iframeLoad('pose'); await sleep(1200);
+      H.dotBefore = await waitFor(function () { return D().getElementById('tabMembersDot').classList.contains('is-on'); }, 6000) === true;
+      H.dotTitle = D().getElementById('tabMembersDot').title;
+      H.staleSnap = snap();
+      swipe(D().getElementById('posePage'), 80, 430, 190, 434); /* 이전 탭 → members */
+      H.imm = { snap: snap(), clean: cleanSummary() };
+      await waitRows(); await waitMembersLoaded(); await sleep(500);
+      H.members = {
+        newBadges: D().querySelectorAll('#membersList .ml-new').length,
+        newRows: D().querySelectorAll('#membersList .ml-row.is-new').length,
+        badgeIds: Array.prototype.map.call(D().querySelectorAll('#membersList .ml-new'), function (n) { var r = n.closest('.ml-row'); return r ? r.getAttribute('data-id') : null; }),
+        badgeSampleText: Array.prototype.map.call(D().querySelectorAll('#membersList .ml-new'), function (n) { return n.textContent; }).slice(0, 5),
+        tabDotOn: D().getElementById('tabMembersDot').classList.contains('is-on'),
+        seenTs: Number(lsGet('poosheup_members_seen_ts')),
+        seenMapHasD01: (function () { try { return Object.prototype.hasOwnProperty.call(JSON.parse(lsGet('poosheup_members_seen_map') || '{}'), 'd01'); } catch (e) { return false; } })()
+      };
+      swipe(D().getElementById('membersPage'), 280, 430, 170, 434); await sleep(400); /* pose 로 나갔다 */
+      swipe(D().getElementById('posePage'), 80, 430, 190, 434); /* 다시 members */
+      await waitRows(); await sleep(700);
+      H.revisit = {
+        snap: snap(),
+        newBadges: D().querySelectorAll('#membersList .ml-new').length,
+        newRows: D().querySelectorAll('#membersList .ml-row.is-new').length,
+        tabDotOn: D().getElementById('tabMembersDot').classList.contains('is-on')
+      };
+
+      /* ================= Phase H: 축소된 공감 버튼 크기·배치·토글 ================= */
+      lsRemove('poosheup_members_seen_ts'); lsRemove('poosheup_members_seen_map');
+      await iframeLoad('members'); await waitMembersLoaded(); await sleep(700);
+      var I = res.H = (function () {
+        var doc = D(), win = W(), de = doc.documentElement;
+        var rows = doc.querySelectorAll('#membersList .ml-row');
+        var btns = doc.querySelectorAll('#membersList .ml-rx-btn');
+        var missing = 0, overlap = 0, outRow = 0, belowDetailBtn = 0, badBtnCount = [];
+        var minBubbleGap = 1e9, maxRightGap = -1e9, maxH = 0, minH = 1e9, maxW = 0, minW = 1e9, maxBarW = 0, minBarW = 1e9;
+        var emSizes = {}, ctSizes = {}, barGaps = {}, paddings = {}, borders = {};
+        var sample = [];
+        Array.prototype.forEach.call(rows, function (r) {
+          var id = r.getAttribute('data-id');
+          var rct = r.getBoundingClientRect();
+          var rx = r.querySelector('.ml-rx'), bb = r.querySelector('.ml-bubble'), dt = r.querySelector('.ml-detail-btn');
+          if (!rx) { missing++; return; }
+          var bs = rx.querySelectorAll('.ml-rx-btn');
+          if (bs.length !== 3) badBtnCount.push(id);
+          var rxb = rx.getBoundingClientRect();
+          var dtb = dt.getBoundingClientRect();
+          var bbb = bb ? bb.getBoundingClientRect() : null;
+          if (bbb && rxb.left < bbb.right - 0.5) overlap++;
+          if (rxb.top < dtb.bottom - 1.5) belowDetailBtn++;
+          if (rxb.right > rct.right + 0.5 || rxb.left < rct.left - 0.5) outRow++;
+          if (bbb) { var g = rxb.left - bbb.right; if (g < minBubbleGap) minBubbleGap = g; }
+          var rg = rct.right - rxb.right; if (rg > maxRightGap) maxRightGap = rg;
+          if (rxb.width > maxBarW) maxBarW = rxb.width; if (rxb.width < minBarW) minBarW = rxb.width;
+          var csx = win.getComputedStyle(rx); barGaps[csx.gap || csx.columnGap] = 1;
+          Array.prototype.forEach.call(bs, function (b) {
+            var br = b.getBoundingClientRect(), cs = win.getComputedStyle(b);
+            if (br.height > maxH) maxH = br.height; if (br.height < minH) minH = br.height;
+            if (br.width > maxW) maxW = br.width; if (br.width < minW) minW = br.width;
+            var em = b.querySelector('.rx-em'), ct = b.querySelector('.rx-ct');
+            emSizes[win.getComputedStyle(em).fontSize] = 1;
+            if (ct) ctSizes[win.getComputedStyle(ct).fontSize] = 1;
+            paddings[cs.paddingLeft + ' ' + cs.paddingRight] = 1;
+            borders[cs.borderTopWidth] = 1;
+          });
+          if (['d27', 'd16', 'd20', 'd01', 'd10', 'd03'].indexOf(id) >= 0) {
+            sample.push({
+              id: id, rowW: Math.round(rct.width), rowRight: Math.round(rct.right),
+              rx: [Math.round(rxb.left), Math.round(rxb.top), Math.round(rxb.width * 10) / 10, Math.round(rxb.height * 10) / 10],
+              btns: Array.prototype.map.call(bs, function (b) { var q = b.getBoundingClientRect(); return [Math.round(q.width * 10) / 10, Math.round(q.height * 10) / 10]; }),
+              bubbleRight: bbb ? Math.round(bbb.right) : null, dtBottom: Math.round(dtb.bottom)
+            });
+          }
+        });
+        var modalBtn = doc.querySelector('#mdRx .ml-rx-btn');
+        return {
+          innerW: win.innerWidth, docScrollW: de.scrollWidth, bodyScrollW: doc.body.scrollWidth, docClientW: de.clientWidth,
+          cardScrollW: doc.querySelector('main.card').scrollWidth, cardClientW: doc.querySelector('main.card').clientWidth,
+          rows: rows.length, totalBtns: btns.length, missing: missing, badBtnCount: badBtnCount,
+          overlap: overlap, outRow: outRow, belowDetailBtn: belowDetailBtn,
+          minBubbleGap: Math.round(minBubbleGap * 10) / 10, maxRightGap: Math.round(maxRightGap * 10) / 10,
+          btnHeight: { min: Math.round(minH * 10) / 10, max: Math.round(maxH * 10) / 10 },
+          btnWidth: { min: Math.round(minW * 10) / 10, max: Math.round(maxW * 10) / 10 },
+          barWidth: { min: Math.round(minBarW * 10) / 10, max: Math.round(maxBarW * 10) / 10 },
+          emFontSizes: Object.keys(emSizes), ctFontSizes: Object.keys(ctSizes), barGaps: Object.keys(barGaps), paddings: Object.keys(paddings), borders: Object.keys(borders),
+          horizontalOverflowRows: Array.prototype.filter.call(rows, function (r) { return r.scrollWidth > r.clientWidth; }).map(function (r) { return r.getAttribute('data-id'); }),
+          modalRxBtnH: modalBtn ? Math.round(modalBtn.getBoundingClientRect().height * 10) / 10 : null,
+          sample: sample
+        };
+      })();
+
+      var rid = lsGet('poosheup_reactor_id');
+      I.rid = rid;
+      I.rx_before = { state: rxState('d27', 'like'), db: await fbGet('/memberReactions/d27/like/' + rid) };
+      rxBtn('d27', 'like').click(); await sleep(1000);
+      I.rx_on = { ui: rxState('d27', 'like'), db: await fbGet('/memberReactions/d27/like/' + rid), modalOpen: !D().getElementById('memberDetailModal').hidden };
+      rxBtn('d27', 'like').click(); await sleep(1000);
+      I.rx_off = { ui: rxState('d27', 'like'), db: await fbGet('/memberReactions/d27/like/' + rid), modalOpen: !D().getElementById('memberDetailModal').hidden };
+
+      /* ================= Phase I: 다크 모드에서도 크기 유지 ================= */
+      lsSet('poosheup_theme', 'dark');
+      await iframeLoad('members'); await waitMembersLoaded(); await sleep(700);
+      res.I = (function () {
+        var doc = D(), b = doc.querySelector('#membersList .ml-rx-btn');
+        var r = b ? b.getBoundingClientRect() : null;
+        return { theme: doc.documentElement.getAttribute('data-theme'), btnH: r ? Math.round(r.height * 10) / 10 : null, btnW: r ? Math.round(r.width * 10) / 10 : null, docScrollW: doc.documentElement.scrollWidth, innerW: W().innerWidth };
+      })();
+      lsSet('poosheup_theme', 'light');
+      save();
+      set('done_at', new Date().toISOString());
+    } catch (e) {
+      set('error', String(e && e.stack || e));
+    }
+    window.__DONE = true;
+    save();
+    try {
+      await fetch(FB + '/__verifySwipeInstantResults.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(res) });
+    } catch (e) {}
+    out.textContent = 'DONE\n' + JSON.stringify(res, null, 1);
+    return res;
+  };
+  document.getElementById('btnRun').addEventListener('click', function () { window.__runSuite(); });
+  if (qs.get('auto') === 'suite') { setTimeout(function () { window.__runSuite(); }, 300); }
+  load(hash);
+})();
+</script>
+</body>
+</html>
