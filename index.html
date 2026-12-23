@@ -2332,6 +2332,11 @@
       </div>
       <div class="feed-grid feed-grid-3" id="todayFeedGrid"></div>
       <p class="feed-empty" id="todayFeedEmpty" hidden>아직 오늘 올라온 인증샷이 없어요 · 첫 인증을 올려 보세요!</p>
+      <nav class="feed-pager" id="todayFeedPager" aria-label="오늘의 인증샷 피드 페이지" hidden>
+        <button class="feed-page-btn" type="button" id="todayPrevBtn">◀ 이전</button>
+        <span class="feed-page-num" id="todayPageNum">1 / 1</span>
+        <button class="feed-page-btn" type="button" id="todayNextBtn">다음 ▶</button>
+      </nav>
     </section>
 
     <div class="summary" id="summary">
@@ -5613,6 +5618,10 @@
   var todayFeedCount = document.getElementById('todayFeedCount');
   var todayFeedEmpty = document.getElementById('todayFeedEmpty');
   var todayNewPill = document.getElementById('todayNewPill');
+  var todayFeedPager = document.getElementById('todayFeedPager');
+  var todayPrevBtn = document.getElementById('todayPrevBtn');
+  var todayNextBtn = document.getElementById('todayNextBtn');
+  var todayPageNum = document.getElementById('todayPageNum');
   var weekFeed = document.getElementById('weekFeed');
   var weekFeedGrid = document.getElementById('weekFeedGrid');
   var weekFeedCount = document.getElementById('weekFeedCount');
@@ -5642,6 +5651,9 @@
   var feedSessionPrevSeenTs = null; /* 이번 #status 세션의 NEW 기준 시각(ms). null = 저장값 없는 첫 방문 */
   var feedLastPhotos = [];          /* 마지막으로 그린(오늘 + 이번 주 지난 날) 사진 목록 */
   var feedHasRendered = false;      /* 이번 페이지에서 renderStatus가 피드를 한 번이라도 그렸는지 */
+  var TODAY_PAGE_SIZE = 9;          /* 📸 오늘의 인증샷 피드: 3열 × 최대 3줄 = 9장 */
+  var todayFeedPage = 1;
+  var todayFeedDay = '';            /* 마지막으로 오늘의 피드를 그린 운동방 날짜 — 날짜가 바뀌면 1페이지로 */
   var WEEK_PAGE_SIZE = 30;          /* 🗂️ 이번 주 인증샷 피드: 6열 × 최대 5줄 = 30장 */
   var weekFeedPage = 1;
   var myNickEditing = false;        /* '변경'을 눌러 닉네임 고르는 중인지 */
@@ -7172,6 +7184,30 @@
     myStatusBody.appendChild(box);
   }
 
+  /* 📸 오늘의 인증샷 피드 — 오늘(dateKey === todayKey) 사진, 최신순, 3열 × 최대 3줄(9장)/페이지 */
+  function todayFeedPhotos() {
+    if (!lastStatusModel) return [];
+    var todayKey = lastStatusModel.info.today;
+    return lastStatusModel.photos.filter(function (p) { return p.dateKey === todayKey; });
+  }
+  function renderTodayFeedPage() {
+    var todayPhotos = todayFeedPhotos();
+    var total = todayPhotos.length;
+    var totalPages = Math.max(1, Math.ceil(total / TODAY_PAGE_SIZE));
+    if (todayFeedPage < 1) todayFeedPage = 1;
+    if (todayFeedPage > totalPages) todayFeedPage = totalPages;
+    var start = (todayFeedPage - 1) * TODAY_PAGE_SIZE;
+    todayFeedGrid.textContent = '';
+    todayPhotos.slice(start, start + TODAY_PAGE_SIZE).forEach(function (p) {
+      todayFeedGrid.appendChild(buildFeedItem(p));
+    });
+    todayPageNum.textContent = todayFeedPage + ' / ' + totalPages;
+    todayPrevBtn.disabled = todayFeedPage <= 1;
+    todayNextBtn.disabled = todayFeedPage >= totalPages;
+    todayFeedPager.hidden = totalPages <= 1;
+    applyFeedNewState();
+  }
+
   /* 🗂️ 이번 주 인증샷 피드 — 이번 주 중 오늘(dateKey !== todayKey)을 뺀 지난 날 사진, 최신순, 6열 × 최대 5줄(30장)/페이지 */
   function weekFeedPhotos() {
     if (!lastStatusModel) return [];
@@ -8034,13 +8070,18 @@
     var todayRej = 0;
     todayPhotos.forEach(function (p) { if (p.rejected) todayRej++; });
     todayFeedCount.textContent = todayPhotos.length + '장' + (todayRej ? ' · 불인정 ' + todayRej : '');
+    if (todayFeedDay !== todayKey) { todayFeedDay = todayKey; todayFeedPage = 1; } /* 날짜가 바뀌면 1페이지로 */
     if (!todayPhotos.length) {
       todayFeedEmpty.hidden = false;
+      todayFeedGrid.textContent = '';
+      todayFeedPager.hidden = true;
+      todayFeedPage = 1;
+      todayPageNum.textContent = '1 / 1';
+      todayPrevBtn.disabled = true;
+      todayNextBtn.disabled = true;
     } else {
       todayFeedEmpty.hidden = true;
-      todayPhotos.forEach(function (p) {
-        todayFeedGrid.appendChild(buildFeedItem(p));
-      });
+      renderTodayFeedPage();
     }
 
     weekFeed.hidden = false;
@@ -8243,6 +8284,17 @@
     myNickEditing = true;
     renderMyStatusCard();
     try { var sel = document.getElementById('myNickSelect'); if (sel) sel.focus({ preventScroll: true }); } catch (e) {}
+  });
+  todayPrevBtn.addEventListener('click', function () {
+    if (todayFeedPage <= 1) return;
+    todayFeedPage--;
+    renderTodayFeedPage();
+  });
+  todayNextBtn.addEventListener('click', function () {
+    var totalPages = Math.max(1, Math.ceil(todayFeedPhotos().length / TODAY_PAGE_SIZE));
+    if (todayFeedPage >= totalPages) return;
+    todayFeedPage++;
+    renderTodayFeedPage();
   });
   weekPrevBtn.addEventListener('click', function () {
     if (weekFeedPage <= 1) return;
