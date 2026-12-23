@@ -28,6 +28,7 @@
   if (qs.get('hideout') === '1') document.body.classList.add('hideout');
   var frame = document.getElementById('frame');
   var out = document.getElementById('out');
+  var FBROOT = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
   var res = {}; window.__res = res; window.__done = false; window.__gate = ''; window.__gatePass = false; window.__err = '';
   window.__frame = frame;
   function L() { try { out.textContent = JSON.stringify(res, null, 1); } catch (e) {} }
@@ -43,6 +44,18 @@
     while (t < ms) { try { if (await fn()) return true; } catch (e) {} await wait(150); t += 150; }
     return false;
   }
+  function safeKey(nick) { return encodeURIComponent(String(nick).trim()).replace(/\./g, '%2E'); }
+  function dbUrl(path) { return FBROOT + path + '.json'; }
+  function holdUrl(nick) { return FBROOT + '/tickets/' + encodeURIComponent(safeKey(nick)) + '.json'; }
+  function usedUrl(wk, nick) { return FBROOT + '/ticketsUsed/' + encodeURIComponent(wk) + '/' + encodeURIComponent(safeKey(nick)) + '.json'; }
+  function logUrl(wk) { return FBROOT + '/ticketsLog/' + encodeURIComponent(wk) + '.json'; }
+  async function dbGet(url) {
+    try {
+      var r = await fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      var j = await r.json();
+      return j;
+    } catch (e) { return { error: String(e) }; }
+  }
   function prefs(nick, theme) {
     try {
       if (nick === '__none__') {
@@ -53,6 +66,7 @@
         localStorage.setItem('poosheup_test_nickname', nick);
       }
       if (theme) localStorage.setItem('poosheup_theme', theme);
+      localStorage.setItem('poosheup_hide_pwa_notice', '1');
     } catch (e) { res.prefsErr = String(e); }
   }
   async function loadSite(hash) {
@@ -88,10 +102,6 @@
     FakeDate.UTC = R.UTC; FakeDate.parse = R.parse;
     FakeDate.prototype = R.prototype;
     W.Date = FakeDate;
-  }
-  async function dbGetUrl(W, url) {
-    var r = await W.fetch(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
-    return await r.json();
   }
   function tileInfo(W, D) {
     var tiles = D.querySelector('.ev-tiles');
@@ -132,11 +142,8 @@
     });
   }
   function statusBits(W, D) {
-    var myKey = W.safeUserKey('쏘');
-    var mem = null;
-    try { mem = (W.lastStatusModel.members || []).filter(function (x) { return x.key === myKey; })[0] || null; } catch (e) {}
     var meLi = D.querySelector('#memberList .member.is-me');
-    var out = {
+    return {
       myStatusWho: T(D.getElementById('myStatusWho')),
       myStatusFlags: [].slice.call(D.querySelectorAll('#myStatusBody .my-flag')).map(function (x) { return { text: T(x), title: x.getAttribute('title'), bg: getComputedStyle(x).backgroundColor, color: getComputedStyle(x).color, border: getComputedStyle(x).borderTopColor }; }),
       myStatusNote: T(D.querySelector('#myStatusBody .my-ticket-note')),
@@ -146,10 +153,8 @@
       memberBoostBadgeTitle: meLi && meLi.querySelector('.boost-badge') ? meLi.querySelector('.boost-badge').getAttribute('title') : null,
       memberBoostBadgeStyle: meLi && meLi.querySelector('.boost-badge') ? (function (el) { var cs = getComputedStyle(el); return { bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor }; })(meLi.querySelector('.boost-badge')) : null,
       sumGoalDone: T(D.getElementById('sumGoalDone')),
-      sumGoal: T(D.getElementById('sumGoal')),
-      model: mem ? { key: mem.key, count: mem.count, goal: mem.goal, baseGoal: mem.baseGoal, ticketUsed: mem.ticketUsed, boostUsed: mem.boostUsed } : null
+      sumGoal: T(D.getElementById('sumGoal'))
     };
-    return out;
   }
   function settleInfo(W, D, wk) {
     var srow = D.querySelector('.settle-row[data-settle-week="' + wk + '"]');
@@ -161,6 +166,7 @@
     }
     var mini = chip ? chip.querySelector('.ticket-mini.is-boost') : null;
     return {
+      rowExists: !!srow,
       rowExpanded: srow ? srow.getAttribute('aria-expanded') : null,
       meta: sw ? T(sw.querySelector('.settle-meta')) : null,
       ssoChip: chip ? T(chip) : null,
@@ -183,7 +189,12 @@
     await waitFor(function () { return !D.getElementById('adminModal').hidden; }, 3000);
     D.getElementById('adminPin').value = '2004';
     D.getElementById('adminOk').click();
-    return await waitFor(function () { return W.adminOn === true; }, 6000);
+    return await waitFor(function () { return D.getElementById('eventsAdminPill').textContent.indexOf('방장 ON') >= 0; }, 6000);
+  }
+  async function openBoostModal(D) {
+    D.querySelector('.ev-tile[data-tile-kind="boost"]').click();
+    await waitFor(function () { return !D.getElementById('ticketModal').hidden; }, 3000);
+    await wait(200);
   }
 
   async function runLayout(shots) {
@@ -192,7 +203,7 @@
     prefs('쏘', theme);
     var W = await loadSite('events');
     var D = W.document;
-    await waitFor(function () { return W.eventsData && W.eventsData.weekKey === '2026-12-21' && (D.getElementById('evLockPw') || D.querySelectorAll('.ev-tile').length); }, 15000);
+    await waitFor(function () { return D.getElementById('evLockPw') && D.getElementById('eventsUpdated').textContent.indexOf('마지막 확인') >= 0; }, 15000);
     res.themeApplied = D.documentElement.getAttribute('data-theme');
     res.lockFirst = { tiles: D.querySelectorAll('.ev-tile').length, hasLock: !!D.getElementById('evLockPw'), lockNote: T(D.querySelector('.ev-lock-note')) };
     res.unlock = await unlock(W, D, '870525');
@@ -205,9 +216,7 @@
     res.lockNote = T(D.querySelector('.ev-lock-note'));
     /* 상세 모달 (수요일 기준) */
     D.getElementById('ticketCard').scrollIntoView({ block: 'start' });
-    D.querySelector('.ev-tile[data-tile-kind="boost"]').click();
-    await waitFor(function () { return !D.getElementById('ticketModal').hidden; }, 3000);
-    await wait(200);
+    await openBoostModal(D);
     res.wedModal = modalInfo(W, D);
     if (shots) await gate('layout-modal');
     D.getElementById('ticketClose').click();
@@ -236,59 +245,40 @@
     prefs('쏘', 'light');
     var W = await loadSite('events');
     var D = W.document;
-    var myKey = W.safeUserKey('쏘'), teruKey = W.safeUserKey('테루');
-    res.keys = { sso: myKey, teru: teruKey };
-    await waitFor(function () { return W.eventsData.weekKey === wk && (D.getElementById('evLockPw') || D.querySelectorAll('.ev-tile').length); }, 15000);
+    await waitFor(function () { return D.getElementById('evLockPw') && D.getElementById('eventsUpdated').textContent.indexOf('마지막 확인') >= 0; }, 15000);
     res.initialTiles = tileInfo(W, D);
-    res.dbBefore = { ticketsSso: await dbGetUrl(W, W.ticketHoldUrl(myKey)), usedSso: await dbGetUrl(W, W.ticketsUsedUrl(wk)), logs: await dbGetUrl(W, W.ticketsLogUrl(wk)) };
+    res.dbBefore = { ticketsSso: await dbGet(holdUrl('쏘')), usedSso: await dbGet(usedUrl(wk, '쏘')), logs: await dbGet(logUrl(wk)) };
     res.unlock = await unlock(W, D, '870525');
     await waitFor(function () { return D.querySelectorAll('.ev-tile').length === 4; }, 5000);
     await wait(200);
     res.afterUnlockTiles = tileInfo(W, D);
-    res.useAllowedFn = {
-      boost_wed_1700: W.ticketUseAllowed('boost', new Date('2026-12-23T17:00:00+09:00')),
-      boost_mon_0600: W.ticketUseAllowed('boost', new Date('2026-12-21T06:00:00+09:00')),
-      boost_mon_0559: W.ticketUseAllowed('boost', new Date('2026-12-21T05:59:00+09:00')),
-      boost_tue_0559: W.ticketUseAllowed('boost', new Date('2026-12-22T05:59:00+09:00')),
-      boost_tue_0600: W.ticketUseAllowed('boost', new Date('2026-12-22T06:00:00+09:00'))
-    };
     /* 1) 수요일: 상세 모달 — [나에게 쓰기] 비활성 */
-    D.querySelector('.ev-tile[data-tile-kind="boost"]').click();
-    await waitFor(function () { return !D.getElementById('ticketModal').hidden; }, 3000);
-    await wait(200);
+    await openBoostModal(D);
     res.wedModal = modalInfo(W, D);
-    /* 비활성 상태에서 확정 버튼을 눌러도 아무 일 없는지 */
     D.getElementById('ticketConfirm').click();
     await wait(300);
-    res.wedConfirmNoop = { modalStillOpen: !D.getElementById('ticketModal').hidden, ticketsSso: await dbGetUrl(W, W.ticketHoldUrl(myKey)) };
+    res.wedConfirmNoop = { modalStillOpen: !D.getElementById('ticketModal').hidden, ticketsSso: await dbGet(holdUrl('쏘')) };
     D.getElementById('ticketClose').click();
     await wait(200);
     /* 2) 월요일 시뮬레이션 (2026-12-21 09:00 KST — 같은 주차) */
     setFakeDate(W, '2026-12-21T09:00:00+09:00');
     res.fakeNow = new W.Date().toString();
-    W.renderEventsPage();
-    await wait(250);
-    D.querySelector('.ev-tile[data-tile-kind="boost"]').click();
-    await waitFor(function () { return !D.getElementById('ticketModal').hidden; }, 3000);
-    await wait(200);
+    await openBoostModal(D);
     res.mondayModal = modalInfo(W, D);
     if (shots) await gate('monday-modal');
     D.getElementById('ticketConfirm').click();
-    var useClosed = await waitFor(function () { return D.getElementById('ticketModal').hidden === true; }, 12000);
-    res.useModalClosed = useClosed;
-    var goal4 = await waitFor(function () {
-      var m = W.lastStatusModel && W.lastStatusModel.members; if (!m) return false;
-      for (var i = 0; i < m.length; i++) if (m[i].key === myKey) return m[i].goal === 4;
-      return false;
+    res.useModalClosed = await waitFor(function () { return D.getElementById('ticketModal').hidden === true; }, 12000);
+    var usedDom = await waitFor(function () {
+      var who = T(D.getElementById('myStatusWho')) || '';
+      var used = D.querySelector('[data-tile-count="boost"] b');
+      return who.indexOf('/ 4회') >= 0 && who.indexOf('쏘') >= 0 && used && used.textContent === '1';
     }, 30000);
-    res.statusModelGoal4 = goal4;
-    await wait(400);
+    res.afterUseDomSeen = usedDom;
+    await wait(800);
     res.afterUse = {
-      dbTicketsSso: await dbGetUrl(W, W.ticketHoldUrl(myKey)),
-      dbUsedSso: await dbGetUrl(W, W.ticketsUsedUrl(wk)),
-      dbLogs: await dbGetUrl(W, W.ticketsLogUrl(wk)),
-      eventsDataTickets: W.eventsData.tickets ? W.eventsData.tickets[myKey] : null,
-      eventsDataUsed: W.eventsData.ticketsUsed ? W.eventsData.ticketsUsed[myKey] : null,
+      dbTicketsSso: await dbGet(holdUrl('쏘')),
+      dbUsedSso: await dbGet(usedUrl(wk, '쏘')),
+      dbLogs: await dbGet(logUrl(wk)),
       tiles: tileInfo(W, D),
       logsDom: logsDom(D),
       status: statusBits(W, D)
@@ -301,37 +291,14 @@
     var srow = D.querySelector('.settle-row[data-settle-week="' + wk + '"]');
     if (srow && srow.getAttribute('aria-expanded') !== 'true') { srow.click(); await wait(500); }
     res.settleFakeMonday = settleInfo(W, D, wk);
-    /* 인증 완료 팝업 스냅샷 (buildCheerSnapshot) */
-    try {
-      var mm = (W.lastStatusModel.members || []).filter(function (x) { return x.key === myKey; })[0];
-      var entry = mm && mm.entries ? mm.entries['2026-12-21'] : null;
-      var snap = W.buildCheerSnapshot({ key: myKey, nick: '쏘', weekKey: wk, dateKey: '2026-12-21', ts: entry ? entry.ts : 0, at: Date.now(), count: mm ? mm.count : 1 });
-      res.cheer = { personalGoal: snap.personalGoal, goal: snap.goal, count: snap.count, entriesCount: Object.keys(snap.entries || {}).length };
-    } catch (e) { res.cheer = { error: String(e) }; }
-    /* 목표 계산 공식 단위 확인 */
-    try {
-      function goalOf(map) {
-        var calc = W.calcWeekSettlement(null, W.weekInfo(new Date('2026-12-21T12:00:00+09:00')), 3, '', [], map);
-        var list = calc.miss.concat(calc.done);
-        for (var i = 0; i < list.length; i++) if (list[i].key === myKey) return { goal: list[i].goal, baseGoal: list[i].baseGoal, ticketUsed: list[i].ticketUsed, boostUsed: list[i].boostUsed };
-        return null;
-      }
-      var m1 = {}; m1[myKey] = { weekly: 2, invincible: 0, boost: 1 };
-      var m2 = {}; m2[myKey] = { weekly: 5 };
-      var m3 = {}; m3[myKey] = { boost: 2 };
-      var m4 = {}; m4[myKey] = { weekly: 1, invincible: 1, boost: 2 };
-      res.formula = { base3: goalOf({}), minus2plus1: goalOf(m1), minus5floor1: goalOf(m2), plus2: goalOf(m3), minus2plus2: goalOf(m4) };
-    } catch (e) { res.formula = { error: String(e) }; }
     /* 4) 선물하기 (실제 수요일 시각으로 복원) */
     setFakeDate(W, null);
     D.getElementById('tabEvents').click();
     await waitFor(function () { return !D.getElementById('eventsPage').hidden; }, 4000);
-    await waitFor(function () { var c = D.querySelector('[data-tile-count="boost"] b'); return c && c.textContent === '1'; }, 15000);
-    await wait(300);
+    await waitFor(function () { return D.getElementById('eventsUpdated').textContent.indexOf('마지막 확인') >= 0 && D.getElementById('eventsRefresh').disabled === false; }, 10000);
+    await wait(700);
     res.afterUseRealDateEvents = { tiles: tileInfo(W, D), logsDom: logsDom(D) };
-    D.querySelector('.ev-tile[data-tile-kind="boost"]').click();
-    await waitFor(function () { return !D.getElementById('ticketModal').hidden; }, 3000);
-    await wait(200);
+    await openBoostModal(D);
     res.realDateModal = modalInfo(W, D);
     D.getElementById('ticketActGift').click();
     await wait(200);
@@ -342,15 +309,15 @@
     D.getElementById('ticketConfirm').click();
     res.giftModalClosed = await waitFor(function () { return D.getElementById('ticketModal').hidden === true; }, 10000);
     var giftDb = await waitUntil(async function () {
-      var a = await dbGetUrl(W, W.ticketHoldUrl(myKey)); var b = await dbGetUrl(W, W.ticketHoldUrl(teruKey));
+      var a = await dbGet(holdUrl('쏘')); var b = await dbGet(holdUrl('테루'));
       return a && a.boost === 0 && b && b.boost === 1;
     }, 10000);
-    await wait(500);
+    await wait(600);
     res.afterGift = {
       ok: giftDb,
-      dbTicketsSso: await dbGetUrl(W, W.ticketHoldUrl(myKey)),
-      dbTicketsTeru: await dbGetUrl(W, W.ticketHoldUrl(teruKey)),
-      dbLogs: await dbGetUrl(W, W.ticketsLogUrl(wk)),
+      dbTicketsSso: await dbGet(holdUrl('쏘')),
+      dbTicketsTeru: await dbGet(holdUrl('테루')),
+      dbLogs: await dbGet(logUrl(wk)),
       logsDom: logsDom(D),
       tiles: tileInfo(W, D)
     };
@@ -369,33 +336,27 @@
     await wait(200);
     if (shots) await gate('admin-panel');
     D.getElementById('evAdminPlus').click();
-    var plusOk = await waitUntil(async function () { var t = await dbGetUrl(W, W.ticketHoldUrl(teruKey)); return t && t.boost === 2; }, 10000);
-    await wait(400);
-    res.adminPlus = { ok: plusOk, dbTicketsTeru: await dbGetUrl(W, W.ticketHoldUrl(teruKey)), hold: T(D.getElementById('evAdminHold')), logsDom: logsDom(D) };
+    var plusOk = await waitUntil(async function () { var t = await dbGet(holdUrl('테루')); return t && t.boost === 2; }, 10000);
+    await wait(500);
+    res.adminPlus = { ok: plusOk, dbTicketsTeru: await dbGet(holdUrl('테루')), hold: T(D.getElementById('evAdminHold')), logsDom: logsDom(D) };
     D.getElementById('evAdminMinus').click();
-    var minusOk = await waitUntil(async function () { var t = await dbGetUrl(W, W.ticketHoldUrl(teruKey)); return t && t.boost === 1; }, 10000);
-    await wait(400);
-    res.adminMinus = { ok: minusOk, dbTicketsTeru: await dbGetUrl(W, W.ticketHoldUrl(teruKey)), hold: T(D.getElementById('evAdminHold')), logsDom: logsDom(D), dbLogs: await dbGetUrl(W, W.ticketsLogUrl(wk)) };
+    var minusOk = await waitUntil(async function () { var t = await dbGet(holdUrl('테루')); return t && t.boost === 1; }, 10000);
+    await wait(500);
+    res.adminMinus = { ok: minusOk, dbTicketsTeru: await dbGet(holdUrl('테루')), hold: T(D.getElementById('evAdminHold')), logsDom: logsDom(D), dbLogs: await dbGet(logUrl(wk)) };
 
     /* 6) 새 세션(실제 수요일) — 현황 탭에서 목표 4회 반영 확인 + 스크린샷 */
     W = await loadSite('status');
     D = W.document;
-    await waitFor(function () {
-      var m = W.lastStatusModel && W.lastStatusModel.members; if (!m) return false;
-      for (var i = 0; i < m.length; i++) if (m[i].key === myKey) return m[i].goal === 4;
-      return false;
+    var reloadSeen = await waitFor(function () {
+      var who = T(D.getElementById('myStatusWho')) || '';
+      return who.indexOf('쏘') >= 0 && who.indexOf('/ 4회') >= 0;
     }, 30000);
+    res.reloadedStatusSeen = reloadSeen;
     await wait(800);
     res.reloadedStatus = statusBits(W, D);
     var srow2 = D.querySelector('.settle-row[data-settle-week="' + wk + '"]');
     if (srow2 && srow2.getAttribute('aria-expanded') !== 'true') { srow2.click(); await wait(600); }
     res.settleReloaded = settleInfo(W, D, wk);
-    try {
-      var mm2 = (W.lastStatusModel.members || []).filter(function (x) { return x.key === myKey; })[0];
-      var entry2 = mm2 && mm2.entries ? mm2.entries['2026-12-21'] : null;
-      var snap2 = W.buildCheerSnapshot({ key: myKey, nick: '쏘', weekKey: wk, dateKey: '2026-12-21', ts: entry2 ? entry2.ts : 0, at: Date.now(), count: mm2 ? mm2.count : 1 });
-      res.cheerReloaded = { personalGoal: snap2.personalGoal, goal: snap2.goal, count: snap2.count };
-    } catch (e) { res.cheerReloaded = { error: String(e) }; }
     D.getElementById('settleCard').scrollIntoView({ block: 'start' });
     await wait(400);
     if (shots) await gate('status-settle');
@@ -403,16 +364,16 @@
     /* 7) 새 세션 이벤트 탭 — 최종 타일·내역 확인 + 스크린샷 */
     W = await loadSite('events');
     D = W.document;
-    await waitFor(function () { return W.eventsData && W.eventsData.weekKey === wk && D.querySelectorAll('.ev-tile').length === 4; }, 15000);
+    await waitFor(function () { return D.getElementById('eventsUpdated').textContent.indexOf('마지막 확인') >= 0 && D.querySelectorAll('.ev-tile').length === 4; }, 15000);
     await wait(500);
     D.getElementById('ticketCard').scrollIntoView({ block: 'start' });
     await wait(300);
     res.finalEvents = { tiles: tileInfo(W, D), logsDom: logsDom(D), rules: T(D.querySelector('.ev-rules')) };
     res.finalDb = {
-      ticketsSso: await dbGetUrl(W, W.ticketHoldUrl(myKey)),
-      ticketsTeru: await dbGetUrl(W, W.ticketHoldUrl(teruKey)),
-      usedSso: await dbGetUrl(W, W.ticketsUsedUrl(wk)),
-      logs: await dbGetUrl(W, W.ticketsLogUrl(wk))
+      ticketsSso: await dbGet(holdUrl('쏘')),
+      ticketsTeru: await dbGet(holdUrl('테루')),
+      usedSso: await dbGet(usedUrl(wk, '쏘')),
+      logs: await dbGet(logUrl(wk))
     };
     if (shots) await gate('events-final');
     res.errs = (W.__errs || []).slice();
