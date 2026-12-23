@@ -22,6 +22,7 @@
   <div id="panel">
     <h1>TEMP — 📲 본 사이트 첫 접속 홈 화면 추가 공지 팝업 검증용 360px iframe 헬퍼 (검증 후 삭제)</h1>
     <pre id="out">ready</pre>
+    <a id="dlResults" download="verification-results.json" hidden>verification-results.json 저장</a>
   </div>
 </div>
 <script>
@@ -350,6 +351,13 @@
       save();
       window.__DONE = true;
       out.textContent = JSON.stringify(res, null, 1);
+      try {
+        var dl = document.getElementById('dlResults');
+        var blob = new Blob([JSON.stringify(res, null, 1)], { type: 'application/json' });
+        dl.href = URL.createObjectURL(blob);
+        dl.download = 'verification-results.json';
+        dl.hidden = false;
+      } catch (e) {}
     } catch (e) {
       res.error = String(e && e.stack || e);
       try { restoreLocalStorage(); } catch (e2) {}
