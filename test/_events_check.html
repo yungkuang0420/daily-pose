@@ -49,6 +49,7 @@
   var nick = qs.get('nick');
   var theme = qs.get('theme') || '';
   var hash = qs.get('hash') || 'events';
+  var cb = qs.get('cb') || String(Date.now()); /* iframe index.html 캐시 방지용 쿼리 */
   function applyPrefs() {
     try {
       if (nick === '__none__') {
@@ -63,7 +64,7 @@
   }
   function load() {
     applyPrefs();
-    frame.src = 'index.html' + (hash ? ('#' + hash) : '');
+    frame.src = 'index.html?cb=' + encodeURIComponent(cb) + (hash ? ('#' + hash) : '');
   }
   document.getElementById('btnReload').addEventListener('click', load);
   document.getElementById('btnLight').addEventListener('click', function () { try { localStorage.setItem('poosheup_theme', 'light'); } catch (e) {} load(); });
