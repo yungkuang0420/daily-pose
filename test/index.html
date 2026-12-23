@@ -1391,6 +1391,41 @@
   }
   /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
 
+  /* ==== 테스트 사이트 전용 — 📲 첫 접속 홈 화면 추가 공지 팝업 ==== */
+  .home-install-overlay{z-index:85}
+  .home-install-sheet{
+    width:100%;max-width:360px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--card);color:var(--ink);border-radius:22px;padding:14px 14px 13px;border:1px solid var(--line);
+    box-shadow:0 24px 60px rgba(0,0,0,.5);animation:camPop .2s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .hi-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+  .hi-title{display:flex;align-items:center;gap:6px;margin:0;font-size:15px;font-weight:900;letter-spacing:-.35px;line-height:1.3;color:var(--ink);word-break:keep-all}
+  /* 홈 화면에 추가된 앱 아이콘 미리보기 박스 */
+  .hi-preview{
+    display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:9px 12px;border-radius:16px;
+    background:linear-gradient(135deg,#f1ead9 0%,#e8dbd1 55%,#dccac0 100%);
+    border:1px solid rgba(168,198,42,.35);
+  }
+  .hi-app{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .hi-app-icon{
+    display:block;width:50px;height:50px;border-radius:16px;object-fit:cover;background:#0d150d;
+    box-shadow:0 8px 16px rgba(17,27,22,.24),0 0 0 1px rgba(17,27,22,.08);
+  }
+  .hi-app-name{font-size:10px;font-weight:800;letter-spacing:-.1px;line-height:1.15;color:var(--ink);white-space:nowrap}
+  .hi-preview-txt{margin:0;flex:1 1 auto;font-size:12px;font-weight:800;line-height:1.5;letter-spacing:-.2px;color:var(--ink);word-break:keep-all}
+  .hi-preview-txt strong{font-weight:900;background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.75) 62%)}
+  .home-install-sheet .notice-card{margin:0}
+  .hi-actions{margin-top:12px}
+  @media (max-width:360px){
+    .home-install-sheet{padding:12px 12px 11px}
+    .hi-title{font-size:14px}
+    .hi-preview{padding:8px 10px;gap:10px}
+    .hi-app-icon{width:46px;height:46px;border-radius:15px}
+    .hi-preview-txt{font-size:11.5px}
+    .home-install-sheet .notice-card{padding:10px 11px 11px}
+  }
+  /* ==== 테스트 사이트 전용 — 📲 첫 접속 홈 화면 추가 공지 팝업 끝 ==== */
+
   /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (4페이지) ==== */
   .ml-add-btn{
     display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:999px;
@@ -2237,6 +2272,14 @@
   html[data-theme="dark"] .notice-app-steps li::before{background:var(--lime);color:#0d150d}
   html[data-theme="dark"] .notice-key{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.32);color:#e9f7b0}
   /* ==== 테스트 사이트 전용 — 📋 공지·회칙 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 📲 첫 접속 홈 화면 추가 공지 팝업 (다크 모드) ==== */
+  html[data-theme="dark"] .hi-preview{
+    background:linear-gradient(135deg,rgba(217,242,74,.14) 0%,rgba(122,96,86,.40) 55%,rgba(70,52,46,.52) 100%);
+    border-color:rgba(217,242,74,.26);
+  }
+  html[data-theme="dark"] .hi-app-icon{box-shadow:0 8px 16px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.10)}
+  html[data-theme="dark"] .hi-preview-txt strong{background:linear-gradient(180deg,transparent 62%,rgba(217,242,74,.30) 62%)}
+  /* ==== 테스트 사이트 전용 — 📲 첫 접속 홈 화면 추가 공지 팝업 끝 ==== */
   /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (다크 모드) ==== */
   html[data-theme="dark"] .ml-row{background:rgba(255,255,255,.045)}
   html[data-theme="dark"] .ml-row.is-admin{background:linear-gradient(90deg,rgba(217,242,74,.15) 0%,rgba(255,255,255,.045) 62%);border-color:rgba(217,242,74,.46)}
@@ -3459,6 +3502,45 @@
     <div class="cheer-pick-grid" id="cheerPickGrid"></div>
     <button class="goal-btn goal-btn-primary cheer-pick-random" type="button" id="cheerPickRandom">🎲 랜덤으로 보기</button>
   </div>
+</div>
+
+<!-- 테스트 사이트 전용: 📲 첫 접속 홈 화면에 앱처럼 추가하기 공지 팝업 (본 사이트 반영 시 이 블록과 스크립트 제거) -->
+<div class="goal-overlay home-install-overlay" id="homeInstallModal" hidden>
+  <section class="goal-sheet home-install-sheet" id="homeInstallSheet" role="dialog" aria-modal="true" aria-labelledby="homeInstallTitle">
+    <div class="hi-head">
+      <h2 class="hi-title" id="homeInstallTitle"><span aria-hidden="true">📲</span><span>홈 화면에 앱처럼 추가하기</span></h2>
+      <button class="cam-close" type="button" id="homeInstallClose" aria-label="홈 화면 추가 안내 닫기">✕</button>
+    </div>
+    <div class="hi-preview">
+      <span class="hi-app">
+        <img class="hi-app-icon" src="apple-touch-icon.png?v=20261222b" alt="pooshe-up 앱 아이콘" width="50" height="50" decoding="async">
+        <span class="hi-app-name">poohshe-up</span>
+      </span>
+      <p class="hi-preview-txt">추가하면 홈 화면에 이렇게 <strong>앱 아이콘</strong>으로 생성돼요!</p>
+    </div>
+    <div class="notice-card notice-app">
+      <p class="notice-app-lead">홈 화면에 추가해 두면 매번 링크를 찾지 않고 <strong>바로 앱처럼</strong> 열어 이용할 수 있어요.</p>
+      <div class="notice-app-row">
+        <h3 class="notice-app-os"><span class="notice-app-ico" aria-hidden="true">🍎</span>아이폰</h3>
+        <ol class="notice-app-steps">
+          <li>카톡 등 인앱 메뉴(<span class="notice-key">⋯</span> 또는 공유) → <span class="notice-key">Safari로 열기</span></li>
+          <li>아래쪽 공유(<span class="notice-key">↑</span>) → <span class="notice-key">홈 화면에 추가</span></li>
+        </ol>
+      </div>
+      <div class="notice-app-row">
+        <h3 class="notice-app-os"><span class="notice-app-ico" aria-hidden="true">🤖</span>갤럭시</h3>
+        <ol class="notice-app-steps">
+          <li>오른쪽/아래 메뉴(<span class="notice-key">⋮</span> 또는 <span class="notice-key">⋯</span>) → <span class="notice-key">연동 앱</span> 옵션에서 <span class="notice-key">홈 화면에 추가</span></li>
+          <li>또는 <span class="notice-key">다른 브라우저로 열기</span> → 삼성 인터넷/Chrome → 메뉴에서 <span class="notice-key">홈 화면에 추가</span></li>
+        </ol>
+      </div>
+      <p class="notice-note">※ 이미 <strong>Safari·삼성 인터넷·Chrome</strong>으로 열고 있다면 공유/메뉴의 ‘홈 화면에 추가’만 누르면 돼요.</p>
+    </div>
+    <div class="goal-actions hi-actions">
+      <button class="goal-btn goal-btn-secondary" type="button" id="homeInstallHide">다시 보지 않기</button>
+      <button class="goal-btn goal-btn-primary" type="button" id="homeInstallOk">확인</button>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -6123,6 +6205,7 @@
   lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (homeInstallOpen) { closeHomeInstallModal(); return; }
     if (ticketModalOpen) { closeTicketModal(); return; }
     if (cheerPopupOpen) { closeCheerPopup(); return; }
     if (cheerPickerOpen) { closeCheerPicker(); return; }
@@ -6309,7 +6392,7 @@
 
   /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
   function refreshBodyLock() {
-    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen && !cheerPopupOpen && !cheerPickerOpen && !ticketModalOpen) {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen && !cheerPopupOpen && !cheerPickerOpen && !ticketModalOpen && !homeInstallOpen) {
       document.body.classList.remove('lb-open');
     }
   }
@@ -12007,6 +12090,84 @@
   if (cheerPreviewModal) cheerPreviewModal.addEventListener('click', function (e) { if (e.target === cheerPreviewModal) closeCheerPicker(); });
   if (cheerPickRandom) cheerPickRandom.addEventListener('click', function () { closeCheerPicker(true); openCheerPreview(pickCheerRandom(CHEER_TYPE_ORDER)); });
   /* ==== 테스트 사이트 전용 — 🎉 인증 완료 상황별 재치 팝업 끝 ==== */
+
+  /* ==== 테스트 사이트 전용 — 📲 첫 접속 홈 화면 추가 공지 팝업 ====
+     페이지 진입(스플래시 직후) 때 ① 홈 화면 앱(standalone)으로 실행 중이 아니고 ② '다시 보지 않기'를 누른 적이 없으면
+     📲 홈 화면에 앱처럼 추가하기 공지 팝업을 자동으로 연다. '확인'·✕·배경 클릭은 그냥 닫고(새로고침하면 다시 노출),
+     '다시 보지 않기'는 localStorage['poosheup_hide_pwa_notice'] = '1' 로 영구히 숨긴다. */
+  var HOME_INSTALL_KEY = 'poosheup_hide_pwa_notice';
+  var homeInstallModal = document.getElementById('homeInstallModal');
+  var homeInstallClose = document.getElementById('homeInstallClose');
+  var homeInstallOk = document.getElementById('homeInstallOk');
+  var homeInstallHide = document.getElementById('homeInstallHide');
+  var homeInstallOpen = false;
+  var homeInstallReturnFocus = null;
+  var homeInstallAutoDone = false;
+  function homeInstallIsStandalone() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    } catch (e) {}
+    return window.navigator.standalone === true;
+  }
+  function homeInstallHiddenByUser() {
+    try { return localStorage.getItem(HOME_INSTALL_KEY) === '1'; } catch (e) { return false; }
+  }
+  function openHomeInstallModal() {
+    if (!homeInstallModal || homeInstallOpen) return;
+    homeInstallReturnFocus = document.activeElement;
+    homeInstallOpen = true;
+    homeInstallModal.hidden = false;
+    document.body.classList.add('lb-open');
+    try { homeInstallOk.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeHomeInstallModal(skipFocus) {
+    if (!homeInstallOpen) return;
+    homeInstallOpen = false;
+    homeInstallModal.hidden = true;
+    refreshBodyLock();
+    if (!skipFocus) {
+      try {
+        if (homeInstallReturnFocus && homeInstallReturnFocus.focus && document.body.contains(homeInstallReturnFocus)) {
+          homeInstallReturnFocus.focus({ preventScroll: true });
+        }
+      } catch (e) {}
+    }
+    homeInstallReturnFocus = null;
+  }
+  function homeInstallAutoOpen() {
+    if (homeInstallAutoDone) return;
+    homeInstallAutoDone = true;
+    if (homeInstallIsStandalone()) return;  /* 이미 홈 화면 앱으로 실행 중이면 띄우지 않는다 */
+    if (homeInstallHiddenByUser()) return;   /* '다시 보지 않기'를 누른 적 있으면 띄우지 않는다 */
+    openHomeInstallModal();
+  }
+  if (homeInstallModal) {
+    homeInstallClose.addEventListener('click', function () { closeHomeInstallModal(); });
+    homeInstallOk.addEventListener('click', function () { closeHomeInstallModal(); });
+    homeInstallHide.addEventListener('click', function () {
+      try { localStorage.setItem(HOME_INSTALL_KEY, '1'); } catch (e) {}
+      closeHomeInstallModal();
+    });
+    homeInstallModal.addEventListener('click', function (e) { if (e.target === homeInstallModal) closeHomeInstallModal(); });
+    /* 스플래시가 페이드아웃하기 시작하면(또는 이미 끝났으면) 자동으로 연다 */
+    (function waitSplashThenOpen() {
+      var sp = document.getElementById('splash');
+      if (!sp || sp.classList.contains('is-off')) { homeInstallAutoOpen(); return; }
+      var done = false;
+      function finish() {
+        if (done) return; done = true;
+        try { mo.disconnect(); } catch (e) {}
+        homeInstallAutoOpen();
+      }
+      var mo = new MutationObserver(function () {
+        if (!document.getElementById('splash') || sp.classList.contains('is-off')) finish();
+      });
+      mo.observe(document.body, { childList: true });
+      mo.observe(sp, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(finish, 4000); /* 안전장치 — 스플래시 스크립트가 멈춰도 4초 뒤엔 시도 */
+    })();
+  }
+  /* ==== 테스트 사이트 전용 — 📲 첫 접속 홈 화면 추가 공지 팝업 끝 ==== */
 
   membersState = defaultMembersCopy();
   membersLastSig = membersSig(membersState);
