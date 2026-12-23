@@ -56,6 +56,19 @@
       blocked: [], shareCalls: [], shareMode: CFG.shareMode || 'ok',
       blobUrls: [], revoked: [], anchorClicks: [], errors: []
     };
+    /* srcdoc 문서는 baseURI 가 부모(헬퍼/루트) URL 이라 href="#..." 클릭이 실제 페이지로 새 나간다.
+       해시 링크 클릭은 기본 이동을 막고 같은 문서의 해시만 바꿔(about:srcdoc#status) hashchange 라우팅을 태운다. */
+    W.document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var a = t && t.closest ? t.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { W.location.hash = href; } catch (e) { SC.errors.push('hashNav:' + e); }
+    }, true);
+
     W.addEventListener('error', function (e) { SC.errors.push(String((e && e.message) || 'error')); });
     W.addEventListener('unhandledrejection', function (e) {
       var r = e && e.reason;
