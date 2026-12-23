@@ -565,7 +565,26 @@
   if (qs.get('auto') === 'suite') { setTimeout(function () { window.__runSuite(); }, 300); }
   if (qs.get('theme') === 'dark') { lsSet('poosheup_theme', 'dark'); }
   if (qs.get('theme') === 'light') { lsSet('poosheup_theme', 'light'); }
-  if (qs.get('newshot') === '1') {
+  if (qs.get('dotshot') === '1') {
+    /* 스크린샷용: 안 본 업데이트가 있는 상태(로컬 저장값만 과거로)에서 포즈 탭을 열어 👥 멤버 탭 점을 보여 준다 (DB 무변경) */
+    setTimeout(function () {
+      lsSet('poosheup_theme', qs.get('theme') === 'dark' ? 'dark' : 'light');
+      lsSet('poosheup_members_seen_ts', '1');
+      lsSet('poosheup_members_seen_map', JSON.stringify({ d01: 'stale_sig', d02: 'stale_sig' }));
+      frame.src = 'index.html?cb=' + Date.now() + '#pose';
+    }, 200);
+  } else if (qs.get('mdopen') === '1') {
+    /* 스크린샷용: 멤버 상세 모달을 열어 소개글 아래 공감 3종을 보여 준다 (여닫기만 하고 공감은 누르지 않는다) */
+    setTimeout(async function () {
+      lsSet('poosheup_theme', qs.get('theme') === 'dark' ? 'dark' : 'light');
+      load('members');
+      await waitRows();
+      await waitFor(function () { try { return !D().documentElement.classList.contains('splash-on'); } catch (e) { return false; } }, 6000);
+      await sleep(800);
+      var row = D().querySelector('.ml-row[data-id="d27"] .ml-name');
+      if (row) row.click();
+    }, 300);
+  } else if (qs.get('newshot') === '1') {
     /* 스크린샷용: NEW 배지가 보이도록 로컬 저장값만 과거로 두고 members 로 연다 (DB 무변경) */
     setTimeout(function () {
       lsSet('poosheup_theme', qs.get('theme') === 'dark' ? 'dark' : 'light');
