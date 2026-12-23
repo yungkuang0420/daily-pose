@@ -269,13 +269,17 @@
         await sleep(200);
       }
     }
+    function pick(list) {
+      for (var i = 0; i < list.length; i++) if (!list[i].classList.contains('is-alt')) return list[i];
+      return list[0] || null;
+    }
     var item = await waitFor(function () {
       var it = d.querySelectorAll('#todayFeedGrid .feed-item');
-      if (it.length) return it[0];
+      if (it.length) return pick(it);
       it = d.querySelectorAll('#weekFeedGrid .feed-item');
-      if (it.length) return it[0];
+      if (it.length) return pick(it);
       it = d.querySelectorAll('.feed-item');
-      if (it.length) return it[0];
+      if (it.length) return pick(it);
       return null;
     }, 15000);
     if (!item) return { opened: false, error: 'no feed item rendered' };
