@@ -1499,14 +1499,15 @@
   .ml-bot .ml-bubble{align-self:flex-end}
   .ml-rx{flex:none;display:inline-flex;align-items:center;gap:3px;margin-left:auto}
   .ml-rx-btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;
-    min-width:24px;height:23px;padding:0 5px;border-radius:999px;
-    border:1.5px solid var(--line);background:#fff;color:var(--ink-soft);
-    font:inherit;font-size:11px;font-weight:900;line-height:1;letter-spacing:-.2px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:1.5px;flex:none;
+    min-width:19px;height:20px;padding:0 4.5px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    font:inherit;font-size:10px;font-weight:900;line-height:1;letter-spacing:-.2px;cursor:pointer;
     font-variant-numeric:tabular-nums;transition:transform .1s ease,border-color .12s ease,background .12s ease;
+    touch-action:manipulation;
   }
   .ml-rx-btn:active{transform:scale(.92)}
-  .ml-rx-btn .rx-em{font-size:12px;line-height:1}
+  .ml-rx-btn .rx-em{font-size:11px;line-height:1}
   .ml-rx-btn .rx-ct{display:none;font-size:10px;font-weight:900;letter-spacing:-.2px}
   .ml-rx-btn.has-ct .rx-ct{display:inline}
   .ml-rx-btn.is-mine{border-color:rgba(225,29,72,.55);background:#fff1f5;color:#9f1239}
@@ -1515,7 +1516,7 @@
   .ml-rx-btn.is-mine[data-rx-key="x"]{border-color:#9ca3af;background:#e5e7eb;color:#374151}
   /* 상세 모달의 소개글 아래 공감 바 (조금 더 큼직하게) */
   .md-rx{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
-  .md-rx .ml-rx-btn{height:30px;min-width:42px;padding:0 10px;gap:3px;background:#fff;font-size:12px}
+  .md-rx .ml-rx-btn{height:30px;min-width:42px;padding:0 10px;gap:3px;border-width:1.5px;background:#fff;font-size:12px}
   .md-rx .ml-rx-btn .rx-em{font-size:15px}
   .md-rx .ml-rx-btn .rx-ct{font-size:11.5px}
   .md-rx .ml-rx-btn.is-mine[data-rx-key="like"]{background:#f2fbcf}
@@ -1700,9 +1701,9 @@
     .ml-bubble{margin-left:5px;max-width:calc(100% - 5px);padding:3px 8px 4px 8px;border-radius:10px}
     .ml-bubble-txt{font-size:11px;line-height:1.4}
     .ml-bot{gap:4px}
-    .ml-rx{gap:2px}
-    .ml-rx-btn{min-width:22px;height:22px;padding:0 4px;gap:1px}
-    .ml-rx-btn .rx-em{font-size:11px}
+    .ml-rx{gap:3px}
+    .ml-rx-btn{min-width:19px;height:19px;padding:0 4px;gap:1px}
+    .ml-rx-btn .rx-em{font-size:10.5px}
     .ml-rx-btn .rx-ct{font-size:9.5px}
     .ml-edit{width:26px;height:26px}
     /* 방장 모드에서 ✏️ 수정 버튼이 보일 때도 360px에서 닉네임이 잘리지 않게 조금씩 줄인다 */
@@ -5752,12 +5753,36 @@
     return chain;
   }
 
-  /* ==== 테스트 사이트 전용 — 👆 좌우 스와이프로 탭 이동 ====
-     탭 순서(공지 ↔ 멤버 ↔ 포즈 ↔ 현황 ↔ 이벤트)대로, |dx| >= 55px 이고 |dx| > |dy| * 1.5 일 때만 넘어간다.
+  /* ==== 테스트 사이트 전용 — 👆 좌우 스와이프로 탭 이동 + 손가락 따라 밀리는 슬라이드 전환 ====
+     탭 순서(공지 ↔ 멤버 ↔ 포즈 ↔ 현황 ↔ 이벤트)대로, 손가락이 수평으로 확정되면(|dx| > |dy| * 1.5)
+     현재 탭 화면(.page)이 실시간으로 translateX 로 따라 밀리고(양 끝 탭 경계는 0.22배 러버밴드 저항),
+     손을 뗐을 때 임계값(|dx| >= 55px, 또는 24px 이상 빠른 플릭)을 넘으면 기존 화면이 진행 방향으로
+     쓱 밀려 나가며 새 탭 화면이 반대쪽에서 슬라이드 인(transform + opacity, 240ms cubic-bezier(0.22,1,0.36,1))한다.
+     임계값 미달이면 부드럽게 원위치(translateX(0))로 탄성 복귀한다.
+     탭 바 버튼 클릭(hashchange)으로 이동할 때도 방향에 맞춰 새 탭이 슬라이드 인한다.
+     전환은 WAAPI(fill:'none')로 돌리고, 끝나면 인라인 위치·transform 스타일을 모두 지워 transform:none 을 유지한다
+     (transform 이 남으면 position:fixed 모달·라이트박스·카메라 오버레이의 기준이 바뀌므로 반드시 정리한다).
      모달·라이트박스·카메라가 열려 있거나, 입력창·스티커 드래그·가로 스크롤 가능한 요소 위에서 시작한 터치는 무시한다. */
   var SWIPE_TABS = ['notice', 'members', 'pose', 'status', 'events'];
   var SWIPE_MIN_DX = 55;
+  var SWIPE_SLOP = 8;
+  var SWIPE_FLICK_MIN_DX = 24;
+  var SWIPE_FLICK_V = 0.45;         /* px/ms — 짧게 튕겨도 넘어가는 빠른 플릭 */
+  var SWIPE_EDGE_RESIST = 0.22;     /* 양 끝 탭 경계 러버밴드 저항 배율 */
+  var SWIPE_DURATION = 240;         /* ms */
+  var SWIPE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  var SWIPE_RETURN_EASE = 'cubic-bezier(0.22, 1.3, 0.36, 1)';
   var swipeStart = null;
+  var pageSlideBusy = false;
+  var pageSlideCancel = null;
+  function pageEl(page) {
+    if (page === 'notice') return noticePage;
+    if (page === 'members') return membersPage;
+    if (page === 'pose') return posePage;
+    if (page === 'status') return statusPage;
+    if (page === 'events') return eventsPage;
+    return null;
+  }
   function swipeBlocked(target) {
     if (document.querySelector('.modal-bg.open, .lb-bg.open')) return true;
     if (document.querySelector('.goal-overlay:not([hidden]), .cam-overlay:not([hidden]), .lightbox:not([hidden]), .cheer-overlay:not([hidden])')) return true;
@@ -5778,37 +5803,176 @@
     }
     return false;
   }
-  function swipeGo(page) {
-    if (!page || page === currentView) return;
-    try { history.replaceState(null, '', '#' + page); } catch (e) { location.hash = '#' + page; }
-    showPage(page);
+  function swipeReducedMotion() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  /* 손을 떼고 임계값 미달 — 현재 위치에서 원위치(translateX(0))로 부드럽게 탄성 복귀 */
+  function springBackPage(el, fromTx) {
+    if (!el) return;
+    el.style.transform = '';
+    if (!fromTx || swipeReducedMotion() || typeof el.animate !== 'function') return;
+    try {
+      el.animate(
+        [{ transform: 'translateX(' + fromTx + 'px)' }, { transform: 'translateX(0px)' }],
+        { duration: 230, easing: SWIPE_RETURN_EASE }
+      );
+    } catch (e) {}
+  }
+  /* 화면 전환: 옛 화면이 진행 방향(dir)으로 밀려 나가고 새 화면이 반대쪽에서 슬라이드 인.
+     dir = +1 이면 다음 탭(왼쪽으로 밀기) → 옛 화면은 왼쪽(-)으로, 새 화면은 오른쪽(+)에서 들어온다. */
+  function slideToPage(nextPage, dir, fromTx, opts) {
+    opts = opts || {};
+    if (pageSlideCancel) { try { pageSlideCancel(); } catch (e) {} }
+    var oldPage = currentView;
+    if (!nextPage || nextPage === oldPage) return false;
+    var oldEl = pageEl(oldPage);
+    var newEl = pageEl(nextPage);
+    if (!newEl) return false;
+    var box = null;
+    if (oldEl && !oldEl.hidden) box = { top: oldEl.offsetTop, left: oldEl.offsetLeft, width: oldEl.offsetWidth };
+    pageSlideBusy = true;
+    showPage(nextPage);
+    if (opts.updateHash) {
+      try { history.replaceState(null, '', '#' + nextPage); } catch (e) { location.hash = '#' + nextPage; }
+    }
     try { window.scrollTo(0, 0); } catch (e) {}
+    var canAnimate = !swipeReducedMotion() && typeof newEl.animate === 'function';
+    if (!canAnimate) {
+      if (oldEl) { oldEl.style.transform = ''; oldEl.style.opacity = ''; }
+      newEl.style.transform = ''; newEl.style.opacity = '';
+      pageSlideBusy = false;
+      return false;
+    }
+    var W = Math.max(1, newEl.clientWidth || (box && box.width) || document.documentElement.clientWidth);
+    var anims = [];
+    var outAnim = null;
+    if (opts.drag && oldEl && box) {
+      /* 옛 화면을 잠시 absolute 로 띄워(흐름에서 빼서 새 화면이 제자리에 그려지게) 새 화면 위에 겹쳐 두고 진행 방향으로 밀어 낸다 */
+      oldEl.hidden = false;
+      oldEl.style.position = 'absolute';
+      oldEl.style.left = box.left + 'px';
+      oldEl.style.top = box.top + 'px';
+      oldEl.style.width = box.width + 'px';
+      oldEl.style.margin = '0';
+      oldEl.style.zIndex = '2';
+      oldEl.style.pointerEvents = 'none';
+      try {
+        outAnim = oldEl.animate(
+          [
+            { transform: 'translateX(' + (fromTx || 0) + 'px)', opacity: 1 },
+            { transform: 'translateX(' + (-dir * W) + 'px)', opacity: 0.4 }
+          ],
+          { duration: SWIPE_DURATION, easing: SWIPE_EASE }
+        );
+        anims.push(outAnim);
+      } catch (e) {}
+    }
+    var inAnim = null;
+    try {
+      inAnim = newEl.animate(
+        [
+          { transform: 'translateX(' + (dir * W) + 'px)', opacity: opts.drag ? 0.55 : 0.35 },
+          { transform: 'translateX(0px)', opacity: 1 }
+        ],
+        { duration: SWIPE_DURATION, easing: SWIPE_EASE }
+      );
+      anims.push(inAnim);
+    } catch (e) {}
+    var done = false, timer = 0;
+    function finish() {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      if (pageSlideCancel === finish) pageSlideCancel = null;
+      if (oldEl) {
+        oldEl.hidden = true;
+        oldEl.style.position = ''; oldEl.style.left = ''; oldEl.style.top = ''; oldEl.style.width = '';
+        oldEl.style.margin = ''; oldEl.style.zIndex = ''; oldEl.style.pointerEvents = '';
+        oldEl.style.transform = ''; oldEl.style.opacity = '';
+      }
+      newEl.style.transform = ''; newEl.style.opacity = '';
+      pageSlideBusy = false;
+    }
+    pageSlideCancel = function () {
+      try { if (outAnim) outAnim.cancel(); } catch (e) {}
+      try { if (inAnim) inAnim.cancel(); } catch (e) {}
+      finish();
+    };
+    timer = setTimeout(finish, SWIPE_DURATION + 160); /* finished 가 오지 않는 경우의 안전장치 */
+    if (anims.length) Promise.all(anims.map(function (a) { return a.finished; })).then(finish, finish);
+    else finish();
+    return true;
+  }
+  /* 탭 바 클릭(hashchange)으로 페이지가 바뀔 때 — 이동 방향에 맞춰 새 화면만 슬라이드 인 */
+  function showPageWithSlide(next) {
+    if (!next || next === currentView) return;
+    var fromIdx = SWIPE_TABS.indexOf(currentView);
+    var toIdx = SWIPE_TABS.indexOf(next);
+    var dir = (fromIdx >= 0 && toIdx >= 0 && toIdx < fromIdx) ? -1 : 1;
+    slideToPage(next, dir, 0, { updateHash: false });
   }
   document.addEventListener('touchstart', function (e) {
     swipeStart = null;
+    if (pageSlideBusy) return;
     if (!e.touches || e.touches.length !== 1) return;
     if (swipeBlocked(e.target)) return;
+    var cur = currentView || currentPage();
+    var el = pageEl(cur);
+    if (!el || el.hidden) return;
     var t = e.touches[0];
-    swipeStart = { x: t.clientX, y: t.clientY, t: Date.now() };
+    swipeStart = {
+      x: t.clientX, y: t.clientY, t0: Date.now(), page: cur, el: el,
+      locked: false, dead: false, dx: 0, edge: false, dir: 0, target: null, tx: 0
+    };
   }, { passive: true });
-  document.addEventListener('touchend', function (e) {
-    if (!swipeStart) return;
+  document.addEventListener('touchmove', function (e) {
+    var s = swipeStart;
+    if (!s || s.dead) return;
+    var t = e.touches && e.touches[0];
+    if (!t) return;
+    var dx = t.clientX - s.x, dy = t.clientY - s.y;
+    s.dx = dx;
+    if (!s.locked) {
+      if (Math.abs(dx) < SWIPE_SLOP && Math.abs(dy) < SWIPE_SLOP) return;
+      if (Math.abs(dy) > Math.abs(dx)) { s.dead = true; return; } /* 세로 스크롤 — 스와이프 아님 */
+      if (Math.abs(dx) <= Math.abs(dy) * 1.5) return;            /* 대각선은 아직 확정하지 않는다 */
+      s.locked = true;
+      var i = SWIPE_TABS.indexOf(s.page);
+      s.dir = dx < 0 ? 1 : -1; /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
+      var ni = i + s.dir;
+      s.edge = (i < 0 || ni < 0 || ni >= SWIPE_TABS.length);
+      s.target = s.edge ? null : SWIPE_TABS[ni];
+    }
+    if (e.cancelable) e.preventDefault();
+    var adx = Math.abs(dx);
+    var tx;
+    if (s.edge) {
+      tx = dx * SWIPE_EDGE_RESIST; /* 양 끝 탭 — 0.22배 러버밴드 저항 */
+    } else {
+      var W = Math.max(1, s.el.clientWidth || document.documentElement.clientWidth);
+      var lim = W * 0.92;
+      tx = adx > lim ? (dx < 0 ? -1 : 1) * (lim + (adx - lim) * SWIPE_EDGE_RESIST) : dx;
+    }
+    s.tx = tx;
+    s.el.style.transform = 'translateX(' + tx + 'px)';
+  }, { passive: false });
+  function onSwipeTouchEnd(e, cancelled) {
     var s = swipeStart;
     swipeStart = null;
-    var t = e.changedTouches && e.changedTouches[0];
-    if (!t) return;
-    if (swipeBlocked(e.target)) return;
-    var dx = t.clientX - s.x, dy = t.clientY - s.y;
-    if (Math.abs(dx) < SWIPE_MIN_DX) return;
-    if (Math.abs(dx) <= Math.abs(dy) * 1.5) return;
-    var cur = currentView || currentPage();
-    var i = SWIPE_TABS.indexOf(cur);
-    if (i < 0) return;
-    var ni = dx < 0 ? i + 1 : i - 1; /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
-    if (ni < 0 || ni >= SWIPE_TABS.length) return;
-    swipeGo(SWIPE_TABS[ni]);
-  }, { passive: true });
-  document.addEventListener('touchcancel', function () { swipeStart = null; }, { passive: true });
+    if (!s || s.dead) return;
+    if (!s.locked) return;
+    var el = s.el;
+    var t = e && e.changedTouches && e.changedTouches[0];
+    var dx = t ? (t.clientX - s.x) : s.dx;
+    var dt = Math.max(1, Date.now() - s.t0);
+    var v = Math.abs(dx) / dt; /* px/ms */
+    var passed = !cancelled && !s.edge && s.target &&
+      (Math.abs(dx) >= SWIPE_MIN_DX || (Math.abs(dx) >= SWIPE_FLICK_MIN_DX && v >= SWIPE_FLICK_V));
+    if (!passed) { springBackPage(el, s.tx); return; }
+    slideToPage(s.target, s.dir, s.tx, { drag: true, updateHash: true });
+  }
+  document.addEventListener('touchend', function (e) { onSwipeTouchEnd(e, false); }, { passive: true });
+  document.addEventListener('touchcancel', function (e) { onSwipeTouchEnd(e, true); }, { passive: true });
 
   camNickname.addEventListener('input', function () {
     syncNickChipPicked();
@@ -10151,7 +10315,7 @@
   window.addEventListener('hashchange', function () {
     var next = currentPage();
     if (next !== currentView) {
-      showPage(next);
+      showPageWithSlide(next); /* 탭 바 클릭 등 — 이동 방향에 맞춰 새 화면이 슬라이드 인 */
       try { window.scrollTo(0, 0); } catch (e) {}
     }
   });
