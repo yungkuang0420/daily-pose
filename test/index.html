@@ -7253,8 +7253,8 @@
      현재 주면 다른 접속자 화면에 반영되도록 삭제 뒤 meta/{weekKey}.json 신호(bumpMeta)를 갱신하고 현황 탭을 다시 불러온다. */
   function settleDeleteConfirmText(wk, info, isCurrent) {
     var range = shortWeekRange(info);
-    if (isCurrent) return '⚠️ 이번 주(' + range + ')는 아직 진행 중이에요! 인증·방문 기록을 모두 삭제할까요?';
-    return range + ' 주차의 인증 사진·목표·휴식·공감·방문 기록을 모두 삭제할까요? (복구할 수 없어요)';
+    if (isCurrent) return '⚠️ 이번 주(' + range + ')는 아직 진행 중이에요! 인증·차감권·출석·방문 기록을 모두 삭제할까요?';
+    return range + ' 주차의 인증 사진·목표·휴식·공감·차감권·출석·방문 기록을 모두 삭제할까요? (복구할 수 없어요)';
   }
   function settleWeekShortLabel(wk) {
     return (+wk.slice(5, 7)) + '.' + wk.slice(8, 10) + ' 주차';
@@ -7693,11 +7693,14 @@
   var eventsReqId = 0, eventsLoading = false;
   var eventsData = {
     weekKey: '', tickets: {}, ticketsUsed: {}, ticketsLog: {},
-    attendance: {}, attendanceAward: {}, reactions: {}, reactorNames: {}
+    attendance: {}, attendanceAward: {}, reactions: {}, reactorNames: {},
+    goal: null, goalWeek: ''
   };
 
   function eventsGoalNow(wk) {
     if (lastStatusModel && lastStatusModel.info && lastStatusModel.info.key === wk) return normalizeGoal(lastStatusModel.goal);
+    /* 현황(큰 checkins)을 아직 받기 전에도 이번 주 목표를 바로 보여 주려고 이벤트 로드 때 goals/{weekKey}도 가져온다 */
+    if (eventsData.goalWeek === wk && eventsData.goal != null) return normalizeGoal(eventsData.goal);
     return normalizeGoal(currentGoal);
   }
   function eventsMyCount(myKey, wk) {
@@ -7735,7 +7738,8 @@
       getOr(attendanceUrl(wk), null),
       getOr(attendanceAwardUrl(wk), null),
       getOr(reactionsUrl(wk), null),
-      getOr(reactorNamesUrl(), null)
+      getOr(reactorNamesUrl(), null),
+      getOr(goalUrl(wk), null)
     ];
     return Promise.all(reqs).then(function (res) {
       if (reqId !== eventsReqId) return false;
@@ -7755,6 +7759,8 @@
         reactionsData = eventsData.reactions; /* 피드 공감 배지·라이트박스와 같은 원본 유지 */
       }
       if (res[6] !== null) eventsData.reactorNames = (res[6] && typeof res[6] === 'object') ? res[6] : {};
+      eventsData.goal = goalFromData(res[7]);
+      eventsData.goalWeek = wk;
       eventsData.weekKey = wk;
       renderEventsPage();
       if (eventsUpdated) eventsUpdated.textContent = '마지막 확인 ' + kstTimeHM(Date.now()) + ' · 이벤트 탭 열 때 갱신';
