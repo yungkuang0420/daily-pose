@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>SWIPE / MEMBER NEW / BIO RX CHECK (TEMP)</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e9e9;font-family:system-ui,sans-serif}
+  #wrap{display:flex;gap:8px;align-items:flex-start}
+  #frame{display:block;width:360px;height:820px;border:0;background:#fff;flex:none}
+  #panel{flex:1 1 auto;padding:10px;font-size:12px;overflow:auto;height:820px;box-sizing:border-box}
+  #panel h1{font-size:13px;margin:0 0 8px}
+  .row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .row button{padding:5px 9px;font-size:12px;border:1px solid #888;border-radius:6px;background:#fafafa;cursor:pointer}
+  #out{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0}
+</style>
+</head>
+<body>
+<!-- TEMP 검증 헬퍼 — 360px 모바일 iframe으로 테스트 사이트를 띄워 확인한다. 검증 후 삭제한다. -->
+<div id="wrap">
+  <iframe id="frame" width="360" height="820" title="pooshe-up test site 360px swipe/new/rx"></iframe>
+  <div id="panel">
+    <h1>TEMP — 👆 스와이프 · ✨ 멤버 NEW · 👍❤️❌ 소개글 공감 검증용 360px iframe 헬퍼 (검증 후 삭제)</h1>
+    <div class="row">
+      <button type="button" id="btnReload">iframe 새로고침</button>
+      <button type="button" id="btnLight">라이트로 열기</button>
+      <button type="button" id="btnDark">다크로 열기</button>
+    </div>
+    <div class="row">
+      <button type="button" data-hash="notice">#notice</button>
+      <button type="button" data-hash="members">#members</button>
+      <button type="button" data-hash="pose">#pose</button>
+      <button type="button" data-hash="status">#status</button>
+      <button type="button" data-hash="events">#events</button>
+      <button type="button" id="btnTop">맨 위로</button>
+    </div>
+    <pre id="out">ready</pre>
+  </div>
+</div>
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var out = document.getElementById('out');
+  var qs = new URLSearchParams(location.search);
+  var theme = qs.get('theme') || '';
+  var hash = qs.get('hash') || 'pose';
+  if (theme) { try { localStorage.setItem('poosheup_theme', theme); } catch (e) {} }
+  function load() {
+    frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
+  }
+  document.getElementById('btnReload').addEventListener('click', load);
+  document.getElementById('btnLight').addEventListener('click', function () { try { localStorage.setItem('poosheup_theme', 'light'); } catch (e) {} load(); });
+  document.getElementById('btnDark').addEventListener('click', function () { try { localStorage.setItem('poosheup_theme', 'dark'); } catch (e) {} load(); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hash]'), function (b) {
+    b.addEventListener('click', function () {
+      var cw = frame.contentWindow; if (!cw) return;
+      var h = '#' + b.getAttribute('data-hash');
+      try { cw.location.hash = h; } catch (e) {}
+      out.textContent = 'hash=' + h;
+    });
+  });
+  document.getElementById('btnTop').addEventListener('click', function () { try { frame.contentWindow.scrollTo(0, 0); } catch (e) {} });
+  window.__frame = frame;
+  window.__helperLoad = function (h) { if (h) hash = h; load(); };
+  load();
+})();
+</script>
+</body>
+</html>
