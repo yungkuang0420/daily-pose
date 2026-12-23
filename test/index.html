@@ -10527,6 +10527,26 @@
     }
     return admins.concat(rest);
   }
+  /* ✨ NEW 정렬 — 방장은 맨 위 1번 고정(방장도 NEW 배지는 그대로 표시), 방장을 뺀 멤버 중
+     이번 방문에서 NEW 배지가 붙는 멤버(newIds)를 방장 바로 아래 최상단 그룹으로 올린다.
+     NEW 멤버가 여러 명이면 updatedAt 최신순, 같으면 오늘의 셔플 순서(idx)를 유지한다.
+     newIds 가 비어 있으면 memberDailyOrder 와 같은 배열을 그대로 돌려준다. */
+  function memberDisplayOrder(list, dayKey, newIds) {
+    var base = memberDailyOrder(list, dayKey);
+    if (!newIds) return base;
+    var admins = [], fresh = [], rest = [];
+    base.forEach(function (m, idx) {
+      if (isAdminMember(m)) admins.push(m);
+      else if (newIds[m.id]) fresh.push({ m: m, idx: idx });
+      else rest.push(m);
+    });
+    fresh.sort(function (a, b) {
+      var ta = Number(a.m.updatedAt) || 0, tb = Number(b.m.updatedAt) || 0;
+      if (ta !== tb) return tb - ta;
+      return a.idx - b.idx;
+    });
+    return admins.concat(fresh.map(function (x) { return x.m; }), rest);
+  }
   function memberBirthLabel(year) {
     var y = String(year == null ? '' : year).trim();
     if (/^\d{4}$/.test(y)) y = y.slice(2);
@@ -10616,7 +10636,8 @@
   function renderMembers() {
     var all = membersState || defaultMembersCopy();
     var q = String(membersSearchEl.value || '').replace(/\s+/g, ' ').trim().toLowerCase();
-    var sorted = memberDailyOrder(all); /* 🎲 방장 고정 + 나머지는 오늘(새벽 6시 기준) 날짜 시드로 매일 랜덤 셔플 */
+    /* 🎲 방장 고정 + 이번 방문 NEW 멤버는 방장 바로 아래 최상단 + 나머지는 오늘(새벽 6시 기준) 날짜 시드로 매일 랜덤 셔플 */
+    var sorted = memberDisplayOrder(all, undefined, membersNewIds);
     var shown = sorted.filter(function (m) {
       if (!q) return true;
       return (m.name + ' ' + m.displayName + ' ' + m.area + ' ' + m.place + ' ' + m.year + ' ' + m.note + ' ' + m.mbti + ' ' + m.insta + ' ' + m.bio).toLowerCase().indexOf(q) !== -1;
