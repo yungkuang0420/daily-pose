@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROD HOME INSTALL POPUP CHECK (TEMP)</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e9e9;font-family:system-ui,sans-serif}
+  #wrap{display:flex;gap:8px;align-items:flex-start}
+  #frame{display:block;width:360px;height:820px;border:0;background:#fff;flex:none}
+  #sframe{position:absolute;left:-9999px;top:0;width:360px;height:820px;border:0}
+  #panel{flex:1 1 auto;padding:10px;font-size:12px;overflow:auto;height:820px;box-sizing:border-box}
+  #out{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0}
+  body.only #panel{display:none}
+</style>
+</head>
+<body>
+<!-- TEMP 검증 헬퍼 — 360px 모바일 iframe으로 본 사이트 첫 접속 홈 화면 추가 공지 팝업을 확인한다. 검증 후 삭제한다. -->
+<div id="wrap">
+  <iframe id="frame" width="360" height="820" title="pooshe-up prod site 360px home install popup check"></iframe>
+  <iframe id="sframe" width="360" height="820" title="standalone simulation"></iframe>
+  <div id="panel">
+    <h1>TEMP — 📲 본 사이트 첫 접속 홈 화면 추가 공지 팝업 검증용 360px iframe 헬퍼 (검증 후 삭제)</h1>
+    <pre id="out">ready</pre>
+  </div>
+</div>
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var sframe = document.getElementById('sframe');
+  var out = document.getElementById('out');
+  var qs = new URLSearchParams(location.search);
+  var KEY = 'poosheup_hide_pwa_notice';
+  var BASE = 'https://yungkuang0420.github.io/daily-pose/';
+  var VERIFY_ID = 'verify_homeinstall_prod1';
+  var TOUCH_KEYS = ['poosheup_theme', 'poosheup_reactor_id', 'poosheup_my_nick', 'poosheup_nickname',
+    'poosheup_visit_anon_day', 'poosheup_members_seen_ts', 'poosheup_members_seen_map',
+    'poosheup_feed_seen_ts', 'poosheup_admin', KEY];
+
+  function W() { return frame.contentWindow; }
+  function D() { return frame.contentDocument; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function waitFor(fn, ms, step) {
+    ms = ms || 15000; step = step || 80;
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(step);
+    }
+    return null;
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* 검증 전 브라우저 프로필의 localStorage 값을 세션에 백업해 두고, 끝나면 그대로 되돌린다 */
+  function backupLocalStorage() {
+    var cur = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        cur[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    try { sessionStorage.setItem('__verify_ls_orig', JSON.stringify(cur)); } catch (e) {}
+    return cur;
+  }
+  function restoreLocalStorage() {
+    var orig = null;
+    try { orig = JSON.parse(sessionStorage.getItem('__verify_ls_orig') || 'null'); } catch (e) {}
+    if (!orig) return false;
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.forEach(function (k) { if (!(k in orig)) localStorage.removeItem(k); });
+      Object.keys(orig).forEach(function (k) { localStorage.setItem(k, orig[k]); });
+    } catch (e) { return false; }
+    return true;
+  }
+  function clearDeviceKeys() {
+    TOUCH_KEYS.forEach(lsRemove);
+    try {
+      var pk = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('poosheup_popups_') === 0) pk.push(k);
+      }
+      pk.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    lsSet('poosheup_reactor_id', VERIFY_ID);
+  }
+
+  async function iframeLoad(hash) {
+    var p = new Promise(function (res) { frame.onload = function () { frame.onload = null; res(); }; });
+    frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
+    await Promise.race([p, sleep(12000)]);
+    await sleep(60);
+    var pre = null;
+    try { pre = { modalHidden: D().getElementById('homeInstallModal').hidden, splashClass: D().getElementById('splash') ? D().getElementById('splash').className : '(none)' }; } catch (e) { pre = { err: String(e) }; }
+    await waitFor(function () { try { var s = D().getElementById('splash'); return !s || s.classList.contains('is-off'); } catch (e) { return false; } }, 6000);
+    await sleep(40);
+    return pre;
+  }
+  async function waitModalOpen(ms) {
+    return await waitFor(function () { try { var m = D().getElementById('homeInstallModal'); return m && m.hidden === false; } catch (e) { return false; } }, ms || 5000);
+  }
+  async function waitModalClosed(ms) {
+    return await waitFor(function () { try { var m = D().getElementById('homeInstallModal'); return m && m.hidden === true; } catch (e) { return false; } }, ms || 2000);
+  }
+  function rect(r) { return { l: Math.round(r.left * 10) / 10, t: Math.round(r.top * 10) / 10, r: Math.round(r.right * 10) / 10, b: Math.round(r.bottom * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; }
+  function txt(el) { return el ? (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : null; }
+  function snapModal() {
+    var d = D(), w = W();
+    var m = d.getElementById('homeInstallModal');
+    var sheet = d.getElementById('homeInstallSheet');
+    var cs = w.getComputedStyle(m), ss = w.getComputedStyle(sheet);
+    var docEl = d.documentElement;
+    return {
+      hidden: m.hidden, display: cs.display, position: cs.position, zIndex: cs.zIndex,
+      overlayRect: rect(m.getBoundingClientRect()), bodyLocked: d.body.classList.contains('lb-open'),
+      sheetRect: rect(sheet.getBoundingClientRect()), sheetRadius: ss.borderRadius,
+      sheetScrollH: sheet.scrollHeight, sheetClientH: sheet.clientHeight, sheetFits: sheet.scrollHeight <= sheet.clientHeight + 1,
+      sheetOverflowY: ss.overflowY,
+      docScrollW: docEl.scrollWidth, docClientW: docEl.clientWidth, innerW: w.innerWidth, hOverflow: docEl.scrollWidth > docEl.clientWidth + 1,
+      splashPresent: !!d.getElementById('splash'), activeId: d.activeElement ? d.activeElement.id : null
+    };
+  }
+  function infoModal() {
+    var d = D(), w = W();
+    var rows = Array.prototype.map.call(d.querySelectorAll('#homeInstallModal .notice-app-row'), function (r) {
+      return { os: txt(r.querySelector('.notice-app-os')), steps: Array.prototype.map.call(r.querySelectorAll('.notice-app-steps li'), txt) };
+    });
+    var img = d.querySelector('#homeInstallModal .hi-app-icon');
+    var ics = img ? w.getComputedStyle(img) : null;
+    return {
+      title: txt(d.getElementById('homeInstallTitle')),
+      closeBtn: txt(d.getElementById('homeInstallClose')),
+      lead: txt(d.querySelector('#homeInstallModal .notice-app-lead')),
+      rows: rows,
+      note: txt(d.querySelector('#homeInstallModal .notice-note')),
+      previewTxt: txt(d.querySelector('#homeInstallModal .hi-preview-txt')),
+      appName: txt(d.querySelector('#homeInstallModal .hi-app-name')),
+      icon: img ? { srcAttr: img.getAttribute('src'), currentSrc: img.currentSrc, complete: img.complete, naturalW: img.naturalWidth, naturalH: img.naturalHeight, radius: ics.borderRadius, widthCss: ics.width, heightCss: ics.height, objectFit: ics.objectFit, rect: rect(img.getBoundingClientRect()) } : null,
+      buttons: ['homeInstallHide', 'homeInstallOk'].map(function (id) { var b = d.getElementById(id); return b ? { id: id, text: txt(b) } : null; })
+    };
+  }
+  function touchEv(el, type, x, y) {
+    var w = el.ownerDocument.defaultView;
+    var t = new w.Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y, radiusX: 2, radiusY: 2, rotationAngle: 0, force: 1 });
+    var empty = (type === 'touchend' || type === 'touchcancel');
+    var ev = new w.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: empty ? [] : [t], targetTouches: empty ? [] : [t], changedTouches: [t] });
+    el.dispatchEvent(ev);
+    return ev;
+  }
+  function swipe(el, x1, y1, x2, y2) {
+    touchEv(el, 'touchstart', x1, y1);
+    touchEv(el, 'touchmove', Math.round((x1 + x2) / 2), Math.round((y1 + y2) / 2));
+    touchEv(el, 'touchmove', x2, y2);
+    touchEv(el, 'touchend', x2, y2);
+  }
+  var PAGE_IDS = ['noticePage', 'membersPage', 'posePage', 'statusPage'];
+  function snapView() {
+    var d = D(), w = W();
+    return {
+      hash: w.location.hash,
+      selTabs: Array.prototype.filter.call(d.querySelectorAll('.tab'), function (t) { return t.getAttribute('aria-selected') === 'true'; }).map(function (t) { return t.id; }),
+      visible: PAGE_IDS.filter(function (id) { return !d.getElementById(id).hidden; })
+    };
+  }
+  function snapTabs() {
+    var d = D();
+    return Array.prototype.map.call(d.querySelectorAll('.tabs .tab'), function (t) { return { id: t.id, text: txt(t) }; });
+  }
+
+  function buildStub(kind) {
+    return '<scr' + 'ipt>(function(){' +
+      'var orig = window.matchMedia ? window.matchMedia.bind(window) : null;' +
+      'window.matchMedia = function(q){' +
+        (kind === 'mm' ? 'if (q && q.indexOf("display-mode: standalone") !== -1) { return { matches: true, media: q, onchange: null, addListener: function(){}, removeListener: function(){}, addEventListener: function(){}, removeEventListener: function(){}, dispatchEvent: function(){ return false; } }; }' : '') +
+        'return orig ? orig(q) : { matches: false, media: q, onchange: null, addListener: function(){}, removeListener: function(){}, addEventListener: function(){}, removeEventListener: function(){}, dispatchEvent: function(){ return false; } };' +
+      '};' +
+      (kind === 'nav' ? 'try { Object.defineProperty(window.navigator, "standalone", { configurable: true, get: function(){ return true; } }); } catch (e) {}' : '') +
+    '})();</scr' + 'ipt>';
+  }
+  async function runStandalone(kind) {
+    var html = await (await fetch('index.html?cb=' + Date.now(), { cache: 'no-store' })).text();
+    var patched = html.replace('<head>', '<head><base href="' + BASE + '">' + buildStub(kind));
+    var p = new Promise(function (res) { sframe.onload = function () { sframe.onload = null; res(); }; });
+    sframe.srcdoc = patched;
+    await Promise.race([p, sleep(12000)]);
+    var loaded = await waitFor(function () {
+      try {
+        var d = sframe.contentDocument;
+        return d && d.getElementById('homeInstallModal') && (!d.getElementById('splash') || d.getElementById('splash').classList.contains('is-off'));
+      } catch (e) { return false; }
+    }, 8000);
+    await sleep(1500);
+    var d = sframe.contentDocument, w = sframe.contentWindow;
+    var m = d.getElementById('homeInstallModal');
+    return {
+      kind: kind, loaded: !!loaded,
+      modalHidden: m ? m.hidden : null,
+      modalDisplay: m ? w.getComputedStyle(m).display : null,
+      mmStandalone: (function () { try { return w.matchMedia('(display-mode: standalone)').matches; } catch (e) { return 'err:' + e; } })(),
+      navStandalone: (function () { try { return w.navigator.standalone; } catch (e) { return 'err:' + e; } })(),
+      hideKey: (function () { try { return w.localStorage.getItem(KEY); } catch (e) { return 'err:' + e; } })(),
+      docTheme: d && d.documentElement ? d.documentElement.getAttribute('data-theme') : null
+    };
+  }
+
+  window.__runSuite = async function () {
+    var res = window.__RES = {};
+    window.__DONE = false;
+    function save() { out.textContent = JSON.stringify(res, null, 1); }
+    function set(k, v) { res[k] = v; save(); }
+    try {
+      var origLS = backupLocalStorage();
+      res.P = { origKeys: Object.keys(origLS), origReactorId: origLS.poosheup_reactor_id || null };
+      lsSet('poosheup_theme', 'light');
+      clearDeviceKeys();
+
+      /* ===== Phase A: 최초 진입 자동 노출 ===== */
+      var pre = await iframeLoad('pose');
+      var opened = await waitModalOpen(6000);
+      await sleep(250);
+      res.A = {
+        preSplash: pre, opened: !!opened, state: snapModal(), info: infoModal(),
+        hideKeyAfter: lsGet(KEY),
+        env: {
+          mmStandalone: (function () { try { return W().matchMedia('(display-mode: standalone)').matches; } catch (e) { return 'err:' + e; } })(),
+          navStandalone: (function () { try { return W().navigator.standalone; } catch (e) { return 'err:' + e; } })()
+        },
+        tabs: snapTabs(),
+        href: (function () { try { return W().location.href; } catch (e) { return 'err:' + e; } })(),
+        docTitle: (function () { try { return D().title; } catch (e) { return 'err:' + e; } })(),
+        hasTestBadge: (function () { try { return !!D().getElementById('testBadge'); } catch (e) { return 'err:' + e; } })()
+      };
+      save();
+
+      /* ===== Phase B: 닫기(확인·✕·배경·Esc) → 새로고침 시 다시 노출 ===== */
+      res.B = {};
+      async function closeAndReopen(doClose) {
+        var o = {};
+        doClose();
+        o.closed = !!(await waitModalClosed(2000));
+        await sleep(80);
+        o.afterClose = snapModal();
+        o.keyAfter = lsGet(KEY);
+        await iframeLoad('pose');
+        var reopened = await waitModalOpen(6000);
+        await sleep(120);
+        o.reopenedAfterReload = !!reopened;
+        o.stateAfterReload = snapModal();
+        return o;
+      }
+      res.B.ok = await closeAndReopen(function () { D().getElementById('homeInstallOk').click(); });
+      save();
+      res.B.x = await closeAndReopen(function () { D().getElementById('homeInstallClose').click(); });
+      save();
+      res.B.backdrop = await closeAndReopen(function () { D().getElementById('homeInstallModal').click(); });
+      save();
+      res.B.escape = await closeAndReopen(function () { D().dispatchEvent(new W().KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+      save();
+
+      /* ===== Phase C: 다시 보지 않기 → localStorage 저장, 새로고침 후 미노출 ===== */
+      D().getElementById('homeInstallHide').click();
+      var cClosed = !!(await waitModalClosed(2000));
+      await sleep(100);
+      res.C = { closed: cClosed, afterClose: snapModal(), hideKey: lsGet(KEY) };
+      save();
+      await iframeLoad('pose');
+      await sleep(1700);
+      res.C.afterReload = {
+        modalHidden: D().getElementById('homeInstallModal').hidden,
+        modalDisplay: W().getComputedStyle(D().getElementById('homeInstallModal')).display,
+        splashPresent: !!D().getElementById('splash'),
+        hideKey: lsGet(KEY)
+      };
+      save();
+      lsRemove(KEY);
+
+      /* ===== Phase D: 팝업 열린 동안 스와이프 차단 ===== */
+      await iframeLoad('pose');
+      var dOpened = !!(await waitModalOpen(6000));
+      await sleep(150);
+      var beforeSwipe = snapView();
+      var target = D().querySelector('#posePage h1') || D().getElementById('posePage');
+      swipe(target, 300, 420, 180, 420);
+      await sleep(350);
+      var afterBlocked = snapView();
+      var modalStillOpen = D().getElementById('homeInstallModal').hidden === false;
+      D().getElementById('homeInstallOk').click();
+      await waitModalClosed(1000);
+      await sleep(150);
+      swipe(D().querySelector('#posePage h1') || D().getElementById('posePage'), 300, 420, 180, 420);
+      await sleep(500);
+      var afterUnblocked = snapView();
+      res.D = { opened: dOpened, beforeSwipe: beforeSwipe, afterBlocked: afterBlocked, modalStillOpen: modalStillOpen, afterUnblocked: afterUnblocked };
+      save();
+
+      /* ===== Phase E: display-mode: standalone 시뮬레이션(srcdoc + 스텁) ===== */
+      res.E = {};
+      res.E.control = await runStandalone('control');
+      save();
+      res.E.mm = await runStandalone('mm');
+      save();
+      res.E.nav = await runStandalone('nav');
+      save();
+
+      /* ===== Phase F: 다크 모드 계산 스타일 ===== */
+      await iframeLoad('pose');
+      await waitModalOpen(6000);
+      await sleep(150);
+      D().documentElement.setAttribute('data-theme', 'dark');
+      await sleep(200);
+      var dd = D(), dw = W();
+      var sheetCs = dw.getComputedStyle(dd.getElementById('homeInstallSheet'));
+      var prevCs = dw.getComputedStyle(dd.querySelector('#homeInstallModal .hi-preview'));
+      var noteCs = dw.getComputedStyle(dd.querySelector('#homeInstallModal .notice-note'));
+      var leadCs = dw.getComputedStyle(dd.querySelector('#homeInstallModal .notice-app-lead'));
+      var titleCs = dw.getComputedStyle(dd.getElementById('homeInstallTitle'));
+      var cardCs = dw.getComputedStyle(dd.querySelector('#homeInstallModal .notice-card'));
+      res.F = {
+        theme: dd.documentElement.getAttribute('data-theme'),
+        sheetBg: sheetCs.backgroundColor, sheetColor: sheetCs.color,
+        cardBg: cardCs.backgroundColor, previewBg: prevCs.backgroundImage,
+        noteBg: noteCs.backgroundColor, noteColor: noteCs.color,
+        leadColor: leadCs.color, titleColor: titleCs.color,
+        state: snapModal()
+      };
+      dd.documentElement.setAttribute('data-theme', 'light');
+      save();
+
+      /* ===== Phase J: 본 사이트 4탭 구조 (이벤트 탭 없음) ===== */
+      var dd2 = D();
+      res.J = {
+        tabs: snapTabs(),
+        tabCount: dd2.querySelectorAll('.tabs .tab').length,
+        hasTabEvents: !!dd2.getElementById('tabEvents'),
+        hasEventsPage: !!dd2.getElementById('eventsPage'),
+        bodyTextHasEventTab: (dd2.body.textContent || '').indexOf('🎁 이벤트') !== -1,
+        bodyTextHasTicket: (dd2.body.textContent || '').indexOf('차감권') !== -1,
+        bodyTextHasBestPose: (dd2.body.textContent || '').indexOf('베스트 포즈') !== -1
+      };
+      save();
+
+      restoreLocalStorage();
+      res.P.restored = true;
+      res.meta = { at: new Date().toISOString(), ua: navigator.userAgent, innerW: window.innerWidth, innerH: window.innerHeight };
+      save();
+      window.__DONE = true;
+      out.textContent = JSON.stringify(res, null, 1);
+    } catch (e) {
+      res.error = String(e && e.stack || e);
+      try { restoreLocalStorage(); } catch (e2) {}
+      save();
+      window.__DONE = true;
+    }
+  };
+
+  async function runShot(theme) {
+    backupLocalStorage();
+    lsSet('poosheup_theme', theme);
+    clearDeviceKeys();
+    document.body.classList.add('only');
+    await iframeLoad('pose');
+    await waitModalOpen(6000);
+    await sleep(450);
+    window.__SHOT_READY = true;
+  }
+  window.__restoreLS = function () { return restoreLocalStorage(); };
+
+  if (qs.get('auto') === 'suite') { setTimeout(function () { window.__runSuite(); }, 250); }
+  if (qs.get('shot')) { runShot(qs.get('shot') === 'dark' ? 'dark' : 'light'); }
+})();
+</script>
+</body>
+</html>
