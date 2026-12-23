@@ -4271,17 +4271,21 @@
 
   /* 보조 버튼: 내 폰에 저장 (작은 링크) — 스티커 이동 직후 눌러도 최신 위치가 반영된 파일로 저장되도록 한다. */
   camSave.addEventListener('click', function (e) {
-    if (!camResultBlob || camUploadBusy) { e.preventDefault(); return; }
+    e.preventDefault();
+    if (!camResultBlob || camUploadBusy) return;
+    function camSaveNow() {
+      if (!camResultBlob || camUploadBusy) return;
+      /* 라이트박스 '내 폰에 저장'과 같은 저장 로직 — iOS 에서는 navigator.share 공유 시트, 그 외 Blob 다운로드 */
+      savePhotoBlob(camResultBlob, camResultName || 'pooshe-up.jpg');
+    }
     if (camOutputsDirty() || camComposeTimer) {
-      e.preventDefault();
       camFlushOutputs(function (ok) {
         if (!ok || camOutputsDirty() || !camResultBlob) return;
-        showToast('💾 내 폰에 저장을 시작했어요', 1800);
-        try { camSave.click(); } catch (err) {}
+        camSaveNow();
       });
       return;
     }
-    showToast('💾 내 폰에 저장을 시작했어요', 1800);
+    camSaveNow();
   });
 
   /* ==== 🔄 대체 인증 (포즈 + 증거 세트 · 홈트 방장 전용 영상) ====
@@ -5725,6 +5729,101 @@
     renderGoalDone(goal);
   }
 
+  /* ---- 💾 인증샷 내 폰에 저장 (iOS Safari·홈 화면 PWA 대응) ----
+     · 데스크톱·안드로이드: Data URL/URL → Blob → 임시 Blob URL + <a download> 다운로드
+     · iOS(iPhone/iPad/iPadOS·PWA standalone)는 download 속성이 무시되는 경우가 많아
+       navigator.share({ files: [File] }) 로 공유 시트를 띄운다 → '이미지 저장'으로 사진 앱에 저장.
+       공유 취소(AbortError)는 조용히 무시하고, 그 밖의 오류면 Blob 다운로드 + 길게 눌러 저장 안내. */
+  function isIOSLikeEnv() {
+    var ua = navigator.userAgent || '';
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+    try { if (window.navigator.standalone === true) return true; } catch (e) {}
+    return false;
+  }
+  function canSharePhotoFile(file) {
+    try {
+      return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+    } catch (e) { return false; }
+  }
+  function dataUrlToBlob(dataUrl) {
+    var m = /^data:([^;,]*)(;base64)?,([\s\S]*)$/.exec(String(dataUrl || ''));
+    if (!m) return null;
+    try {
+      var mime = m[1] || 'image/jpeg';
+      var bytes;
+      if (m[2]) {
+        var bin = atob(m[3].replace(/\s+/g, ''));
+        bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      } else {
+        var str = decodeURIComponent(m[3]);
+        bytes = new Uint8Array(str.length);
+        for (var j = 0; j < str.length; j++) bytes[j] = str.charCodeAt(j);
+      }
+      return new Blob([bytes], { type: mime });
+    } catch (e) { return null; }
+  }
+  function photoUrlToBlob(photoUrl, cb) {
+    if (!photoUrl) { cb(null); return; }
+    if (String(photoUrl).indexOf('data:') === 0) {
+      var b = dataUrlToBlob(photoUrl);
+      cb(b && b.size ? b : null);
+      return;
+    }
+    try {
+      fetch(photoUrl).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.blob();
+      }).then(function (blob) { cb(blob && blob.size ? blob : null); })
+        .catch(function () { cb(null); });
+    } catch (e) { cb(null); }
+  }
+  function triggerBlobDownload(blob, fn, guideLongPress) {
+    var url = null;
+    try { url = URL.createObjectURL(blob); } catch (e) { url = null; }
+    if (url) {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fn;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      try { a.click(); } catch (e) {}
+      setTimeout(function () {
+        try { URL.revokeObjectURL(url); } catch (e) {}
+        try { if (a.parentNode) a.parentNode.removeChild(a); } catch (e) {}
+      }, 1500);
+    }
+    showToast(guideLongPress ? '사진을 길게 눌러 저장해 주세요' : '💾 내 폰에 저장을 시작했어요', guideLongPress ? 2600 : 1800);
+  }
+  function savePhotoBlob(blob, fn) {
+    if (!blob) { showToast('사진을 길게 눌러 저장해 주세요', 2600); return; }
+    var ios = isIOSLikeEnv();
+    var file = null;
+    try { file = new File([blob], fn, { type: blob.type || 'image/jpeg' }); } catch (e) {}
+    var supportsDownload = 'download' in document.createElement('a');
+    /* iOS 는 download 가 막히므로 공유 시트 우선. 그 외에는 download 지원 시 직접 다운로드(안드로이드·PC),
+       download 가 없는 모바일 브라우저만 공유 시트로 대체한다. */
+    var wantsShare = !!(file && navigator.share && canSharePhotoFile(file)
+      && (ios || (!supportsDownload && /Android|Mobile/i.test(navigator.userAgent || ''))));
+    if (wantsShare) {
+      try {
+        var pr = navigator.share({ files: [file], title: '💪 pooshe-up 인증샷' });
+        if (pr && pr.catch) {
+          pr.catch(function (err) {
+            if (err && err.name === 'AbortError') return;
+            triggerBlobDownload(blob, fn, true);
+          });
+        }
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    triggerBlobDownload(blob, fn, ios);
+  }
+
   /* ---- 인증샷 크게 보기 (라이트박스) ---- */
   var lightboxOpen = false, lightboxReturnFocus = null, lightboxPhoto = null;
   function openLightbox(p) {
@@ -5767,6 +5866,21 @@
   }
   lightboxClose.addEventListener('click', closeLightbox);
   lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
+  /* 💾 내 폰에 저장: href(p.photo)는 우클릭·길게 누르기용으로 두고, 클릭은 항상 Blob 저장 로직으로 처리한다. */
+  lightboxSave.addEventListener('click', function (e) {
+    e.preventDefault();
+    if (!lightboxPhoto || !lightboxPhoto.photo) return;
+    var p = lightboxPhoto;
+    var fn = lightboxSave.getAttribute('download');
+    if (!fn || fn === '#' || fn === 'true') {
+      fn = 'pooshe-up-' + (p.dateKey || kstTodayISO(new Date()))
+        + (p.ts ? '-' + kstTimeHM(p.ts).replace(':', '') : '') + '.jpg';
+    }
+    photoUrlToBlob(p.photo, function (blob) {
+      if (!blob) { showToast('사진을 길게 눌러 저장해 주세요', 2600); return; }
+      savePhotoBlob(blob, fn);
+    });
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (homeInstallOpen) { closeHomeInstallModal(); return; }
