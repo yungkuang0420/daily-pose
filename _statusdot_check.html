@@ -472,11 +472,13 @@
       var checkins = await fetchCheckins();
       var tss = photoTsList(checkins);
       var maxTs = tss[0], secondTs = tss[1];
-      setupState({ base: base, feedSeen: secondTs, memberNew: true, theme: theme });
+      var seenParam = qs.get('seen');
+      var feedSeen = (seenParam != null && seenParam !== '' && isFinite(Number(seenParam))) ? Number(seenParam) : secondTs;
+      setupState({ base: base, feedSeen: feedSeen, memberNew: true, theme: theme });
       await loadPage('#pose');
       await waitFor(function () { var x = dots(); return x.membersDotOn && x.statusDotOn ? x : null; }, 25000);
       await sleep(350);
-      var info = { tab: tab, theme: theme, targetId: base.targetId, maxTs: maxTs, secondTs: secondTs };
+      var info = { tab: tab, theme: theme, targetId: base.targetId, maxTs: maxTs, secondTs: secondTs, feedSeen: feedSeen };
       if (tab === 'pose') {
         info.dots = dots(); info.tabMetrics = tabMetrics();
       } else if (tab === 'members') {
