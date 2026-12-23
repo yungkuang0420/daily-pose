@@ -321,6 +321,12 @@
     var el = d.getElementById('todayFeed');
     return { scrollY: Math.round(w.scrollY), todayTop: el ? Math.round(el.getBoundingClientRect().top) : null, frameRect: rect(frame) };
   };
+  if (qs.get('cleanup') === '1') {
+    var okRestore = window.__restoreLS();
+    var left = [];
+    try { for (var li = 0; li < localStorage.length; li++) left.push(localStorage.key(li)); } catch (e) {}
+    log({ restored: okRestore, remainingKeys: left });
+  }
 })();
 </script>
 </body>
