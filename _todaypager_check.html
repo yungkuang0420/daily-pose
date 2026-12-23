@@ -132,7 +132,7 @@
     }
     function pickStub(url) {
       var s = cfg.stub || {};
-      if (url.indexOf('/checkins/' + cfg.weekKey + '.json') !== -1) return s.checkins || {};
+      if (url.indexOf('/checkins/' + cfg.weekKey + '.json') !== -1) return s || {};
       if (url.indexOf('/meta/' + cfg.weekKey + '.json') !== -1) return { v: cfg.metaV || 123 };
       if (url.indexOf('/goals/' + cfg.weekKey + '.json') !== -1) return { goal: 4, reason: null };
       if (url.indexOf('/rests/' + cfg.weekKey + '.json') !== -1) return {};
