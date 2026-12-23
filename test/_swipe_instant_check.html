@@ -530,7 +530,30 @@
   };
   document.getElementById('btnRun').addEventListener('click', function () { window.__runSuite(); });
   if (qs.get('auto') === 'suite') { setTimeout(function () { window.__runSuite(); }, 300); }
-  load(hash);
+  if (qs.get('newshot') === '1') {
+    /* 스크린샷용: NEW 배지가 보이도록 로컬 저장값만 과거로 두고 members 로 연다 (DB 무변경) */
+    setTimeout(function () {
+      lsSet('poosheup_theme', 'light');
+      lsSet('poosheup_members_seen_ts', '1');
+      lsSet('poosheup_members_seen_map', JSON.stringify({ d01: 'stale_sig', d02: 'stale_sig' }));
+      frame.src = 'index.html?cb=' + Date.now() + '#members';
+    }, 200);
+  } else {
+    load(hash);
+  }
+  if (qs.get('drag') === '1') {
+    /* 스크린샷용: 90px 드래그 중(손 떼기 전) 상태를 멈춰 보여 준다 — 화면이 따라오지 않아야 한다 */
+    setTimeout(async function () {
+      await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+      await waitFor(function () { try { return !D().documentElement.classList.contains('splash-on'); } catch (e) { return false; } }, 6000);
+      await sleep(700);
+      var el = D().getElementById('membersPage');
+      touchEv(el, 'touchstart', 300, 430);
+      touchEv(el, 'touchmove', 260, 432);
+      touchEv(el, 'touchmove', 210, 433);
+      out.textContent = 'drag dx=-90 tf=' + W().getComputedStyle(el).transform + ' inline=' + JSON.stringify(el.style.transform) + ' cls=' + el.className + ' hash=' + W().location.hash;
+    }, 300);
+  }
 })();
 </script>
 </body>
