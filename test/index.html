@@ -1834,6 +1834,49 @@
   }
   .ev-card{margin:0 0 10px;padding:12px 12px 13px;border-radius:16px;background:#fafaf5;border:1.5px solid var(--line)}
   .ev-card.ev-ticket-main{background:linear-gradient(180deg,rgba(217,242,74,.20) 0%,#fafaf5 100%);border-color:rgba(168,198,42,.65);box-shadow:0 4px 12px rgba(17,27,22,.05)}
+  /* 🎨 이벤트 카드별 색감 구분 — 📅 출석(민트) · 🏆 베스트 포즈(골드) · ❤️ 응원왕(로즈) */
+  .ev-card.ev-mint{background:linear-gradient(180deg,#e3f9ef 0%,#f5fdf9 100%);border-color:#79d3b0;box-shadow:0 4px 12px rgba(16,150,110,.08)}
+  .ev-card.ev-mint .ev-title{color:#0b6b4e}
+  .ev-card.ev-mint .ev-sub{color:#3b8c72}
+  .ev-card.ev-gold{background:linear-gradient(180deg,#fff3d4 0%,#fffbf0 100%);border-color:#e3b84e;box-shadow:0 4px 12px rgba(190,140,20,.10)}
+  .ev-card.ev-gold .ev-title{color:#7d5207}
+  .ev-card.ev-gold .ev-sub{color:#946c1c}
+  .ev-card.ev-rose{background:linear-gradient(180deg,#ffe6ee 0%,#fff6f9 100%);border-color:#f294ad;box-shadow:0 4px 12px rgba(220,60,100,.10)}
+  .ev-card.ev-rose .ev-title{color:#a82248}
+  .ev-card.ev-rose .ev-sub{color:#b85372}
+  /* 📅 출석체크(민트) 내부 포인트 */
+  .ev-card.ev-mint .ev-att-day{border-color:rgba(16,160,120,.26)}
+  .ev-card.ev-mint .ev-att-day .stamp{background:rgba(16,150,110,.10)}
+  .ev-card.ev-mint .ev-att-day.is-today{border-color:#0f9d70;box-shadow:0 0 0 1.5px rgba(16,185,129,.22)}
+  .ev-card.ev-mint .ev-att-day.is-on{background:#d3f7e6;border-color:#34c48f}
+  .ev-card.ev-mint .ev-att-day.is-on .stamp{background:#0e8f65;color:#fff}
+  .ev-card.ev-mint .ev-att-msg{color:#3b7d67}
+  .ev-card.ev-mint .ev-att-msg.is-good{color:#0b7a57}
+  .ev-card.ev-mint .ev-btn-use{background:linear-gradient(135deg,#12a876 0%,#0c8c60 100%);border-color:#0c8c60;color:#fff;box-shadow:0 4px 10px rgba(16,150,110,.25)}
+  .ev-card.ev-mint .ev-empty{border-color:rgba(16,160,120,.28)}
+  /* 🏆 베스트 포즈(골드) 내부 포인트 */
+  .ev-card.ev-gold .ev-best-item{border-color:rgba(200,150,30,.28);background:#fffdf7}
+  .ev-card.ev-gold .ev-best-item.is-1{border-color:#d9a520;background:linear-gradient(135deg,#fff4d2,#fffdf7)}
+  .ev-card.ev-gold .ev-best-thumb{border-color:rgba(200,150,30,.35)}
+  .ev-card.ev-gold .ev-best-rx .tot{color:#8a5a05}
+  .ev-card.ev-gold .ev-best-badge{background:#fff0c2;border-color:#d9a520;color:#7d5207}
+  .ev-card.ev-gold .ev-empty{border-color:rgba(200,150,30,.30)}
+  /* ❤️ 응원왕(로즈) 내부 포인트 */
+  .ev-card.ev-rose .ev-rank-item{border-color:rgba(230,70,110,.24);background:#fffafb}
+  .ev-card.ev-rose .ev-rank-item.is-1{border-color:#ee7f9c;background:linear-gradient(135deg,#ffe0e9,#fffafb)}
+  .ev-card.ev-rose .ev-rank-count b{color:#b3204a}
+  .ev-card.ev-rose .ev-empty{border-color:rgba(230,70,110,.30)}
+  /* 🔒 내 차감권 잠금 — 본인 비밀번호 확인 */
+  .ev-lock{padding:10px 10px 11px;border-radius:13px;background:#fff;border:1.5px solid rgba(168,198,42,.55)}
+  .ev-lock-label{display:block;margin:0 0 6px;font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
+  .ev-lock-label small{margin-left:4px;font-size:9.5px;font-weight:800;color:var(--ink-soft)}
+  .ev-lock-row{display:flex;gap:6px}
+  .ev-lock-input{flex:1 1 auto;min-width:0;margin:0;padding:9px 10px;font-size:13px;box-sizing:border-box}
+  .ev-lock-input.is-error{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.14)}
+  .ev-lock-btn{flex:none;min-width:64px;padding:10px 12px}
+  .ev-lock-msg{margin:6px 0 0;font-size:10.5px;font-weight:800;color:#b91c1c;line-height:1.45;letter-spacing:-.1px;word-break:keep-all}
+  .ev-lock-msg[hidden]{display:none}
+  .ev-lock-note{margin:6px 2px 0;font-size:10px;font-weight:700;color:var(--ink-soft);line-height:1.5;letter-spacing:-.1px}
   .ev-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin:0 0 8px;min-width:0}
   .ev-title{margin:0;font-size:13px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.3;white-space:nowrap}
   .ev-sub{min-width:0;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.35;text-align:right}
@@ -1950,44 +1993,13 @@
   .ev-tile-count{display:inline-flex;align-items:baseline;gap:1px;font-size:10.5px;font-weight:900;color:var(--ink-soft);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
   .ev-tile-count b{font-size:20px;font-weight:900;letter-spacing:-.5px;color:var(--ink);line-height:1}
   .ev-tile-count.is-zero b{color:var(--ink-soft)}
-  /* 🏅 명예의 전당 · 보상 지급 */
+  /* 🏆 베스트 포즈 대상 배지 */
   .ev-best-badge{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:#fef3c7;border:1px solid rgba(217,119,6,.5);color:#92400e;font-size:8.5px;font-weight:900;letter-spacing:-.1px;line-height:1.35;vertical-align:1px;white-space:nowrap}
-  .ev-best-badge.is-hall{background:rgba(250,204,21,.22);border-color:#d4af37;color:#92400e}
-  .ev-award-row{margin:8px 0 0}
-  .ev-award-row[hidden]{display:none}
-  .ev-award-msg{margin:0 0 6px;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.5;word-break:keep-all}
-  .ev-award-msg.is-good{color:#3f6212}
-  .ev-award-msg b{color:var(--ink);font-weight:900}
-  .ev-hall-history{margin:8px 0 0;padding-top:7px;border-top:1px dashed var(--line)}
-  .ev-hall-history[hidden]{display:none}
-  .ev-hall-hist-title{margin:0 0 4px;font-size:10.5px;font-weight:900;color:var(--ink-soft);letter-spacing:-.15px}
-  .ev-hall-hist-item{margin:0;font-size:10px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.55}
-  /* ❤️ 이번 달 응원왕 정산 */
-  .ev-settle{margin:10px 0 0;padding:10px 10px 11px;border-radius:14px;background:#fff;border:1.5px solid var(--line)}
-  .ev-settle-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 6px;margin:0 0 6px}
-  .ev-settle-title{margin:0;font-size:12px;font-weight:900;color:var(--ink);letter-spacing:-.2px}
-  .ev-settle-sub{font-size:9.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px}
-  .ev-month-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 7px}
-  .ev-month-toggle[hidden]{display:none}
-  .ev-settle-msg{margin:6px 0 0;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.5;word-break:keep-all}
-  .ev-settle-msg.is-good{color:#3f6212}
-  .ev-settle-admin{margin-top:8px}
-  .ev-settle-admin[hidden]{display:none}
-  .ev-settle-label{display:block;margin:0 0 4px;font-size:10.5px;font-weight:900;color:var(--ink);letter-spacing:-.15px}
-  .ev-settle-admin .my-select{width:100%;margin:0 0 6px;padding:8px 9px;font-size:12px}
-  /* 🎟️ 차감권 상세 모달 — 비밀번호 · 사용/선물 토글 */
+  /* 🎟️ 차감권 상세 모달 — 사용/선물 토글 */
   .ticket-balance{margin:0 0 8px;padding:7px 9px;border-radius:11px;background:#fff;border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.15px;line-height:1.5;word-break:keep-all}
   .ticket-actions-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px}
   .ticket-actions-toggle[hidden]{display:none}
   .ticket-warn.is-info{background:rgba(217,242,74,.18);border-color:rgba(168,198,42,.5);color:#3f6212}
-  .ticket-pw{margin:0 0 10px;padding:9px 10px;border-radius:12px;background:#fafaf5;border:1.5px solid var(--line)}
-  .ticket-pw[hidden]{display:none}
-  .ticket-pw-label{display:block;margin:0 0 5px;font-size:11px;font-weight:900;color:var(--ink);letter-spacing:-.15px}
-  .ticket-pw-label small{font-size:9.5px;font-weight:800;color:var(--ink-soft)}
-  .ticket-pw .admin-input{width:100%;box-sizing:border-box}
-  .ticket-pw .md-hint{margin:5px 0 0}
-  .ticket-pw-admin{margin:0;font-size:10.5px;font-weight:800;color:#3f6212;line-height:1.5}
-  .ticket-pw-admin[hidden]{display:none}
   /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 끝 ==== */
   /* ==== 다크 모드 — html[data-theme="dark"]일 때 적용 ====
      기존 @media (prefers-color-scheme:dark) 블록을 수동 테마 전환에서도 쓸 수 있게 옮긴 것.
@@ -2247,6 +2259,38 @@
   /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 (다크 모드) ==== */
   html[data-theme="dark"] .ev-card{background:rgba(255,255,255,.045)}
   html[data-theme="dark"] .ev-card.ev-ticket-main{background:linear-gradient(180deg,rgba(217,242,74,.14) 0%,rgba(255,255,255,.045) 100%);border-color:rgba(217,242,74,.42);box-shadow:none}
+  /* 🎨 이벤트 카드별 색감 구분 (다크) — 민트 · 골드 · 로즈 */
+  html[data-theme="dark"] .ev-card.ev-mint{background:linear-gradient(180deg,rgba(16,185,129,.20) 0%,rgba(255,255,255,.04) 100%);border-color:rgba(52,211,153,.58);box-shadow:none}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-title{color:#a7f3d0}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-sub{color:#82d7bb}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-att-day{border-color:rgba(52,211,153,.28)}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-att-day .stamp{background:rgba(52,211,153,.16)}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-att-day.is-today{border-color:rgba(52,211,153,.85);box-shadow:0 0 0 1.5px rgba(52,211,153,.25)}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-att-day.is-on{background:rgba(52,211,153,.20);border-color:rgba(52,211,153,.85)}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-att-day.is-on .stamp{background:#34d399;color:#04241a}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-att-msg{color:#9adbc2}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-att-msg.is-good{color:#6ee7b7}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-btn-use{background:linear-gradient(135deg,#34d399,#10a676);border-color:#2fbf8f;color:#04241a;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  html[data-theme="dark"] .ev-card.ev-mint .ev-empty{border-color:rgba(52,211,153,.32)}
+  html[data-theme="dark"] .ev-card.ev-gold{background:linear-gradient(180deg,rgba(245,158,11,.20) 0%,rgba(255,255,255,.04) 100%);border-color:rgba(251,191,36,.58);box-shadow:none}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-title{color:#fde68a}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-sub{color:#efc873}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-best-item{background:rgba(255,255,255,.05);border-color:rgba(251,191,36,.26)}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-best-item.is-1{border-color:#e8c24a;background:linear-gradient(135deg,rgba(250,204,21,.20),rgba(255,255,255,.04))}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-best-thumb{border-color:rgba(251,191,36,.35)}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-best-rx .tot{color:#fde68a}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-best-badge{background:rgba(250,204,21,.18);border-color:rgba(250,204,21,.55);color:#fde68a}
+  html[data-theme="dark"] .ev-card.ev-gold .ev-empty{border-color:rgba(251,191,36,.32)}
+  html[data-theme="dark"] .ev-card.ev-rose{background:linear-gradient(180deg,rgba(244,63,94,.22) 0%,rgba(255,255,255,.04) 100%);border-color:rgba(251,113,133,.58);box-shadow:none}
+  html[data-theme="dark"] .ev-card.ev-rose .ev-title{color:#fecdd3}
+  html[data-theme="dark"] .ev-card.ev-rose .ev-sub{color:#f2a3b6}
+  html[data-theme="dark"] .ev-card.ev-rose .ev-rank-item{background:rgba(255,255,255,.05);border-color:rgba(251,113,133,.24)}
+  html[data-theme="dark"] .ev-card.ev-rose .ev-rank-item.is-1{border-color:#fb7185;background:linear-gradient(135deg,rgba(244,63,94,.22),rgba(255,255,255,.04))}
+  html[data-theme="dark"] .ev-card.ev-rose .ev-rank-count b{color:#ffb3c1}
+  html[data-theme="dark"] .ev-card.ev-rose .ev-empty{border-color:rgba(251,113,133,.32)}
+  html[data-theme="dark"] .ev-lock{background:rgba(255,255,255,.05);border-color:rgba(217,242,74,.45)}
+  html[data-theme="dark"] .ev-lock-msg{color:#ff9c9c}
+  html[data-theme="dark"] .ev-lock-input.is-error{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
   html[data-theme="dark"] .ev-sum{background:rgba(255,255,255,.05)}
   html[data-theme="dark"] .ev-sum .ev-sum-reduce{color:var(--lime)}
   html[data-theme="dark"] .ev-ticket{background:rgba(255,255,255,.05)}
@@ -2284,18 +2328,10 @@
   html[data-theme="dark"] .ev-tile.is-invincible{background:linear-gradient(180deg,rgba(167,139,250,.18),rgba(255,255,255,.05));border-color:rgba(167,139,250,.5)}
   html[data-theme="dark"] .ev-tile-count b{color:var(--ink)}
   html[data-theme="dark"] .ev-best-badge{background:rgba(250,204,21,.18);border-color:rgba(250,204,21,.55);color:#fde68a}
-  html[data-theme="dark"] .ev-best-badge.is-hall{background:rgba(250,204,21,.2);border-color:#e8c24a;color:#fde68a}
-  html[data-theme="dark"] .ev-award-msg.is-good{color:#d9f24a}
-  html[data-theme="dark"] .ev-award-msg b{color:var(--ink)}
-  html[data-theme="dark"] .ev-settle{background:rgba(255,255,255,.05)}
-  html[data-theme="dark"] .ev-settle-msg.is-good{color:#d9f24a}
-  html[data-theme="dark"] .ev-settle-admin .my-select{background:rgba(255,255,255,.06)}
   html[data-theme="dark"] .ticket-balance{background:rgba(255,255,255,.05)}
   html[data-theme="dark"] .ticket-actions-toggle .ev-kind-btn{background:rgba(255,255,255,.06)}
   html[data-theme="dark"] .ticket-actions-toggle .ev-kind-btn[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#0d150d}
   html[data-theme="dark"] .ticket-warn.is-info{background:rgba(217,242,74,.12);border-color:rgba(168,198,42,.45);color:#e9f7b0}
-  html[data-theme="dark"] .ticket-pw{background:rgba(255,255,255,.045)}
-  html[data-theme="dark"] .ticket-pw-admin{color:#d9f24a}
   html[data-theme="dark"] .feed-cheer-left{background:rgba(217,242,74,.14);border-color:rgba(217,242,74,.45);color:#e9f7b0}
   html[data-theme="dark"] .feed-cheer-left.is-zero{background:rgba(220,38,38,.18);border-color:rgba(255,122,122,.45);color:#ffb4b4}
   /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 끝 ==== */
@@ -2766,7 +2802,7 @@
     <p class="status-updated" id="membersUpdated">멤버 목록을 불러오는 중…</p>
   </div><!-- /membersPage -->
 
-  <!-- 테스트 사이트 전용: 다섯 번째 페이지 — 🎁 이벤트 (내 차감권·출석체크·베스트 포즈·명예의 전당·이번 달 응원왕·내역) -->
+  <!-- 테스트 사이트 전용: 다섯 번째 페이지 — 🎁 이벤트 (내 차감권·출석체크·베스트 포즈·이번 달 응원왕·내역) -->
   <div class="page" id="eventsPage" role="tabpanel" aria-labelledby="tabEvents" hidden>
     <div class="kicker-row">
       <p class="kicker">🎁 이벤트</p>
@@ -2775,13 +2811,11 @@
         <button class="refresh-btn" type="button" id="eventsRefresh" aria-label="이벤트 새로고침"><span class="ico">🔄</span><span>새로고침</span></button>
       </span>
     </div>
-    <p class="week-range" id="eventsWeekRange"></p>
 
-    <!-- 1) 맨 윗칸: 🎟️ 내 차감권 — 3개 간단 타일(🧩 조각 · 🎫 금주 · 👑 무적) -->
+    <!-- 1) 맨 윗칸: 🎟️ 내 차감권 — 🙋 내 닉네임 + 🔒 본인 비밀번호 확인 후 3개 타일(🧩 조각 · 🎫 금주 · 👑 무적) -->
     <section class="ev-card ev-ticket-main" id="ticketCard" aria-labelledby="ticketCardTitle">
       <div class="ev-head">
         <h2 class="ev-title" id="ticketCardTitle">🎟️ 내 차감권</h2>
-        <span class="ev-sub" id="ticketCardSub"></span>
       </div>
       <div id="ticketCardBody"></div>
     </section>
@@ -2804,8 +2838,8 @@
       </div>
     </section>
 
-    <!-- 2) 📅 매일 출석체크 (7일 완주 시 🧩 조각 1개) -->
-    <section class="ev-card" id="attCard" aria-labelledby="attCardTitle">
+    <!-- 2) 📅 매일 출석체크 (7일 완주 시 🧩 조각 1개) — 민트 -->
+    <section class="ev-card ev-mint" id="attCard" aria-labelledby="attCardTitle">
       <div class="ev-head">
         <h2 class="ev-title" id="attCardTitle">📅 매일 출석체크</h2>
         <span class="ev-sub" id="attCardSub"></span>
@@ -2813,8 +2847,8 @@
       <div id="attCardBody"></div>
     </section>
 
-    <!-- 3) 🏆 이번 주 베스트 포즈 TOP 3 -->
-    <section class="ev-card" id="bestPoseCard" aria-labelledby="bestPoseTitle">
+    <!-- 3) 🏆 이번 주 베스트 포즈 TOP 3 — 골드 -->
+    <section class="ev-card ev-gold" id="bestPoseCard" aria-labelledby="bestPoseTitle">
       <div class="ev-head">
         <h2 class="ev-title" id="bestPoseTitle">🏆 이번 주 베스트 포즈 TOP 3</h2>
         <span class="ev-sub">공감 많이 받은 사진 · 1등 🎫 금주 차감권 대상</span>
@@ -2823,50 +2857,14 @@
       <p class="ev-empty" id="bestPoseEmpty" hidden>아직 이번 주 공감 받은 인증샷이 없어요</p>
     </section>
 
-    <!-- 3-2) 🏅 명예의 전당 (월간 베스트 포즈) -->
-    <section class="ev-card" id="hallCard" aria-labelledby="hallTitle">
-      <div class="ev-head">
-        <h2 class="ev-title" id="hallTitle">🏅 명예의 전당</h2>
-        <span class="ev-sub" id="hallSub">이번 달 주차별 베스트 포즈</span>
-      </div>
-      <ol class="ev-best-list" id="hallList"></ol>
-      <p class="ev-empty" id="hallEmpty" hidden>이번 달 공감 받은 인증샷이 아직 없어요</p>
-      <div class="ev-award-row" id="hallAwardRow" hidden>
-        <p class="ev-award-msg" id="hallAwardMsg"></p>
-        <button class="ev-btn ev-btn-gift ev-btn-wide" type="button" id="hallAwardBtn" hidden>👑 월간 1등에게 무적 차감권 1장 지급</button>
-      </div>
-      <div class="ev-hall-history" id="hallHistory" hidden></div>
-    </section>
-
-    <!-- 4) ❤️ 이번 달 응원왕 + 🏆 지난달 응원왕 정산 -->
-    <section class="ev-card" id="cheerKingCard" aria-labelledby="cheerKingTitle">
+    <!-- 4) ❤️ 이번 달 응원왕 TOP 5 — 로즈 (주차 월요일이 속한 달 기준 · 닉네임 있는 멤버만) -->
+    <section class="ev-card ev-rose" id="cheerKingCard" aria-labelledby="cheerKingTitle">
       <div class="ev-head">
         <h2 class="ev-title" id="cheerKingTitle">❤️ 이번 달 응원왕</h2>
         <span class="ev-sub" id="cheerKingSub">이번 달 공감 많이 누른 멤버</span>
       </div>
       <ol class="ev-rank-list" id="cheerKingList"></ol>
       <p class="ev-empty" id="cheerKingEmpty" hidden>아직 이번 달 공감 기록이 없어요<br>인증샷을 크게 열어 공감을 눌러 보세요!</p>
-      <div class="ev-settle" id="cheerSettleBox">
-        <div class="ev-settle-head">
-          <h3 class="ev-settle-title" id="cheerSettleTitle">🏆 지난달 응원왕 정산</h3>
-          <span class="ev-settle-sub" id="cheerSettleSub"></span>
-        </div>
-        <div class="ev-month-toggle" id="cheerSettleToggle" role="group" aria-label="정산 월 선택" hidden>
-          <button class="ev-kind-btn" type="button" data-month="prev" aria-pressed="true">지난달 정산</button>
-          <button class="ev-kind-btn" type="button" data-month="cur" aria-pressed="false">이번 달 미리보기</button>
-        </div>
-        <ol class="ev-rank-list" id="cheerSettleList"></ol>
-        <p class="ev-empty" id="cheerSettleEmpty" hidden>지난달 공감 기록이 아직 없어요</p>
-        <p class="ev-settle-msg" id="cheerSettleMsg"></p>
-        <div class="ev-settle-admin" id="cheerSettleAdmin" hidden>
-          <label class="ev-settle-label" for="cheerSettleKind">1등 전원에게 지급할 보상</label>
-          <select class="my-select" id="cheerSettleKind">
-            <option value="weekly">🎫 금주 차감권 1장</option>
-            <option value="invincible">👑 무적 차감권 1장</option>
-          </select>
-          <button class="ev-btn ev-btn-use ev-btn-wide" type="button" id="cheerSettleAwardBtn">🎁 1등 전원에게 보상 지급</button>
-        </div>
-      </div>
     </section>
 
     <!-- 5) 📜 차감권 사용·선물 내역 -->
@@ -3203,7 +3201,7 @@
     <button class="goal-btn goal-btn-secondary rest-close-btn" type="button" id="restDoneBtn">닫기</button>
   </div>
 </div>
-<!-- 테스트 사이트 전용: 🧩 조각 교환 · 🎫 금주 / 👑 무적 사용·선물 창 + 🔐 본인 비밀번호 확인 -->
+<!-- 테스트 사이트 전용: 🧩 조각 교환 · 🎫 금주 / 👑 무적 사용·선물 창 (내 차감권 잠금 해제 후 바로 실행) -->
 <div class="goal-overlay admin-overlay" id="ticketModal" hidden>
   <div class="goal-sheet" id="ticketSheet" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
     <div class="goal-head">
@@ -3223,12 +3221,6 @@
     </div>
     <div class="ticket-preview" id="ticketModalPreview"></div>
     <p class="ticket-warn" id="ticketModalWarn">사용하면 이번 주 목표가 즉시 -1회 줄어들며 취소·수정이 불가합니다</p>
-    <div class="ticket-pw" id="ticketPwBox">
-      <label class="ticket-pw-label" for="ticketPwInput">🔐 본인 비밀번호 확인 <small>생년월일 6자리(또는 8자리)</small></label>
-      <input class="admin-input" id="ticketPwInput" type="password" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="생년월일 6자리 또는 8자리" aria-label="본인 비밀번호">
-      <p class="md-hint">본인 확인 후에만 실행돼요 · 기본 비밀번호는 생년월일이에요</p>
-      <p class="ticket-pw-admin" id="ticketPwAdminNote" hidden>🔓 방장 모드 · 비밀번호 없이 진행해요</p>
-    </div>
     <p class="admin-msg" id="ticketMsg" role="alert" hidden></p>
     <div class="goal-actions">
       <button class="goal-btn goal-btn-secondary" type="button" id="ticketCancel">취소</button>
@@ -5319,6 +5311,8 @@
   }
   function saveMyNick(n) {
     n = String(n || '').trim();
+    /* 내 닉네임이 바뀌면 이벤트 탭 '내 차감권' 잠금은 다시 잠근다 (페이지 메모리 상태) */
+    if (typeof ticketUnlockedKey === 'string' && ticketUnlockedKey && ticketUnlockedKey !== safeUserKey(n)) ticketUnlockedKey = '';
     try {
       if (n) localStorage.setItem(MY_NICK_KEY, n);
       else localStorage.removeItem(MY_NICK_KEY);
@@ -7477,7 +7471,7 @@
       goalUrl(wk),
       restsUrl(wk),
       reactionsUrl(wk),
-      /* 🎁 이벤트 탭 주차 노드 — 차감권 사용 기록·출석체크·7일 완주 지급 플래그·사용/선물 내역 (월간 응원왕·명예의 전당 보상 기록은 월별 노드라 유지) */
+      /* 🎁 이벤트 탭 주차 노드 — 차감권 사용 기록·출석체크·7일 완주 지급 플래그·사용/선물 내역 */
       ticketsUsedUrl(wk),
       attendanceUrl(wk),
       attendanceAwardUrl(wk),
@@ -7756,7 +7750,7 @@
   }
   /* ==== 📋 주간 달성 · 미달성 정산 끝 ==== */
 
-  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭: 차감권(조각·금주·무적)·출석체크·베스트 포즈·명예의 전당·이번 달 응원왕·내역 ====
+  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭: 차감권(조각·금주·무적·비번 잠금)·출석체크·베스트 포즈·이번 달 응원왕 TOP 5·내역 ====
      데이터 경로 (모두 /pooshe-up-test 아래, memberId = safeUserKey(닉네임)):
        tickets/{memberId}.json                    = { fragment, weekly, invincible, updatedAt }  (보유 수량 · 주차 넘어 유지)
        ticketsUsed/{weekKey}/{memberId}.json      = { weekly, invincible, total, updatedAt }  (그 주 목표 -total회 적용 기록)
@@ -7764,12 +7758,12 @@
        attendance/{weekKey}/{memberId}/{dateKey}.json = { ts, nick }
        attendanceAward/{weekKey}/{memberId}.json  = { ts, days }   (주 7일 완주 자동 지급 중복 방지 플래그)
        reactorNames/{reactorId}.json              = { name, ts }   (공감 누른 기기 → 닉네임 매핑 · 응원왕 집계용)
-       monthlyCheerAward/{YYYY-MM}.json           = { ts, kind, winners:[{name,count}], by }  (응원왕 보상 지급 기록 · 중복 방지)
-       monthlyBestAward/{YYYY-MM}.json            = { ts, kind:'invincible', winners:[{name,count,dateKey,entryKey}], by }  (명예의 전당 지급 기록)
      🧩 금주 차감권 조각 4개 → 🎫 금주 차감권 1장 교환 · 매일 출석 7일 완주 시 조각 1개 자동 지급.
      🎫 금주 차감권은 새벽 6시(KST) 기준 월요일(월 06:00~화 05:59)에만 사용 가능 · 👑 무적 차감권은 요일 무관.
-     사용·선물·교환은 본인 비밀번호(sha256('poosheup-pw:' + YYMMDD) == member.pwHash) 확인 후 실행 · 방장 모드(adminOn)는 생략.
-     ❤️ 이번 달 응원왕은 reactions 기반 월간 합산(그 달 dateKey 사진만) · 하루 공감 최대 3개는 toggleReaction 쪽에서 막는다. */
+     🔒 내 차감권 3타일은 페이지 메모리에서 본인 비밀번호(sha256('poosheup-pw:' + YYMMDD) == member.pwHash)를 확인해야 열리고,
+        새로고침·닉네임 변경 시 다시 잠긴다. 잠금을 푼 상태(또는 방장 모드 adminOn)에서는 상세 모달의 교환·사용·선물이 비번칸 없이 바로 실행된다.
+     ❤️ 이번 달 응원왕은 주차 월요일(weekKey)이 속한 달(매월 첫 번째 주 월 ~ 마지막 주 일)의 reactions 를 모두 합산하고
+        닉네임 없는 익명 응원러는 제외한다(최대 TOP 5) · 하루 공감 최대 3개는 toggleReaction 쪽에서 막는다. */
   var TICKET_KINDS = {
     fragment: { emoji: '🧩', name: '금주 차감권 조각', short: '조각', unit: '개' },
     weekly: { emoji: '🎫', name: '금주 차감권', short: '금주', unit: '장' },
@@ -7795,13 +7789,6 @@
   function attendanceAwardLeafUrl(wk, key) { return FB_ROOT + '/attendanceAward/' + encodeURIComponent(wk) + '/' + encodeURIComponent(key) + '.json'; }
   function reactorNamesUrl() { return FB_ROOT + '/reactorNames.json'; }
   function reactorNameUrl(rid) { return FB_ROOT + '/reactorNames/' + encodeURIComponent(rid) + '.json'; }
-  function monthlyCheerAwardUrl(ym) { return FB_ROOT + '/monthlyCheerAward/' + encodeURIComponent(ym) + '.json'; }
-  function monthlyCheerAwardsRootUrl() { return FB_ROOT + '/monthlyCheerAward.json'; }
-  function monthlyBestAwardUrl(ym) { return FB_ROOT + '/monthlyBestAward/' + encodeURIComponent(ym) + '.json'; }
-  function monthlyBestAwardsRootUrl() { return FB_ROOT + '/monthlyBestAward.json'; }
-  function checkinLeafByUkUrl(wk, uk, dk) {
-    return FB_ROOT + '/checkins/' + encodeURIComponent(wk) + '/' + encodeURIComponent(uk) + '/' + encodeURIComponent(dk) + '.json';
-  }
 
   function ticketCount(v) {
     var n = parseInt(v, 10);
@@ -7880,31 +7867,30 @@
     var wd = new Date(ms).getUTCDay();
     return isoFromMs(ms - ((wd + 6) % 7) * DAY_MS);
   }
-  function curMonthKey() { return kstTodayISO(new Date()).slice(0, 7); }
-  function prevMonthKey(ym) {
-    var y = +String(ym).slice(0, 4), m = +String(ym).slice(5, 7) - 1;
-    if (m < 1) { m = 12; y -= 1; }
-    return y + '-' + String(m).padStart(2, '0');
+  /* 월간 기준 — 달력 1일~말일이 아니라 각 주(월 06:00 ~ 다음 월 05:59 KST)의 시작일인 월요일(weekKey)이 속한 연-월(YYYY-MM)이 그 주의 소속 월.
+     예: 2026-12-28(월)~2027-01-03(일) 주는 월요일이 2026-12-28이므로 2026-12, 2027-01-04(월)부터 2027-01 집계. */
+  function getEventMonthOfWeek(weekKey) {
+    var s = String(weekKey || '');
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(0, 7) : '';
   }
+  function currentEventMonthKey() { return getEventMonthOfWeek(weekInfo(new Date()).key); }
   function ymMonthNum(ym) { return +String(ym || '').slice(5, 7); }
   function ymLabel(ym) { return ymMonthNum(ym) + '월'; }
-  /* 그 달(YYYY-MM)의 날짜들이 걸친 주차 키들 (월요일 키, 오름차순) */
+  /* 그 달(YYYY-MM)에 속한 주차 키들 — 월요일(weekKey)이 그 달에 있는 주만 (오름차순) */
   function monthWeekKeys(ym) {
     var y = +String(ym).slice(0, 4), m = +String(ym).slice(5, 7);
     var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
     var set = {};
     for (var d = 1; d <= last; d++) {
       var wk = weekKeyOfDateKey(ym + '-' + String(d).padStart(2, '0'));
-      if (wk) set[wk] = true;
+      if (wk && getEventMonthOfWeek(wk) === ym) set[wk] = true;
     }
     return Object.keys(set).sort();
   }
 
-  var eventsWeekRangeEl = document.getElementById('eventsWeekRange');
   var eventsRefresh = document.getElementById('eventsRefresh');
   var eventsAdminPill = document.getElementById('eventsAdminPill');
   var eventsUpdated = document.getElementById('eventsUpdated');
-  var ticketCardSub = document.getElementById('ticketCardSub');
   var ticketCardBody = document.getElementById('ticketCardBody');
   var eventsAdminPanel = document.getElementById('eventsAdminPanel');
   var evAdminMember = document.getElementById('evAdminMember');
@@ -7917,24 +7903,8 @@
   var cheerKingList = document.getElementById('cheerKingList');
   var cheerKingEmpty = document.getElementById('cheerKingEmpty');
   var cheerKingSub = document.getElementById('cheerKingSub');
-  var cheerSettleTitle = document.getElementById('cheerSettleTitle');
-  var cheerSettleSub = document.getElementById('cheerSettleSub');
-  var cheerSettleToggle = document.getElementById('cheerSettleToggle');
-  var cheerSettleList = document.getElementById('cheerSettleList');
-  var cheerSettleEmpty = document.getElementById('cheerSettleEmpty');
-  var cheerSettleMsg = document.getElementById('cheerSettleMsg');
-  var cheerSettleAdmin = document.getElementById('cheerSettleAdmin');
-  var cheerSettleKind = document.getElementById('cheerSettleKind');
-  var cheerSettleAwardBtn = document.getElementById('cheerSettleAwardBtn');
   var bestPoseList = document.getElementById('bestPoseList');
   var bestPoseEmpty = document.getElementById('bestPoseEmpty');
-  var hallSub = document.getElementById('hallSub');
-  var hallList = document.getElementById('hallList');
-  var hallEmpty = document.getElementById('hallEmpty');
-  var hallAwardRow = document.getElementById('hallAwardRow');
-  var hallAwardMsg = document.getElementById('hallAwardMsg');
-  var hallAwardBtn = document.getElementById('hallAwardBtn');
-  var hallHistory = document.getElementById('hallHistory');
   var ticketLogList = document.getElementById('ticketLogList');
   var ticketLogEmpty = document.getElementById('ticketLogEmpty');
   var ticketModal = document.getElementById('ticketModal');
@@ -7949,9 +7919,6 @@
   var ticketGiftSelect = document.getElementById('ticketGiftSelect');
   var ticketModalPreview = document.getElementById('ticketModalPreview');
   var ticketModalWarn = document.getElementById('ticketModalWarn');
-  var ticketPwBox = document.getElementById('ticketPwBox');
-  var ticketPwInput = document.getElementById('ticketPwInput');
-  var ticketPwAdminNote = document.getElementById('ticketPwAdminNote');
   var ticketMsg = document.getElementById('ticketMsg');
   var ticketConfirm = document.getElementById('ticketConfirm');
   var ticketCancel = document.getElementById('ticketCancel');
@@ -7963,13 +7930,12 @@
   var attBusy = false;
   var ticketModalOpen = false, ticketBusy = false, ticketReturnFocus = null;
   var ticketModalKind = '', ticketModalAct = 'use';
+  var ticketUnlockedKey = ''; /* 🔒 페이지 메모리에서만 — 본인 비밀번호를 통과한 닉네임 키. 새로고침·닉네임 변경 시 다시 잠김 */
   var eventsReqId = 0, eventsLoading = false;
-  var cheerSettleSel = 'prev';
-  var cheerAwardBusy = false, hallBusy = false;
   var eventsData = {
     weekKey: '', tickets: {}, ticketsUsed: {}, ticketsLog: {},
     attendance: {}, attendanceAward: {}, reactions: {}, reactorNames: {},
-    monthReactions: {}, cheerAwards: {}, bestAwards: {}, hallPhotos: {},
+    monthReactions: {},
     goal: null, goalWeek: ''
   };
 
@@ -8007,12 +7973,9 @@
       return fetchJson(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + t, { cache: 'no-store' }, 10000)
         .then(function (j) { return j; }, function () { return fallback; });
     }
-    /* 이번 달·지난달 응원왕/명예의 전당 집계용 — 두 달이 걸친 주차들의 reactions 를 함께 받아 둔다 */
-    var curYm = curMonthKey(), prevYm = prevMonthKey(curYm);
-    var monthWkSet = {};
-    monthWeekKeys(curYm).forEach(function (w) { monthWkSet[w] = true; });
-    monthWeekKeys(prevYm).forEach(function (w) { monthWkSet[w] = true; });
-    var extraWeeks = Object.keys(monthWkSet).sort().filter(function (w) { return w !== wk; });
+    /* 이번 달 응원왕 집계용 — 이번 주차의 월요일(weekKey)이 속한 달의 모든 주차 reactions 를 함께 받아 둔다 */
+    var evYm = getEventMonthOfWeek(wk);
+    var extraWeeks = monthWeekKeys(evYm).filter(function (w) { return w !== wk; });
     var reqs = [
       getOr(ticketsRootUrl(), null),
       getOr(ticketsUsedUrl(wk), null),
@@ -8021,9 +7984,7 @@
       getOr(attendanceAwardUrl(wk), null),
       getOr(reactionsUrl(wk), null),
       getOr(reactorNamesUrl(), null),
-      getOr(goalUrl(wk), null),
-      getOr(monthlyCheerAwardsRootUrl(), null),
-      getOr(monthlyBestAwardsRootUrl(), null)
+      getOr(goalUrl(wk), null)
     ];
     extraWeeks.forEach(function (w) { reqs.push(getOr(reactionsUrl(w), null)); });
     return Promise.all(reqs).then(function (res) {
@@ -8046,12 +8007,10 @@
       if (res[6] !== null) eventsData.reactorNames = (res[6] && typeof res[6] === 'object') ? res[6] : {};
       eventsData.goal = goalFromData(res[7]);
       eventsData.goalWeek = wk;
-      if (res[8] !== null) eventsData.cheerAwards = (res[8] && typeof res[8] === 'object') ? res[8] : {};
-      if (res[9] !== null) eventsData.bestAwards = (res[9] && typeof res[9] === 'object') ? res[9] : {};
       eventsData.monthReactions = {};
       eventsData.monthReactions[wk] = eventsData.reactions || {};
       extraWeeks.forEach(function (w, i) {
-        var j = res[10 + i];
+        var j = res[8 + i];
         eventsData.monthReactions[w] = (j && typeof j === 'object') ? j : {};
       });
       eventsData.weekKey = wk;
@@ -8071,11 +8030,94 @@
     });
   }
 
-  /* ---- 🎟️ 내 차감권 — 🙋 내 닉네임 선택 + 🧩 조각 / 🎫 금주 / 👑 무적 3개 간단 타일 ---- */
+  /* ---- 🔒 내 차감권 잠금 — 본인 비밀번호(생년월일 YYMMDD)로만 3개 타일을 연다. 방장 모드(adminOn)는 비번 없이 통과 ---- */
+  function ticketUnlockedFor(nick) {
+    if (adminOn) return true;
+    return !!nick && ticketUnlockedKey === safeUserKey(nick);
+  }
+  function renderTicketLock(myNick) {
+    var box = document.createElement('div');
+    box.className = 'ev-lock';
+    box.setAttribute('data-ticket-lock', '1');
+    var lb = document.createElement('label');
+    lb.className = 'ev-lock-label';
+    lb.setAttribute('for', 'evLockPw');
+    lb.textContent = '🔒 본인 비밀번호 확인';
+    var sm = document.createElement('small');
+    sm.textContent = '생년월일 6자리(또는 8자리)';
+    lb.appendChild(sm);
+    var row = document.createElement('div');
+    row.className = 'ev-lock-row';
+    var inp = document.createElement('input');
+    inp.className = 'admin-input ev-lock-input';
+    inp.id = 'evLockPw';
+    inp.type = 'password';
+    inp.inputMode = 'numeric';
+    inp.maxLength = 10;
+    inp.autocomplete = 'off';
+    inp.placeholder = '생년월일 6자리 또는 8자리';
+    inp.setAttribute('aria-label', '본인 비밀번호 확인');
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ev-btn ev-btn-use ev-lock-btn';
+    btn.id = 'evLockBtn';
+    btn.textContent = '확인';
+    var msg = document.createElement('p');
+    msg.className = 'ev-lock-msg';
+    msg.id = 'evLockMsg';
+    msg.setAttribute('role', 'alert');
+    msg.hidden = true;
+    var busy = false;
+    function submit() {
+      if (busy) return;
+      var d6 = normalizePwDigits(inp.value);
+      var rec = findMemberRecord(myNick);
+      function fail(text) {
+        busy = false;
+        btn.disabled = false;
+        btn.textContent = '확인';
+        msg.textContent = text;
+        msg.hidden = false;
+        inp.classList.add('is-error');
+        try { inp.focus({ preventScroll: true }); inp.select(); } catch (e) {}
+      }
+      msg.hidden = true;
+      inp.classList.remove('is-error');
+      if (!d6) { fail('비밀번호를 숫자 6자리 또는 생년월일 8자리로 입력해 주세요'); return; }
+      if (!rec || !rec.pwHash) { fail('아직 등록된 기본 비밀번호가 없어요 · 방장에게 문의해 주세요'); return; }
+      if (!(window.crypto && crypto.subtle)) { fail('이 브라우저에서는 비밀번호를 확인할 수 없어요'); return; }
+      busy = true;
+      btn.disabled = true;
+      btn.textContent = '⏳';
+      sha256Hex(MEMBER_PW_SALT + d6).then(function (hex) {
+        if (hex !== rec.pwHash) {
+          fail('비밀번호가 맞지 않아요 · 생년월일 6자리(또는 8자리)를 확인해 주세요');
+          return;
+        }
+        ticketUnlockedKey = safeUserKey(myNick);
+        renderEventsPage();
+        showToast('🔓 ' + myNick + '님 본인 확인 완료 · 내 차감권을 열었어요', 2200);
+      }, function () {
+        fail('비밀번호를 확인하지 못했어요 · 잠시 후 다시 시도해 주세요');
+      });
+    }
+    btn.addEventListener('click', submit);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+    row.appendChild(inp);
+    row.appendChild(btn);
+    box.appendChild(lb);
+    box.appendChild(row);
+    box.appendChild(msg);
+    ticketCardBody.appendChild(box);
+    var note = document.createElement('p');
+    note.className = 'ev-lock-note';
+    note.textContent = '비밀번호를 확인하면 내 차감권 3가지를 볼 수 있어요 · 새로고침하면 다시 잠겨요';
+    ticketCardBody.appendChild(note);
+  }
+
+  /* ---- 🎟️ 내 차감권 — 🙋 내 닉네임 선택 + 🔒 비번 확인 후 🧩 조각 / 🎫 금주 / 👑 무적 3개 간단 타일 ---- */
   function renderTicketCard(info) {
-    ticketCardSub.textContent = '';
     ticketCardBody.textContent = '';
-    ticketCardSub.textContent = '이번 주 · ' + shortWeekRange(info);
 
     /* 내 닉네임 선택 줄 — 현황 탭의 나의 현황과 같은 localStorage(poosheup_my_nick)를 쓴다 */
     var nickRow = document.createElement('div');
@@ -8105,6 +8147,7 @@
     sel.addEventListener('change', function () {
       var v = sel.value;
       if (!v) return;
+      ticketUnlockedKey = ''; /* 다른 닉네임으로 바꾸면 내 차감권은 다시 잠김 */
       saveMyNick(v);
       recordVisit(true);
       myNickEditing = false;
@@ -8133,6 +8176,10 @@
     }
 
     var myKey = safeUserKey(myNick);
+    if (!ticketUnlockedFor(myNick)) {
+      renderTicketLock(myNick);
+      return;
+    }
     var hold = ticketHold(eventsData.tickets && eventsData.tickets[myKey]);
     var tiles = document.createElement('div');
     tiles.className = 'ev-tiles';
@@ -8314,16 +8361,16 @@
     maybeAwardAttendance(myKey, myNick, info).then(function (ok) { if (ok) loadEvents(true); });
   }
 
-  /* ---- ❤️ 응원왕 집계 (reactions 기반 · 주간은 이번 주 / 응원왕·명예의 전당은 월간 합산) ---- */
+  /* ---- ❤️ 응원왕 집계 (reactions 기반 · 주간 베스트는 이번 주 / 응원왕은 주차 월요일이 속한 달 합산 · 익명 제외) ---- */
   function eventsReactorName(rid) {
     var rec = eventsData.reactorNames ? eventsData.reactorNames[rid] : null;
     return (rec && typeof rec === 'object') ? String(rec.name || '').trim() : '';
   }
   function medalFor(rows, i) {
-    var medals = ['🥇', '🥈', '🥉'];
+    var medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
     var r = i;
     while (r > 0 && rows[r].count === rows[r - 1].count) r--;
-    return medals[r] || medals[2];
+    return medals[r] || String(i + 1);
   }
   /* rx = { entryKey: { emojiKey: { reactorId: true } } } · datePrefix 를 주면 그 글자로 시작하는 entryKey(그 달 날짜)만 센다 */
   function tallyCheerReactions(rx, datePrefix) {
@@ -8339,8 +8386,9 @@
         Object.keys(m).forEach(function (rid) {
           if (!m[rid]) return;
           var nm = eventsReactorName(rid);
-          var key = nm ? ('n:' + nm) : ('r:' + rid);
-          if (!tally[key]) { tally[key] = { name: nm || '익명 응원러', anon: !nm, count: 0 }; order.push(key); }
+          if (!nm) return; /* 닉네임 없는 익명 응원러는 집계·표시에서 완전히 제외 */
+          var key = 'n:' + nm;
+          if (!tally[key]) { tally[key] = { name: nm, count: 0 }; order.push(key); }
           /* 누른 공감 하나하나(사진·이모지·기기)를 모두 센다 — 같은 사진에 👍🔥 두 개를 누르면 2개 */
           tally[key].count++;
         });
@@ -8349,7 +8397,6 @@
     var out = order.map(function (k) { return tally[k]; });
     out.sort(function (a, b) {
       if (b.count !== a.count) return b.count - a.count;
-      if (a.anon !== b.anon) return a.anon ? 1 : -1;
       return a.name.localeCompare(b.name, 'ko');
     });
     return out;
@@ -8360,21 +8407,16 @@
     if (wk === reactionsWeekKey && reactionsData) return reactionsData;
     return null;
   }
-  /* 그 달(YYYY-MM)의 dateKey 사진에 눌린 공감을 모두 합산 — 응원왕 랭킹 */
+  /* 그 달(YYYY-MM)에 속한 주차들(월요일 weekKey가 그 달인 모든 주)의 reactions 를 전부 합산 — 응원왕 랭킹.
+     달 경계를 걸친 주(예: 12.28~1.3)도 월요일이 속한 달에 포함하며, 닉네임 없는 익명은 tallyCheerReactions 가 제외한다. */
   function monthCheerRows(ym) {
     var merged = {};
     monthWeekKeys(ym).forEach(function (wk) {
       var rx = monthReactionsOf(wk);
       if (!rx || typeof rx !== 'object') return;
-      Object.keys(rx).forEach(function (ek) { if (ek.slice(0, ym.length) === ym) merged[ek] = rx[ek]; });
+      Object.keys(rx).forEach(function (ek) { merged[wk + '|' + ek] = rx[ek]; });
     });
-    return tallyCheerReactions(merged, ym);
-  }
-  function monthlyCheerWinners(ym) {
-    var rows = monthCheerRows(ym);
-    if (!rows.length) return { rows: [], winners: [], max: 0 };
-    var max = rows[0].count;
-    return { rows: rows, winners: rows.filter(function (r) { return r.count === max; }), max: max };
+    return tallyCheerReactions(merged, '');
   }
 
   /* rx 안의 사진별 공감 합계 → 정렬된 목록. datePrefix 를 주면 그 달 dateKey 만. 사진 메타는 이번 주(lastStatusModel)만 알고, 지난 주는 따로 한 장씩 받는다 */
@@ -8476,130 +8518,13 @@
     });
   }
 
-  /* ---- 🏅 명예의 전당 (이번 달 주차별 베스트 포즈 1등 + 월간 1등 후보) ---- */
-  function hallPhotoCacheKey(row) { return row.weekKey + '|' + row.entryKey; }
-  function ensureHallPhoto(row) {
-    var k = hallPhotoCacheKey(row);
-    if (eventsData.hallPhotos[k] !== undefined) return;
-    eventsData.hallPhotos[k] = 'loading';
-    var ix = row.entryKey.indexOf('__');
-    var dk = row.entryKey.slice(0, ix), uk = row.entryKey.slice(ix + 2);
-    fetchJson(checkinLeafByUkUrl(row.weekKey, uk, dk) + '?t=' + Date.now(), { cache: 'no-store' }, 12000).then(function (e) {
-      if (e && typeof e === 'object' && typeof e.photo === 'string' && e.photo.indexOf('data:image/') === 0) {
-        eventsData.hallPhotos[k] = {
-          uk: uk, nick: (e.nickname ? String(e.nickname) : row.nick), dateKey: dk, ts: +e.ts || 0, photo: e.photo,
-          poseTitle: e.poseTitle ? String(e.poseTitle) : '', weekKey: row.weekKey,
-          rejected: e.rejected === true, rejectReason: e.rejectReason ? String(e.rejectReason) : '',
-          rejectedAt: e.rejectedAt ? +e.rejectedAt : 0,
-          altType: e.altType ? String(e.altType) : '',
-          altProofPhoto: (typeof e.altProofPhoto === 'string' && e.altProofPhoto.indexOf('data:image/') === 0) ? e.altProofPhoto : '',
-          hasVideo: e.hasVideo === true
-        };
-      } else {
-        eventsData.hallPhotos[k] = null;
-      }
-      if (currentView === 'events') renderHallOfFame();
-    }, function () { eventsData.hallPhotos[k] = null; });
-  }
-  function hallWeekCandidates(ym) {
-    var out = [];
-    monthWeekKeys(ym).forEach(function (wk) {
-      var rx = monthReactionsOf(wk);
-      if (!rx) return;
-      var rows = bestPoseRows(rx, wk, ym);
-      if (rows.length) out.push({ weekKey: wk, top: rows[0] });
-    });
-    return out;
-  }
-  function hallTopWinners(cands) {
-    if (!cands.length) return { winners: [], max: 0 };
-    var max = 0;
-    cands.forEach(function (c) { if (c.top.total > max) max = c.top.total; });
-    var seen = {}, winners = [];
-    cands.forEach(function (c) {
-      if (c.top.total !== max) return;
-      var k = String(c.top.nick || '').toLowerCase();
-      if (seen[k]) return;
-      seen[k] = true;
-      winners.push(c.top);
-    });
-    return { winners: winners, max: max };
-  }
-  function renderHallOfFame() {
-    if (!hallList) return;
-    var ym = curMonthKey();
-    hallSub.textContent = ymLabel(ym) + ' · 주차별 베스트 포즈 1등';
-    var cands = hallWeekCandidates(ym);
-    var hw = hallTopWinners(cands);
-    hallEmpty.hidden = cands.length > 0;
-    hallEmpty.textContent = '이번 달 공감 받은 인증샷이 아직 없어요';
-    hallList.hidden = cands.length === 0;
-    hallList.textContent = '';
-    cands.forEach(function (c) {
-      var b = c.top;
-      var wkInfo = weekInfoFromKey(c.weekKey);
-      var cached = eventsData.hallPhotos[hallPhotoCacheKey(b)];
-      var ph = b.photo || ((cached && cached !== 'loading') ? cached : null);
-      if (!ph && cached === undefined) ensureHallPhoto(b);
-      var item = b;
-      if (ph) {
-        item = {
-          entryKey: b.entryKey, weekKey: b.weekKey, total: b.total, parts: b.parts, photo: ph,
-          nick: ph.nick || b.nick, dateKey: ph.dateKey || b.dateKey, uk: ph.uk || b.uk,
-          ts: ph.ts || b.ts, poseTitle: ph.poseTitle || b.poseTitle
-        };
-      }
-      var weekLabel = wkInfo ? ((wkInfo.month) + '월 ' + wkInfo.weekNo + '주차 · ' + shortWeekRange(wkInfo)) : '';
-      var when = (b.dateKey ? dateKeyLabel(b.dateKey) : '');
-      if (b.poseTitle) when += (when ? ' · ' : '') + b.poseTitle;
-      if (weekLabel) when += (when ? ' · ' : '') + weekLabel;
-      var isTop = b.total === hw.max;
-      var li = buildBestItemRow(item, 0, '📸', when || '이번 달 인증샷', isTop ? '👑 월간 1등 후보' : '', 'is-hall');
-      var first = li.querySelector('.ev-best-item');
-      if (first) first.setAttribute('data-hall-week', c.weekKey);
-      hallList.appendChild(li);
-    });
-    var a = eventsData.bestAwards ? eventsData.bestAwards[ym] : null;
-    hallAwardRow.hidden = !(cands.length || a);
-    var names = hw.winners.map(function (w) { return w.nick; }).join(', ');
-    if (a && typeof a === 'object') {
-      var aNames = (a.winners || []).map(function (w) { return w.name; }).join(', ') || names;
-      hallAwardMsg.className = 'ev-award-msg is-good';
-      hallAwardMsg.textContent = '👑 월간 베스트 포즈 1등 · ' + aNames + ' · 👑 무적 차감권 1장 지급 완료 (' + evWhenText(a.ts) + ')';
-    } else if (cands.length) {
-      hallAwardMsg.className = 'ev-award-msg';
-      hallAwardMsg.textContent = '👑 월간 1등 후보 · ' + names + ' (❤️ ' + hw.max + '개) · 아직 보상 지급 전';
-    } else {
-      hallAwardMsg.textContent = '';
-    }
-    hallAwardBtn.hidden = !adminOn || !!a || !hw.winners.length;
-    hallAwardBtn.disabled = hallBusy;
-    hallAwardBtn.textContent = hallBusy ? '⏳ 지급 중…' : '👑 월간 1등에게 무적 차감권 1장 지급';
-    /* 역대 월간 우승작 (이번 달 제외) */
-    var hist = eventsData.bestAwards ? Object.keys(eventsData.bestAwards).filter(function (m) { return m !== ym; }).sort().reverse() : [];
-    hallHistory.hidden = hist.length === 0;
-    hallHistory.textContent = '';
-    if (hist.length) {
-      var ht = document.createElement('p'); ht.className = 'ev-hall-hist-title'; ht.textContent = '🏆 역대 월간 베스트 포즈';
-      hallHistory.appendChild(ht);
-      hist.forEach(function (m) {
-        var r = eventsData.bestAwards[m];
-        if (!r || typeof r !== 'object') return;
-        var wns = (r.winners || []).map(function (w) { return w.name + ' (❤️' + w.count + ')'; }).join(', ');
-        var p = document.createElement('p'); p.className = 'ev-hall-hist-item';
-        p.textContent = ymLabel(m) + ' · ' + (wns || '-') + ' · 👑 무적 차감권 1장 · ' + evWhenText(r.ts) + ' 지급';
-        hallHistory.appendChild(p);
-      });
-    }
-  }
-
-  /* ---- ❤️ 이번 달 응원왕 + 🏆 지난달 응원왕 정산 ---- */
+  /* ---- ❤️ 이번 달 응원왕 TOP 5 (주차 월요일이 속한 달 합산 · 익명 제외) ---- */
   function renderCheerKingCard(ym) {
-    cheerKingSub.textContent = ymLabel(ym) + ' 공감 합산 · 매월 1일 정산';
+    cheerKingSub.textContent = ymLabel(ym) + ' 집계 · 첫 주 월~마지막 주 일';
     cheerKingEmpty.textContent = EV_EMPTY_KING;
     cheerKingList.textContent = '';
     var rows = monthCheerRows(ym);
-    var top = rows.slice(0, 3);
+    var top = rows.slice(0, 5);
     cheerKingEmpty.hidden = top.length > 0;
     cheerKingList.hidden = top.length === 0;
     top.forEach(function (k, i) {
@@ -8608,159 +8533,12 @@
       li.className = 'ev-rank-item' + (medal === '🥇' ? ' is-1' : '');
       var md = document.createElement('span'); md.className = 'ev-rank-medal'; md.textContent = medal;
       var nm = document.createElement('span'); nm.className = 'ev-rank-name';
-      nm.textContent = k.name + (k.anon ? ' (닉네임 미선택)' : '');
-      if (k.anon) nm.title = '공감을 누른 기기의 닉네임이 선택돼 있지 않아요';
+      nm.textContent = k.name;
       var ct = document.createElement('span'); ct.className = 'ev-rank-count';
       var cb = document.createElement('b'); cb.textContent = String(k.count); ct.appendChild(cb);
       ct.appendChild(document.createTextNode('개 ❤️'));
       li.appendChild(md); li.appendChild(nm); li.appendChild(ct);
       cheerKingList.appendChild(li);
-    });
-  }
-  function renderCheerSettlement() {
-    if (!cheerSettleTitle) return;
-    var cur = curMonthKey(), prev = prevMonthKey(cur);
-    var sel = (adminOn && cheerSettleSel === 'cur') ? 'cur' : 'prev';
-    var ym = sel === 'cur' ? cur : prev;
-    var w = monthlyCheerWinners(ym);
-    var a = eventsData.cheerAwards ? eventsData.cheerAwards[ym] : null;
-    cheerSettleTitle.textContent = '🏆 ' + ymLabel(ym) + ' 응원왕 정산' + (sel === 'cur' ? ' · 미리보기' : '');
-    cheerSettleSub.textContent = sel === 'cur' ? '테스트 미리보기 · 실제 집계일은 다음 달 1일' : '공동 1등 전원 · 매월 1일 집계';
-    cheerSettleToggle.hidden = !adminOn;
-    Array.prototype.forEach.call(cheerSettleToggle.querySelectorAll('[data-month]'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-month') === sel ? 'true' : 'false');
-    });
-    cheerSettleList.textContent = '';
-    cheerSettleEmpty.hidden = w.winners.length > 0;
-    cheerSettleList.hidden = w.winners.length === 0;
-    cheerSettleEmpty.textContent = ymLabel(ym) + ' 공감 기록이 아직 없어요';
-    w.winners.forEach(function (k) {
-      var li = document.createElement('li');
-      li.className = 'ev-rank-item is-1';
-      var md = document.createElement('span'); md.className = 'ev-rank-medal'; md.textContent = '🥇';
-      var nm = document.createElement('span'); nm.className = 'ev-rank-name';
-      nm.textContent = k.name + (k.anon ? ' (닉네임 미선택)' : '');
-      var ct = document.createElement('span'); ct.className = 'ev-rank-count';
-      var cb = document.createElement('b'); cb.textContent = String(k.count); ct.appendChild(cb);
-      ct.appendChild(document.createTextNode('개 ❤️'));
-      li.appendChild(md); li.appendChild(nm); li.appendChild(ct);
-      cheerSettleList.appendChild(li);
-    });
-    if (a && typeof a === 'object') {
-      var ad = TICKET_KINDS[a.kind] ? (TICKET_KINDS[a.kind].emoji + ' ' + TICKET_KINDS[a.kind].name + ' 1장') : '보상';
-      cheerSettleMsg.className = 'ev-settle-msg is-good';
-      cheerSettleMsg.textContent = '✅ 보상 지급 완료 · ' + ad + ' · ' + evWhenText(a.ts) + ' · 1등 ' + (a.winners ? a.winners.length : 0) + '명';
-    } else if (w.winners.length) {
-      cheerSettleMsg.className = 'ev-settle-msg';
-      cheerSettleMsg.textContent = adminOn
-        ? '아직 지급 전 · 보상을 골라 1등 전원에게 지급하세요'
-        : '아직 지급 전 · 방장이 확인 후 1등 전원에게 보상 ' + w.winners.length + '명에게 지급해요';
-    } else {
-      cheerSettleMsg.className = 'ev-settle-msg';
-      cheerSettleMsg.textContent = '';
-    }
-    cheerSettleAdmin.hidden = !adminOn;
-    if (adminOn) {
-      cheerSettleAwardBtn.disabled = cheerAwardBusy || !!a || !w.winners.length;
-      cheerSettleAwardBtn.textContent = a ? '✅ 지급 완료' : (cheerAwardBusy ? '⏳ 지급 중…' : '🎁 1등 전원에게 보상 지급');
-    }
-  }
-  function performMonthlyCheerAward(ym, kind) {
-    if (!adminOn || cheerAwardBusy) return;
-    if (eventsData.cheerAwards && eventsData.cheerAwards[ym]) { showToast('이미 지급 완료된 정산이에요', 2400); return; }
-    var w = monthlyCheerWinners(ym);
-    if (!w.winners.length) { showToast('지급할 1등이 없어요', 2200); return; }
-    var def = TICKET_KINDS[kind] || TICKET_KINDS.weekly;
-    if (kind !== 'weekly' && kind !== 'invincible') kind = 'weekly';
-    var names = w.winners.map(function (x) { return x.name; }).join(', ');
-    var isCur = ym === curMonthKey();
-    var label = ymLabel(ym) + (isCur ? ' (미리보기)' : '');
-    if (!window.confirm(label + ' 응원왕 1등 ' + w.winners.length + '명(' + names + ')에게 ' + def.emoji + ' ' + def.name + ' 1장을 지급할까요?')) return;
-    cheerAwardBusy = true;
-    renderEventsPage();
-    var now = Date.now();
-    var wk = weekInfo(new Date()).key;
-    var writes = [], locals = [];
-    w.winners.forEach(function (x) {
-      var key = safeUserKey(x.name);
-      var hold = ticketHold(eventsData.tickets && eventsData.tickets[key]);
-      var next = {
-        fragment: hold.fragment,
-        weekly: Math.min(99, hold.weekly + (kind === 'weekly' ? 1 : 0)),
-        invincible: Math.min(99, hold.invincible + (kind === 'invincible' ? 1 : 0)),
-        updatedAt: now
-      };
-      writes.push(putJson(ticketHoldUrl(key), next));
-      var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
-      var log = { type: 'monthlyAward', kind: kind, from: '방장', to: x.name, delta: 1, month: ym, ts: now };
-      writes.push(putJson(ticketLogLeafUrl(wk, logId), log));
-      locals.push({ key: key, next: next, logId: logId, log: log });
-    });
-    var rec = {
-      ts: now, kind: kind, month: ym, by: '방장',
-      winners: w.winners.map(function (x) { return { name: x.name, count: x.count }; })
-    };
-    writes.push(putJson(monthlyCheerAwardUrl(ym), rec));
-    Promise.all(writes).then(function () {
-      return bumpMeta(wk).then(function () { return true; }, function () { return true; });
-    }).then(function () {
-      cheerAwardBusy = false;
-      if (!eventsData.tickets) eventsData.tickets = {};
-      if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
-      locals.forEach(function (l) { eventsData.tickets[l.key] = ticketHold(l.next); eventsData.ticketsLog[l.logId] = l.log; });
-      if (!eventsData.cheerAwards) eventsData.cheerAwards = {};
-      eventsData.cheerAwards[ym] = rec;
-      renderEventsPage();
-      showToast('🏆 ' + ymLabel(ym) + ' 응원왕 1등 ' + locals.length + '명에게 ' + def.emoji + ' ' + def.name + ' 1장을 지급했어요', 3200);
-    }, function () {
-      cheerAwardBusy = false;
-      renderEventsPage();
-      showToast('보상 지급을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요', 2600);
-    });
-  }
-  function performHallAward() {
-    if (!adminOn || hallBusy) return;
-    var ym = curMonthKey();
-    var hw = hallTopWinners(hallWeekCandidates(ym));
-    if (!hw.winners.length) return;
-    if (eventsData.bestAwards && eventsData.bestAwards[ym]) { showToast('이번 달 명예의 전당 보상은 이미 지급했어요', 2400); return; }
-    var names = hw.winners.map(function (w) { return w.nick; }).join(', ');
-    if (!window.confirm(ymLabel(ym) + ' 명예의 전당 월간 1등 ' + names + '에게 👑 무적 차감권 1장을 지급할까요?')) return;
-    hallBusy = true;
-    renderEventsPage();
-    var now = Date.now();
-    var wk = weekInfo(new Date()).key;
-    var writes = [], locals = [];
-    hw.winners.forEach(function (w) {
-      var key = safeUserKey(w.nick);
-      var hold = ticketHold(eventsData.tickets && eventsData.tickets[key]);
-      var next = { fragment: hold.fragment, weekly: hold.weekly, invincible: Math.min(99, hold.invincible + 1), updatedAt: now };
-      writes.push(putJson(ticketHoldUrl(key), next));
-      var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
-      var log = { type: 'poseAward', kind: 'invincible', from: '방장', to: w.nick, delta: 1, month: ym, ts: now };
-      writes.push(putJson(ticketLogLeafUrl(wk, logId), log));
-      locals.push({ key: key, next: next, logId: logId, log: log });
-    });
-    var rec = {
-      ts: now, kind: 'invincible', month: ym, by: '방장',
-      winners: hw.winners.map(function (w) { return { name: w.nick, count: w.total, dateKey: w.dateKey, entryKey: w.entryKey }; })
-    };
-    writes.push(putJson(monthlyBestAwardUrl(ym), rec));
-    Promise.all(writes).then(function () {
-      return bumpMeta(wk).then(function () { return true; }, function () { return true; });
-    }).then(function () {
-      hallBusy = false;
-      if (!eventsData.tickets) eventsData.tickets = {};
-      if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
-      locals.forEach(function (l) { eventsData.tickets[l.key] = ticketHold(l.next); eventsData.ticketsLog[l.logId] = l.log; });
-      if (!eventsData.bestAwards) eventsData.bestAwards = {};
-      eventsData.bestAwards[ym] = rec;
-      renderEventsPage();
-      showToast('👑 ' + ymLabel(ym) + ' 명예의 전당 1등 ' + locals.length + '명에게 무적 차감권 1장을 지급했어요', 3200);
-    }, function () {
-      hallBusy = false;
-      renderEventsPage();
-      showToast('보상 지급을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요', 2600);
     });
   }
 
@@ -9014,14 +8792,17 @@
     if (!TICKET_KINDS[kind]) return;
     var myNick = loadMyNick();
     if (!myNick) { showToast('🙋 먼저 내 닉네임을 선택해 주세요', 2200); return; }
+    /* 내 차감권 잠금이 풀린 상태(또는 방장 모드)에서만 상세 모달을 연다 */
+    if (!ticketUnlockedFor(myNick)) {
+      showToast('🔒 먼저 본인 비밀번호로 잠금을 풀어 주세요', 2400);
+      renderEventsPage();
+      return;
+    }
     ticketModalKind = kind;
     ticketModalAct = (act === 'gift') ? 'gift' : 'use';
     ticketReturnFocus = document.activeElement;
     ticketBusy = false;
     ticketMsg.hidden = true;
-    ticketPwInput.value = '';
-    ticketPwBox.hidden = !!adminOn;
-    ticketPwAdminNote.hidden = !adminOn;
     ticketGiftSelect.textContent = '';
     var ph = document.createElement('option');
     ph.value = '';
@@ -9041,9 +8822,8 @@
     document.body.classList.add('lb-open');
     updateTicketModalUI();
     try {
-      if (ticketConfirm.disabled || kind === 'fragment') ticketConfirm.focus({ preventScroll: true });
-      else if (ticketModalAct === 'gift') ticketActGift.focus({ preventScroll: true });
-      else (adminOn ? ticketConfirm : ticketPwInput).focus({ preventScroll: true });
+      if (!ticketConfirm.disabled && kind !== 'fragment' && ticketModalAct === 'gift') ticketActGift.focus({ preventScroll: true });
+      else ticketConfirm.focus({ preventScroll: true });
     } catch (e) {}
   }
   function closeTicketModal(force) {
@@ -9087,27 +8867,16 @@
       if (toVal.toLowerCase() === myNick.toLowerCase()) { ticketMsg.textContent = '나에게는 선물할 수 없어요 · 나에게 쓰기를 눌러 주세요'; ticketMsg.hidden = false; return; }
       if (hold[kind] < 1) { ticketMsg.textContent = def.name + '이 없어요'; ticketMsg.hidden = false; return; }
     }
-    ticketBusy = true;
-    ticketConfirm.disabled = true;
-    var prevLabel = ticketConfirm.textContent;
-    ticketConfirm.textContent = '⏳ 본인 확인 중…';
-    var checkP = adminOn ? Promise.resolve('ok') : checkMemberPassword(findMemberRecord(myNick), ticketPwInput.value);
-    checkP.then(function (res) {
-      if (res !== 'ok') {
-        ticketBusy = false;
-        ticketConfirm.disabled = false;
-        ticketConfirm.textContent = prevLabel;
-        ticketMsg.textContent = res === 'format'
-          ? '비밀번호를 숫자 6자리 또는 생년월일 8자리로 입력해 주세요'
-          : (res === 'nopw' ? '아직 등록된 기본 비밀번호가 없어요 · 방장에게 문의해 주세요' : '비밀번호가 맞지 않아요 · 생년월일 6자리(또는 8자리)를 확인해 주세요');
-        ticketMsg.hidden = false;
-        try { ticketPwInput.focus({ preventScroll: true }); ticketPwInput.select(); } catch (e) {}
-        return;
-      }
-      if (kind === 'fragment') performFragmentExchange();
-      else if (ticketModalAct === 'use') performTicketUse(kind);
-      else performTicketGift(kind, ticketGiftSelect.value);
-    });
+    /* 잠금 해제 상태를 한 번 더 검증 — 그사이 닉네임이 바뀌었거나 잠금이 풀려 있지 않으면 실행하지 않는다 */
+    if (!ticketUnlockedFor(myNick)) {
+      closeTicketModal(true);
+      showToast('🔒 본인 비밀번호 확인이 풀려 다시 잠겼어요', 2600);
+      renderEventsPage();
+      return;
+    }
+    if (kind === 'fragment') performFragmentExchange();
+    else if (ticketModalAct === 'use') performTicketUse(kind);
+    else performTicketGift(kind, ticketGiftSelect.value);
   }
   function performFragmentExchange() {
     var myNick = loadMyNick();
@@ -9325,22 +9094,15 @@
     if (!eventsPage) return;
     var info = weekInfo(new Date());
     var wk = info.key;
-    eventsWeekRangeEl.textContent = info.label;
     renderTicketCard(info);
     renderAttendanceCard(info);
     if (eventsData.weekKey === wk) {
       renderBestPoseCard(wk);
-      renderHallOfFame();
-      renderCheerKingCard(curMonthKey());
-      renderCheerSettlement();
+      renderCheerKingCard(getEventMonthOfWeek(wk));
       renderTicketLog(wk);
     } else {
       bestPoseList.hidden = true; bestPoseEmpty.hidden = false; bestPoseEmpty.textContent = '이번 주 베스트 포즈를 불러오는 중…';
-      hallList.hidden = true; hallEmpty.hidden = false; hallEmpty.textContent = '명예의 전당을 불러오는 중…';
-      hallAwardRow.hidden = true; hallHistory.hidden = true;
       cheerKingList.hidden = true; cheerKingEmpty.hidden = false; cheerKingEmpty.textContent = '이번 달 응원왕을 불러오는 중…';
-      cheerSettleList.hidden = true; cheerSettleEmpty.hidden = false; cheerSettleEmpty.textContent = '정산을 불러오는 중…';
-      cheerSettleMsg.textContent = ''; cheerSettleAdmin.hidden = true; cheerSettleToggle.hidden = true;
       ticketLogList.hidden = true; ticketLogEmpty.hidden = false; ticketLogEmpty.textContent = '내역을 불러오는 중…';
     }
     renderEventsAdminPanel(info);
@@ -9388,30 +9150,9 @@
   }
   if (evAdminPlus) evAdminPlus.addEventListener('click', function () { adminAdjustTicket(evAdminKind, evAdminMember.value, 1); });
   if (evAdminMinus) evAdminMinus.addEventListener('click', function () { adminAdjustTicket(evAdminKind, evAdminMember.value, -1); });
-  if (cheerSettleToggle) {
-    Array.prototype.forEach.call(cheerSettleToggle.querySelectorAll('[data-month]'), function (b) {
-      b.addEventListener('click', function () {
-        if (!adminOn) return;
-        cheerSettleSel = b.getAttribute('data-month') === 'cur' ? 'cur' : 'prev';
-        renderCheerSettlement();
-      });
-    });
-  }
-  if (cheerSettleAwardBtn) {
-    cheerSettleAwardBtn.addEventListener('click', function () {
-      if (!adminOn || cheerAwardBusy) return;
-      var cur = curMonthKey(), prev = prevMonthKey(cur);
-      var sel = cheerSettleSel === 'cur' ? 'cur' : 'prev';
-      var ym = sel === 'cur' ? cur : prev;
-      var kind = (cheerSettleKind && cheerSettleKind.value === 'invincible') ? 'invincible' : 'weekly';
-      performMonthlyCheerAward(ym, kind);
-    });
-  }
-  if (hallAwardBtn) hallAwardBtn.addEventListener('click', performHallAward);
   if (ticketActUse) ticketActUse.addEventListener('click', function () { if (ticketModalKind === 'fragment') return; ticketModalAct = 'use'; updateTicketModalUI(); });
   if (ticketActGift) ticketActGift.addEventListener('click', function () { if (ticketModalKind === 'fragment') return; ticketModalAct = 'gift'; updateTicketModalUI(); });
   if (ticketGiftSelect) ticketGiftSelect.addEventListener('change', function () { updateTicketModalUI(); });
-  if (ticketPwInput) ticketPwInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); onTicketConfirm(); } });
   if (ticketConfirm) ticketConfirm.addEventListener('click', onTicketConfirm);
   if (ticketClose) ticketClose.addEventListener('click', function () { closeTicketModal(); });
   if (ticketCancel) ticketCancel.addEventListener('click', function () { closeTicketModal(); });
@@ -9979,7 +9720,6 @@
     tabEvents.setAttribute('aria-selected', isEvents ? 'true' : 'false');
     if (isEvents) {
       closeLightbox();
-      eventsWeekRangeEl.textContent = weekInfo(new Date()).label;
       renderEventsPage(); /* 저장된 값으로 먼저 그리고 바로 새로 받는다 */
       /* 이벤트 데이터(가벼운 노드)를 먼저 받은 뒤 현황(큰 checkins)을 받는다 — 동시에 요청하면 느린 망에서 큰 응답이
          연결 대기로 늦어질 수 있어 순서를 나눈다. 현황(목표·인증 횟수·사진)은 이벤트 랭킹·내 목표 요약에 쓴다. */
