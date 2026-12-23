@@ -7714,7 +7714,7 @@
 
   /* ---- 이벤트 탭 데이터 불러오기 (현황 탭의 큰 checkins 데이터와 별개로 가벼운 노드만) ---- */
   function loadEvents(force) {
-    if (eventsLoading && !force) return;
+    if (eventsLoading && !force) return Promise.resolve(false);
     var info = weekInfo(new Date());
     var wk = info.key;
     eventsLoading = true;
@@ -7737,8 +7737,8 @@
       getOr(reactionsUrl(wk), null),
       getOr(reactorNamesUrl(), null)
     ];
-    Promise.all(reqs).then(function (res) {
-      if (reqId !== eventsReqId) return;
+    return Promise.all(reqs).then(function (res) {
+      if (reqId !== eventsReqId) return false;
       eventsLoading = false;
       if (eventsRefresh) {
         eventsRefresh.disabled = false;
@@ -7759,14 +7759,16 @@
       renderEventsPage();
       if (eventsUpdated) eventsUpdated.textContent = '마지막 확인 ' + kstTimeHM(Date.now()) + ' · 이벤트 탭 열 때 갱신';
       ensureAttendanceAwardForMy(); /* 5일 달성했는데 지급 플래그가 없는 경우(직전에 끊김) 조용히 재시도 */
+      return true;
     }, function () {
-      if (reqId !== eventsReqId) return;
+      if (reqId !== eventsReqId) return false;
       eventsLoading = false;
       if (eventsRefresh) {
         eventsRefresh.disabled = false;
         eventsRefresh.classList.remove('spin');
       }
       if (eventsUpdated) eventsUpdated.textContent = '이벤트를 불러오지 못했어요 · 잠시 후 다시 시도해 주세요';
+      return false;
     });
   }
 
@@ -8634,9 +8636,11 @@
   }
   if (eventsRefresh) {
     eventsRefresh.addEventListener('click', function () {
-      statusLoading = false;
-      loadStatus(true);
-      loadEvents(true);
+      loadEvents(true).then(function () {
+        if (currentView !== 'events') return;
+        statusLoading = false;
+        loadStatus(true);
+      });
       if (adminOn) loadVisits();
     });
   }
@@ -9118,8 +9122,9 @@
 
   /* checkins·goals·reactions 를 받아 화면을 그리고, 함께 받은 meta.v 를 lastMetaV 에 저장한다. */
   function fetchStatusFull(info, reqId, metaP) {
+    /* 인증 사진(Base64)이 실린 큰 응답 — 이벤트 탭처럼 다른 요청이 함께 도는 화면에서도 안 끊기게 15초까지 기다린다 */
     var checkinsReq = fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(info.key) + '.json?t=' + Date.now(),
-      { cache: 'no-store' }, 8000);
+      { cache: 'no-store' }, 15000);
     /* 이번 주 목표 횟수·수정 사유 — 없으면 기본 4회, 읽기 실패 시에는 직전에 보이던 값을 유지 */
     var goalReq = fetchJson(goalUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
       .then(goalStateFromData, function () { return null; });
@@ -9228,11 +9233,15 @@
     tabEvents.setAttribute('aria-selected', isEvents ? 'true' : 'false');
     if (isEvents) {
       closeLightbox();
-      eventsWeekRange.textContent = weekInfo(new Date()).label;
+      eventsWeekRangeEl.textContent = weekInfo(new Date()).label;
       renderEventsPage(); /* 저장된 값으로 먼저 그리고 바로 새로 받는다 */
-      statusLoading = false; /* 현황(목표·인증 횟수·사진)도 함께 새로 확인 — 이벤트 랭킹·내 목표 요약에 쓴다 */
-      loadStatus(false);
-      loadEvents(true);
+      /* 이벤트 데이터(가벼운 노드)를 먼저 받은 뒤 현황(큰 checkins)을 받는다 — 동시에 요청하면 느린 망에서 큰 응답이
+         연결 대기로 늦어질 수 있어 순서를 나눈다. 현황(목표·인증 횟수·사진)은 이벤트 랭킹·내 목표 요약에 쓴다. */
+      loadEvents(true).then(function () {
+        if (currentView !== 'events') return;
+        statusLoading = false;
+        loadStatus(false);
+      });
       if (adminOn) loadVisits();
     } else if (isStatus) {
       closeLightbox();
@@ -9267,7 +9276,13 @@
     recordVisit(false); /* 화면으로 돌아오면 60초에 1번만 방문 시각 갱신 */
     if (page === 'status') { loadStatus(false); if (adminOn) loadVisits(); }
     else if (page === 'members') loadMembers(false);
-    else if (page === 'events') { loadEvents(true); loadStatus(false); }
+    else if (page === 'events') {
+      loadEvents(true).then(function () {
+        if (currentView !== 'events') return;
+        statusLoading = false;
+        loadStatus(false);
+      });
+    }
     else if (page === 'pose') syncTodayPose(true);
   });
   /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
