@@ -214,7 +214,7 @@
       save();
       res.B.backdrop = await closeAndReopen(function () { D().getElementById('homeInstallModal').click(); });
       save();
-      res.B.escape = await closeAndReopen(function () { D().dispatchEvent(new W().KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+      res.B.escape = await closeAndReopen(function () { var KE = W().KeyboardEvent; D().dispatchEvent(new KE('keydown', { key: 'Escape', bubbles: true })); });
       save();
 
       /* ===== Phase C: 다시 보지 않기 → localStorage 저장, 새로고침 후 미노출 ===== */
