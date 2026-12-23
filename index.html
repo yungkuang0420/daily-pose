@@ -693,6 +693,7 @@
     background:#f4f4ec;border:1px solid var(--line);border-radius:14px;
   }
   .tab{
+    position:relative;
     display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;
     padding:11px 3px;border-radius:10px;text-decoration:none;line-height:1.2;
     font-size:12px;font-weight:900;letter-spacing:-.35px;color:var(--ink-soft);white-space:nowrap;
@@ -1462,6 +1463,48 @@
   .ml-empty{margin-top:2px}
   .ml-empty[hidden]{display:none}
   .ml-empty p{margin:0}
+  /* ✨ 멤버 업데이트 NEW 배지 — 마지막 확인 뒤 바뀐 멤버 닉네임 옆 작은 빨간 배지 (poosheup_members_seen_ts) */
+  .ml-new{
+    flex:none;display:inline-flex;align-items:center;padding:1px 4px;border-radius:5px;
+    background:#e11d48;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.2px;line-height:1.4;
+    box-shadow:0 2px 5px rgba(225,29,72,.30);pointer-events:none;
+  }
+  .ml-row.is-new{border-color:rgba(225,29,72,.42);box-shadow:0 0 0 1.5px rgba(225,29,72,.08)}
+  .ml-row.is-new.is-admin{border-color:rgba(225,29,72,.5)}
+  /* 상단 👥 멤버 탭 버튼의 작은 점 — 아직 안 본 멤버 업데이트가 있을 때만 조용히 표시 */
+  .tab-dot{
+    position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;
+    background:#e11d48;box-shadow:0 0 0 1.5px #fff;display:none;pointer-events:none;
+  }
+  .tab-dot.is-on{display:block}
+  /* 👍 ❤️ ❌ 소개글 공감 3종 — 말풍선 오른쪽(자세히> 버튼 바로 아래)에 작게 */
+  .ml-bot{display:flex;align-items:flex-end;gap:5px;min-width:0}
+  .ml-bot .ml-bubble{align-self:flex-end}
+  .ml-rx{flex:none;display:inline-flex;align-items:center;gap:3px;margin-left:auto}
+  .ml-rx-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:1.5px;flex:none;
+    min-width:19px;height:20px;padding:0 4.5px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    font:inherit;font-size:10px;font-weight:900;line-height:1;letter-spacing:-.2px;cursor:pointer;
+    font-variant-numeric:tabular-nums;transition:transform .1s ease,border-color .12s ease,background .12s ease;
+    touch-action:manipulation;
+  }
+  .ml-rx-btn:active{transform:scale(.92)}
+  .ml-rx-btn .rx-em{font-size:11px;line-height:1}
+  .ml-rx-btn .rx-ct{display:none;font-size:10px;font-weight:900;letter-spacing:-.2px}
+  .ml-rx-btn.has-ct .rx-ct{display:inline}
+  .ml-rx-btn.is-mine{border-color:rgba(225,29,72,.55);background:#fff1f5;color:#9f1239}
+  .ml-rx-btn.is-mine[data-rx-key="like"]{border-color:rgba(168,198,42,.95);background:#f2fbcf;color:#1a2e05}
+  .ml-rx-btn.is-mine[data-rx-key="heart"]{border-color:#f48fb1;background:#ffe3ec;color:#8c1d4f}
+  .ml-rx-btn.is-mine[data-rx-key="x"]{border-color:#9ca3af;background:#e5e7eb;color:#374151}
+  /* 상세 모달의 소개글 아래 공감 바 (조금 더 큼직하게) */
+  .md-rx{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+  .md-rx .ml-rx-btn{height:30px;min-width:42px;padding:0 10px;gap:3px;border-width:1.5px;background:#fff;font-size:12px}
+  .md-rx .ml-rx-btn .rx-em{font-size:15px}
+  .md-rx .ml-rx-btn .rx-ct{font-size:11.5px}
+  .md-rx .ml-rx-btn.is-mine[data-rx-key="like"]{background:#f2fbcf}
+  .md-rx .ml-rx-btn.is-mine[data-rx-key="heart"]{background:#ffe3ec}
+  .md-rx .ml-rx-btn.is-mine[data-rx-key="x"]{background:#e5e7eb}
   .ml-form{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
   .ml-field{display:flex;flex-direction:column;gap:5px;min-width:0}
   .ml-field-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1610,6 +1653,11 @@
     .ml-meta{font-size:11px}
     .ml-bubble{margin-left:5px;max-width:calc(100% - 5px);padding:3px 8px 4px 8px;border-radius:10px}
     .ml-bubble-txt{font-size:11px;line-height:1.4}
+    .ml-bot{gap:4px}
+    .ml-rx{gap:3px}
+    .ml-rx-btn{min-width:19px;height:19px;padding:0 4px;gap:1px}
+    .ml-rx-btn .rx-em{font-size:10.5px}
+    .ml-rx-btn .rx-ct{font-size:9.5px}
     .ml-edit{width:26px;height:26px}
     /* 방장 모드에서 ✏️ 수정 버튼이 보일 때도 360px에서 닉네임이 잘리지 않게 조금씩 줄인다 */
     .ml-row:has(.ml-edit:not([hidden])) .ml-top{gap:3px}
@@ -1977,6 +2025,17 @@
   html[data-theme="dark"] .md-photo-row{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
   html[data-theme="dark"] .ml-photo-reset{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
   html[data-theme="dark"] .md-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
+  html[data-theme="dark"] .ml-row.is-new{border-color:rgba(251,113,133,.55)}
+  html[data-theme="dark"] .ml-row.is-new.is-admin{border-color:rgba(251,113,133,.6)}
+  html[data-theme="dark"] .tab-dot{box-shadow:0 0 0 1.5px #111814}
+  html[data-theme="dark"] .ml-rx-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#cbd5d0}
+  html[data-theme="dark"] .ml-rx-btn.is-mine[data-rx-key="like"]{background:rgba(217,242,74,.22);border-color:rgba(217,242,74,.7);color:#e9f7b0}
+  html[data-theme="dark"] .ml-rx-btn.is-mine[data-rx-key="heart"]{background:rgba(244,63,94,.26);border-color:rgba(251,113,133,.75);color:#ffd1dc}
+  html[data-theme="dark"] .ml-rx-btn.is-mine[data-rx-key="x"]{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#f1f5f9}
+  html[data-theme="dark"] .md-rx .ml-rx-btn{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .md-rx .ml-rx-btn.is-mine[data-rx-key="like"]{background:rgba(217,242,74,.22)}
+  html[data-theme="dark"] .md-rx .ml-rx-btn.is-mine[data-rx-key="heart"]{background:rgba(244,63,94,.26)}
+  html[data-theme="dark"] .md-rx .ml-rx-btn.is-mine[data-rx-key="x"]{background:rgba(255,255,255,.16)}
   /* ==== 👥 멤버 현황 끝 ==== */
   /* ==== 🎉 인증 완료 재치 팝업 (다크 모드) ==== */
   html[data-theme="dark"] .cheer-card{
@@ -2161,7 +2220,7 @@
   <!-- 4페이지 탭 -->
   <nav class="tabs" role="tablist" aria-label="페이지 전환">
     <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지</a>
-    <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버</a>
+    <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버<span class="tab-dot" id="tabMembersDot" aria-hidden="true"></span></a>
     <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 포즈</a>
     <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 현황</a>
   </nav>
@@ -2882,6 +2941,7 @@
       </div>
       <a class="md-insta" id="mdInsta" href="#" target="_blank" rel="noopener noreferrer" hidden>📸 <span id="mdInstaTxt"></span> <span aria-hidden="true">↗</span></a>
       <div class="md-bio" id="mdBio"></div>
+      <div class="md-rx" id="mdRx" role="group" aria-label="소개글 공감"></div>
       <div class="md-actions">
         <button class="goal-btn goal-btn-primary md-full" type="button" id="mdEditOpen">✏️ 내 정보 수정</button>
       </div>
@@ -4976,12 +5036,21 @@
   function fetchMembersFresh(timeoutMs) {
     return fetchJson(MEMBERS_URL + '?t=' + Date.now(), { cache: 'no-store' }, timeoutMs || 6000).then(function (j) {
       var remote = normalizeMembers(j);
+      membersDataLoaded = true;
+      membersRecordUpdatedAt = Number(j && j.updatedAt) || 0;
       if (remote.length) {
         var sig = membersSig(remote);
+        var changed = false;
         if (sig !== membersLastSig || !membersState) {
           membersState = remote;
           membersLastSig = sig;
-          renderMembers();
+          changed = true;
+        }
+        if (currentView === 'members') {
+          applyMembersNewState();
+        } else {
+          if (changed) renderMembers();
+          updateMembersTabDot();
         }
         renderNickSuggestions(remote);
         rerenderAfterMembersChange(); /* 멤버 목록이 새로 오면 생일 주간·나의 현황도 맞춘다 */
@@ -4996,6 +5065,305 @@
       return fb;
     });
   }
+
+  /* ==== ✨ 멤버 업데이트 NEW 배지 ====
+     members 레코드(updatedAt)와 localStorage['poosheup_members_seen_ts'] 를 비교해
+     마지막으로 확인한 뒤 바뀐 멤버에게 닉네임 옆 NEW 배지를 붙인다.
+     - 어떤 멤버가 바뀌었는지는 members[] 각 레코드의 updatedAt(저장할 때 바뀐 멤버만 갱신)과
+       지난번에 확인한 모습(poosheup_members_seen_map: {id: 표시 필드 해시})의 차이로 찾는다.
+     - #members 탭에 들어오면 이번 방문 세션의 기준 시각(이전에 저장해 둔 seen_ts)으로 NEW 를 계산해
+       방문 중에는 계속 보여주고, 저장된 seen_ts 는 곧바로 지금으로 올린다(피드의 poosheup_feed_seen_ts 와 같은 방식).
+       다른 탭으로 갔다가 다시 들어오면 새 seen_ts 기준이라 NEW 가 사라진다.
+     - 최초 방문(저장값 없음)에는 최근 24시간 안에 바뀐 멤버만 NEW 로 보여준다. */
+  var MEMBERS_SEEN_KEY = 'poosheup_members_seen_ts';
+  var MEMBERS_SEEN_MAP_KEY = 'poosheup_members_seen_map';
+  var membersDataLoaded = false;        /* members.json 을 실제로 한 번 받았는지 */
+  var membersRecordUpdatedAt = 0;       /* members.json 의 최상위 updatedAt */
+  var membersSeenPrevTs = null;         /* 이번 #members 방문의 NEW 기준 시각(ms) */
+  var membersSeenPrevMap = null;        /* 이번 #members 방문의 기준 멤버 모습 */
+  var membersNewIds = {};               /* 이번 방문에서 NEW 로 표시할 멤버 id */
+
+  function readMembersSeenTs() {
+    try {
+      var v = localStorage.getItem(MEMBERS_SEEN_KEY);
+      if (v == null || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) && n > 0 ? n : null;
+    } catch (e) { return null; }
+  }
+  function writeMembersSeenTs(ts) { try { localStorage.setItem(MEMBERS_SEEN_KEY, String(ts)); } catch (e) {} }
+  function readMembersSeenMap() {
+    try {
+      var v = localStorage.getItem(MEMBERS_SEEN_MAP_KEY);
+      if (!v) return null;
+      var o = JSON.parse(v);
+      return (o && typeof o === 'object') ? o : null;
+    } catch (e) { return null; }
+  }
+  function writeMembersSeenMap(map) { try { localStorage.setItem(MEMBERS_SEEN_MAP_KEY, JSON.stringify(map || {})); } catch (e) {} }
+  /* 멤버가 "업데이트됐다"고 볼 표시 필드 묶음 (비밀번호·생일 같은 비공개 값은 빼고 화면에 보이는 것만) */
+  function memberUpdateSig(m) {
+    return memberTextHash([
+      m.name, m.displayName || '', m.year || '', m.area || '', m.place || '', m.mbti || '',
+      m.insta || '', m.bio || '', m.note || '', m.admin === true ? '1' : '0',
+      memberTextHash(m.avatarDataUrl || '')
+    ].join('\u001f'));
+  }
+  function membersSeenMapOf(list) {
+    var o = {};
+    (list || []).forEach(function (m) { o[m.id] = memberUpdateSig(m); });
+    return o;
+  }
+  function computeMembersNewAgainst(list, prevTs, prevMap) {
+    var out = {};
+    (list || []).forEach(function (m) {
+      var ts = Number(m.updatedAt) || 0;
+      if (ts > 0) { if (ts > prevTs) out[m.id] = true; return; }
+      if (prevMap && Object.prototype.hasOwnProperty.call(prevMap, m.id)) {
+        if (prevMap[m.id] !== memberUpdateSig(m)) out[m.id] = true;
+      }
+    });
+    return out;
+  }
+  /* 확인한 시각과 멤버 모습을 저장 — 다음 방문부터는 여기까지 본 것으로 본다 */
+  function commitMembersSeen(list) {
+    var mx = Date.now();
+    (list || []).forEach(function (m) { var t = Number(m.updatedAt) || 0; if (t > mx) mx = t; });
+    writeMembersSeenTs(mx);
+    writeMembersSeenMap(membersSeenMapOf(list));
+  }
+  function beginMembersSeenSession() {
+    var ts = readMembersSeenTs();
+    membersSeenPrevMap = readMembersSeenMap();
+    membersSeenPrevTs = (ts == null) ? (Date.now() - 24 * 60 * 60 * 1000) : ts;
+  }
+  function applyMembersNewState() {
+    var all = membersState || [];
+    if (!membersDataLoaded) { membersNewIds = {}; renderMembers(); return; }
+    membersNewIds = computeMembersNewAgainst(all, membersSeenPrevTs, membersSeenPrevMap);
+    commitMembersSeen(all);
+    updateMembersTabDot();
+    renderMembers();
+  }
+  /* 상단 👥 멤버 탭 버튼의 작은 점 — 저장된 확인 시각 이후 아직 안 본 업데이트가 있을 때만 */
+  function updateMembersTabDot() {
+    var dot = document.getElementById('tabMembersDot');
+    if (!dot) return;
+    if (!membersDataLoaded) { dot.classList.remove('is-on'); dot.removeAttribute('title'); return; }
+    var all = membersState || [];
+    var ts = readMembersSeenTs();
+    var map = readMembersSeenMap();
+    var prev = ts == null ? (Date.now() - 24 * 60 * 60 * 1000) : ts;
+    var unseen = computeMembersNewAgainst(all, prev, map);
+    var on = Object.keys(unseen).length > 0;
+    dot.classList.toggle('is-on', on);
+    if (on) dot.title = '새로 업데이트된 멤버가 있어요'; else dot.removeAttribute('title');
+  }
+
+  /* ==== 👍 ❤️ ❌ 멤버 소개글 전용 공감 3종 ====
+     경로: /pooshe-up/memberReactions/{memberId}/{emojiKey}/{reactorId}.json = true
+     - emojiKey: 'like' | 'heart' | 'x'
+     - reactorId: localStorage['poosheup_reactor_id'] (인증샷 공감과 같은 기기 ID · 로그인 없이 1표 토글)
+     - 인증샷 공감의 하루 3개 제한·응원왕(reactorNames) 집계와는 무관한 소개글 전용 공감이다.
+     - 누를 때는 화면을 먼저 바꾸고(낙관적) 해당 잎(leaf)만 PUT/DELETE 한다. */
+  var MEMBER_RX_URL = FB_ROOT + '/memberReactions.json';
+  var MEMBER_RX_TYPES = [
+    { key: 'like', emoji: '👍', name: '좋아요' },
+    { key: 'heart', emoji: '❤️', name: '하트' },
+    { key: 'x', emoji: '❌', name: '엑스' }
+  ];
+  var memberReactionsData = {};   /* { memberId: { like: { reactorId: true }, ... } } */
+  var memberReactionsLoading = false, memberReactionsReqId = 0, memberRxPending = 0;
+  var memberRxWriteChains = {};
+  function memberRxLeafUrl(memberId, key, rid) {
+    return FB_ROOT + '/memberReactions/' + encodeURIComponent(memberId) + '/' + encodeURIComponent(key) + '/' + encodeURIComponent(rid) + '.json';
+  }
+  function memberReactionMap(memberId, key) {
+    var e = memberReactionsData && memberReactionsData[memberId];
+    var m = (e && typeof e === 'object') ? e[key] : null;
+    return (m && typeof m === 'object') ? m : null;
+  }
+  function memberReactionCount(memberId, key) {
+    var m = memberReactionMap(memberId, key);
+    if (!m) return 0;
+    var n = 0;
+    Object.keys(m).forEach(function (k) { if (m[k]) n++; });
+    return n;
+  }
+  function myMemberReaction(memberId, key) {
+    var m = memberReactionMap(memberId, key);
+    return !!(m && m[getReactorId()]);
+  }
+  function setMemberReactionLocal(memberId, key, active) {
+    if (!memberReactionsData || typeof memberReactionsData !== 'object') memberReactionsData = {};
+    var e = memberReactionsData[memberId];
+    if (!e || typeof e !== 'object') {
+      if (!active) return;
+      e = memberReactionsData[memberId] = {};
+    }
+    var m = e[key];
+    var rid = getReactorId();
+    if (active) {
+      if (!m || typeof m !== 'object') m = e[key] = {};
+      m[rid] = true;
+    } else if (m && typeof m === 'object') {
+      delete m[rid];
+      if (!Object.keys(m).length) delete e[key];
+      if (!Object.keys(e).length) delete memberReactionsData[memberId];
+    }
+  }
+  function loadMemberReactions(force) {
+    if (memberReactionsLoading && !force) return;
+    memberReactionsLoading = true;
+    var reqId = ++memberReactionsReqId;
+    fetchJson(MEMBER_RX_URL + '?t=' + Date.now(), { cache: 'no-store' }, 6000).then(function (j) {
+      if (reqId !== memberReactionsReqId) return;
+      memberReactionsLoading = false;
+      if (memberRxPending > 0) return; /* 아직 저장 중인 내 토글이 있으면 화면 상태를 덮어쓰지 않는다 */
+      memberReactionsData = (j && typeof j === 'object') ? j : {};
+      refreshAllMemberReactionUI();
+    }, function () {
+      if (reqId !== memberReactionsReqId) return;
+      memberReactionsLoading = false;
+    });
+  }
+  function makeMemberRxBtn(memberId, t) {
+    var mine = myMemberReaction(memberId, t.key);
+    var cnt = memberReactionCount(memberId, t.key);
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ml-rx-btn' + (mine ? ' is-mine' : '') + (cnt > 0 ? ' has-ct' : '');
+    b.setAttribute('data-rx-key', t.key);
+    b.setAttribute('aria-pressed', mine ? 'true' : 'false');
+    b.setAttribute('aria-label', t.name + ' 공감 ' + cnt + '개' + (mine ? ' · 내가 눌렀어요' : ''));
+    b.title = t.emoji + ' ' + t.name;
+    var em = document.createElement('span'); em.className = 'rx-em'; em.textContent = t.emoji; em.setAttribute('aria-hidden', 'true');
+    var ct = document.createElement('span'); ct.className = 'rx-ct'; ct.textContent = String(cnt);
+    b.appendChild(em); b.appendChild(ct);
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      toggleMemberReaction(memberId, t.key);
+    });
+    return b;
+  }
+  function fillMemberRxBar(el, memberId) {
+    if (!el) return;
+    el.textContent = '';
+    MEMBER_RX_TYPES.forEach(function (t) { el.appendChild(makeMemberRxBtn(memberId, t)); });
+  }
+  function refreshMemberReactionUI(memberId) {
+    var bars = document.querySelectorAll('#membersList .ml-rx[data-mrx-member]');
+    for (var i = 0; i < bars.length; i++) {
+      if (bars[i].getAttribute('data-mrx-member') === memberId) fillMemberRxBar(bars[i], memberId);
+    }
+    if (memberDetailOpen && memberDetailId === memberId) renderMemberDetailRx();
+  }
+  function refreshAllMemberReactionUI() {
+    var bars = document.querySelectorAll('#membersList .ml-rx[data-mrx-member]');
+    for (var i = 0; i < bars.length; i++) fillMemberRxBar(bars[i], bars[i].getAttribute('data-mrx-member'));
+    if (memberDetailOpen && memberDetailId) renderMemberDetailRx();
+  }
+  function renderMemberDetailRx() {
+    var el = document.getElementById('mdRx');
+    if (!el) return;
+    var memberId = memberDetailId;
+    el.textContent = '';
+    if (!memberId) return;
+    MEMBER_RX_TYPES.forEach(function (t) { el.appendChild(makeMemberRxBtn(memberId, t)); });
+  }
+  function toggleMemberReaction(memberId, key) {
+    if (!memberId) return;
+    var rid = getReactorId();
+    var next = !myMemberReaction(memberId, key);
+    setMemberReactionLocal(memberId, key, next); /* 낙관적 UI — 화면을 먼저 바꾼다 */
+    refreshMemberReactionUI(memberId);
+    memberRxPending++;
+    var leaf = memberId + '|' + key + '|' + rid;
+    var run = function () {
+      var want = myMemberReaction(memberId, key);
+      var url = memberRxLeafUrl(memberId, key, rid);
+      var opts = want
+        ? { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: 'true', cache: 'no-store' }
+        : { method: 'DELETE', cache: 'no-store' };
+      return fetch(url, opts).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return true;
+      }).catch(function () {
+        /* 저장 실패 — 원래 상태로 되돌리고 알린다 */
+        if (myMemberReaction(memberId, key) === want) {
+          setMemberReactionLocal(memberId, key, !want);
+          refreshMemberReactionUI(memberId);
+        }
+        showToast('공감을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요', 2400);
+        return false;
+      }).then(function (ok) {
+        memberRxPending = Math.max(0, memberRxPending - 1);
+        return ok;
+      });
+    };
+    var chain = (memberRxWriteChains[leaf] || Promise.resolve()).then(run, run);
+    memberRxWriteChains[leaf] = chain;
+    return chain;
+  }
+
+  /* ==== 👆 좌우 스와이프로 탭 이동 ====
+     탭 순서(공지 ↔ 멤버 ↔ 포즈 ↔ 현황)대로, |dx| >= 55px 이고 |dx| > |dy| * 1.5 일 때만 넘어간다.
+     모달·라이트박스·카메라가 열려 있거나, 입력창·스티커 드래그·가로 스크롤 가능한 요소 위에서 시작한 터치는 무시한다. */
+  var SWIPE_TABS = ['notice', 'members', 'pose', 'status'];
+  var SWIPE_MIN_DX = 55;
+  var swipeStart = null;
+  function swipeBlocked(target) {
+    if (document.querySelector('.modal-bg.open, .lb-bg.open')) return true;
+    if (document.querySelector('.goal-overlay:not([hidden]), .cam-overlay:not([hidden]), .lightbox:not([hidden]), .cheer-overlay:not([hidden])')) return true;
+    if (typeof camOpen !== 'undefined' && camOpen) return true;
+    if (typeof camStickerDragId !== 'undefined' && camStickerDragId !== null) return true;
+    if (document.querySelector('.cam-sticker.is-dragging')) return true;
+    if (document.body.classList.contains('cam-open') || document.body.classList.contains('lb-open')) return true;
+    var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+    if (!el || !el.closest) return false;
+    if (el.closest('input, textarea, select, [contenteditable="true"], .tabs')) return true;
+    if (el.closest('.cam-sticker')) return true;
+    for (var n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      if (n.clientWidth > 0 && n.scrollWidth > n.clientWidth + 1) {
+        var ox = '';
+        try { ox = window.getComputedStyle(n).overflowX || ''; } catch (e) {}
+        if (ox === 'auto' || ox === 'scroll') return true; /* 가로 스크롤 가능한 요소 위 터치는 무시 */
+      }
+    }
+    return false;
+  }
+  function swipeGo(page) {
+    if (!page || page === currentView) return;
+    try { history.replaceState(null, '', '#' + page); } catch (e) { location.hash = '#' + page; }
+    showPage(page);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  document.addEventListener('touchstart', function (e) {
+    swipeStart = null;
+    if (!e.touches || e.touches.length !== 1) return;
+    if (swipeBlocked(e.target)) return;
+    var t = e.touches[0];
+    swipeStart = { x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!swipeStart) return;
+    var s = swipeStart;
+    swipeStart = null;
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    if (swipeBlocked(e.target)) return;
+    var dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (Math.abs(dx) < SWIPE_MIN_DX) return;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+    var cur = currentView || currentPage();
+    var i = SWIPE_TABS.indexOf(cur);
+    if (i < 0) return;
+    var ni = dx < 0 ? i + 1 : i - 1; /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
+    if (ni < 0 || ni >= SWIPE_TABS.length) return;
+    swipeGo(SWIPE_TABS[ni]);
+  }, { passive: true });
+  document.addEventListener('touchcancel', function () { swipeStart = null; }, { passive: true });
 
   camNickname.addEventListener('input', function () {
     syncNickChipPicked();
@@ -7708,6 +8076,9 @@
       if (adminOn) loadVisits(); /* 방장 모드일 때만 오늘 방문자 확인 */
     } else if (isMembers) {
       closeLightbox();
+      beginMembersSeenSession(); /* 이번 방문의 NEW 기준 = 지난번에 저장해 둔 확인 시각 */
+      applyMembersNewState();    /* NEW 계산 → 확인 시각 저장 → 목록 그리기 (방문 중에는 NEW 유지) */
+      loadMemberReactions(true); /* 👍 ❤️ ❌ 소개글 공감 최신값 */
       loadMembers(false); /* meta/members.json 확인만 — 바뀐 경우에만 members.json을 다시 받는다 */
     } else {
       closeLightbox();
@@ -7726,7 +8097,7 @@
     var page = currentPage();
     recordVisit(false); /* 화면으로 돌아오면 60초에 1번만 방문 시각 갱신 */
     if (page === 'status') { loadStatus(false); if (adminOn) loadVisits(); }
-    else if (page === 'members') loadMembers(false);
+    else if (page === 'members') { loadMembers(false); loadMemberReactions(false); }
     else if (page === 'pose') syncTodayPose(true);
   });
   /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
@@ -7947,6 +8318,7 @@
         pwHash: /^[0-9a-f]{64}$/.test(pw) ? pw : '',
         birthMMDD: normalizeBirthMMDD(m.birthMMDD),
         avatarDataUrl: av,
+        updatedAt: (isFinite(Number(m.updatedAt)) && Number(m.updatedAt) > 0) ? Number(m.updatedAt) : 0,
         _ord: out.length
       });
     });
@@ -8139,8 +8511,9 @@
     membersEmpty.hidden = true;
     var lastBubbleColor = -1; /* 바로 위 멤버 말풍선 색 — 다음 멤버는 이 색을 피한다 */
     shown.forEach(function (m) {
+      var isNewMember = !!membersNewIds[m.id];
       var li = document.createElement('li');
-      li.className = 'ml-row' + (m.admin ? ' is-admin' : '');
+      li.className = 'ml-row' + (m.admin ? ' is-admin' : '') + (isNewMember ? ' is-new' : '');
       li.setAttribute('data-id', m.id);
 
       var av = document.createElement('span');
@@ -8161,6 +8534,13 @@
       nm.textContent = m.name;
       nm.title = m.name;
       main.appendChild(nm);
+      if (isNewMember) {
+        var nw = document.createElement('span');
+        nw.className = 'ml-new';
+        nw.textContent = 'NEW';
+        nw.title = '최근에 업데이트된 멤버';
+        main.appendChild(nw);
+      }
       if (m.admin) {
         var bd = document.createElement('span');
         bd.className = 'ml-badge ml-badge-admin';
@@ -8203,8 +8583,10 @@
       top.appendChild(ed);
       body.appendChild(top);
 
-      /* 💬 하고 싶은 말(bio)이 있으면 캐릭터 옆에 파스텔 말풍선 — 없으면 한 줄 행 그대로 */
+      /* 💬 하고 싶은 말(bio) 말풍선 + 그 오른쪽(자세히> 바로 아래)에 👍 ❤️ ❌ 소개글 공감 바 */
       var bioText = String(m.bio == null ? '' : m.bio).replace(/\s+/g, ' ').trim();
+      var bot = document.createElement('span');
+      bot.className = 'ml-bot';
       if (bioText) {
         var at = sorted.indexOf(m);
         var ci = (at >= 0 ? at : 0) % BUBBLE_PALETTE.length;
@@ -8221,8 +8603,16 @@
         bt.className = 'ml-bubble-txt';
         bt.textContent = bioText;
         bb.appendChild(bt);
-        body.appendChild(bb);
+        bot.appendChild(bb);
       }
+      var rx = document.createElement('span');
+      rx.className = 'ml-rx';
+      rx.setAttribute('role', 'group');
+      rx.setAttribute('data-mrx-member', m.id);
+      rx.setAttribute('aria-label', m.name + ' 소개글 공감');
+      fillMemberRxBar(rx, m.id);
+      bot.appendChild(rx);
+      body.appendChild(bot);
 
       li.appendChild(av);
       li.appendChild(body);
@@ -8260,15 +8650,24 @@
         if (reqId !== membersReqId) return;
         var remote = normalizeMembers(j);
         var list = remote.length ? remote : defaultMembersCopy();
+        membersDataLoaded = true;
+        membersRecordUpdatedAt = Number(j && j.updatedAt) || 0;
         var sig = membersSig(list);
+        var changed = false;
         if (sig !== membersLastSig || force === true) {
           membersState = list;
           membersLastSig = sig;
-          renderMembers();
+          changed = true;
         }
         renderNickSuggestions(list);
         rerenderAfterMembersChange();
         setMembersUpdated(false);
+        if (currentView === 'members') {
+          applyMembersNewState(); /* NEW 계산 → 확인 시각 저장 → 목록 다시 그리기 */
+        } else {
+          if (changed) renderMembers();
+          updateMembersTabDot();
+        }
         if (reqId === membersReqId) lastMembersMetaV = mv;
       }, function () {
         if (reqId !== membersReqId) return;
@@ -8291,12 +8690,23 @@
     if (m.pwHash) o.pwHash = m.pwHash;
     if (m.birthMMDD) o.birthMMDD = normalizeBirthMMDD(m.birthMMDD);
     if (m.avatarDataUrl) o.avatarDataUrl = m.avatarDataUrl;
+    if (m.updatedAt) o.updatedAt = Number(m.updatedAt);
     return o;
   }
   function persistMembers(nextList) {
+    var now = Date.now();
+    var prevById = {};
+    (membersState || []).forEach(function (m) { prevById[m.id] = m; });
     var payload = {
-      updatedAt: Date.now(),
-      members: (nextList || []).map(memberToPayload)
+      updatedAt: now,
+      /* 바뀐 멤버에게만 updatedAt 을 찍는다 — 다음 방문에서 누가 NEW 인지 이 값(과 seen_map 차이)으로 찾는다 */
+      members: (nextList || []).map(function (m) {
+        var o = memberToPayload(m);
+        var pm = prevById[m.id];
+        if (!pm || memberUpdateSig(pm) !== memberUpdateSig(m)) o.updatedAt = now;
+        else if (pm.updatedAt) o.updatedAt = pm.updatedAt;
+        return o;
+      })
     };
     return fetchJson(MEMBERS_URL, {
       method: 'PUT',
@@ -8307,6 +8717,14 @@
       var saved = normalizeMembers(payload);
       membersState = saved;
       membersLastSig = membersSig(saved);
+      membersDataLoaded = true;
+      membersRecordUpdatedAt = now;
+      /* 내가 방금 바꾼 내용은 NEW 로 남기지 않는다 — 이번 방문의 기준을 지금으로 올리고 다시 계산 */
+      if (membersSeenPrevTs == null) membersSeenPrevTs = now;
+      membersSeenPrevTs = Math.max(membersSeenPrevTs, now);
+      membersNewIds = computeMembersNewAgainst(saved, membersSeenPrevTs, membersSeenPrevMap);
+      commitMembersSeen(saved);
+      updateMembersTabDot();
       renderMembers();
       renderNickSuggestions(saved);
       rerenderAfterMembersChange();
@@ -8666,6 +9084,7 @@
       mdBio.textContent = '하고 싶은 말 없음';
       mdBio.classList.add('is-empty');
     }
+    renderMemberDetailRx();
   }
   function openMemberDetail(id) {
     if (memberDetailOpen) return;
@@ -8682,6 +9101,7 @@
     mdNewPwInput.value = '';
     mdPhotoDataUrl = '';
     renderMemberDetailView();
+    loadMemberReactions(false);
     mdShowStage('view');
     mdModal.hidden = false;
     document.body.classList.add('lb-open');
