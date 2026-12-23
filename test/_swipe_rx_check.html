@@ -24,6 +24,7 @@
       <button type="button" id="btnReload">iframe 새로고침</button>
       <button type="button" id="btnLight">라이트로 열기</button>
       <button type="button" id="btnDark">다크로 열기</button>
+      <button type="button" id="btnRun">RUN SUITE</button>
     </div>
     <div class="row">
       <button type="button" data-hash="notice">#notice</button>
@@ -43,8 +44,10 @@
   var qs = new URLSearchParams(location.search);
   var theme = qs.get('theme') || '';
   var hash = qs.get('hash') || 'pose';
+  var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
   if (theme) { try { localStorage.setItem('poosheup_theme', theme); } catch (e) {} }
-  function load() {
+  function load(h) {
+    if (h) hash = h;
     frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
   }
   document.getElementById('btnReload').addEventListener('click', load);
@@ -61,22 +64,349 @@
   document.getElementById('btnTop').addEventListener('click', function () { try { frame.contentWindow.scrollTo(0, 0); } catch (e) {} });
   window.__frame = frame;
   window.__helperLoad = function (h) { if (h) hash = h; load(); };
-  /* TEMP 검증용 localStorage 조작 도우미 (실제 앱 코드 아님 — 검증 후 파일째 삭제) */
-  window.__setSeen = function (ts) {
+
+  /* ---- 검증 전용 조작 도우미 (실제 앱 코드 아님) ---- */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  window.__getLS = lsGet;
+  window.__setSeen = function (ts) { if (ts == null) { lsRemove('poosheup_members_seen_ts'); lsRemove('poosheup_members_seen_map'); } else lsSet('poosheup_members_seen_ts', ts); return ts; };
+  window.__setSeenMap = function (json) { if (json == null) lsRemove('poosheup_members_seen_map'); else lsSet('poosheup_members_seen_map', json); return true; };
+  window.__setReactor = function (id) { lsSet('poosheup_reactor_id', id); return id; };
+  window.__setTheme = function (t) { lsSet('poosheup_theme', t); };
+
+  function W() { return frame.contentWindow; }
+  function D() { return frame.contentDocument; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function waitFor(fn, ms, step) {
+    ms = ms || 15000; step = step || 120;
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(step);
+    }
+    return null;
+  }
+  async function iframeLoad(h) {
+    if (h) hash = h;
+    var p = new Promise(function (res) { frame.onload = function () { frame.onload = null; res(); }; });
+    frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
+    await Promise.race([p, sleep(12000)]);
+    await sleep(350);
+  }
+  async function waitRows() {
+    await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+  }
+  async function waitMembersLoaded() {
+    await waitFor(function () {
+      var el = D().getElementById('membersUpdated');
+      return el && /마지막 확인/.test(el.textContent);
+    }, 15000);
+  }
+  async function gotoHash(h) { W().location.hash = '#' + h; await sleep(550); }
+  async function fbGet(p) {
+    var r = await fetch(FB + p + '.json?cb=' + Date.now(), { cache: 'no-store' });
+    return r.json();
+  }
+  function visPages(d) {
+    return ['noticePage', 'membersPage', 'posePage', 'statusPage', 'eventsPage'].filter(function (id) { return !d.getElementById(id).hidden; });
+  }
+  function selTabs(d) {
+    return Array.prototype.filter.call(d.querySelectorAll('.tab'), function (t) { return t.getAttribute('aria-selected') === 'true'; }).map(function (t) { return t.id; });
+  }
+  function snap() {
+    var d = D(), w = W();
+    return {
+      hash: w.location.hash,
+      visible: visPages(d),
+      selTabs: selTabs(d),
+      dotOn: d.getElementById('tabMembersDot').classList.contains('is-on'),
+      newIds: Array.prototype.map.call(d.querySelectorAll('#membersList .ml-row.is-new'), function (r) { return r.getAttribute('data-id'); }),
+      newBadgeIds: Array.prototype.map.call(d.querySelectorAll('#membersList .ml-new'), function (x) { return x.closest('.ml-row').getAttribute('data-id'); }),
+      seen: lsGet('poosheup_members_seen_ts')
+    };
+  }
+  function touchEv(el, type, x, y) {
+    var w = el.ownerDocument.defaultView;
+    var t = new w.Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y, radiusX: 2, radiusY: 2, rotationAngle: 0, force: 1 });
+    var empty = (type === 'touchend' || type === 'touchcancel');
+    var ev = new w.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: empty ? [] : [t], targetTouches: empty ? [] : [t], changedTouches: [t] });
+    el.dispatchEvent(ev);
+  }
+  function swipe(el, x1, y1, x2, y2) {
+    touchEv(el, 'touchstart', x1, y1);
+    touchEv(el, 'touchmove', Math.round((x1 + x2) / 2), Math.round((y1 + y2) / 2));
+    touchEv(el, 'touchmove', x2, y2);
+    touchEv(el, 'touchend', x2, y2);
+  }
+  function rxBtn(memberId, key) {
+    return D().querySelector('#membersList .ml-rx[data-mrx-member="' + memberId + '"] .ml-rx-btn[data-rx-key="' + key + '"]');
+  }
+  function rxState(doc, scope, memberId, key) {
+    var root = scope ? doc.querySelector(scope + ' .ml-rx-btn[data-rx-key="' + key + '"]') : null;
+    var b = root || (scope ? null : doc.querySelector('#membersList .ml-rx[data-mrx-member="' + memberId + '"] .ml-rx-btn[data-rx-key="' + key + '"]'));
+    if (!b) return null;
+    var ct = b.querySelector('.rx-ct');
+    return {
+      cls: b.className, pressed: b.getAttribute('aria-pressed'),
+      count: ct ? ct.textContent : null,
+      countShown: ct ? doc.defaultView.getComputedStyle(ct).display !== 'none' : null,
+      aria: b.getAttribute('aria-label')
+    };
+  }
+  function modalRx(doc, key) { return rxState(doc, '#mdRx', null, key); }
+
+  window.__runSuite = async function () {
+    var res = window.__RES = {};
+    window.__DONE = false;
+    function save() { out.textContent = JSON.stringify(res, null, 1); }
+    function set(k, v) { res[k] = v; save(); }
     try {
-      if (ts == null) { localStorage.removeItem('poosheup_members_seen_ts'); localStorage.removeItem('poosheup_members_seen_map'); }
-      else localStorage.setItem('poosheup_members_seen_ts', String(ts));
-    } catch (e) {}
-    return ts;
+      var d0 = await fbGet('/members');
+      var m16 = d0.members.filter(function (m) { return m.id === 'd16'; })[0];
+      var m03 = d0.members.filter(function (m) { return m.id === 'd03'; })[0];
+      set('seed_rec_updatedAt', d0.updatedAt);
+      set('seed_d16', m16.updatedAt || 0);
+      set('seed_d03', m03.updatedAt || 0);
+
+      /* ================= Phase 1: 돌아온 방문자 — 탭 점 + NEW + 재진입 시 사라짐 ================= */
+      lsSet('poosheup_theme', 'light');
+      window.__setReactor('verify_rx_dev1');
+      var seen = d0.updatedAt - 30 * 60 * 1000;
+      lsSet('poosheup_members_seen_ts', String(seen));
+      lsRemove('poosheup_members_seen_map');
+      await iframeLoad('pose'); await waitRows(); await sleep(800);
+      set('p1_pose', snap());
+      await gotoHash('members'); await waitMembersLoaded(); await sleep(700);
+      set('p1_members', snap());
+      set('p1_badgeTexts', Array.prototype.map.call(D().querySelectorAll('#membersList .ml-new'), function (x) { return x.textContent; }));
+      set('p1_d16_rowClass', D().querySelector('.ml-row[data-id="d16"]') ? D().querySelector('.ml-row[data-id="d16"]').className : null);
+      await gotoHash('pose'); await sleep(450);
+      await gotoHash('members'); await sleep(900);
+      set('p1_reenter', snap());
+
+      /* ================= Phase 1b: 최초 방문(저장값 없음) ================= */
+      lsRemove('poosheup_members_seen_ts'); lsRemove('poosheup_members_seen_map');
+      await iframeLoad('pose'); await waitRows(); await sleep(800);
+      set('p1b_pose', snap());
+      await gotoHash('members'); await waitMembersLoaded(); await sleep(800);
+      set('p1b_members', snap());
+      await gotoHash('pose'); await sleep(400);
+      await gotoHash('members'); await sleep(800);
+      set('p1b_reenter', snap());
+
+      /* ================= Phase 2: 실제 수정(방장 UI) → 다른 방문에서 그 멤버만 NEW ================= */
+      var d = D(), w = W();
+      d.getElementById('membersAdminPill').click();
+      await waitFor(function () { return !D().getElementById('adminModal').hidden; }, 3000);
+      D().getElementById('adminPin').value = '2004';
+      D().getElementById('adminOk').click();
+      await waitFor(function () { return D().getElementById('adminModal').hidden; }, 6000);
+      await sleep(500);
+      set('p2_adminPillText', D().getElementById('membersAdminPill').textContent);
+      var oldMap = lsGet('poosheup_members_seen_map');
+      var editAt = Date.now();
+      var row = D().querySelector('.ml-row[data-id="d27"]');
+      set('p2_editBtnHidden', row ? row.querySelector('.ml-edit').hidden : null);
+      row.querySelector('.ml-edit').click();
+      await waitFor(function () { return !D().getElementById('memberModal').hidden; }, 3000);
+      var bioIn = D().getElementById('memberBioInput');
+      set('p2_bioBefore', bioIn.value);
+      bioIn.value = bioIn.value + ' 💪';
+      bioIn.dispatchEvent(new w.Event('input', { bubbles: true }));
+      D().getElementById('memberSave').click();
+      await waitFor(function () { return D().getElementById('memberModal').hidden; }, 10000);
+      await sleep(1500);
+      set('p2_afterSave', snap());
+      var after = await fbGet('/members');
+      var a27 = after.members.filter(function (m) { return m.id === 'd27'; })[0];
+      var a16 = after.members.filter(function (m) { return m.id === 'd16'; })[0];
+      var a03 = after.members.filter(function (m) { return m.id === 'd03'; })[0];
+      set('p2_db', {
+        recUpdatedAt: after.updatedAt, d27_bio: a27.bio, d27_updatedAt: a27.updatedAt || 0,
+        d16_ts: a16.updatedAt || 0, d03_ts: a03.updatedAt || 0,
+        othersWithTs: after.members.filter(function (m) { return m.id !== 'd27' && m.id !== 'd16' && m.id !== 'd03' && m.updatedAt; }).map(function (m) { return m.id; })
+      });
+      /* 수정 직전에 봤던 기기로 다시 들어온 상황 */
+      lsSet('poosheup_members_seen_ts', String(editAt - 1000));
+      lsSet('poosheup_members_seen_map', oldMap);
+      await iframeLoad('pose'); await waitRows(); await sleep(800);
+      set('p2_pose', snap());
+      await gotoHash('members'); await waitMembersLoaded(); await sleep(800);
+      set('p2_members', snap());
+
+      /* ================= Phase 3: 소개글 공감 3종 ================= */
+      var rid = lsGet('poosheup_reactor_id');
+      set('p3_rid', rid);
+      set('p3_before', {
+        buttons: D().querySelectorAll('#membersList .ml-rx[data-mrx-member="d27"] .ml-rx-btn').length,
+        like: rxState(D(), null, 'd27', 'like'), heart: rxState(D(), null, 'd27', 'heart'), x: rxState(D(), null, 'd27', 'x'),
+        emojis: Array.prototype.map.call(D().querySelectorAll('#membersList .ml-rx[data-mrx-member="d27"] .rx-em'), function (e) { return e.textContent; })
+      });
+      rxBtn('d27', 'like').click();
+      await sleep(900);
+      set('p3_like_ui', rxState(D(), null, 'd27', 'like'));
+      set('p3_like_db', await fbGet('/memberReactions/d27/like/' + rid));
+      set('p3_modalHiddenAfterRx', D().getElementById('memberDetailModal').hidden);
+      rxBtn('d27', 'heart').click(); await sleep(700);
+      rxBtn('d27', 'x').click(); await sleep(900);
+      set('p3_three_ui', { like: rxState(D(), null, 'd27', 'like'), heart: rxState(D(), null, 'd27', 'heart'), x: rxState(D(), null, 'd27', 'x') });
+      set('p3_three_db', await fbGet('/memberReactions/d27'));
+      /* 👍 다시 눌러 토글 해제 → DELETE */
+      rxBtn('d27', 'like').click(); await sleep(900);
+      set('p3_likeOff_ui', rxState(D(), null, 'd27', 'like'));
+      set('p3_likeOff_db', await fbGet('/memberReactions/d27/like/' + rid));
+      /* 새로고침 후 유지 */
+      await iframeLoad('members'); await waitMembersLoaded(); await sleep(800);
+      set('p3_reload_ui', { like: rxState(D(), null, 'd27', 'like'), heart: rxState(D(), null, 'd27', 'heart'), x: rxState(D(), null, 'd27', 'x') });
+      /* 상세 모달 동기화 */
+      D().querySelector('.ml-row[data-id="d27"] .ml-name').click();
+      await waitFor(function () { return !D().getElementById('memberDetailModal').hidden; }, 4000);
+      await sleep(500);
+      set('p3_modal_open', !D().getElementById('memberDetailModal').hidden);
+      set('p3_modal_ui', { like: modalRx(D(), 'like'), heart: modalRx(D(), 'heart'), x: modalRx(D(), 'x') });
+      D().querySelector('#mdRx .ml-rx-btn[data-rx-key="heart"]').click();
+      await sleep(900);
+      set('p3_modal_heartOff_ui', modalRx(D(), 'heart'));
+      set('p3_row_heartOff_ui', rxState(D(), null, 'd27', 'heart'));
+      set('p3_heartOff_db', await fbGet('/memberReactions/d27/heart/' + rid));
+      D().getElementById('mdClose').click();
+      await sleep(500);
+      set('p3_modal_closed', D().getElementById('memberDetailModal').hidden);
+      set('p3_row_afterClose', rxState(D(), null, 'd27', 'x'));
+      await iframeLoad('members'); await waitMembersLoaded(); await sleep(800);
+      set('p3_final_reload_ui', { like: rxState(D(), null, 'd27', 'like'), heart: rxState(D(), null, 'd27', 'heart'), x: rxState(D(), null, 'd27', 'x') });
+      set('p3_final_db', await fbGet('/memberReactions'));
+      set('p3_reactions_db', await fbGet('/reactions'));
+      set('p3_reactorNames_db', await fbGet('/reactorNames'));
+
+      /* ================= Phase 4: 좌우 스와이프 ================= */
+      await iframeLoad('notice'); await waitRows(); await sleep(500);
+      async function cur() { var dd = D(); return { hash: W().location.hash, vis: visPages(dd), sel: selTabs(dd) }; }
+      function el(id) { return D().getElementById(id); }
+      var P4 = res.p4 = {};
+      P4.start = await cur();
+      swipe(el('noticePage'), 280, 400, 170, 404); await sleep(650); P4.left1 = await cur();
+      swipe(el('membersPage'), 280, 400, 170, 404); await sleep(650); P4.left2 = await cur();
+      swipe(el('posePage'), 280, 400, 170, 404); await sleep(900); P4.left3 = await cur();
+      swipe(el('statusPage'), 280, 400, 170, 404); await sleep(900); P4.left4 = await cur();
+      await sleep(600);
+      swipe(el('eventsPage'), 80, 400, 190, 404); await sleep(650); P4.right1 = await cur();
+      swipe(el('statusPage'), 80, 400, 190, 404); await sleep(650); P4.right2 = await cur();
+      swipe(el('posePage'), 80, 400, 190, 404); await sleep(650); P4.right3 = await cur();
+      swipe(el('membersPage'), 80, 400, 190, 404); await sleep(650); P4.right4 = await cur();
+      swipe(el('noticePage'), 280, 400, 240, 402); await sleep(350); P4.shortDx40 = await cur();
+      swipe(el('noticePage'), 280, 300, 190, 390); await sleep(350); P4.diag = await cur();
+      await gotoHash('events'); await sleep(500);
+      swipe(el('eventsPage'), 280, 400, 170, 404); await sleep(450); P4.edgeLast = await cur();
+      await gotoHash('notice'); await sleep(450);
+      swipe(el('noticePage'), 80, 400, 190, 404); await sleep(450); P4.edgeFirst = await cur();
+
+      /* 차단: 입력창 위 */
+      await gotoHash('members'); await waitMembersLoaded(); await sleep(700);
+      var srch = D().getElementById('membersSearch');
+      swipe(srch, 260, 240, 150, 242); await sleep(450); P4.blockInput = await cur();
+      /* 차단: 탭 바 자체 */
+      swipe(D().getElementById('tabMembers'), 220, 30, 110, 32); await sleep(450); P4.blockTabs = await cur();
+      /* 차단: 모달 열림 */
+      D().querySelector('.ml-row[data-id="d27"] .ml-name').click();
+      await waitFor(function () { return !D().getElementById('memberDetailModal').hidden; }, 4000);
+      P4.modalOpen = !D().getElementById('memberDetailModal').hidden;
+      swipe(D().getElementById('memberDetailSheet'), 280, 400, 170, 404); await sleep(450); P4.blockModal = await cur();
+      D().getElementById('mdClose').click(); await sleep(450);
+      /* 차단: 카메라 촬영 중 */
+      await gotoHash('pose'); await sleep(700);
+      D().getElementById('shootBtn').click();
+      await waitFor(function () { return !D().getElementById('camOverlay').hidden; }, 4000);
+      await sleep(600);
+      P4.camOpen = !D().getElementById('camOverlay').hidden;
+      swipe(D().getElementById('camOverlay'), 280, 400, 170, 404); await sleep(450); P4.blockCamera = await cur();
+      D().getElementById('camClose').click(); await sleep(500);
+      P4.camClosed = D().getElementById('camOverlay').hidden;
+      /* 차단: 라이트박스 (현황 피드 사진 크게 보기) */
+      await gotoHash('status');
+      await waitFor(function () { return D().querySelector('#statusPage .feed-item'); }, 14000);
+      await sleep(700);
+      var fi = D().querySelector('#statusPage .feed-item');
+      P4.feedItemFound = !!fi;
+      if (fi) {
+        fi.click();
+        await waitFor(function () { return !D().getElementById('lightbox').hidden; }, 4000);
+        P4.lightboxOpen = !D().getElementById('lightbox').hidden;
+        swipe(D().getElementById('lightboxPanel'), 280, 400, 170, 404); await sleep(450); P4.blockLightbox = await cur();
+        D().getElementById('lightboxClose').click(); await sleep(400);
+      }
+      /* 차단: 가로 스크롤 요소 · 스티커 드래그 */
+      await gotoHash('pose'); await sleep(600);
+      var dd = D();
+      var sc = dd.createElement('div'); sc.style.cssText = 'width:200px;overflow-x:auto;white-space:nowrap';
+      var inner = dd.createElement('div'); inner.style.cssText = 'width:600px;height:30px;background:#ccc'; inner.textContent = 'hscroll'; sc.appendChild(inner);
+      dd.getElementById('posePage').appendChild(sc);
+      swipe(inner, 190, 400, 80, 402); await sleep(350); P4.blockHScroll = await cur();
+      sc.remove();
+      var stk = dd.createElement('div'); stk.className = 'cam-sticker is-dragging'; stk.style.cssText = 'width:60px;height:60px;background:#aaa';
+      dd.getElementById('posePage').appendChild(stk);
+      swipe(stk, 280, 400, 170, 402); await sleep(350); P4.blockSticker = await cur();
+      stk.remove();
+
+      /* ================= Phase 5: 360px 배치·넘침 측정 ================= */
+      await iframeLoad('members'); await waitMembersLoaded(); await sleep(800);
+      var L = res.p5 = (function () {
+        var doc = D(), win = W(), de = doc.documentElement;
+        var rows = doc.querySelectorAll('#membersList .ml-row');
+        var missing = 0, overlap = 0, outRow = 0, belowDetailBtn = 0, rxNotRight = 0, maxBtnGap = 0;
+        var minBubbleGap = 1e9, maxRightGap = -1e9, badBtnCount = [];
+        var sample = [];
+        Array.prototype.forEach.call(rows, function (r) {
+          var id = r.getAttribute('data-id');
+          var rct = r.getBoundingClientRect();
+          var rx = r.querySelector('.ml-rx'), bb = r.querySelector('.ml-bubble'), dt = r.querySelector('.ml-detail-btn'), body = r.querySelector('.ml-body');
+          if (!rx) { missing++; return; }
+          var bts = rx.querySelectorAll('.ml-rx-btn');
+          if (bts.length !== 3) badBtnCount.push(id);
+          var rxb = rx.getBoundingClientRect(), dtb = dt.getBoundingClientRect();
+          var bbb = bb ? bb.getBoundingClientRect() : null;
+          if (bbb && rxb.left < bbb.right - 0.5) overlap++;
+          if (rxb.top < dtb.bottom - 1.5) belowDetailBtn++;
+          if (rxb.right > rct.right - 4) rxNotRight++;
+          if (rxb.right > rct.right + 0.5 || rxb.left < rct.left - 0.5) outRow++;
+          if (bbb) { var g = rxb.left - bbb.right; if (g < minBubbleGap) minBubbleGap = g; }
+          var rg = rct.right - rxb.right; if (rg > maxRightGap) maxRightGap = rg;
+          if (['d27', 'd16', 'd20', 'd01', 'd10'].indexOf(id) >= 0) {
+            sample.push({
+              id: id, rowW: Math.round(rct.width), rowScrollW: r.scrollWidth, rowClientW: r.clientWidth,
+              bodyScrollW: body.scrollWidth, bodyClientW: body.clientWidth,
+              rx: [Math.round(rxb.left), Math.round(rxb.top), Math.round(rxb.width), Math.round(rxb.height)],
+              rxRight: Math.round(rxb.right), rowRight: Math.round(rct.right),
+              bubbleRight: bbb ? Math.round(bbb.right) : null, dtBottom: Math.round(dtb.bottom), rxTop: Math.round(rxb.top),
+              bubbleLines: bb ? Math.round(bbb.height) : null
+            });
+          }
+        });
+        return {
+          innerW: win.innerWidth, docScrollW: de.scrollWidth, bodyScrollW: doc.body.scrollWidth,
+          rows: rows.length, missing: missing, badBtnCount: badBtnCount, overlap: overlap, outRow: outRow,
+          belowDetailBtn: belowDetailBtn, rxNotRight: rxNotRight, minBubbleGap: Math.round(minBubbleGap * 10) / 10, maxRightGap: Math.round(maxRightGap * 10) / 10,
+          horizontalOverflowRows: Array.prototype.filter.call(rows, function (r) { return r.scrollWidth > r.clientWidth; }).map(function (r) { return r.getAttribute('data-id'); }),
+          bodyOverflowRows: Array.prototype.filter.call(rows, function (r) { var b = r.querySelector('.ml-body'); return b && b.scrollWidth > b.clientWidth; }).map(function (r) { return r.getAttribute('data-id'); }),
+          sample: sample,
+          tabDotBox: (function () { var t = doc.getElementById('tabMembers').getBoundingClientRect(), d0 = doc.getElementById('tabMembersDot').getBoundingClientRect(); return { tab: [Math.round(t.left), Math.round(t.top), Math.round(t.width), Math.round(t.height)], dot: [Math.round(d0.left), Math.round(d0.top), Math.round(d0.width), Math.round(d0.height)] }; })()
+        };
+      })();
+      save();
+      set('done_at', new Date().toISOString());
+    } catch (e) {
+      set('error', String(e && e.stack || e));
+    }
+    window.__DONE = true;
+    save();
+    out.textContent = 'DONE\n' + JSON.stringify(res, null, 1);
+    return res;
   };
-  window.__setSeenMap = function (json) {
-    try { if (json == null) localStorage.removeItem('poosheup_members_seen_map'); else localStorage.setItem('poosheup_members_seen_map', String(json)); } catch (e) {}
-    return true;
-  };
-  window.__getLS = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  window.__setReactor = function (id) { try { localStorage.setItem('poosheup_reactor_id', String(id)); } catch (e) {} return id; };
-  window.__setTheme = function (t) { try { localStorage.setItem('poosheup_theme', t); } catch (e) {} };
-  load();
+  document.getElementById('btnRun').addEventListener('click', function () { window.__runSuite(); });
+  if (qs.get('auto') === 'suite') { setTimeout(function () { window.__runSuite(); }, 300); }
+  if (qs.get('auto') === 'load') { /* 단순 로드만 */ }
+  load(hash);
 })();
 </script>
 </body>
