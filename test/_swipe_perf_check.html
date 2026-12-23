@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SWIPE PERF CHECK (TEMP)</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e9e9;font-family:system-ui,sans-serif}
+  #wrap{display:flex;gap:8px;align-items:flex-start}
+  #frame{display:block;width:360px;height:820px;border:0;background:#fff;flex:none}
+  #panel{flex:1 1 auto;padding:10px;font-size:12px;overflow:auto;height:820px;box-sizing:border-box}
+  #panel h1{font-size:13px;margin:0 0 8px}
+  .row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+  .row button{padding:5px 9px;font-size:12px;border:1px solid #888;border-radius:6px;background:#fafafa;cursor:pointer}
+  #out{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0}
+  body.only #panel{display:none}
+</style>
+</head>
+<body>
+<!-- TEMP 검증 헬퍼 — 360px 모바일 iframe으로 테스트 사이트 스와이프/탭 전환(불투명 translate3d·fill:'forwards'·잔상 제거)을 확인한다. 검증 후 삭제한다. -->
+<div id="wrap">
+  <iframe id="frame" width="360" height="820" title="pooshe-up test site 360px swipe perf check"></iframe>
+  <div id="panel">
+    <h1>TEMP — 👆 스와이프 전환 잔상 제거(불투명 translate3d + fill:'forwards' + rAF 정리) 검증용 360px iframe 헬퍼 (검증 후 삭제)</h1>
+    <div class="row">
+      <button type="button" id="btnRun">RUN SUITE</button>
+      <button type="button" data-hash="notice">#notice</button>
+      <button type="button" data-hash="members">#members</button>
+      <button type="button" data-hash="pose">#pose</button>
+      <button type="button" data-hash="status">#status</button>
+      <button type="button" data-hash="events">#events</button>
+      <button type="button" id="btnLight">라이트</button>
+      <button type="button" id="btnDark">다크</button>
+    </div>
+    <pre id="out">ready</pre>
+  </div>
+</div>
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var out = document.getElementById('out');
+  var qs = new URLSearchParams(location.search);
+  var theme = qs.get('theme') || '';
+  var hash = qs.get('hash') || 'pose';
+  var only = qs.get('only') === '1';
+  if (only) document.body.classList.add('only');
+  var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
+  if (theme) { try { localStorage.setItem('poosheup_theme', theme); } catch (e) {} }
+  function load(h) {
+    if (h) hash = h;
+    frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hash]'), function (b) {
+    b.addEventListener('click', function () {
+      var cw = frame.contentWindow; if (!cw) return;
+      var h = '#' + b.getAttribute('data-hash');
+      try { cw.location.hash = h; } catch (e) {}
+      out.textContent = 'hash=' + h;
+    });
+  });
+  document.getElementById('btnLight').addEventListener('click', function () { lsSet('poosheup_theme', 'light'); load(); });
+  document.getElementById('btnDark').addEventListener('click', function () { lsSet('poosheup_theme', 'dark'); load(); });
+
+  function W() { return frame.contentWindow; }
+  function D() { return frame.contentDocument; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function waitFor(fn, ms, step) {
+    ms = ms || 15000; step = step || 100;
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(step);
+    }
+    return null;
+  }
+  async function iframeLoad(h) {
+    if (h) hash = h;
+    var p = new Promise(function (res) { frame.onload = function () { frame.onload = null; res(); }; });
+    frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
+    await Promise.race([p, sleep(12000)]);
+    await sleep(350);
+  }
+  async function gotoHash(h, waitMs) {
+    if (W().location.hash === '#' + h) return;
+    W().location.hash = '#' + h;
+    await sleep(waitMs == null ? 700 : waitMs);
+  }
+  async function waitRows() {
+    await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+  }
+  async function waitMembersLoaded() {
+    await waitFor(function () {
+      var el = D().getElementById('membersUpdated');
+      return el && /마지막 확인/.test(el.textContent);
+    }, 15000);
+  }
+  async function fbGet(p) {
+    var r = await fetch(FB + p + '.json?cb=' + Date.now(), { cache: 'no-store' });
+    return r.json();
+  }
+  function visPages(d) {
+    return ['noticePage', 'membersPage', 'posePage', 'statusPage', 'eventsPage'].filter(function (id) { return !d.getElementById(id).hidden; });
+  }
+  function selTabs(d) {
+    return Array.prototype.filter.call(d.querySelectorAll('.tab'), function (t) { return t.getAttribute('aria-selected') === 'true'; }).map(function (t) { return t.id; });
+  }
+  function snap() {
+    var d = D(), w = W();
+    return { hash: w.location.hash, visible: visPages(d), selTabs: selTabs(d) };
+  }
+  function touchEv(el, type, x, y) {
+    var w = el.ownerDocument.defaultView;
+    var t = new w.Touch({ identifier: 1, target: el, clientX: x, clientY: y, pageX: x, pageY: y, screenX: x, screenY: y, radiusX: 2, radiusY: 2, rotationAngle: 0, force: 1 });
+    var empty = (type === 'touchend' || type === 'touchcancel');
+    var ev = new w.TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: empty ? [] : [t], targetTouches: empty ? [] : [t], changedTouches: [t] });
+    el.dispatchEvent(ev);
+    return ev;
+  }
+  function swipe(el, x1, y1, x2, y2) {
+    touchEv(el, 'touchstart', x1, y1);
+    touchEv(el, 'touchmove', Math.round((x1 + (x1 + x2) / 2) / 2), Math.round((y1 + y2) / 2));
+    touchEv(el, 'touchmove', Math.round((x1 + x2) / 2), Math.round((y1 + y2) / 2));
+    touchEv(el, 'touchmove', x2, y2);
+    touchEv(el, 'touchend', x2, y2);
+  }
+  function txOf(el) {
+    var cs = W().getComputedStyle(el);
+    var tf = cs.transform;
+    if (!tf || tf === 'none') return 0;
+    var m = tf.match(/matrix\(([^)]+)\)/);
+    if (!m) return null;
+    return Math.round(parseFloat(m[1].split(',')[4]) * 100) / 100;
+  }
+  function round2(v) { return Math.round(v * 100) / 100; }
+  function styleInfo(el) {
+    var cs = W().getComputedStyle(el);
+    return {
+      hidden: el.hidden, tf: cs.transform, tx: txOf(el), op: cs.opacity,
+      willChange: cs.willChange || cs.webkitWillChange,
+      backface: cs.backfaceVisibility || cs.webkitBackfaceVisibility,
+      transformStyle: cs.transformStyle,
+      cls: el.className, pos: cs.position,
+      inlineTf: el.style.transform, inlineOp: el.style.opacity, inlinePos: el.style.position,
+      inlineWC: el.style.willChange, styleAttr: el.getAttribute('style'),
+      zIndex: el.style.zIndex, pointerEvents: el.style.pointerEvents, top: el.style.top, left: el.style.left, width: el.style.width
+    };
+  }
+  function allPagesStyle() {
+    var d = D(), o = {};
+    ['noticePage', 'membersPage', 'posePage', 'statusPage', 'eventsPage'].forEach(function (id) { o[id] = styleInfo(d.getElementById(id)); });
+    return o;
+  }
+  function animDetail(a) {
+    var tim = a.effect.getTiming();
+    var kfs = [];
+    try {
+      kfs = a.effect.getKeyframes().map(function (k) {
+        var o = { offset: k.computedOffset };
+        if (k.transform !== undefined) o.transform = k.transform;
+        if (k.opacity !== undefined) o.opacity = k.opacity;
+        return o;
+      });
+    } catch (e) {}
+    return { id: a.effect.target.id, dur: tim.duration, easing: tim.easing, fill: tim.fill, state: a.playState, ct: a.currentTime, keyframes: kfs };
+  }
+  function pageAnims() {
+    var d = D();
+    if (!d.getAnimations) return [];
+    try {
+      return d.getAnimations().filter(function (a) {
+        var t = a.effect && a.effect.target;
+        return t && t.classList && t.classList.contains('page');
+      }).map(animDetail);
+    } catch (e) { return []; }
+  }
+  function rectOf(el) {
+    if (!el) return null;
+    var r = el.getBoundingClientRect();
+    return { l: Math.round(r.left * 10) / 10, t: Math.round(r.top * 10) / 10, r: Math.round(r.right * 10) / 10, b: Math.round(r.bottom * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 };
+  }
+  function allClean() {
+    var d = D(), o = {};
+    ['noticePage', 'membersPage', 'posePage', 'statusPage', 'eventsPage'].forEach(function (id) {
+      var el = d.getElementById(id);
+      var cs = W().getComputedStyle(el);
+      o[id] = {
+        hidden: el.hidden, tf: cs.transform, inlineTf: el.style.transform, inlineOp: el.style.opacity,
+        pos: cs.position, inlinePos: el.style.position, cls: el.className, willChange: cs.willChange,
+        backface: cs.backfaceVisibility, inlineTop: el.style.top, inlineLeft: el.style.left,
+        inlineWidth: el.style.width, inlineZ: el.style.zIndex, inlinePE: el.style.pointerEvents,
+        styleAttr: el.getAttribute('style')
+      };
+    });
+    o.animsOnPages = pageAnims();
+    return o;
+  }
+  /* rAF 프레임 샘플러 — 전환 중 매 프레임의 opacity·transform·hidden 을 기록한다 */
+  function makeSampler(ids) {
+    var d = D(), w = W();
+    var rec = { frames: [], running: true };
+    var t0 = w.performance.now();
+    function snapEl(el) {
+      var cs = w.getComputedStyle(el);
+      var m = cs.transform.match(/matrix\(([^)]+)\)/);
+      return {
+        hidden: el.hidden, op: cs.opacity,
+        tx: m ? Math.round(parseFloat(m[1].split(',')[4]) * 100) / 100 : 0,
+        tf: cs.transform, cls: el.className
+      };
+    }
+    function tick() {
+      if (!rec.running) return;
+      var t = Math.round(w.performance.now() - t0);
+      var f = { t: t };
+      ids.forEach(function (id) { f[id] = snapEl(d.getElementById(id)); });
+      try {
+        f.anims = d.getAnimations().filter(function (a) {
+          var tg = a.effect && a.effect.target;
+          return tg && tg.classList && tg.classList.contains('page');
+        }).length;
+      } catch (e) { f.anims = -1; }
+      rec.frames.push(f);
+      if (rec.frames.length < 70) w.requestAnimationFrame(tick);
+      else rec.running = false;
+    }
+    w.requestAnimationFrame(tick);
+    rec.stop = function () { rec.running = false; };
+    return rec;
+  }
+  function analyzeFrames(frames, idA, idB, moveSign, Wpx) {
+    var n = frames.length;
+    var opAllOne = true, bothVisible = 0, maxGap = 0;
+    var oldHiddenAt = null, oldWasHidden = false, oldCameBack = false;
+    var oldBack = 0, newBack = 0, prevOld = null, prevNew = null;
+    var oldMaxAbs = 0, newMaxAbs = 0;
+    var firstBothVisible = null, lastBothVisible = null;
+    var minOldTx = 0, maxOldTx = 0, minNewTx = 0, maxNewTx = 0;
+    for (var i = 0; i < n; i++) {
+      var f = frames[i], a = f[idA], b = f[idB];
+      if (a.op !== '1' || b.op !== '1') opAllOne = false;
+      if (!a.hidden && !b.hidden) {
+        bothVisible++;
+        if (!firstBothVisible) firstBothVisible = { t: f.t, aTx: a.tx, bTx: b.tx };
+        lastBothVisible = { t: f.t, aTx: a.tx, bTx: b.tx };
+        var gap = Math.abs(Math.abs(b.tx - a.tx) - Wpx);
+        if (gap > maxGap) maxGap = gap;
+      }
+      if (a.hidden) { if (oldHiddenAt === null) oldHiddenAt = f.t; oldWasHidden = true; }
+      else if (oldWasHidden) oldCameBack = true;
+      if (!a.hidden) {
+        if (prevOld !== null) { var d1 = (a.tx - prevOld) * moveSign; if (d1 < 0 && -d1 > oldBack) oldBack = -d1; }
+        prevOld = a.tx;
+        if (Math.abs(a.tx) > oldMaxAbs) oldMaxAbs = Math.abs(a.tx);
+        if (a.tx < minOldTx) minOldTx = a.tx; if (a.tx > maxOldTx) maxOldTx = a.tx;
+      }
+      if (!b.hidden) {
+        if (prevNew !== null) { var d2 = (b.tx - prevNew) * moveSign; if (d2 < 0 && -d2 > newBack) newBack = -d2; }
+        prevNew = b.tx;
+        if (Math.abs(b.tx) > newMaxAbs) newMaxAbs = Math.abs(b.tx);
+        if (b.tx < minNewTx) minNewTx = b.tx; if (b.tx > maxNewTx) maxNewTx = b.tx;
+      }
+    }
+    var last = frames[n - 1] || {};
+    var la = last[idA] || {}, lb = last[idB] || {};
+    return {
+      nFrames: n, opacityAllOne: opAllOne, bothVisibleFrames: bothVisible,
+      firstBothVisible: firstBothVisible, lastBothVisible: lastBothVisible,
+      maxSideBySideGapPx: round2(maxGap),
+      oldHiddenAtMs: oldHiddenAt, oldCameBackVisibleAfterHidden: oldCameBack,
+      oldMaxBackwardPx: round2(oldBack), newMaxBackwardPx: round2(newBack),
+      oldTxRange: [minOldTx, maxOldTx], newTxRange: [minNewTx, maxNewTx],
+      lastFrame: { t: last.t, aHidden: la.hidden, aTx: la.tx, aTf: la.tf, bHidden: lb.hidden, bTx: lb.tx, bTf: lb.tf, anims: last.anims }
+    };
+  }
+  function thinFrames(frames) {
+    /* 결과 JSON 이 커지지 않게 3프레임마다 + 처음/마지막 근처만 보존 */
+    return frames.filter(function (f, i) { return i < 6 || i % 3 === 0 || i >= frames.length - 4; });
+  }
+
+  window.__runSuite = async function () {
+    var res = window.__RES = {};
+    window.__DONE = false;
+    function save() { out.textContent = JSON.stringify(res, null, 1); }
+    function set(k, v) { res[k] = v; save(); }
+    try {
+      lsSet('poosheup_theme', 'light');
+      lsSet('poosheup_reactor_id', 'verify_perf_dev1');
+      lsRemove('poosheup_members_seen_ts'); lsRemove('poosheup_members_seen_map');
+
+      /* ================= Phase A: 드래그 → 릴리스 전환 (notice → members) + rAF 프레임 샘플 ================= */
+      await iframeLoad('notice'); await waitRows(); await sleep(700);
+      var A = res.A = {};
+      var d = D(), n0 = d.getElementById('noticePage'), m0 = d.getElementById('membersPage');
+      A.W = m0.clientWidth;
+      A.start = { snap: snap(), notice: styleInfo(n0), members: styleInfo(m0) };
+      touchEv(n0, 'touchstart', 280, 430);
+      touchEv(n0, 'touchmove', 240, 432);
+      A.drag40 = { notice: styleInfo(n0), snap: snap(), anims: pageAnims() };
+      touchEv(n0, 'touchmove', 180, 434);
+      A.drag100 = { notice: styleInfo(n0), snap: snap() };
+      var samplerA = makeSampler(['noticePage', 'membersPage']);
+      touchEv(n0, 'touchend', 180, 434);
+      A.immediate = { notice: styleInfo(n0), members: styleInfo(m0), snap: snap(), anims: pageAnims() };
+      await sleep(60);
+      A.mid60 = { notice: styleInfo(n0), members: styleInfo(m0), anims: pageAnims() };
+      await sleep(60);
+      A.mid120 = { notice: styleInfo(n0), members: styleInfo(m0), anims: pageAnims() };
+      await sleep(60);
+      A.mid180 = { notice: styleInfo(n0), members: styleInfo(m0), anims: pageAnims() };
+      await sleep(50);
+      A.mid230 = { notice: styleInfo(n0), members: styleInfo(m0), anims: pageAnims() };
+      await sleep(40);
+      A.mid270 = { notice: styleInfo(n0), members: styleInfo(m0), anims: pageAnims() };
+      await sleep(120);
+      A.mid390 = { notice: styleInfo(n0), members: styleInfo(m0), anims: pageAnims() };
+      await sleep(400);
+      A.after = { snap: snap(), notice: styleInfo(n0), members: styleInfo(m0), clean: allClean() };
+      samplerA.stop();
+      A.frameAnalysis = analyzeFrames(samplerA.frames, 'noticePage', 'membersPage', -1, A.W);
+      A.frames = thinFrames(samplerA.frames);
+
+      /* ================= Phase B: 양 끝 탭 러버밴드 (0.22배) + 스프링 복귀 ================= */
+      await gotoHash('notice', 700);
+      var B = res.B = {};
+      var nb = D().getElementById('noticePage');
+      touchEv(nb, 'touchstart', 120, 430);
+      touchEv(nb, 'touchmove', 200, 432);
+      B.firstEdge_drag = { notice: styleInfo(nb), snap: snap() };
+      touchEv(nb, 'touchend', 200, 432);
+      B.firstEdge_springStart = { notice: styleInfo(nb), anims: pageAnims(), snap: snap() };
+      await sleep(70);
+      B.firstEdge_mid = { notice: styleInfo(nb), anims: pageAnims() };
+      await sleep(400);
+      B.firstEdge_after = { snap: snap(), notice: styleInfo(nb), clean: allClean() };
+      await gotoHash('events', 700);
+      var eb = D().getElementById('eventsPage');
+      touchEv(eb, 'touchstart', 280, 430);
+      touchEv(eb, 'touchmove', 180, 432);
+      B.lastEdge_drag = { events: styleInfo(eb), snap: snap() };
+      touchEv(eb, 'touchend', 180, 432);
+      B.lastEdge_springStart = { events: styleInfo(eb), anims: pageAnims(), snap: snap() };
+      await sleep(70);
+      B.lastEdge_mid = { events: styleInfo(eb), anims: pageAnims() };
+      await sleep(400);
+      B.lastEdge_after = { snap: snap(), events: styleInfo(eb), clean: allClean() };
+
+      /* ================= Phase C: 임계값 미달 스프링 복귀 · 빠른 플릭 · 대각선 · 세로 ================= */
+      await gotoHash('members', 700); await waitMembersLoaded();
+      var C = res.C = {};
+      var mb = D().getElementById('membersPage');
+      touchEv(mb, 'touchstart', 280, 430);
+      touchEv(mb, 'touchmove', 260, 431);
+      await sleep(60);
+      touchEv(mb, 'touchmove', 240, 432);
+      await sleep(60);
+      touchEv(mb, 'touchend', 240, 432);
+      C.springStart = { members: styleInfo(mb), anims: pageAnims(), snap: snap() };
+      await sleep(70);
+      C.springMid = { members: styleInfo(mb), anims: pageAnims() };
+      await sleep(400);
+      C.springAfter = { snap: snap(), members: styleInfo(mb), clean: allClean() };
+
+      /* 빠른 플릭: 48px(임계값 55px 미만)를 ~15ms 만에 → 속도로 다음 탭 */
+      touchEv(mb, 'touchstart', 310, 430);
+      touchEv(mb, 'touchmove', 280, 431);
+      await sleep(12);
+      touchEv(mb, 'touchend', 262, 431);
+      await sleep(40);
+      C.flickMid = { clean: allClean(), anims: pageAnims(), snap: snap() };
+      await sleep(420);
+      C.flickAfter = { snap: snap(), clean: allClean() };
+
+      /* 대각선(dx -90, dy +90) → 넘어가지 않음 */
+      var pb = D().getElementById('posePage');
+      touchEv(pb, 'touchstart', 280, 300);
+      touchEv(pb, 'touchmove', 235, 345);
+      touchEv(pb, 'touchmove', 190, 390);
+      C.diagMid = { pose: styleInfo(pb) };
+      touchEv(pb, 'touchend', 190, 390);
+      await sleep(320);
+      C.diagAfter = { snap: snap(), pose: styleInfo(pb) };
+
+      /* 세로 스크롤(dx -20, dy -120) → 따라오지 않음 */
+      touchEv(pb, 'touchstart', 280, 460);
+      touchEv(pb, 'touchmove', 270, 400);
+      touchEv(pb, 'touchmove', 260, 340);
+      C.verticalMid = { pose: styleInfo(pb) };
+      touchEv(pb, 'touchend', 260, 340);
+      await sleep(200);
+      C.verticalAfter = { snap: snap(), pose: styleInfo(pb) };
+
+      /* ================= Phase D: 전체 탭 연속 스와이프 (앞 → 뒤) ================= */
+      await iframeLoad('notice'); await waitRows(); await sleep(600);
+      var Dp = res.D = {};
+      Dp.start = snap();
+      swipe(D().getElementById('noticePage'), 280, 430, 170, 434); await sleep(620); Dp.left1 = { snap: snap(), clean: allClean() };
+      swipe(D().getElementById('membersPage'), 280, 430, 170, 434); await sleep(620); Dp.left2 = { snap: snap(), clean: allClean() };
+      swipe(D().getElementById('posePage'), 280, 430, 170, 434); await sleep(900); Dp.left3 = { snap: snap(), clean: allClean() };
+      swipe(D().getElementById('statusPage'), 280, 430, 170, 434); await sleep(900); Dp.left4 = { snap: snap(), clean: allClean() };
+      await sleep(400);
+      swipe(D().getElementById('eventsPage'), 80, 430, 190, 434); await sleep(620); Dp.right1 = { snap: snap(), clean: allClean() };
+      swipe(D().getElementById('statusPage'), 80, 430, 190, 434); await sleep(620); Dp.right2 = { snap: snap(), clean: allClean() };
+      swipe(D().getElementById('posePage'), 80, 430, 190, 434); await sleep(620); Dp.right3 = { snap: snap(), clean: allClean() };
+      swipe(D().getElementById('membersPage'), 80, 430, 190, 434); await sleep(620); Dp.right4 = { snap: snap(), clean: allClean() };
+
+      /* ================= Phase E: 탭 바 클릭 전환 (옛 화면도 함께 밀려 나감) ================= */
+      var E = res.E = {};
+      D().getElementById('tabMembers').click();
+      await sleep(20);
+      E.fwd_mid = { snap: snap(), anims: pageAnims(), in: styleInfo(D().getElementById('membersPage')), out: styleInfo(D().getElementById('noticePage')) };
+      await sleep(50);
+      E.fwd_mid2 = { snap: snap(), anims: pageAnims(), in: styleInfo(D().getElementById('membersPage')), out: styleInfo(D().getElementById('noticePage')) };
+      await sleep(400);
+      E.fwd_after = { snap: snap(), clean: allClean() };
+      D().getElementById('tabNotice').click();
+      await sleep(20);
+      E.back_mid = { snap: snap(), anims: pageAnims(), in: styleInfo(D().getElementById('noticePage')), out: styleInfo(D().getElementById('membersPage')) };
+      await sleep(60);
+      E.back_mid2 = { snap: snap(), anims: pageAnims(), in: styleInfo(D().getElementById('noticePage')), out: styleInfo(D().getElementById('membersPage')) };
+      await sleep(400);
+      E.back_after = { snap: snap(), clean: allClean() };
+      D().getElementById('tabEvents').click();
+      await sleep(20);
+      E.jump_mid = { snap: snap(), anims: pageAnims(), in: styleInfo(D().getElementById('eventsPage')), out: styleInfo(D().getElementById('noticePage')) };
+      await sleep(400);
+      E.jump_after = { snap: snap(), clean: allClean() };
+      /* 빠른 연속 탭 클릭: 전환 도중 다른 탭을 누르면 이전 전환을 취소하고 새로 전환 */
+      D().getElementById('tabPose').click();
+      await sleep(30);
+      E.rapid_firstMid = { snap: snap(), anims: pageAnims() };
+      D().getElementById('tabStatus').click();
+      await sleep(30);
+      E.rapid_mid = { snap: snap(), anims: pageAnims() };
+      await sleep(600);
+      E.rapid_after = { snap: snap(), clean: allClean() };
+
+      /* ================= Phase F: 차단 조건 유지 ================= */
+      var F = res.F = {};
+      await gotoHash('members', 700); await waitMembersLoaded(); await sleep(300);
+      function cur() { return snap(); }
+      swipe(D().getElementById('membersSearch'), 260, 240, 150, 242); await sleep(320); F.input = { snap: cur(), clean: allClean() };
+      swipe(D().getElementById('tabMembers'), 220, 30, 110, 32); await sleep(320); F.tabs = { snap: cur(), clean: allClean() };
+      D().querySelector('.ml-row[data-id="d27"] .ml-name').click();
+      await waitFor(function () { return !D().getElementById('memberDetailModal').hidden; }, 4000);
+      await sleep(250);
+      F.modalOpen = !D().getElementById('memberDetailModal').hidden;
+      swipe(D().getElementById('memberDetailSheet'), 280, 430, 170, 434); await sleep(320); F.modal = { snap: cur(), clean: allClean() };
+      var msheet = D().getElementById('memberDetailSheet');
+      F.modalSheet = { rect: rectOf(msheet), pos: W().getComputedStyle(D().getElementById('memberDetailModal')).position };
+      D().getElementById('mdClose').click(); await sleep(350);
+      F.modalClosed = D().getElementById('memberDetailModal').hidden;
+
+      await gotoHash('pose', 700);
+      D().getElementById('shootBtn').click();
+      await waitFor(function () { return !D().getElementById('camOverlay').hidden; }, 4000);
+      await sleep(500);
+      F.camOpen = !D().getElementById('camOverlay').hidden;
+      swipe(D().getElementById('camOverlay'), 280, 430, 170, 434); await sleep(320); F.camera = { snap: cur(), clean: allClean() };
+      D().getElementById('camClose').click(); await sleep(450);
+      F.camClosed = D().getElementById('camOverlay').hidden;
+
+      await gotoHash('status', 800);
+      await waitFor(function () { return D().querySelector('#statusPage .feed-item'); }, 14000);
+      await sleep(600);
+      var fi = D().querySelector('#statusPage .feed-item');
+      F.feedItemFound = !!fi;
+      if (fi) {
+        fi.click();
+        await waitFor(function () { return !D().getElementById('lightbox').hidden; }, 4000);
+        await sleep(350);
+        F.lightboxOpen = !D().getElementById('lightbox').hidden;
+        swipe(D().getElementById('lightboxPanel'), 280, 430, 170, 434); await sleep(320); F.lightbox = { snap: cur(), clean: allClean() };
+        F.lightboxPanel = { rect: rectOf(D().getElementById('lightboxPanel')), hidden: D().getElementById('lightbox').hidden };
+        D().getElementById('lightboxClose').click(); await sleep(350);
+        F.lightboxClosed = D().getElementById('lightbox').hidden;
+      }
+      await gotoHash('pose', 700);
+      var hdoc = D();
+      var sc = hdoc.createElement('div'); sc.style.cssText = 'width:200px;overflow-x:auto;white-space:nowrap';
+      var inner = hdoc.createElement('div'); inner.style.cssText = 'width:600px;height:30px;background:#ccc'; inner.textContent = 'hscroll'; sc.appendChild(inner);
+      hdoc.getElementById('posePage').appendChild(sc);
+      swipe(inner, 190, 430, 80, 432); await sleep(320); F.hscroll = { snap: cur(), clean: allClean() };
+      sc.remove();
+      var stk = hdoc.createElement('div'); stk.className = 'cam-sticker is-dragging'; stk.style.cssText = 'width:60px;height:60px;background:#aaa';
+      hdoc.getElementById('posePage').appendChild(stk);
+      swipe(stk, 280, 430, 170, 432); await sleep(320); F.sticker = { snap: cur(), clean: allClean() };
+      stk.remove();
+
+      /* ================= Phase G: 전환 후 모달/라이트박스 위치 정상(transform:none) ================= */
+      var G = res.G = {};
+      await gotoHash('members', 700); await waitMembersLoaded(); await sleep(350);
+      swipe(D().getElementById('membersPage'), 280, 430, 170, 434); await sleep(700);
+      G.afterSwipeSnap = snap();
+      await gotoHash('members', 700); await waitMembersLoaded(); await sleep(300);
+      D().querySelector('.ml-row[data-id="d27"] .ml-name').click();
+      await waitFor(function () { return !D().getElementById('memberDetailModal').hidden; }, 4000);
+      await sleep(300);
+      G.detailOpen = !D().getElementById('memberDetailModal').hidden;
+      G.detailSheetRect = rectOf(D().getElementById('memberDetailSheet'));
+      G.detailOverlayPos = W().getComputedStyle(D().getElementById('memberDetailModal')).position;
+      G.pagesCleanWithModalOpen = allPagesStyle();
+      G.viewport = { w: W().innerWidth, h: W().innerHeight };
+      D().getElementById('mdClose').click(); await sleep(300);
+      /* 탭 클릭 전환 직후 모달 열기 — 전환 정리 후 fixed 기준 유지 확인 */
+      D().getElementById('tabPose').click(); await sleep(600);
+      D().getElementById('tabMembers').click(); await sleep(600);
+      G.afterClicksSnap = snap();
+      G.cleanAfterClicks = allClean();
+
+      set('done_at', new Date().toISOString());
+    } catch (e) {
+      set('error', String(e && e.stack || e));
+    }
+    window.__DONE = true;
+    save();
+    try {
+      await fetch(FB + '/__verifySwipePerfResults.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(res) });
+    } catch (e) {}
+    out.textContent = 'DONE\n' + JSON.stringify(res, null, 1);
+    return res;
+  };
+  document.getElementById('btnRun').addEventListener('click', function () { window.__runSuite(); });
+  if (qs.get('auto') === 'suite') { setTimeout(function () { window.__runSuite(); }, 300); }
+
+  if (qs.get('drag')) {
+    /* 스크린샷용: 손가락을 뗀 채(드래그 중) 멈춰 translate3d 로 밀린 상태를 보여 준다 */
+    setTimeout(async function () {
+      await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+      await sleep(700);
+      var dx = parseInt(qs.get('drag'), 10) || -90;
+      var id = hash === 'notice' ? 'noticePage' : (hash + 'Page');
+      var el = D().getElementById(id);
+      touchEv(el, 'touchstart', 300, 430);
+      touchEv(el, 'touchmove', 300 + Math.round(dx / 2), 432);
+      touchEv(el, 'touchmove', 300 + dx, 433);
+      out.textContent = 'drag dx=' + dx + ' tx=' + txOf(el) + ' inline=' + el.style.transform + ' class=' + el.className;
+    }, 300);
+  }
+
+  if (qs.get('pauseAt')) {
+    /* 스크린샷용: 드래그 없이 탭 클릭 전환을 시작해 지정 ms 에서 두 화면을 일시정지 */
+    setTimeout(async function () {
+      await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+      await sleep(700);
+      var ms = parseInt(qs.get('pauseAt'), 10) || 110;
+      var from = hash || 'notice';
+      var order = ['notice', 'members', 'pose', 'status', 'events'];
+      var idx = order.indexOf(from);
+      var target = order[Math.min(order.length - 1, idx + 1)];
+      /* 안전 타이머(setTimeout)가 풀려버리지 않도록 일시정지 동안 iframe setTimeout 무력화 */
+      W().setTimeout = function () { return 0; };
+      var tabEl = D().getElementById('tab' + target.charAt(0).toUpperCase() + target.slice(1));
+      tabEl.click();
+      await sleep(20);
+      var anims = D().getAnimations ? D().getAnimations().filter(function (a) { var tg = a.effect && a.effect.target; return tg && tg.classList && tg.classList.contains('page'); }) : [];
+      anims.forEach(function (a) { try { a.pause(); a.currentTime = ms; } catch (e) {} });
+      var o = D().getElementById(from + 'Page'), n = D().getElementById(target + 'Page');
+      out.textContent = 'paused ' + anims.length + ' anims at ' + ms + 'ms | old ' + from + ' tx=' + txOf(o) + ' op=' + W().getComputedStyle(o).opacity + ' cls=' + o.className + ' | new ' + target + ' tx=' + txOf(n) + ' op=' + W().getComputedStyle(n).opacity + ' cls=' + n.className;
+    }, 300);
+  }
+
+  load(hash);
+})();
+</script>
+</body>
+</html>
