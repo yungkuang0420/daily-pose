@@ -61,6 +61,21 @@
   document.getElementById('btnTop').addEventListener('click', function () { try { frame.contentWindow.scrollTo(0, 0); } catch (e) {} });
   window.__frame = frame;
   window.__helperLoad = function (h) { if (h) hash = h; load(); };
+  /* TEMP 검증용 localStorage 조작 도우미 (실제 앱 코드 아님 — 검증 후 파일째 삭제) */
+  window.__setSeen = function (ts) {
+    try {
+      if (ts == null) { localStorage.removeItem('poosheup_members_seen_ts'); localStorage.removeItem('poosheup_members_seen_map'); }
+      else localStorage.setItem('poosheup_members_seen_ts', String(ts));
+    } catch (e) {}
+    return ts;
+  };
+  window.__setSeenMap = function (json) {
+    try { if (json == null) localStorage.removeItem('poosheup_members_seen_map'); else localStorage.setItem('poosheup_members_seen_map', String(json)); } catch (e) {}
+    return true;
+  };
+  window.__getLS = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  window.__setReactor = function (id) { try { localStorage.setItem('poosheup_reactor_id', String(id)); } catch (e) {} return id; };
+  window.__setTheme = function (t) { try { localStorage.setItem('poosheup_theme', t); } catch (e) {} };
   load();
 })();
 </script>
