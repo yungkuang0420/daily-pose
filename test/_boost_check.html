@@ -70,6 +70,7 @@
     } catch (e) { res.prefsErr = String(e); }
   }
   async function loadSite(hash) {
+    try { sessionStorage.removeItem('poosheup_test_admin'); } catch (e) {}
     frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
     await new Promise(function (r) { var d = false; function f() { if (!d) { d = true; r(); } } frame.onload = f; setTimeout(f, 25000); });
     var W = frame.contentWindow, D = frame.contentDocument;
@@ -185,11 +186,12 @@
     });
   }
   async function adminLogin(W, D) {
+    if (D.getElementById('eventsAdminPill').textContent.indexOf('방장 ON') >= 0) return true;
     D.getElementById('eventsAdminPill').click();
     await waitFor(function () { return !D.getElementById('adminModal').hidden; }, 3000);
     D.getElementById('adminPin').value = '2004';
     D.getElementById('adminOk').click();
-    return await waitFor(function () { return D.getElementById('eventsAdminPill').textContent.indexOf('방장 ON') >= 0; }, 6000);
+    return await waitFor(function () { return D.getElementById('eventsAdminPill').textContent.indexOf('방장 ON') >= 0 && D.getElementById('eventsAdminPanel').hidden === false; }, 6000);
   }
   async function openBoostModal(D) {
     D.querySelector('.ev-tile[data-tile-kind="boost"]').click();
