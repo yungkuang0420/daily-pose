@@ -82,6 +82,9 @@
     frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
     await Promise.race([p, sleep(12000)]);
     await sleep(350);
+    /* 스플래시(html.splash-on → overflow:hidden)가 끝나 스크롤바 폭까지 안정된 뒤 진행 */
+    await waitFor(function () { try { return !D().documentElement.classList.contains('splash-on'); } catch (e) { return false; } }, 5000);
+    await sleep(250);
   }
   async function gotoHash(h, waitMs) {
     if (W().location.hash === '#' + h) return;
@@ -529,6 +532,7 @@
     /* 스크린샷용: 손가락을 뗀 채(드래그 중) 멈춰 translate3d 로 밀린 상태를 보여 준다 */
     setTimeout(async function () {
       await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+      await waitFor(function () { try { return !D().documentElement.classList.contains('splash-on'); } catch (e) { return false; } }, 6000);
       await sleep(700);
       var dx = parseInt(qs.get('drag'), 10) || -90;
       var id = hash === 'notice' ? 'noticePage' : (hash + 'Page');
@@ -544,6 +548,7 @@
     /* 스크린샷용: 드래그 없이 탭 클릭 전환을 시작해 지정 ms 에서 두 화면을 일시정지 */
     setTimeout(async function () {
       await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+      await waitFor(function () { try { return !D().documentElement.classList.contains('splash-on'); } catch (e) { return false; } }, 6000);
       await sleep(700);
       var ms = parseInt(qs.get('pauseAt'), 10) || 110;
       var from = hash || 'notice';
