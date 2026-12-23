@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>EVENTS V3 UNIT (TEMP)</title></head>
+<body>
+<!-- TEMP 월간 주차 기준 단위 검증 — index.html 의 실제 함수를 읽어 그대로 실행한다. 검증 후 삭제. -->
+<pre id="out">loading…</pre>
+<script>
+(async function () {
+  var out = document.getElementById('out');
+  try {
+    var src = await (await fetch('index.html?u=' + Date.now(), { cache: 'no-store' })).text();
+    function grab(name) {
+      var i = src.indexOf('function ' + name + '(');
+      if (i < 0) throw new Error('missing ' + name);
+      var j = src.indexOf('\n  }', i);
+      return src.slice(i, j + 4);
+    }
+    var code = 'var DAY_MS=24*3600*1000;' + grab('isoFromMs') + grab('weekKeyOfDateKey') + grab('getEventMonthOfWeek') + grab('monthWeekKeys');
+    var api = new Function(code + '; return {g:getEventMonthOfWeek, m:monthWeekKeys, w:weekKeyOfDateKey};')();
+    var res = {
+      has_getEventMonthOfWeek: src.indexOf('function getEventMonthOfWeek') >= 0,
+      has_currentEventMonthKey: src.indexOf('function currentEventMonthKey') >= 0,
+      weekKey_2026_12_01: api.w('2026-12-01'),
+      weekKey_2026_12_28: api.w('2026-12-28'),
+      weekKey_2027_01_04: api.w('2027-01-04'),
+      getEventMonthOfWeek_2026_12_28: api.g('2026-12-28'),
+      getEventMonthOfWeek_2027_01_04: api.g('2027-01-04'),
+      getEventMonthOfWeek_2026_11_30: api.g('2026-11-30'),
+      monthWeekKeys_2026_12: api.m('2026-12'),
+      monthWeekKeys_2027_01: api.m('2027-01'),
+      monthWeekKeys_2026_11: api.m('2026-11'),
+      weekKey_of_today_2026_12_23: api.w('2026-12-23'),
+      currentEventMonth_2026_12_23: api.g(api.w('2026-12-23')),
+      checks: {
+        '2026-12-28 week belongs to 2026-12': api.g('2026-12-28') === '2026-12',
+        '2027-01-04 week belongs to 2027-01': api.g('2027-01-04') === '2027-01',
+        '2026-12 weeks = 12-07,12-14,12-21,12-28': api.m('2026-12').join(',') === '2026-12-07,2026-12-14,2026-12-21,2026-12-28',
+        '2027-01 weeks = 01-04,01-11,01-18,01-25': api.m('2027-01').join(',') === '2027-01-04,2027-01-11,2027-01-18,2027-01-25',
+        '2026-12-01 week (Mon 11-30) belongs to 2026-11': api.g(api.w('2026-12-01')) === '2026-11'
+      }
+    };
+    out.textContent = JSON.stringify(res, null, 2);
+    document.title = 'EVENTS V3 UNIT DONE';
+  } catch (e) {
+    out.textContent = 'ERR ' + e;
+    document.title = 'EVENTS V3 UNIT ERR';
+  }
+})();
+</script>
+</body></html>
