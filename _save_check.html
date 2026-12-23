@@ -38,12 +38,12 @@
   var MAC_SAFARI_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15';
   var LINUX_CHROME_UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
   var STUBS = {
-    desktop: {},
+    desktop: { enableShare: true },
     android: { ua: ANDROID_UA, platform: 'Linux armv8l', maxTouchPoints: 5, enableShare: true },
     ios: { ua: IPHONE_UA, platform: 'iPhone', maxTouchPoints: 5, enableShare: true },
     'ios-abort': { ua: IPHONE_UA, platform: 'iPhone', maxTouchPoints: 5, enableShare: true, shareMode: 'abort' },
     'ios-fail': { ua: IPHONE_UA, platform: 'iPhone', maxTouchPoints: 5, enableShare: true, shareMode: 'fail' },
-    'ios-noshare': { ua: IPHONE_UA, platform: 'iPhone', maxTouchPoints: 5 },
+    'ios-noshare': { ua: IPHONE_UA, platform: 'iPhone', maxTouchPoints: 5, disableShare: true },
     ipados: { ua: MAC_SAFARI_UA, platform: 'MacIntel', maxTouchPoints: 5, enableShare: true },
     'ios-standalone': { ua: LINUX_CHROME_UA, platform: 'Linux x86_64', maxTouchPoints: 0, standalone: true, enableShare: true }
   };
@@ -89,6 +89,12 @@
     }
     if (CFG.standalone) {
       try { Object.defineProperty(W.navigator, 'standalone', { configurable: true, get: function () { return true; } }); } catch (e) {}
+    }
+    if (CFG.disableShare) {
+      try {
+        Object.defineProperty(W.navigator, 'canShare', { configurable: true, value: undefined });
+        Object.defineProperty(W.navigator, 'share', { configurable: true, value: undefined });
+      } catch (e) { SC.errors.push('disableShare:' + e); }
     }
     if (CFG.enableShare) {
       try {
