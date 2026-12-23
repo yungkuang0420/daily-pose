@@ -2689,7 +2689,7 @@
   <!-- 테스트 사이트 전용: 다섯 번째 페이지 — 🎁 이벤트 (차감권·출석체크·응원왕·베스트 포즈·내역) -->
   <div class="page" id="eventsPage" role="tabpanel" aria-labelledby="tabEvents" hidden>
     <div class="kicker-row">
-      <p class="kicker">🎁 이벤트 · 시즌 보상</p>
+      <p class="kicker">🎁 이벤트</p>
       <span class="status-tools">
         <button class="admin-pill" type="button" id="eventsAdminPill" aria-pressed="false" title="방장 모드 잠금/해제">🔒 방장</button>
         <button class="refresh-btn" type="button" id="eventsRefresh" aria-label="이벤트 새로고침"><span class="ico">🔄</span><span>새로고침</span></button>
@@ -8114,7 +8114,9 @@
           var nm = eventsReactorName(rid);
           var key = nm ? ('n:' + nm) : ('r:' + rid);
           if (!tally[key]) { tally[key] = { name: nm || '익명 응원러', anon: !nm, count: 0, reactors: {} }; order.push(key); }
-          if (!tally[key].reactors[rid]) { tally[key].reactors[rid] = true; tally[key].count++; }
+          /* 누른 공감 하나하나(사진·이모지·기기)를 모두 센다 — 같은 사진에 👍🔥 두 개를 누르면 2개 */
+          tally[key].reactors[rid] = true;
+          tally[key].count++;
         });
       });
     });
