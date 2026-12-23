@@ -711,6 +711,7 @@
   }
   .tab[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(17,27,22,.18)}
   .page[hidden]{display:none}
+  .page.page-sliding{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform-style:flat}
 
   .refresh-btn{
     display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;
@@ -5753,15 +5754,19 @@
     return chain;
   }
 
-  /* ==== 테스트 사이트 전용 — 👆 좌우 스와이프로 탭 이동 + 손가락 따라 밀리는 슬라이드 전환 ====
+  /* ==== 테스트 사이트 전용 — 👆 좌우 스와이프로 탭 이동 + 불투명 translate3d 슬라이드 전환 ====
      탭 순서(공지 ↔ 멤버 ↔ 포즈 ↔ 현황 ↔ 이벤트)대로, 손가락이 수평으로 확정되면(|dx| > |dy| * 1.5)
-     현재 탭 화면(.page)이 실시간으로 translateX 로 따라 밀리고(양 끝 탭 경계는 0.22배 러버밴드 저항),
-     손을 뗐을 때 임계값(|dx| >= 55px, 또는 24px 이상 빠른 플릭)을 넘으면 기존 화면이 진행 방향으로
-     쓱 밀려 나가며 새 탭 화면이 반대쪽에서 슬라이드 인(transform + opacity, 240ms cubic-bezier(0.22,1,0.36,1))한다.
-     임계값 미달이면 부드럽게 원위치(translateX(0))로 탄성 복귀한다.
-     탭 바 버튼 클릭(hashchange)으로 이동할 때도 방향에 맞춰 새 탭이 슬라이드 인한다.
-     전환은 WAAPI(fill:'none')로 돌리고, 끝나면 인라인 위치·transform 스타일을 모두 지워 transform:none 을 유지한다
+     현재 탭 화면(.page)이 실시간으로 translate3d(dx, 0, 0) 로 따라 밀리고(양 끝 탭 경계는 0.22배 러버밴드 저항),
+     손을 뗐을 때 임계값(|dx| >= 55px, 또는 24px 이상 빠른 플릭)을 넘으면 두 화면이 opacity: 1 을 유지한 채
+     나란히 맞물려 밀리듯 전환된다 — 옛 화면 translate3d(fromTx → -dir*W, 0, 0), 새 화면 translate3d(fromTx + dir*W → 0, 0, 0),
+     240ms cubic-bezier(0.22,1,0.36,1). 반투명 겹침(opacity 페이드)을 없애 iOS Safari 에서 잔상·깜빡임이 생기지 않게 한다.
+     전환은 WAAPI(fill:'forwards')로 돌려 끝 프레임을 고정해 두고, 다음 requestAnimationFrame 에서 oldEl.hidden = true 와
+     인라인 스타일 정리를 마친 뒤 anim.cancel() 로 해제한다(fill:'none' 처럼 끝 프레임에서 원위치로 1프레임 튀는 현상 방지).
+     전환 중에는 .page-sliding(will-change:transform, backface-visibility:hidden, transform-style:flat)을 붙여
+     GPU 합성 레이어로 올리고, 끝나면 클래스와 인라인 transform·position 등을 모두 지워 transform:none 을 유지한다
      (transform 이 남으면 position:fixed 모달·라이트박스·카메라 오버레이의 기준이 바뀌므로 반드시 정리한다).
+     임계값 미달이면 translate3d(fromTx → 0)로 부드럽게 탄성 복귀한다.
+     탭 바 버튼 클릭(hashchange)으로 이동할 때도 방향에 맞춰 두 화면이 맞물려 밀린다.
      모달·라이트박스·카메라가 열려 있거나, 입력창·스티커 드래그·가로 스크롤 가능한 요소 위에서 시작한 터치는 무시한다. */
   var SWIPE_TABS = ['notice', 'members', 'pose', 'status', 'events'];
   var SWIPE_MIN_DX = 55;
@@ -5772,9 +5777,14 @@
   var SWIPE_DURATION = 240;         /* ms */
   var SWIPE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   var SWIPE_RETURN_EASE = 'cubic-bezier(0.22, 1.3, 0.36, 1)';
+  var SWIPE_LAYER_CLASS = 'page-sliding';
   var swipeStart = null;
   var pageSlideBusy = false;
   var pageSlideCancel = null;
+  var pageSpringCancel = null;
+  function pageTx(x) {
+    return 'translate3d(' + (Math.round(x * 100) / 100) + 'px, 0, 0)';
+  }
   function pageEl(page) {
     if (page === 'notice') return noticePage;
     if (page === 'members') return membersPage;
@@ -5806,22 +5816,48 @@
   function swipeReducedMotion() {
     try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
   }
-  /* 손을 떼고 임계값 미달 — 현재 위치에서 원위치(translateX(0))로 부드럽게 탄성 복귀 */
+  /* 손을 떼고 임계값 미달 — 현재 위치에서 원위치(translate3d(0, 0, 0))로 부드럽게 탄성 복귀 */
   function springBackPage(el, fromTx) {
+    if (pageSpringCancel) { try { pageSpringCancel(); } catch (e) {} }
     if (!el) return;
     el.style.transform = '';
-    if (!fromTx || swipeReducedMotion() || typeof el.animate !== 'function') return;
+    el.style.opacity = '';
+    if (!fromTx || swipeReducedMotion() || typeof el.animate !== 'function') {
+      el.classList.remove(SWIPE_LAYER_CLASS);
+      return;
+    }
+    var anim = null, done = false, raf = 0, timer = 0;
+    function finish() {
+      if (done) return;
+      done = true;
+      if (raf) cancelAnimationFrame(raf);
+      if (timer) clearTimeout(timer);
+      if (pageSpringCancel === finish) pageSpringCancel = null;
+      el.style.transform = '';
+      el.classList.remove(SWIPE_LAYER_CLASS);
+      try { if (anim) anim.cancel(); } catch (e) {}
+    }
+    pageSpringCancel = finish;
+    el.classList.add(SWIPE_LAYER_CLASS);
     try {
-      el.animate(
-        [{ transform: 'translateX(' + fromTx + 'px)' }, { transform: 'translateX(0px)' }],
-        { duration: 230, easing: SWIPE_RETURN_EASE }
+      anim = el.animate(
+        [{ transform: pageTx(fromTx) }, { transform: pageTx(0) }],
+        { duration: 230, easing: SWIPE_RETURN_EASE, fill: 'forwards' }
       );
-    } catch (e) {}
+    } catch (e) { finish(); return; }
+    function scheduleFinish() {
+      if (done) return;
+      raf = requestAnimationFrame(function () { raf = 0; finish(); });
+    }
+    anim.finished.then(scheduleFinish, finish);
+    timer = setTimeout(scheduleFinish, 230 + 160); /* finished 가 오지 않는 경우의 안전장치 */
   }
-  /* 화면 전환: 옛 화면이 진행 방향(dir)으로 밀려 나가고 새 화면이 반대쪽에서 슬라이드 인.
-     dir = +1 이면 다음 탭(왼쪽으로 밀기) → 옛 화면은 왼쪽(-)으로, 새 화면은 오른쪽(+)에서 들어온다. */
+  /* 화면 전환: 두 화면이 opacity: 1 을 유지한 채 나란히 맞물려 밀린다.
+     dir = +1 이면 다음 탭(왼쪽으로 밀기) → 옛 화면은 왼쪽(-W)으로, 새 화면은 오른쪽(+W)에서 들어온다.
+     드래그 중이면 fromTx(손가락이 밀어 둔 위치)에서 그대로 이어서 릴리스한다. */
   function slideToPage(nextPage, dir, fromTx, opts) {
     opts = opts || {};
+    if (pageSpringCancel) { try { pageSpringCancel(); } catch (e) {} }
     if (pageSlideCancel) { try { pageSlideCancel(); } catch (e) {} }
     var oldPage = currentView;
     if (!nextPage || nextPage === oldPage) return false;
@@ -5836,18 +5872,26 @@
       try { history.replaceState(null, '', '#' + nextPage); } catch (e) { location.hash = '#' + nextPage; }
     }
     try { window.scrollTo(0, 0); } catch (e) {}
+    var startTx = opts.drag ? (fromTx || 0) : 0;
     var canAnimate = !swipeReducedMotion() && typeof newEl.animate === 'function';
     if (!canAnimate) {
-      if (oldEl) { oldEl.style.transform = ''; oldEl.style.opacity = ''; }
-      newEl.style.transform = ''; newEl.style.opacity = '';
+      if (oldEl) {
+        oldEl.style.position = ''; oldEl.style.left = ''; oldEl.style.top = ''; oldEl.style.width = '';
+        oldEl.style.margin = ''; oldEl.style.zIndex = ''; oldEl.style.pointerEvents = '';
+        oldEl.style.transform = ''; oldEl.style.opacity = ''; oldEl.style.willChange = '';
+        oldEl.classList.remove(SWIPE_LAYER_CLASS);
+      }
+      newEl.style.transform = ''; newEl.style.opacity = ''; newEl.style.willChange = '';
+      newEl.classList.remove(SWIPE_LAYER_CLASS);
       pageSlideBusy = false;
       return false;
     }
     var W = Math.max(1, newEl.clientWidth || (box && box.width) || document.documentElement.clientWidth);
     var anims = [];
     var outAnim = null;
-    if (opts.drag && oldEl && box) {
-      /* 옛 화면을 잠시 absolute 로 띄워(흐름에서 빼서 새 화면이 제자리에 그려지게) 새 화면 위에 겹쳐 두고 진행 방향으로 밀어 낸다 */
+    var inAnim = null;
+    if (oldEl && box) {
+      /* 옛 화면을 잠시 absolute 로 띄워(흐름에서 빼서 새 화면이 제자리에 그려지게) 새 화면 바로 옆에 나란히 둔다 */
       oldEl.hidden = false;
       oldEl.style.position = 'absolute';
       oldEl.style.left = box.left + 'px';
@@ -5856,54 +5900,67 @@
       oldEl.style.margin = '0';
       oldEl.style.zIndex = '2';
       oldEl.style.pointerEvents = 'none';
+      oldEl.classList.add(SWIPE_LAYER_CLASS);
+      oldEl.style.transform = '';
+      oldEl.style.opacity = '';
       try {
         outAnim = oldEl.animate(
           [
-            { transform: 'translateX(' + (fromTx || 0) + 'px)', opacity: 1 },
-            { transform: 'translateX(' + (-dir * W) + 'px)', opacity: 0.4 }
+            { transform: pageTx(startTx) },
+            { transform: pageTx(-dir * W) }
           ],
-          { duration: SWIPE_DURATION, easing: SWIPE_EASE }
+          { duration: SWIPE_DURATION, easing: SWIPE_EASE, fill: 'forwards' }
         );
         anims.push(outAnim);
       } catch (e) {}
     }
-    var inAnim = null;
+    newEl.classList.add(SWIPE_LAYER_CLASS);
+    newEl.style.transform = '';
+    newEl.style.opacity = '';
     try {
       inAnim = newEl.animate(
         [
-          { transform: 'translateX(' + (dir * W) + 'px)', opacity: opts.drag ? 0.55 : 0.35 },
-          { transform: 'translateX(0px)', opacity: 1 }
+          { transform: pageTx(startTx + dir * W) },
+          { transform: pageTx(0) }
         ],
-        { duration: SWIPE_DURATION, easing: SWIPE_EASE }
+        { duration: SWIPE_DURATION, easing: SWIPE_EASE, fill: 'forwards' }
       );
       anims.push(inAnim);
     } catch (e) {}
-    var done = false, timer = 0;
+    var done = false, sched = false, raf = 0, timer = 0;
     function finish() {
       if (done) return;
       done = true;
       if (timer) clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
       if (pageSlideCancel === finish) pageSlideCancel = null;
+      /* 1프레임 튐 방지 — fill:'forwards' 로 끝 프레임을 고정한 상태에서 oldEl 을 먼저 숨기고
+         인라인 스타일을 정리한 뒤에야 anim.cancel() 로 애니메이션을 해제한다. */
       if (oldEl) {
         oldEl.hidden = true;
         oldEl.style.position = ''; oldEl.style.left = ''; oldEl.style.top = ''; oldEl.style.width = '';
         oldEl.style.margin = ''; oldEl.style.zIndex = ''; oldEl.style.pointerEvents = '';
-        oldEl.style.transform = ''; oldEl.style.opacity = '';
+        oldEl.style.transform = ''; oldEl.style.opacity = ''; oldEl.style.willChange = '';
+        oldEl.classList.remove(SWIPE_LAYER_CLASS);
       }
-      newEl.style.transform = ''; newEl.style.opacity = '';
-      pageSlideBusy = false;
-    }
-    pageSlideCancel = function () {
+      newEl.style.transform = ''; newEl.style.opacity = ''; newEl.style.willChange = '';
+      newEl.classList.remove(SWIPE_LAYER_CLASS);
       try { if (outAnim) outAnim.cancel(); } catch (e) {}
       try { if (inAnim) inAnim.cancel(); } catch (e) {}
-      finish();
-    };
-    timer = setTimeout(finish, SWIPE_DURATION + 160); /* finished 가 오지 않는 경우의 안전장치 */
-    if (anims.length) Promise.all(anims.map(function (a) { return a.finished; })).then(finish, finish);
-    else finish();
+      pageSlideBusy = false;
+    }
+    function scheduleFinish() {
+      if (done || sched) return;
+      sched = true;
+      raf = requestAnimationFrame(function () { raf = 0; finish(); });
+    }
+    pageSlideCancel = finish;
+    timer = setTimeout(scheduleFinish, SWIPE_DURATION + 160); /* finished 가 오지 않는 경우의 안전장치 */
+    if (anims.length) Promise.all(anims.map(function (a) { return a.finished; })).then(scheduleFinish, scheduleFinish);
+    else scheduleFinish();
     return true;
   }
-  /* 탭 바 클릭(hashchange)으로 페이지가 바뀔 때 — 이동 방향에 맞춰 새 화면만 슬라이드 인 */
+  /* 탭 바 클릭(hashchange)으로 페이지가 바뀔 때 — 이동 방향에 맞춰 두 화면이 맞물려 밀린다 */
   function showPageWithSlide(next) {
     if (!next || next === currentView) return;
     var fromIdx = SWIPE_TABS.indexOf(currentView);
@@ -5914,6 +5971,7 @@
   document.addEventListener('touchstart', function (e) {
     swipeStart = null;
     if (pageSlideBusy) return;
+    if (pageSpringCancel) { try { pageSpringCancel(); } catch (err) {} }
     if (!e.touches || e.touches.length !== 1) return;
     if (swipeBlocked(e.target)) return;
     var cur = currentView || currentPage();
@@ -5954,7 +6012,8 @@
       tx = adx > lim ? (dx < 0 ? -1 : 1) * (lim + (adx - lim) * SWIPE_EDGE_RESIST) : dx;
     }
     s.tx = tx;
-    s.el.style.transform = 'translateX(' + tx + 'px)';
+    s.el.classList.add(SWIPE_LAYER_CLASS);
+    s.el.style.transform = 'translate3d(' + (Math.round(tx * 100) / 100) + 'px, 0, 0)'; /* translateX 대신 translate3d — 하드웨어 가속 */
   }, { passive: false });
   function onSwipeTouchEnd(e, cancelled) {
     var s = swipeStart;
