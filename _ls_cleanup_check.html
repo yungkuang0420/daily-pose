@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>TEMP localStorage inspect (verification cleanup)</title></head>
+<body>
+<pre id="out">loading</pre>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var out = document.getElementById('out');
+  var before = {};
+  try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); before[k] = localStorage.getItem(k); } } catch (e) {}
+  if (qs.get('fix') === '1') {
+    /* 검증 중 우발적으로 생긴 방문 기록 표시 키만 제거 — 원래 있던 키 목록에는 없었음 */
+    try { localStorage.removeItem('poosheup_visit_anon_day'); } catch (e) {}
+  }
+  var after = {};
+  try { for (var j = 0; j < localStorage.length; j++) { var k2 = localStorage.key(j); after[k2] = localStorage.getItem(k2); } } catch (e) {}
+  out.textContent = JSON.stringify({ before: before, after: after }, null, 1);
+})();
+</script>
+</body>
+</html>
