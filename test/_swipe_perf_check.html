@@ -294,7 +294,7 @@
       await iframeLoad('notice'); await waitRows(); await sleep(700);
       var A = res.A = {};
       var d = D(), n0 = d.getElementById('noticePage'), m0 = d.getElementById('membersPage');
-      A.W = m0.clientWidth;
+      A.W = n0.clientWidth; /* noticePage 는 보이는 상태 — 360px 카드 안 페이지 폭 */
       A.start = { snap: snap(), notice: styleInfo(n0), members: styleInfo(m0) };
       touchEv(n0, 'touchstart', 280, 430);
       touchEv(n0, 'touchmove', 240, 432);
