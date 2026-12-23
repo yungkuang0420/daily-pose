@@ -46,6 +46,22 @@
   var hash = qs.get('hash') || 'pose';
   var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
   if (theme) { try { localStorage.setItem('poosheup_theme', theme); } catch (e) {} }
+  if (qs.get('seen')) { try { localStorage.setItem('poosheup_members_seen_ts', qs.get('seen')); } catch (e) {} }
+  if (qs.get('reactor')) { try { localStorage.setItem('poosheup_reactor_id', qs.get('reactor')); } catch (e) {} }
+  var shotScroll = qs.get('scroll');
+  var shotOpen = qs.get('open');
+  frame.addEventListener('load', function () {
+    if (shotScroll == null && !shotOpen) return;
+    setTimeout(function () {
+      try {
+        if (shotOpen) {
+          var row = frame.contentDocument.querySelector('.ml-row[data-id="' + shotOpen + '"] .ml-name');
+          if (row) row.click();
+        }
+        if (shotScroll != null) frame.contentWindow.scrollTo(0, Number(shotScroll));
+      } catch (e) {}
+    }, 1800);
+  });
   function load(h) {
     if (h) hash = h;
     frame.src = 'index.html?cb=' + Date.now() + (hash ? ('#' + hash) : '');
