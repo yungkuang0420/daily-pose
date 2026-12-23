@@ -608,10 +608,10 @@
   .feed-item.is-new{border-color:#e11d48;box-shadow:0 0 0 2px rgba(225,29,72,.18),0 4px 10px rgba(17,27,22,.16)}
   .feed-item.is-new.is-rejected{border-color:rgba(220,38,38,.55)}
   .feed-new-badge{
-    position:absolute;top:5px;right:5px;z-index:3;display:inline-flex;align-items:center;
-    padding:1.5px 5px;border-radius:5px;background:#e11d48;color:#fff;
-    font-size:8.5px;font-weight:900;letter-spacing:.2px;line-height:1.4;
-    box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.28) inset;
+    position:absolute;top:4px;right:4px;z-index:3;display:inline-flex;align-items:center;justify-content:center;
+    height:14px;padding:0 4px;border-radius:4px;background:#e11d48;color:#fff;
+    font-size:8.5px;font-weight:900;letter-spacing:.15px;line-height:1;
+    box-shadow:0 1px 4px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.26) inset;
     pointer-events:none;
   }
   /* 대체·종류 / 불인정 / 🎥 배지가 있는 카드는 NEW를 아래로 내려 겹치지 않게 */
@@ -622,7 +622,7 @@
   @media (max-width: 443px){
     .feed-grid:not(.feed-grid-3) .feed-item.is-new.is-alt.has-proof .feed-new-badge{
       top:19px;right:auto;left:4px;writing-mode:vertical-rl;text-orientation:mixed;
-      padding:1px 1.5px;font-size:7.5px;letter-spacing:.2px;line-height:1;
+      height:auto;padding:1px 1.5px;font-size:7.5px;letter-spacing:.2px;line-height:1;
     }
   }
   .feed-title-wrap{display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
@@ -642,7 +642,7 @@
   .feed-grid-3 .feed-proof{right:4px;bottom:22px;border-radius:6px}
   .feed-grid-3 .feed-meta{padding:6px 5px 4px}
   .feed-grid-3 .feed-nick{font-size:12px}
-  .feed-grid-3 .feed-new-badge{top:6px;right:6px;padding:2px 6px;font-size:10px;border-radius:6px}
+  .feed-grid-3 .feed-new-badge{top:5px;right:5px;height:15px;padding:0 4.5px;font-size:9px;border-radius:5px}
   .feed-grid-3 .feed-item.is-alt .feed-new-badge,
   .feed-grid-3 .feed-item.is-rejected .feed-new-badge{top:27px}
   .feed-grid-3 .feed-item.is-alt.is-rejected .feed-new-badge{top:44px}
@@ -1517,15 +1517,16 @@
   .ml-empty p{margin:0}
   /* ✨ 멤버 업데이트 NEW 배지 — 마지막 확인 뒤 바뀐 멤버 닉네임 옆 작은 빨간 배지 (poosheup_members_seen_ts) */
   .ml-new{
-    flex:none;display:inline-flex;align-items:center;padding:1px 4px;border-radius:5px;
-    background:#e11d48;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.2px;line-height:1.4;
-    box-shadow:0 2px 5px rgba(225,29,72,.30);pointer-events:none;
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    height:13px;padding:0 3.5px;border-radius:4px;
+    background:#e11d48;color:#fff;font-size:8px;font-weight:900;letter-spacing:.15px;line-height:1;
+    box-shadow:0 1px 3px rgba(225,29,72,.28);pointer-events:none;
   }
   .ml-row.is-new{border-color:rgba(225,29,72,.42);box-shadow:0 0 0 1.5px rgba(225,29,72,.08)}
   .ml-row.is-new.is-admin{border-color:rgba(225,29,72,.5)}
   /* 상단 👥 멤버 탭 버튼의 작은 점 — 아직 안 본 멤버 업데이트가 있을 때만 조용히 표시 */
   .tab-dot{
-    position:absolute;top:4px;right:5px;width:7px;height:7px;border-radius:50%;
+    position:absolute;top:2px;right:3px;width:7px;height:7px;border-radius:50%;
     background:#e11d48;box-shadow:0 0 0 1.5px #fff;display:none;pointer-events:none;
   }
   .tab-dot.is-on{display:block}
@@ -2233,7 +2234,8 @@
   html[data-theme="dark"] .feed-item{border-color:rgba(255,255,255,.09)}
   html[data-theme="dark"] .feed-item.is-new{border-color:#ff6b8f;box-shadow:0 0 0 2px rgba(255,107,143,.28),0 4px 12px rgba(0,0,0,.45)}
   html[data-theme="dark"] .feed-item.is-new.is-rejected{border-color:rgba(220,38,38,.55)}
-  html[data-theme="dark"] .feed-new-badge{background:#ff6b8f;color:#1a0710;box-shadow:0 2px 6px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.22) inset}
+  html[data-theme="dark"] .feed-new-badge{background:#ff6b8f;color:#1a0710;box-shadow:0 1px 4px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.22) inset}
+  html[data-theme="dark"] .ml-new{background:#ff6b8f;color:#1a0710;box-shadow:0 1px 4px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.22) inset}
   html[data-theme="dark"] .feed-new-pill{background:#ff6b8f;color:#1a0710;box-shadow:0 3px 8px rgba(0,0,0,.4)}
   html[data-theme="dark"] .feed-page-btn{background:rgba(255,255,255,.06)}
   html[data-theme="dark"] .my-status{background:linear-gradient(180deg,rgba(217,242,74,.14) 0%,rgba(255,255,255,.045) 100%);border-color:rgba(217,242,74,.42);box-shadow:none}
@@ -2578,7 +2580,7 @@
     <a class="tab" id="tabNotice" href="#notice" role="tab" aria-selected="false" aria-controls="noticePage">📋 공지</a>
     <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버<span class="tab-dot" id="tabMembersDot" aria-hidden="true"></span></a>
     <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 포즈</a>
-    <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 현황</a>
+    <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 현황<span class="tab-dot" id="tabStatusDot" aria-hidden="true"></span></a>
     <a class="tab" id="tabEvents" href="#events" role="tab" aria-selected="false" aria-controls="eventsPage">🎁 이벤트</a>
   </nav>
 
@@ -6708,21 +6710,27 @@
     var photos = feedLastPhotos;
     var maxTs = 0;
     photos.forEach(function (p) { if (p.ts && p.ts > maxTs) maxTs = p.ts; });
-    if (feedSessionPrevSeenTs == null) {
-      /* 첫 방문: 기존 사진이 전부 NEW로 뜨지 않도록 현재 피드 최대 ts(비었으면 지금)를 기준으로 저장, NEW 0건 */
-      feedSessionPrevSeenTs = photos.length ? maxTs : Date.now();
-      writeFeedSeenTs(feedSessionPrevSeenTs);
-    } else if (photos.length) {
-      var stored = readFeedSeenTs();
-      if (maxTs > (stored || 0)) writeFeedSeenTs(maxTs);
+    /* 📊 현황 탭을 보고 있을 때만 '확인한 것'으로 저장된 확인 시각을 올린다.
+       다른 탭(포즈·공지·멤버)에 있는 동안 현황 데이터를 미리 받아 둔 경우에는
+       확인 시각을 건드리지 않아야 현황 탭 빨간 점이 함부로 사라지지 않는다. */
+    var viewingStatus = (currentView === 'status');
+    if (viewingStatus) {
+      if (feedSessionPrevSeenTs == null) {
+        /* 첫 방문: 기존 사진이 전부 NEW로 뜨지 않도록 현재 피드 최대 ts(비었으면 지금)를 기준으로 저장, NEW 0건 */
+        feedSessionPrevSeenTs = photos.length ? maxTs : Date.now();
+        writeFeedSeenTs(feedSessionPrevSeenTs);
+      } else if (photos.length) {
+        var stored = readFeedSeenTs();
+        if (maxTs > (stored || 0)) writeFeedSeenTs(maxTs);
+      }
     }
-    var prev = feedSessionPrevSeenTs;
+    var prev = viewingStatus ? feedSessionPrevSeenTs : readFeedSeenTs();
     [{ grid: todayFeedGrid, pill: todayNewPill }, { grid: weekFeedGrid, pill: weekNewPill }].forEach(function (f) {
       if (!f.grid) return;
       var newCount = 0;
       Array.prototype.forEach.call(f.grid.querySelectorAll('.feed-item'), function (el) {
         var ts = Number(el.getAttribute('data-ts')) || 0;
-        var isNew = ts > prev;
+        var isNew = prev != null && ts > prev;
         el.classList.toggle('is-new', isNew);
         var existing = el.querySelector('.feed-new-badge');
         if (isNew) {
@@ -6743,6 +6751,32 @@
         f.pill.textContent = 'NEW ' + newCount + '장';
       }
     });
+    updateStatusTabDot();
+  }
+  /* 📊 현황 탭 버튼의 빨간 점 — 저장된 확인 시각(poosheup_feed_seen_ts) 이후에 올라온 인증샷이
+     아직 남아 있을 때만 표시한다. 현황 탭에 들어가 applyFeedNewState()가 확인 시각을 올리면 사라진다. */
+  function countUnseenFeedPhotos() {
+    var seen = readFeedSeenTs();
+    if (seen == null) return 0;
+    var n = 0;
+    (feedLastPhotos || []).forEach(function (p) { if (p.ts && p.ts > seen) n++; });
+    return n;
+  }
+  function updateStatusTabDot() {
+    var dot = document.getElementById('tabStatusDot');
+    if (!dot) return;
+    var unseen = countUnseenFeedPhotos();
+    dot.classList.toggle('is-on', unseen > 0);
+    if (unseen > 0) dot.title = '새로 올라온 인증샷이 ' + unseen + '장 있어요';
+    else dot.removeAttribute('title');
+  }
+  /* 다른 탭을 보는 동안 새 인증샷이 올라왔을 수 있어 현황 탭 빨간 점을 배경에서 다시 확인한다.
+     현황/이벤트 탭은 이미 현황을 불러오므로 건너뛰고, 첫 방문(저장된 확인 시각 없음)도 확인할 기준이 없어 건너뛴다. */
+  function refreshStatusTabDotInBackground() {
+    if (currentView === 'status' || currentView === 'events') return;
+    if (readFeedSeenTs() == null) return;
+    if (statusLoading) return;
+    loadStatus(false);
   }
   function buildFeedItem(p) {
     var btn = document.createElement('button');
@@ -10225,6 +10259,7 @@
       });
     }
     else if (page === 'pose') syncTodayPose(true);
+    refreshStatusTabDotInBackground(); /* 다른 탭을 보는 동안 새 인증샷이 올라왔을 수 있어 현황 탭 빨간 점을 배경에서 확인 */
   });
   /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
   function goStatusAfterUpload() {
@@ -12198,6 +12233,7 @@
   fetchMembersFresh();
 
   showPage(currentPage());
+  refreshStatusTabDotInBackground(); /* 포즈·공지·멤버 탭으로 열었어도 현황 탭 빨간 점은 배경에서 확인해 둔다 */
   recordVisit(true); /* 사이트에 들어오면 오늘 방문 기록 1회 (조용히) */
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 끝 ==== */
 })();
