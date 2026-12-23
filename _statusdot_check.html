@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Status tab red dot & NEW badge 360px verification helper (TEMP)</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9e9e9;font-family:system-ui,sans-serif}
+  #wrap{display:flex;gap:8px;align-items:flex-start}
+  #frame{display:block;width:360px;height:820px;border:0;background:#fff;flex:none}
+  #panel{flex:1 1 auto;padding:10px;font-size:12px;overflow:auto;height:820px;box-sizing:border-box}
+  #out{white-space:pre-wrap;word-break:break-all;font-size:11px;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0}
+  body.only #panel{display:none}
+  body.only #wrap{gap:0}
+</style>
+</head>
+<body>
+<!-- TEMP 검증 헬퍼 — 360px iframe으로 테스트 사이트의 현황 탭 빨간 점과 작아진 NEW 배지를 확인한다. 검증 후 삭제한다. -->
+<div id="wrap">
+  <iframe id="frame" width="360" height="820" title="pooshe-up status tab red dot 360px check"></iframe>
+  <div id="panel">
+    <h1>TEMP — 🔴 현황 탭 빨간 표시 &amp; NEW 배지 축소 360px 검증 헬퍼 (검증 후 삭제)</h1>
+    <pre id="out">ready</pre>
+  </div>
+</div>
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var out = document.getElementById('out');
+  var qs = new URLSearchParams(location.search);
+  var BASE = 'https://yungkuang0420.github.io/daily-pose/test/index.html';
+  var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
+  var VERIFY_REACTOR = 'verify_dot_1';
+  var LS_BK = '__statusdot_ls_backup';
+  var SS_BASE = '__statusdot_base';
+  var TODAY_KEY = '2026-12-23';
+
+  function W() { return frame.contentWindow; }
+  function D() { return frame.contentDocument; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function waitFor(fn, ms, step) {
+    ms = ms || 15000; step = step || 100;
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      try { var v = fn(); if (v) return v; } catch (e) {}
+      await sleep(step);
+    }
+    return null;
+  }
+  function log(o) { out.textContent = typeof o === 'string' ? o : JSON.stringify(o, null, 1); }
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function r(el) {
+    if (!el) return null;
+    var b = el.getBoundingClientRect();
+    return { x: +b.x.toFixed(1), y: +b.y.toFixed(1), w: +b.width.toFixed(1), h: +b.height.toFixed(1), right: +b.right.toFixed(1), bottom: +b.bottom.toFixed(1) };
+  }
+  function overlap(a, b) {
+    if (!a || !b) return null;
+    var w = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+    var h = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+    return (w > 0.5 && h > 0.5) ? +(w * h).toFixed(1) : 0;
+  }
+
+  /* 검증 전 브라우저 프로필 localStorage를 백업(헬퍼 전용 키 __statusdot_ls_backup)해 두고 끝나면 원복 */
+  function ensureBackup() {
+    if (localStorage.getItem(LS_BK)) return;
+    var cur = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k === LS_BK) continue;
+        cur[k] = localStorage.getItem(k);
+      }
+    } catch (e) {}
+    try { localStorage.setItem(LS_BK, JSON.stringify(cur)); } catch (e) {}
+  }
+  function restoreLS() {
+    var orig = null;
+    try { orig = JSON.parse(localStorage.getItem(LS_BK) || 'null'); } catch (e) {}
+    if (!orig) return false;
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+      keys.forEach(function (k) { if (k === LS_BK || !(k in orig)) localStorage.removeItem(k); });
+      Object.keys(orig).forEach(function (k) { localStorage.setItem(k, orig[k]); });
+      localStorage.removeItem(LS_BK);
+      return true;
+    } catch (e) { return false; }
+  }
+  function clearPoosheup() {
+    try {
+      var keys = [];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('poosheup_') === 0) keys.push(k); }
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+  }
+  function resetDevice(theme) {
+    ensureBackup();
+    clearPoosheup();
+    localStorage.setItem('poosheup_reactor_id', VERIFY_REACTOR);
+    localStorage.setItem('poosheup_theme', theme === 'dark' ? 'dark' : 'light');
+    localStorage.setItem('poosheup_hide_pwa_notice', '1');
+  }
+  function setupState(opts) {
+    resetDevice(opts.theme);
+    if (opts.feedSeen != null) localStorage.setItem('poosheup_feed_seen_ts', String(opts.feedSeen));
+    if (opts.memberNew) {
+      var map = JSON.parse(JSON.stringify(opts.base.map));
+      map[opts.base.targetId] = 'verify-dot-map-diff';
+      localStorage.setItem('poosheup_members_seen_map', JSON.stringify(map));
+      localStorage.setItem('poosheup_members_seen_ts', String(Date.now()));
+    } else if (opts.memberSeen) {
+      localStorage.setItem('poosheup_members_seen_map', JSON.stringify(opts.base.map));
+      localStorage.setItem('poosheup_members_seen_ts', String(Date.now()));
+    }
+  }
+
+  async function fetchCheckins() {
+    var r = await fetch(FB + '/checkins/2026-12-21.json?t=' + Date.now(), { cache: 'no-store' });
+    return await r.json();
+  }
+  /* 오늘(2026-12-23) 항목을 뺀 기존 사진 ts 목록 — 시드는 잠깐 넣었다 빼는 것이라 기준은 기존 사진만 본다 */
+  function photoTsList(checkins) {
+    var out = [];
+    Object.keys(checkins || {}).forEach(function (uk) {
+      var days = checkins[uk] || {};
+      Object.keys(days).forEach(function (dk) {
+        var e = days[dk];
+        if (dk === TODAY_KEY) return;
+        if (e && typeof e.photo === 'string' && e.photo.indexOf('data:image/') === 0) out.push(Number(e.ts) || 0);
+      });
+    });
+    out.sort(function (a, b) { return b - a; });
+    return out;
+  }
+
+  async function loadPage(hash) {
+    var p = new Promise(function (res) { frame.onload = function () { frame.onload = null; res(); }; });
+    frame.src = BASE + '?cb=' + Date.now() + (hash || '#pose');
+    await Promise.race([p, sleep(12000)]);
+    await waitFor(function () { try { var s = D().getElementById('splash'); return !s || s.classList.contains('is-off'); } catch (e) { return false; } }, 7000);
+    return true;
+  }
+
+  async function prepareMemberBase() {
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(SS_BASE) || 'null'); } catch (e) {}
+    if (cached && cached.map && cached.targetId) return cached;
+    resetDevice('light');
+    await loadPage('#members');
+    await waitFor(function () {
+      try {
+        var el = D().getElementById('membersUpdated');
+        var rows = D().querySelectorAll('#membersList .ml-row');
+        return el && el.textContent.indexOf('마지막 확인') === 0 && rows.length >= 20;
+      } catch (e) { return false; }
+    }, 15000);
+    await sleep(300);
+    var map = null, ts = 0;
+    try {
+      map = JSON.parse(localStorage.getItem('poosheup_members_seen_map') || 'null');
+      ts = Number(localStorage.getItem('poosheup_members_seen_ts')) || 0;
+    } catch (e) {}
+    if (!map) throw new Error('members seen_map not written after prime load');
+    var ids = Object.keys(map);
+    var target = ids.indexOf('d08') !== -1 ? 'd08' : ids.filter(function (id) { return id !== 'd01'; })[0];
+    var base = { map: map, ts: ts, targetId: target };
+    try { sessionStorage.setItem(SS_BASE, JSON.stringify(base)); } catch (e) {}
+    return base;
+  }
+
+  function dots() {
+    var d = D();
+    var md = d.getElementById('tabMembersDot');
+    var sd = d.getElementById('tabStatusDot');
+    return {
+      membersDotOn: !!(md && md.classList.contains('is-on')),
+      membersDotDisplay: md ? getComputedStyle(md).display : null,
+      statusDotOn: !!(sd && sd.classList.contains('is-on')),
+      statusDotDisplay: sd ? getComputedStyle(sd).display : null
+    };
+  }
+  function pageHidden() {
+    var d = D();
+    return {
+      pose: d.getElementById('posePage').hidden,
+      notice: d.getElementById('noticePage').hidden,
+      members: d.getElementById('membersPage').hidden,
+      status: d.getElementById('statusPage').hidden,
+      events: d.getElementById('eventsPage').hidden
+    };
+  }
+  function tabMetrics() {
+    var d = D(), w = W();
+    var tabsEl = d.querySelector('.tabs');
+    var tabs = Array.prototype.slice.call(d.querySelectorAll('.tabs .tab'));
+    var tabsBox = tabsEl ? tabsEl.getBoundingClientRect() : null;
+    var tops = {};
+    var tabsInfo = tabs.map(function (t) {
+      var tr = t.getBoundingClientRect();
+      tops[Math.round(tr.top)] = true;
+      var dot = t.querySelector('.tab-dot');
+      var dr = dot ? dot.getBoundingClientRect() : null;
+      var textR = null;
+      try {
+        var first = null, last = null;
+        Array.prototype.forEach.call(t.childNodes, function (n) {
+          if (n.nodeType === 3 && n.nodeValue && n.nodeValue.trim()) { if (!first) first = n; last = n; }
+        });
+        if (first && last) {
+          var range = d.createRange();
+          range.setStart(first, 0);
+          range.setEnd(last, last.nodeValue.length);
+          var rb = range.getBoundingClientRect();
+          textR = { x: +rb.x.toFixed(1), y: +rb.y.toFixed(1), w: +rb.width.toFixed(1), h: +rb.height.toFixed(1), right: +rb.right.toFixed(1), bottom: +rb.bottom.toFixed(1) };
+        }
+      } catch (e) {}
+      var cs = getComputedStyle(t);
+      return {
+        id: t.id,
+        text: (t.textContent || '').trim(),
+        selected: t.getAttribute('aria-selected') === 'true',
+        rect: r(t),
+        fontSize: cs.fontSize,
+        padding: cs.padding,
+        overflowX: t.scrollWidth > t.clientWidth + 1,
+        dot: dot ? {
+          on: dot.classList.contains('is-on'),
+          display: getComputedStyle(dot).display,
+          rect: r(dot),
+          insideTab: dr ? (dr.left >= tr.left - 0.5 && dr.right <= tr.right + 0.5 && dr.top >= tr.top - 0.5 && dr.bottom <= tr.bottom + 0.5) : null,
+          insideTabsBox: (dr && tabsBox) ? (dr.left >= tabsBox.left - 0.5 && dr.right <= tabsBox.right + 0.5 && dr.top >= tabsBox.top - 0.5 && dr.bottom <= tabsBox.bottom + 0.5) : null,
+          overlapsText: overlap(r(dot), textR)
+        } : null
+      };
+    });
+    return {
+      innerWidth: w.innerWidth,
+      docClientWidth: d.documentElement.clientWidth,
+      docScrollWidth: d.documentElement.scrollWidth,
+      horizontalOverflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+      tabCount: tabs.length,
+      tabRows: Object.keys(tops).length,
+      tabsBox: tabsBox ? { x: +tabsBox.x.toFixed(1), y: +tabsBox.y.toFixed(1), w: +tabsBox.width.toFixed(1), h: +tabsBox.height.toFixed(1), right: +tabsBox.right.toFixed(1), bottom: +tabsBox.bottom.toFixed(1) } : null,
+      tabsOverflowX: tabsEl ? (tabsEl.scrollWidth > tabsEl.clientWidth + 1) : null,
+      tabs: tabsInfo
+    };
+  }
+  function badgeMetrics(selector) {
+    var d = D();
+    return Array.prototype.slice.call(d.querySelectorAll(selector)).map(function (b) {
+      var cs = getComputedStyle(b);
+      var br = b.getBoundingClientRect();
+      var item = b.closest('.feed-item, .ml-row');
+      var ir = item ? item.getBoundingClientRect() : null;
+      return {
+        text: (b.textContent || '').trim(),
+        rect: r(b),
+        width: +br.width.toFixed(1),
+        height: +br.height.toFixed(1),
+        clientWidth: b.clientWidth, scrollWidth: b.scrollWidth,
+        clientHeight: b.clientHeight, scrollHeight: b.scrollHeight,
+        fontSize: cs.fontSize,
+        padding: cs.padding,
+        lineHeight: cs.lineHeight,
+        borderRadius: cs.borderRadius,
+        writingMode: cs.writingMode,
+        background: cs.backgroundColor,
+        color: cs.color,
+        clipped: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1,
+        insideItem: ir ? (br.left >= ir.left - 0.5 && br.right <= ir.right + 0.5 && br.top >= ir.top - 0.5 && br.bottom <= ir.bottom + 0.5) : null,
+        itemClass: item ? item.className : null
+      };
+    });
+  }
+  function feedSnapshot() {
+    var d = D();
+    var wn = d.getElementById('weekNewPill'), tn = d.getElementById('todayNewPill');
+    return {
+      todayCards: d.querySelectorAll('#todayFeedGrid .feed-item').length,
+      todayNewCards: d.querySelectorAll('#todayFeedGrid .feed-item.is-new').length,
+      weekCards: d.querySelectorAll('#weekFeedGrid .feed-item').length,
+      weekNewCards: d.querySelectorAll('#weekFeedGrid .feed-item.is-new').length,
+      todayNewBadges: badgeMetrics('#todayFeedGrid .feed-new-badge'),
+      weekNewBadges: badgeMetrics('#weekFeedGrid .feed-new-badge'),
+      todayNewPill: tn ? { hidden: tn.hidden, text: tn.textContent } : null,
+      weekNewPill: wn ? { hidden: wn.hidden, text: wn.textContent } : null,
+      allNewBadgesInDoc: d.querySelectorAll('.feed-new-badge').length,
+      theme: d.documentElement.getAttribute('data-theme')
+    };
+  }
+  function hashTo(h) { W().location.hash = h; }
+
+  async function scBothDots(base, secondTs, maxTs) {
+    var o = {};
+    setupState({ base: base, feedSeen: secondTs, memberNew: true, theme: 'light' });
+    await loadPage('#pose');
+    var both = await waitFor(function () { var x = dots(); return x.membersDotOn && x.statusDotOn ? x : null; }, 25000);
+    await sleep(300);
+    o.waitBothDots = !!both;
+    o.afterLoadPose = {
+      dots: dots(), pages: pageHidden(), storedFeedSeen: ls('poosheup_feed_seen_ts'),
+      expectedFeedSeen: String(secondTs),
+      feedSeenUnchanged: ls('poosheup_feed_seen_ts') === String(secondTs),
+      tabMetrics: tabMetrics(), feed: feedSnapshot()
+    };
+    hashTo('#members');
+    var mOk = await waitFor(function () { var d = D(); return !d.getElementById('membersPage').hidden && d.querySelectorAll('#membersList .ml-row').length >= 20 ? true : null; }, 8000);
+    await waitFor(function () { return D().querySelectorAll('#membersList .ml-new').length >= 1 ? true : null; }, 3000);
+    await sleep(350);
+    o.afterMembers = {
+      navigated: !!mOk, dots: dots(), pages: pageHidden(),
+      mlNewCount: D().querySelectorAll('#membersList .ml-new').length,
+      mlNew: badgeMetrics('#membersList .ml-new'),
+      mlRowNewCount: D().querySelectorAll('#membersList .ml-row.is-new').length,
+      membersUpdated: (D().getElementById('membersUpdated') || {}).textContent || null,
+      storedFeedSeen: ls('poosheup_feed_seen_ts'),
+      feedSeenStillUnchanged: ls('poosheup_feed_seen_ts') === String(secondTs),
+      tabMetrics: tabMetrics()
+    };
+    hashTo('#status');
+    var sOk = await waitFor(function () {
+      var d = D(), x = dots();
+      return !d.getElementById('statusPage').hidden && !x.statusDotOn && d.querySelectorAll('#weekFeedGrid .feed-item').length >= 10 ? true : null;
+    }, 15000);
+    await sleep(450);
+    o.afterStatus = {
+      navigated: !!sOk, dots: dots(), pages: pageHidden(),
+      storedFeedSeen: ls('poosheup_feed_seen_ts'),
+      expectedMaxTs: String(maxTs),
+      feedSeenAdvancedToMax: ls('poosheup_feed_seen_ts') === String(maxTs),
+      feed: feedSnapshot(),
+      tabMetrics: tabMetrics()
+    };
+    hashTo('#pose');
+    await sleep(500);
+    o.afterLeaveStatusPose = { dots: dots(), pages: pageHidden(), storedFeedSeen: ls('poosheup_feed_seen_ts') };
+    hashTo('#status');
+    var offOk = await waitFor(function () { return D().querySelectorAll('.feed-new-badge').length === 0 ? true : null; }, 6000);
+    await sleep(350);
+    o.afterReenterStatus = {
+      cleared: !!offOk, dots: dots(), pages: pageHidden(),
+      feed: feedSnapshot(), storedFeedSeen: ls('poosheup_feed_seen_ts')
+    };
+    return o;
+  }
+
+  async function scStatusFirst(base, secondTs, maxTs) {
+    var o = {};
+    setupState({ base: base, feedSeen: secondTs, memberNew: true, theme: 'light' });
+    await loadPage('#pose');
+    o.waitBothDots = !!(await waitFor(function () { var x = dots(); return x.membersDotOn && x.statusDotOn ? x : null; }, 25000));
+    await sleep(250);
+    o.pose = { dots: dots(), pages: pageHidden(), storedFeedSeen: ls('poosheup_feed_seen_ts') };
+    hashTo('#status');
+    var sOk = await waitFor(function () {
+      var d = D(), x = dots();
+      return !d.getElementById('statusPage').hidden && !x.statusDotOn && d.querySelectorAll('#weekFeedGrid .feed-item').length >= 10 ? true : null;
+    }, 15000);
+    await sleep(400);
+    o.afterStatus = { navigated: !!sOk, dots: dots(), pages: pageHidden(), feed: feedSnapshot(), storedFeedSeen: ls('poosheup_feed_seen_ts'), feedSeenAdvancedToMax: ls('poosheup_feed_seen_ts') === String(maxTs) };
+    hashTo('#members');
+    var mOk = await waitFor(function () { var d = D(); return !d.getElementById('membersPage').hidden && d.querySelectorAll('#membersList .ml-new').length >= 1 ? true : null; }, 8000);
+    await sleep(350);
+    o.afterMembers = { navigated: !!mOk, dots: dots(), pages: pageHidden(), mlNewCount: D().querySelectorAll('#membersList .ml-new').length, mlNew: badgeMetrics('#membersList .ml-new'), tabMetrics: tabMetrics() };
+    hashTo('#pose');
+    await sleep(500);
+    o.afterPose = { dots: dots(), pages: pageHidden() };
+    hashTo('#members');
+    await sleep(700);
+    o.afterReenterMembers = { dots: dots(), mlNewCount: D().querySelectorAll('#membersList .ml-new').length, mlRowNewCount: D().querySelectorAll('#membersList .ml-row.is-new').length };
+    return o;
+  }
+
+  async function scEvents(base, secondTs, maxTs) {
+    var o = {};
+    setupState({ base: base, feedSeen: secondTs, memberNew: true, theme: 'light' });
+    await loadPage('#pose');
+    o.waitBothDots = !!(await waitFor(function () { var x = dots(); return x.membersDotOn && x.statusDotOn ? x : null; }, 25000));
+    await sleep(250);
+    o.pose = { dots: dots(), storedFeedSeen: ls('poosheup_feed_seen_ts') };
+    hashTo('#events');
+    var eOk = await waitFor(function () { var d = D(); return !d.getElementById('eventsPage').hidden ? true : null; }, 6000);
+    await sleep(3500); /* events 페이지가 loadEvents 뒤 loadStatus(false)를 부르는 시간 */
+    o.afterEvents = {
+      navigated: !!eOk, dots: dots(), pages: pageHidden(),
+      storedFeedSeen: ls('poosheup_feed_seen_ts'),
+      feedSeenUnchanged: ls('poosheup_feed_seen_ts') === String(secondTs),
+      feed: feedSnapshot()
+    };
+    hashTo('#status');
+    var sOk = await waitFor(function () {
+      var d = D(), x = dots();
+      return !d.getElementById('statusPage').hidden && !x.statusDotOn && d.querySelectorAll('#weekFeedGrid .feed-new-badge').length >= 1 ? true : null;
+    }, 10000);
+    await sleep(400);
+    o.afterStatus = { navigated: !!sOk, dots: dots(), pages: pageHidden(), feed: feedSnapshot(), storedFeedSeen: ls('poosheup_feed_seen_ts') };
+    return o;
+  }
+
+  async function scFirstVisit(base, maxTs) {
+    var o = {};
+    resetDevice('light');
+    await loadPage('#pose');
+    await sleep(3500);
+    o.pose = {
+      dots: dots(), pages: pageHidden(),
+      storedFeedSeen: ls('poosheup_feed_seen_ts'),
+      storedMembersTs: ls('poosheup_members_seen_ts'),
+      feed: feedSnapshot()
+    };
+    hashTo('#status');
+    var sOk = await waitFor(function () { var d = D(); return !d.getElementById('statusPage').hidden && d.querySelectorAll('#weekFeedGrid .feed-item').length >= 10 ? true : null; }, 15000);
+    await sleep(500);
+    o.afterStatus = {
+      navigated: !!sOk, dots: dots(), pages: pageHidden(), feed: feedSnapshot(),
+      storedFeedSeen: ls('poosheup_feed_seen_ts'),
+      baselineIsMax: ls('poosheup_feed_seen_ts') === String(maxTs)
+    };
+    return o;
+  }
+
+  async function scAllSeen(base, maxTs) {
+    var o = {};
+    setupState({ base: base, feedSeen: maxTs, memberSeen: true, theme: 'light' });
+    await loadPage('#pose');
+    var loaded = await waitFor(function () { var d = D(); return d.querySelectorAll('#weekFeedGrid .feed-item').length >= 10 ? true : null; }, 25000);
+    await sleep(500);
+    o.pose = { waitLoaded: !!loaded, dots: dots(), pages: pageHidden(), storedFeedSeen: ls('poosheup_feed_seen_ts'), feed: feedSnapshot() };
+    hashTo('#status');
+    await waitFor(function () { var d = D(); return !d.getElementById('statusPage').hidden ? true : null; }, 4000);
+    await sleep(500);
+    o.afterStatus = { dots: dots(), pages: pageHidden(), feed: feedSnapshot(), storedFeedSeen: ls('poosheup_feed_seen_ts') };
+    return o;
+  }
+
+  async function runSuite() {
+    var res = window.__RES = { at: new Date().toISOString(), scenarios: {} };
+    window.__DONE = false;
+    try {
+      var base = await prepareMemberBase();
+      res.base = { targetId: base.targetId, mapKeys: Object.keys(base.map).length };
+      var checkins = await fetchCheckins();
+      var tss = photoTsList(checkins);
+      res.photos = { count: tss.length, maxTs: tss[0], secondTs: tss[1] };
+      var maxTs = tss[0], secondTs = tss[1];
+      res.scenarios.bothDots = await scBothDots(base, secondTs, maxTs);
+      log(res);
+      res.scenarios.statusFirst = await scStatusFirst(base, secondTs, maxTs);
+      log(res);
+      res.scenarios.events = await scEvents(base, secondTs, maxTs);
+      log(res);
+      res.scenarios.firstVisit = await scFirstVisit(base, maxTs);
+      log(res);
+      res.scenarios.allSeen = await scAllSeen(base, maxTs);
+      log(res);
+      res.meta = { ua: navigator.userAgent, innerW: window.innerWidth, innerH: window.innerHeight };
+      window.__DONE = true;
+      log(res);
+    } catch (e) {
+      res.error = String(e && e.stack || e);
+      window.__DONE = true;
+      log(res);
+    }
+  }
+
+  async function runShot() {
+    document.body.classList.add('only');
+    var theme = qs.get('theme') === 'dark' ? 'dark' : 'light';
+    var tab = qs.get('tab') || 'pose';
+    try {
+      var base = await prepareMemberBase();
+      var checkins = await fetchCheckins();
+      var tss = photoTsList(checkins);
+      var maxTs = tss[0], secondTs = tss[1];
+      setupState({ base: base, feedSeen: secondTs, memberNew: true, theme: theme });
+      await loadPage('#pose');
+      await waitFor(function () { var x = dots(); return x.membersDotOn && x.statusDotOn ? x : null; }, 25000);
+      await sleep(350);
+      var info = { tab: tab, theme: theme, targetId: base.targetId, maxTs: maxTs, secondTs: secondTs };
+      if (tab === 'pose') {
+        info.dots = dots(); info.tabMetrics = tabMetrics();
+      } else if (tab === 'members') {
+        hashTo('#members');
+        await waitFor(function () { return D().querySelectorAll('#membersList .ml-new').length >= 1 ? true : null; }, 6000);
+        await sleep(450);
+        try { W().scrollTo(0, 0); } catch (e) {}
+        info.dots = dots(); info.pages = pageHidden();
+        info.mlNew = badgeMetrics('#membersList .ml-new');
+        info.tabMetrics = tabMetrics();
+        await sleep(250);
+      } else if (tab === 'status-today' || tab === 'status-week') {
+        hashTo('#status');
+        await waitFor(function () {
+          var d = D(), x = dots();
+          return !d.getElementById('statusPage').hidden && !x.statusDotOn && d.querySelectorAll('.feed-new-badge').length >= 1 ? true : null;
+        }, 15000);
+        await sleep(500);
+        try {
+          var el = D().getElementById(tab === 'status-today' ? 'todayFeed' : 'weekFeed');
+          if (el) { var y = el.getBoundingClientRect().top + W().scrollY - 70; W().scrollTo(0, Math.max(0, y)); }
+        } catch (e) {}
+        await sleep(500);
+        info.dots = dots(); info.pages = pageHidden();
+        info.feed = feedSnapshot();
+        info.tabMetrics = tabMetrics();
+      }
+      window.__SHOT_INFO = info;
+      log(info);
+    } catch (e) {
+      window.__SHOT_INFO = { error: String(e && e.stack || e) };
+      log(window.__SHOT_INFO);
+    }
+    window.__SHOT_READY = true;
+  }
+
+  async function runCleanup() {
+    var restored = restoreLS();
+    try { sessionStorage.removeItem(SS_BASE); } catch (e) {}
+    var day = '2026-12-23';
+    var url = FB + '/visits/' + encodeURIComponent(day) + '/anon/' + encodeURIComponent(VERIFY_REACTOR) + '.json';
+    var ds = null, after = null;
+    try {
+      var r = await fetch(url, { method: 'DELETE', cache: 'no-store' });
+      ds = r.status;
+      after = await (await fetch(url + '?t=' + Date.now(), { cache: 'no-store' })).text();
+    } catch (e) { ds = 'err:' + e; }
+    var pk = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && (k.indexOf('poosheup_') === 0 || k.indexOf('__statusdot_') === 0)) pk.push(k);
+      }
+    } catch (e) {}
+    var o = { restored: restored, visitDeleteStatus: ds, visitAfter: after, remainingKeys: pk, lsKeyCount: localStorage.length };
+    log(o);
+    window.__CLEAN_RESULT = o;
+    window.__CLEAN_DONE = true;
+  }
+
+  if (qs.get('mode') === 'suite') runSuite();
+  else if (qs.get('shot') === '1') runShot();
+  else if (qs.get('mode') === 'cleanup') runCleanup();
+})();
+</script>
+</body>
+</html>
