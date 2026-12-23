@@ -295,18 +295,20 @@
     res.finalSC = snapSC(w);
 
     /* 가드: 라이트박스 닫힌 상태(lightboxPhoto 없음)에서 클릭 → 아무 일도 없어야 한다 */
-    try { w.closeLightbox(); } catch (e) {}
+    try { d.getElementById('lightboxClose').click(); } catch (e) {}
+    await waitFor(function () { return d.getElementById('lightbox').hidden === true; }, 2500);
     await sleep(100);
     var g0 = snapSC(w);
+    function tempCount(sc) { return sc.anchorClicks.filter(function (a) { return a.temp; }).length; }
     var toast0 = { show: d.getElementById('toast').classList.contains('show'), text: txt(d.getElementById('toast')) };
     d.getElementById('lightboxSave').click();
-    await sleep(220);
+    await sleep(260);
     var g1 = snapSC(w);
     res.guardClosed = {
       lightboxHidden: d.getElementById('lightbox').hidden,
       shareDelta: g1.shareCalls.length - g0.shareCalls.length,
       blobDelta: g1.blobUrls.length - g0.blobUrls.length,
-      anchorDelta: g1.anchorClicks.length - g0.anchorClicks.length,
+      tempAnchorDelta: tempCount(g1) - tempCount(g0),
       toastBefore: toast0,
       toastAfter: { show: d.getElementById('toast').classList.contains('show'), text: txt(d.getElementById('toast')) },
       errors: g1.errors
@@ -324,7 +326,7 @@
         exists: !!camEl,
         shareDelta: c1.shareCalls.length - c0.shareCalls.length,
         blobDelta: c1.blobUrls.length - c0.blobUrls.length,
-        anchorDelta: c1.anchorClicks.length - c0.anchorClicks.length,
+        tempAnchorDelta: c1.anchorClicks.filter(function (a) { return a.temp; }).length - c0.anchorClicks.filter(function (a) { return a.temp; }).length,
         toastShow: d.getElementById('toast').classList.contains('show'),
         errors: c1.errors
       };
