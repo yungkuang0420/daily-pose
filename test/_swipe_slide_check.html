@@ -494,6 +494,20 @@
   };
   document.getElementById('btnRun').addEventListener('click', function () { window.__runSuite(); });
   if (qs.get('auto') === 'suite') { setTimeout(function () { window.__runSuite(); }, 300); }
+  if (qs.get('drag')) {
+    /* 스크린샷용: 손가락을 뗀 채(드래그 중) 멈춰 화면이 따라 밀린 상태를 보여 준다 */
+    setTimeout(async function () {
+      await waitFor(function () { return D().querySelectorAll('#membersList .ml-row').length >= 27; }, 15000);
+      await sleep(700);
+      var dx = parseInt(qs.get('drag'), 10) || -90;
+      var id = hash === 'notice' ? 'noticePage' : (hash + 'Page');
+      var el = D().getElementById(id);
+      touchEv(el, 'touchstart', 300, 430);
+      touchEv(el, 'touchmove', 300 + Math.round(dx / 2), 432);
+      touchEv(el, 'touchmove', 300 + dx, 433);
+      out.textContent = 'drag dx=' + dx + ' tx=' + txOf(el) + ' inline=' + el.style.transform;
+    }, 300);
+  }
   load(hash);
 })();
 </script>
