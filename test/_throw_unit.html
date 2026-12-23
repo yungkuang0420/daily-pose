@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>THROW UNIT CHECK (TEMP)</title>
+<style>body{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0c1013;color:#dbe7de;padding:10px}pre{white-space:pre-wrap;word-break:break-all;font-size:12px}</style></head>
+<body>
+<!-- TEMP 단위 검증 — 배포된 test/index.html 의 실제 함수 본문을 그대로 읽어 실행 확인한다. 검증 후 삭제한다. -->
+<pre id="out">WAITING</pre>
+<script>
+(async function () {
+  var res = window.__res = {};
+  function L() { document.getElementById('out').textContent = JSON.stringify(res, null, 2); }
+  function extractFn(src, name, last) {
+    var idx = last ? src.lastIndexOf('function ' + name + '(') : src.indexOf('function ' + name + '(');
+    if (idx < 0) throw new Error('not found ' + name);
+    var i = src.indexOf('{', idx);
+    var depth = 0, inStr = null, esc = false, lineC = false, blockC = false;
+    for (var p = i; p < src.length; p++) {
+      var c = src[p], n = src[p + 1];
+      if (lineC) { if (c === '\n') lineC = false; continue; }
+      if (blockC) { if (c === '*' && n === '/') { blockC = false; p++; } continue; }
+      if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === inStr) inStr = null; continue; }
+      if (c === '/' && n === '/') { lineC = true; p++; continue; }
+      if (c === '/' && n === '*') { blockC = true; p++; continue; }
+      if (c === '"' || c === "'" || c === '`') { inStr = c; continue; }
+      if (c === '{') depth++;
+      else if (c === '}') { depth--; if (depth === 0) return src.slice(idx, p + 1); }
+    }
+    throw new Error('end not found ' + name);
+  }
+  try {
+    var htmlRes = await fetch('index.html?cb=' + Date.now(), { cache: 'no-store' });
+    var src = await htmlRes.text();
+    res.fetchedBytes = src.length;
+
+    /* 0) 소스 문자열 확인 — 투척 전용 개편 반영 여부 */
+    res.sourceChecks = {
+      hasThrowAllowedFn: src.indexOf('function ticketThrowAllowed(') >= 0,
+      hasPerformBoostThrow: src.indexOf('function performBoostThrow(') >= 0,
+      logTypeThrow: src.indexOf("type: 'throw', kind: 'boost'") >= 0,
+      logHasWeekKey: src.indexOf("weekKey: wk, ts: now }") >= 0,
+      logTextThrow: src.indexOf("' 투척 (+1회)'") >= 0,
+      confirmLabelThrow: src.indexOf("'💣 폭탄 투척하기'") >= 0,
+      modalBoostHidesActRow: src.indexOf('ticketActRow.hidden = kind === \'fragment\' || isBoost;') >= 0,
+      modalThrowMode: src.indexOf("ticketModalAct = (kind === 'boost') ? 'throw'") >= 0,
+      performUseBlocksBoost: src.indexOf("if (kind === 'boost') return; /* 💣 횟수 증가권은 상대에게 바로 투척 전용") >= 0,
+      tileLabels: ['금주 조각', '금주 차감', '무적 차감', '횟수 증가'].map(function (x) { return src.indexOf("tile: '" + x + "'") >= 0; }),
+      tiles4col: src.indexOf('.ev-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}') >= 0
+    };
+
+    /* 1) ticketThrowAllowed · ticketUseAllowed · isKstWorkdayMonday */
+    var useSrc = extractFn(src, 'kstDayMs') + '\n' + extractFn(src, 'isKstWorkdayMonday') + '\n' + extractFn(src, 'ticketThrowAllowed') + '\n' + extractFn(src, 'ticketUseAllowed');
+    var U2 = (function () {
+      var f = new Function('WORKDAY_OFFSET_MS', useSrc + '\nreturn { ticketThrowAllowed: ticketThrowAllowed, ticketUseAllowed: ticketUseAllowed, isKstWorkdayMonday: isKstWorkdayMonday };');
+      return f((9 - 6) * 3600 * 1000);
+    })();
+    var D = function (s) { return new Date(s); };
+    res.ticketThrowAllowed = {
+      mon_0559: U2.ticketThrowAllowed(D('2026-12-21T05:59:00+09:00')),
+      mon_0600: U2.ticketThrowAllowed(D('2026-12-21T06:00:00+09:00')),
+      mon_0900: U2.ticketThrowAllowed(D('2026-12-21T09:00:00+09:00')),
+      tue_0559: U2.ticketThrowAllowed(D('2026-12-22T05:59:00+09:00')),
+      tue_0600: U2.ticketThrowAllowed(D('2026-12-22T06:00:00+09:00')),
+      wed_1500: U2.ticketThrowAllowed(D('2026-12-23T15:00:00+09:00')),
+      sun_2359: U2.ticketThrowAllowed(D('2026-12-27T23:59:00+09:00'))
+    };
+    res.ticketUseAllowed = {
+      weekly_mon_0900: U2.ticketUseAllowed('weekly', D('2026-12-21T09:00:00+09:00')),
+      weekly_wed_1500: U2.ticketUseAllowed('weekly', D('2026-12-23T15:00:00+09:00')),
+      invincible_wed_1500: U2.ticketUseAllowed('invincible', D('2026-12-23T15:00:00+09:00')),
+      boost_mon_0900_is_false: U2.ticketUseAllowed('boost', D('2026-12-21T09:00:00+09:00')),
+      boost_wed_1500_is_false: U2.ticketUseAllowed('boost', D('2026-12-23T15:00:00+09:00')),
+      fragment_mon: U2.ticketUseAllowed('fragment', D('2026-12-21T09:00:00+09:00'))
+    };
+
+    /* 2) ticketHold · ticketUsedOf */
+    var holdSrc = extractFn(src, 'ticketCount') + '\n' + extractFn(src, 'ticketHold') + '\n' + extractFn(src, 'ticketUsedOf') + '\n' + extractFn(src, 'ticketUsedTotal') + '\n' + extractFn(src, 'normalizeTicketsMap') + '\n' + extractFn(src, 'normalizeUsedMap');
+    var H = (function () {
+      var f = new Function(holdSrc + '\nreturn { ticketHold: ticketHold, ticketUsedOf: ticketUsedOf, ticketUsedTotal: ticketUsedTotal, normalizeUsedMap: normalizeUsedMap, normalizeTicketsMap: normalizeTicketsMap };');
+      return f();
+    })();
+    res.ticketHold = H.ticketHold({ fragment: 4, weekly: 2, invincible: 1, boost: 3 });
+    res.ticketUsedOf = H.ticketUsedOf({ k: { weekly: 1, invincible: 0, boost: 1 } }, 'k');
+    res.normalizeUsedMap_keeps_boost_only = H.normalizeUsedMap({ teru: { boost: 1, total: 0 } });
+
+    /* 3) calcWeekSettlement — 받은 폭탄 +1회 → 개인 목표 3→4 */
+    var calcSrc = extractFn(src, 'normalizeGoal') + '\n' + extractFn(src, 'personalGoalFor') + '\n' + extractFn(src, 'calcWeekSettlement');
+    var calcEnv = {
+      DEFAULT_GOAL: 4, membersState: [{ name: '테루' }], defaultMembersCopy: function () { return [{ name: '테루' }]; },
+      normalizeRests: function () { return []; }, restKeyMap: function () { return {}; }, safeUserKey: function (n) { return encodeURIComponent(n); },
+      isBirthdayWeekMember: function () { return false; }, ticketCount: H.ticketCount, ticketUsedOf: H.ticketUsedOf, ticketUsedTotal: H.ticketUsedTotal
+    };
+    var C = new Function('env', 'with(env){' + calcSrc + '\nreturn { calcWeekSettlement: calcWeekSettlement, normalizeGoal: normalizeGoal, personalGoalFor: personalGoalFor }; }')(calcEnv);
+    var info = { key: '2026-12-21', days: [{ iso: '2026-12-21' }] };
+    var data = { '%ED%85%8C%EB%A3%A8': { '2026-12-21': { nickname: '테루', ts: 1 } } };
+    function goalCase(map) {
+      var c = C.calcWeekSettlement(data, info, 3, '', [], map || {});
+      var it = c.miss.concat(c.done).filter(function (x) { return x.key === '%ED%85%8C%EB%A3%A8'; })[0];
+      return { goal: it.goal, baseGoal: it.baseGoal, boostUsed: it.boostUsed, anyTicket: c.anyTicket };
+    }
+    res.calcWeekSettlement_teru = {
+      base3_before: goalCase({}),
+      after_throw_boost1: goalCase({ '%ED%85%8C%EB%A3%A8': { boost: 1, total: 0 } }),
+      boost1_plus_ticket1: goalCase({ '%ED%85%8C%EB%A3%A8': { weekly: 1, boost: 1, total: 1 } })
+    };
+
+    /* 4) buildCheerSnapshot — 인증 완료 팝업 개인 목표 3→4 */
+    var cheerSrc = extractFn(src, 'buildCheerSnapshot');
+    function cheerCase(boost, birthdayWeek) {
+      var entryTs = 111;
+      var mem = { key: '%ED%85%8C%EB%A3%A8', nick: '테루', count: 1, goal: 3 + boost, baseGoal: 3, ticketUsed: 0, boostUsed: boost, birthdayWeek: !!birthdayWeek, entries: { '2026-12-21': { ts: entryTs, nickname: '테루' } } };
+      var model = {
+        info: { key: '2026-12-21', today: '2026-12-21', days: [{ iso: '2026-12-21', label: '월' }] }, goal: 3,
+        members: [mem], activeMembers: [mem], ticketsUsed: boost ? { '%ED%85%8C%EB%A3%A8': { boost: boost, total: 0 } } : {}
+      };
+      var env = {
+        DEFAULT_GOAL: 4, lastStatusModel: model, findMemberRecord: function () { return null; },
+        isBirthdayWeekMember: function () { return false; }, normalizeGoal: C.normalizeGoal, personalGoalFor: C.personalGoalFor,
+        ticketCount: H.ticketCount, ticketUsedOf: H.ticketUsedOf, ticketUsedTotal: H.ticketUsedTotal,
+        cheerWeekdayOf: function () { return '월'; }, cheerKstMinutes: function () { return 0; }
+      };
+      var snap = new Function('env', 'with(env){' + cheerSrc + '\nreturn buildCheerSnapshot; }')(env)({ key: '%ED%85%8C%EB%A3%A8', nick: '테루', weekKey: '2026-12-21', dateKey: '2026-12-21', ts: entryTs, at: 1, count: 1, altType: '' });
+      return { personalGoal: snap.personalGoal, goal: snap.goal, count: snap.count };
+    }
+    res.cheerSnapshot_teru = { before_boost0: cheerCase(0, false), after_throw_boost1: cheerCase(1, false), birthday_base2_boost1: cheerCase(1, true) };
+    res.ok = true;
+  } catch (e) {
+    res.ok = false; res.error = String(e && e.stack || e);
+  }
+  window.__done = true;
+  L();
+})();
+</script>
+</body></html>

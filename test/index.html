@@ -2069,19 +2069,19 @@
   .ticket-preview[hidden]{display:none}
   .ticket-warn{margin:0 0 11px;padding:8px 10px;border-radius:11px;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.30);font-size:11px;font-weight:800;color:#b91c1c;line-height:1.5;letter-spacing:-.1px;word-break:keep-all}
   .ticket-warn.is-gift{background:rgba(217,242,74,.18);border-color:rgba(168,198,42,.5);color:#3f6212}
-  /* 🎟️ 내 차감권 — 4개 간단 타일 2×2 (🧩 조각 · 🎫 금주 · 👑 무적 · 💣 증가) */
-  .ev-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
-  .ev-tile{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:9px 3px 8px;border-radius:13px;background:#fff;border:1.5px solid var(--line);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+  /* 🎟️ 내 차감권 — 4개 컴팩트 타일 한 줄 4열 (🧩 금주 조각 · 🎫 금주 차감 · 👑 무적 차감 · 💣 횟수 증가) */
+  .ev-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+  .ev-tile{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:6px 1px 5px;border-radius:11px;background:#fff;border:1.5px solid var(--line);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
   .ev-tile:active{transform:scale(.97)}
   .ev-tile:focus-visible{outline:2px solid #d9f24a;outline-offset:2px}
   .ev-tile.is-fragment{border-color:rgba(217,119,6,.45);background:linear-gradient(180deg,rgba(250,204,21,.14),#fff)}
   .ev-tile.is-weekly{border-color:rgba(217,119,6,.55);background:linear-gradient(180deg,rgba(251,146,60,.16),#fff)}
   .ev-tile.is-invincible{border-color:rgba(124,58,237,.40);background:linear-gradient(180deg,rgba(167,139,250,.16),#fff)}
   .ev-tile.is-boost{border-color:rgba(220,38,38,.45);background:linear-gradient(180deg,rgba(248,113,113,.16),#fff)}
-  .ev-tile-emoji{font-size:17px;line-height:1}
-  .ev-tile-name{font-size:9.5px;font-weight:900;letter-spacing:-.25px;line-height:1.2;color:var(--ink-soft);word-break:keep-all}
-  .ev-tile-count{display:inline-flex;align-items:baseline;gap:1px;font-size:10.5px;font-weight:900;color:var(--ink-soft);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .ev-tile-count b{font-size:20px;font-weight:900;letter-spacing:-.5px;color:var(--ink);line-height:1}
+  .ev-tile-emoji{font-size:14px;line-height:1}
+  .ev-tile-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8.5px;font-weight:900;letter-spacing:-.35px;line-height:1.25;color:var(--ink-soft)}
+  .ev-tile-count{display:inline-flex;align-items:baseline;gap:1px;font-size:8.5px;font-weight:900;color:var(--ink-soft);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ev-tile-count b{font-size:16px;font-weight:900;letter-spacing:-.5px;color:var(--ink);line-height:1}
   .ev-tile-count.is-zero b{color:var(--ink-soft)}
   /* 🏆 베스트 포즈 대상 배지 */
   .ev-best-badge{display:inline-block;margin-left:4px;padding:1px 5px;border-radius:999px;background:#fef3c7;border:1px solid rgba(217,119,6,.5);color:#92400e;font-size:8.5px;font-weight:900;letter-spacing:-.1px;line-height:1.35;vertical-align:1px;white-space:nowrap}
@@ -2926,7 +2926,7 @@
       </span>
     </div>
 
-    <!-- 1) 맨 윗칸: 🎟️ 내 차감권 — 🙋 내 닉네임 + 🔒 본인 비밀번호 확인 후 4개 타일 2×2(🧩 조각 · 🎫 금주 · 👑 무적 · 💣 증가) -->
+    <!-- 1) 맨 윗칸: 🎟️ 내 차감권 — 🙋 내 닉네임 + 🔒 본인 비밀번호 확인 후 4개 컴팩트 타일 한 줄 4열(🧩 금주 조각 · 🎫 금주 차감 · 👑 무적 차감 · 💣 횟수 증가) -->
     <section class="ev-card ev-ticket-main" id="ticketCard" aria-labelledby="ticketCardTitle">
       <div class="ev-head">
         <h2 class="ev-title" id="ticketCardTitle">🎟️ 내 차감권</h2>
@@ -2992,7 +2992,7 @@
       <p class="ev-empty" id="ticketLogEmpty" hidden>아직 사용·선물 내역이 없어요</p>
     </section>
 
-    <p class="ev-rules">🧩 금주 차감권 조각 4개 → 🎫 금주 차감권 1장 교환 · 매일 출석 7일 완주 시 조각 1개<br>🎫 금주 차감권 · 이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>👑 무적 차감권 · 이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능<br>💣 횟수 증가권 · 이번 주 목표 +1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>내 차감권은 본인 비밀번호 확인 후 잠금 해제 · 사용·선물·교환은 잠금 해제 상태에서 바로 실행 · 공감은 하루 최대 3개(오늘 사진만)</p>
+    <p class="ev-rules">🧩 금주 차감권 조각 4개 → 🎫 금주 차감권 1장 교환 · 매일 출석 7일 완주 시 조각 1개<br>🎫 금주 차감권 · 이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>👑 무적 차감권 · 이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능<br>💣 횟수 증가권 · 상대에게 폭탄 투척 → 받는 사람 이번 주 목표 +1회 · 월요일(06:00~화 05:59)에만 투척 가능<br>내 차감권은 본인 비밀번호 확인 후 잠금 해제 · 사용·선물·교환은 잠금 해제 상태에서 바로 실행 · 공감은 하루 최대 3개(오늘 사진만)</p>
     <p class="status-updated" id="eventsUpdated">이벤트를 불러오는 중…</p>
   </div><!-- /eventsPage -->
 
@@ -3316,7 +3316,7 @@
     <button class="goal-btn goal-btn-secondary rest-close-btn" type="button" id="restDoneBtn">닫기</button>
   </div>
 </div>
-<!-- 테스트 사이트 전용: 🧩 조각 교환 · 🎫 금주 / 👑 무적 / 💣 증가 사용·선물 창 (내 차감권 잠금 해제 후 바로 실행) -->
+<!-- 테스트 사이트 전용: 🧩 조각 교환 · 🎫 금주 / 👑 무적 사용·선물 · 💣 횟수 증가권 폭탄 투척 창 (내 차감권 잠금 해제 후 바로 실행) -->
 <div class="goal-overlay admin-overlay" id="ticketModal" hidden>
   <div class="goal-sheet" id="ticketSheet" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
     <div class="goal-head">
@@ -3331,7 +3331,7 @@
       <button class="ev-kind-btn" type="button" id="ticketActGift" aria-pressed="false">🎁 선물하기</button>
     </div>
     <div class="ticket-pick" id="ticketGiftPick" hidden>
-      <label for="ticketGiftSelect">받을 멤버 선택</label>
+      <label for="ticketGiftSelect" id="ticketGiftLabel">받을 멤버 선택</label>
       <select class="my-select" id="ticketGiftSelect"></select>
     </div>
     <div class="ticket-preview" id="ticketModalPreview"></div>
@@ -8276,7 +8276,7 @@
      데이터 경로 (모두 /pooshe-up-test 아래, memberId = safeUserKey(닉네임)):
        tickets/{memberId}.json                    = { fragment, weekly, invincible, boost, updatedAt }  (보유 수량 · 주차 넘어 유지)
        ticketsUsed/{weekKey}/{memberId}.json      = { weekly, invincible, boost, total, updatedAt }  (그 주 목표 -total회 · +boost회 적용 기록)
-       ticketsLog/{weekKey}/{logId}.json          = { type: 'use'|'gift'|'admin'|'attendance'|'exchange'|'monthlyAward'|'poseAward', kind, from, to, ts, delta? }
+       ticketsLog/{weekKey}/{logId}.json          = { type: 'use'|'gift'|'throw'|'admin'|'attendance'|'exchange'|'monthlyAward'|'poseAward', kind, from, to, ts, delta?, weekKey? }
        attendance/{weekKey}/{memberId}/{dateKey}.json = { ts, nick }
        attendanceAward/{weekKey}/{memberId}.json  = { ts, days }   (주 7일 완주 자동 지급 중복 방지 플래그)
        reactorNames/{reactorId}.json              = { name, ts }   (공감 누른 기기 → 닉네임 매핑 · 응원왕 집계용)
@@ -8287,10 +8287,10 @@
      ❤️ 이번 달 응원왕은 주차 월요일(weekKey)이 속한 달(매월 첫 번째 주 월 ~ 마지막 주 일)의 reactions 를 모두 합산하고
         닉네임 없는 익명 응원러는 제외한다(최대 TOP 5) · 하루 공감 최대 3개는 toggleReaction 쪽에서 막는다. */
   var TICKET_KINDS = {
-    fragment: { emoji: '🧩', name: '금주 차감권 조각', short: '조각', unit: '개' },
-    weekly: { emoji: '🎫', name: '금주 차감권', short: '금주', unit: '장' },
-    invincible: { emoji: '👑', name: '무적 차감권', short: '무적', unit: '장' },
-    boost: { emoji: '💣', name: '횟수 증가권', short: '증가', unit: '장' }
+    fragment: { emoji: '🧩', name: '금주 차감권 조각', tile: '금주 조각', short: '조각', unit: '개' },
+    weekly: { emoji: '🎫', name: '금주 차감권', tile: '금주 차감', short: '금주', unit: '장' },
+    invincible: { emoji: '👑', name: '무적 차감권', tile: '무적 차감', short: '무적', unit: '장' },
+    boost: { emoji: '💣', name: '횟수 증가권', tile: '횟수 증가', short: '증가', unit: '장' }
   };
   var EV_ATT_GOAL = 7;          /* 주 7일 완주 시 🧩 금주 차감권 조각 1개 자동 지급 */
   var EV_FRAGMENT_EXCHANGE = 4; /* 🧩 조각 4개 → 🎫 금주 차감권 1장 */
@@ -8371,9 +8371,13 @@
   function isKstWorkdayMonday(d) {
     return new Date(kstDayMs(d || new Date())).getUTCDay() === 1;
   }
+  /* 💣 횟수 증가권 = 상대에게 바로 투척 전용 — 월요일 KST 06:00 ~ 화요일 05:59(새벽 6시 기준 월요일)에만 투척 가능 */
+  function ticketThrowAllowed(d) {
+    return isKstWorkdayMonday(d);
+  }
   function ticketUseAllowed(kind, d) {
     if (kind === 'invincible') return true;
-    if (kind === 'weekly' || kind === 'boost') return isKstWorkdayMonday(d);
+    if (kind === 'weekly') return isKstWorkdayMonday(d);
     return false;
   }
   function putJson(url, body, timeoutMs) {
@@ -8442,6 +8446,7 @@
   var ticketActGift = document.getElementById('ticketActGift');
   var ticketGiftPick = document.getElementById('ticketGiftPick');
   var ticketGiftSelect = document.getElementById('ticketGiftSelect');
+  var ticketGiftLabel = document.getElementById('ticketGiftLabel');
   var ticketModalPreview = document.getElementById('ticketModalPreview');
   var ticketModalWarn = document.getElementById('ticketModalWarn');
   var ticketMsg = document.getElementById('ticketMsg');
@@ -8640,7 +8645,7 @@
     ticketCardBody.appendChild(note);
   }
 
-  /* ---- 🎟️ 내 차감권 — 🙋 내 닉네임 선택 + 🔒 비번 확인 후 🧩 조각 / 🎫 금주 / 👑 무적 / 💣 증가 4개 간단 타일(2×2) ---- */
+  /* ---- 🎟️ 내 차감권 — 🙋 내 닉네임 선택 + 🔒 비번 확인 후 🧩 금주 조각 / 🎫 금주 차감 / 👑 무적 차감 / 💣 횟수 증가 4개 컴팩트 타일(한 줄 4열) ---- */
   function renderTicketCard(info) {
     ticketCardBody.textContent = '';
 
@@ -8719,7 +8724,7 @@
       btn.setAttribute('data-tile-kind', kind);
       btn.setAttribute('aria-label', def.name + ' ' + n + def.unit + ' · 눌러서 상세 보기');
       var em = document.createElement('span'); em.className = 'ev-tile-emoji'; em.textContent = def.emoji; em.setAttribute('aria-hidden', 'true');
-      var nm = document.createElement('span'); nm.className = 'ev-tile-name'; nm.textContent = def.name;
+      var nm = document.createElement('span'); nm.className = 'ev-tile-name'; nm.textContent = def.tile || def.name;
       var ct = document.createElement('span');
       ct.className = 'ev-tile-count' + (n === 0 ? ' is-zero' : '');
       ct.setAttribute('data-tile-count', kind);
@@ -9107,6 +9112,12 @@
         b2 = document.createElement('b'); b2.textContent = l.to || '멤버';
         txt.appendChild(b1); txt.appendChild(document.createTextNode('님 → ')); txt.appendChild(b2);
         txt.appendChild(document.createTextNode('님에게 ' + def.name + ' 선물'));
+      } else if (l.type === 'throw') {
+        ico.textContent = '💣';
+        b1 = document.createElement('b'); b1.textContent = l.from || '멤버';
+        b2 = document.createElement('b'); b2.textContent = l.to || '멤버';
+        txt.appendChild(b1); txt.appendChild(document.createTextNode('님 → ')); txt.appendChild(b2);
+        txt.appendChild(document.createTextNode('님에게 ' + def.name + ' 투척 (+1회)'));
       } else if (l.type === 'admin') {
         ico.textContent = '🔓';
         b1 = document.createElement('b'); b1.textContent = l.to || '멤버';
@@ -9238,17 +9249,20 @@
     var baseGoal = personalGoalFor(goal, bday);
     var curGoal = Math.max(1, baseGoal - used.total + used.boost);
 
+    var isBoost = kind === 'boost';
+    if (isBoost) ticketModalAct = 'throw'; /* 💣 횟수 증가권은 상대에게 바로 투척 전용 — 나에게 쓰기 없음 */
     ticketModalTitle.textContent = def.emoji + ' ' + def.name;
     ticketModalWho.textContent = myNick + '님 · 지금 ' + def.emoji + ' ' + hold[kind] + def.unit + ' 보유';
     ticketMsg.hidden = true;
-    ticketActRow.hidden = kind === 'fragment';
+    ticketActRow.hidden = kind === 'fragment' || isBoost;
     if (ticketActUse) {
-      /* 🎫 금주 차감권 · 💣 횟수 증가권은 월요일(06:00~화 05:59)에만 [나에게 쓰기] 활성 · 보유가 없어도 비활성 */
+      /* 🎫 금주 차감권은 월요일(06:00~화 05:59)에만 [나에게 쓰기] 활성 · 보유가 없어도 비활성 */
       ticketActUse.disabled = !ticketUseAllowed(kind, new Date()) || hold[kind] < 1;
       ticketActUse.setAttribute('aria-pressed', ticketModalAct === 'use' ? 'true' : 'false');
     }
     if (ticketActGift) ticketActGift.setAttribute('aria-pressed', ticketModalAct === 'gift' ? 'true' : 'false');
-    ticketGiftPick.hidden = !(kind !== 'fragment' && ticketModalAct === 'gift');
+    if (ticketGiftLabel) ticketGiftLabel.textContent = isBoost ? '💣 폭탄 던질 멤버 선택' : '받을 멤버 선택';
+    ticketGiftPick.hidden = !(kind !== 'fragment' && (ticketModalAct === 'gift' || (isBoost && ticketModalAct === 'throw')));
 
     if (kind === 'fragment') {
       ticketModalDesc.textContent = '4개를 모으면 금주 차감권 1장으로 바꿀 수 있어요';
@@ -9266,12 +9280,58 @@
       return;
     }
 
-    var isBoost = kind === 'boost';
+    /* 💣 횟수 증가권 — 상대에게 바로 투척(받는 사람 이번 주 목표 +1회) 전용 · 월요일(06:00~화 05:59)에만 */
+    if (isBoost) {
+      var bAllowed = ticketThrowAllowed(new Date());
+      var bCount = eventsMyCount(myKey, info.key);
+      ticketModalDesc.textContent = '💣 상대에게 투척하면 받는 사람의 이번 주 인증 목표가 +1회 올라가요 · 월요일(06:00~화 05:59)에만 투척 가능';
+      ticketModalBalance.textContent = '이번 주 목표 ' + goal + '회' + (bday ? ' · 🎂 생일 -1회' : '') + (used.total ? ' · 차감권 ' + used.total + '장 적용' : '')
+        + ' → 내 목표 ' + curGoal + '회' + (bCount == null ? '' : ' · 내 인증 ' + bCount + '회');
+      var bTo = ticketGiftSelect.value || '';
+      if (hold.boost < 1) {
+        ticketModalPreview.hidden = true;
+        ticketModalWarn.className = 'ticket-warn';
+        ticketModalWarn.textContent = '💣 횟수 증가권이 없어요 · 방장에게 받으면 상대에게 폭탄을 투척할 수 있어요';
+        ticketModalWarn.hidden = false;
+        ticketConfirm.textContent = '💣 폭탄 투척하기';
+        ticketConfirm.disabled = true;
+        return;
+      }
+      if (!bAllowed) {
+        ticketModalPreview.hidden = true;
+        ticketModalWarn.className = 'ticket-warn';
+        ticketModalWarn.textContent = '오늘은 폭탄을 투척할 수 없어요 · 월요일(06:00~화 05:59)에만 투척 가능';
+        ticketModalWarn.hidden = false;
+        ticketConfirm.textContent = '💣 폭탄 투척하기';
+        ticketConfirm.disabled = true;
+        return;
+      }
+      ticketModalWarn.className = 'ticket-warn';
+      ticketModalWarn.textContent = '투척하면 내 💣 횟수 증가권 1장이 사라지고 ' + (bTo ? bTo + '님의 ' : '받는 사람의 ') + '이번 주 목표가 즉시 +1회 늘어나며 취소·수정이 불가합니다';
+      ticketModalWarn.hidden = false;
+      ticketConfirm.textContent = '💣 폭탄 투척하기';
+      if (!bTo) {
+        ticketModalPreview.textContent = '💣 폭탄을 투척할 상대 멤버를 골라 주세요';
+        ticketModalPreview.hidden = false;
+        ticketConfirm.disabled = true;
+        return;
+      }
+      var bToKey = safeUserKey(bTo);
+      var bToUsed = ticketUsedOf(eventsData.ticketsUsed, bToKey);
+      var bToRec = findMemberRecord(bTo);
+      var bToBday = bToRec ? isBirthdayWeekMember(bToRec, info) : false;
+      var bToBefore = Math.max(1, personalGoalFor(goal, bToBday) - bToUsed.total + bToUsed.boost);
+      var bToAfter = Math.min(99, bToBefore + 1);
+      ticketModalPreview.textContent = '💣 ' + bTo + '님에게 폭탄 투척 · 내 보유 ' + def.emoji + ' ' + hold.boost + '장 → ' + (hold.boost - 1) + '장 · '
+        + bTo + '님 이번 주 목표 ' + bToBefore + '회 → ' + bToAfter + '회 (+1회)';
+      ticketModalPreview.hidden = false;
+      ticketConfirm.disabled = false;
+      return;
+    }
+
     ticketModalDesc.textContent = kind === 'weekly'
       ? '이번 주 목표 -1회 · 월요일 06:00~화요일 05:59에만 사용 가능'
-      : (isBoost
-        ? '사용 시 이번 주 인증 목표가 +1회 증가해요. 월요일에만 사용 가능!'
-        : '이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능');
+      : '이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능';
 
     if (ticketModalAct === 'use') {
       var allowed = ticketUseAllowed(kind, new Date());
@@ -9336,7 +9396,7 @@
       return;
     }
     ticketModalKind = kind;
-    ticketModalAct = (act === 'gift') ? 'gift' : 'use';
+    ticketModalAct = (kind === 'boost') ? 'throw' : ((act === 'gift') ? 'gift' : 'use');
     ticketReturnFocus = document.activeElement;
     ticketBusy = false;
     ticketMsg.hidden = true;
@@ -9359,7 +9419,8 @@
     document.body.classList.add('lb-open');
     updateTicketModalUI();
     try {
-      if (!ticketConfirm.disabled && kind !== 'fragment' && ticketModalAct === 'gift') ticketActGift.focus({ preventScroll: true });
+      if (kind === 'boost') ticketGiftSelect.focus({ preventScroll: true });
+      else if (!ticketConfirm.disabled && kind !== 'fragment' && ticketModalAct === 'gift') ticketActGift.focus({ preventScroll: true });
       else ticketConfirm.focus({ preventScroll: true });
     } catch (e) {}
   }
@@ -9390,6 +9451,12 @@
     ticketMsg.hidden = true;
     if (kind === 'fragment') {
       if (hold.fragment < EV_FRAGMENT_EXCHANGE) { ticketMsg.textContent = '조각이 4개 모여야 교환할 수 있어요'; ticketMsg.hidden = false; return; }
+    } else if (kind === 'boost') {
+      var bToVal = ticketGiftSelect.value || '';
+      if (!ticketThrowAllowed(new Date())) { ticketMsg.textContent = '💣 횟수 증가권은 월요일(06:00~화 05:59)에만 투척할 수 있어요'; ticketMsg.hidden = false; return; }
+      if (hold.boost < 1) { ticketMsg.textContent = '💣 횟수 증가권이 없어요'; ticketMsg.hidden = false; return; }
+      if (!bToVal) { ticketMsg.textContent = '💣 폭탄을 투척할 멤버를 선택해 주세요'; ticketMsg.hidden = false; return; }
+      if (bToVal.toLowerCase() === myNick.toLowerCase()) { ticketMsg.textContent = '나에게는 투척할 수 없어요 · 상대 멤버를 선택해 주세요'; ticketMsg.hidden = false; return; }
     } else if (ticketModalAct === 'use') {
       var used = ticketUsedOf(eventsData.ticketsUsed, myKey);
       var goal = eventsGoalNow(info.key);
@@ -9412,6 +9479,7 @@
       return;
     }
     if (kind === 'fragment') performFragmentExchange();
+    else if (kind === 'boost') performBoostThrow(ticketGiftSelect.value);
     else if (ticketModalAct === 'use') performTicketUse(kind);
     else performTicketGift(kind, ticketGiftSelect.value);
   }
@@ -9467,6 +9535,7 @@
     });
   }
   function performTicketUse(kind) {
+    if (kind === 'boost') return; /* 💣 횟수 증가권은 상대에게 바로 투척 전용 (performBoostThrow) */
     var def = TICKET_KINDS[kind] || TICKET_KINDS.weekly;
     var myNick = loadMyNick();
     if (!myNick) return;
@@ -9550,6 +9619,76 @@
       ticketConfirm.textContent = '사용 확정';
       ticketMsg.textContent = '차감권을 적용하지 못했어요 · 잠시 후 다시 시도해 주세요';
       ticketMsg.hidden = false;
+    });
+  }
+  /* 💣 횟수 증가권 폭탄 투척 — 보낸 사람 boost -1 · 받는 사람 ticketsUsed/{weekKey}/{target}.boost +1(이번 주 목표 +1회 즉시 반영) · ticketsLog type:'throw' */
+  function performBoostThrow(toNick) {
+    var def = TICKET_KINDS.boost;
+    var myNick = loadMyNick();
+    if (!myNick) return;
+    toNick = String(toNick || '').trim();
+    ticketMsg.hidden = true;
+    function fail(text) {
+      ticketBusy = false;
+      ticketConfirm.disabled = false;
+      ticketConfirm.textContent = '💣 폭탄 투척하기';
+      ticketMsg.textContent = text;
+      ticketMsg.hidden = false;
+    }
+    if (!ticketThrowAllowed(new Date())) { fail('💣 횟수 증가권은 월요일(06:00~화 05:59)에만 투척할 수 있어요'); return; }
+    if (!toNick) { fail('💣 폭탄을 투척할 멤버를 선택해 주세요'); try { ticketGiftSelect.focus({ preventScroll: true }); } catch (e) {} return; }
+    if (toNick.toLowerCase() === myNick.toLowerCase()) { fail('나에게는 투척할 수 없어요 · 상대 멤버를 선택해 주세요'); return; }
+    var info = weekInfo(new Date());
+    var wk = info.key;
+    var myKey = safeUserKey(myNick);
+    var toKey = safeUserKey(toNick);
+    var hold = ticketHold(eventsData.tickets && eventsData.tickets[myKey]);
+    if (hold.boost < 1) { fail('💣 횟수 증가권이 없어요'); return; }
+    var toUsed = ticketUsedOf(eventsData.ticketsUsed, toKey);
+    ticketBusy = true;
+    ticketConfirm.disabled = true;
+    ticketConfirm.textContent = '⏳ 폭탄 투척 중…';
+    var now = Date.now();
+    var myNext = {
+      fragment: hold.fragment,
+      weekly: hold.weekly,
+      invincible: hold.invincible,
+      boost: hold.boost - 1,
+      updatedAt: now
+    };
+    var toNextUsed = {
+      weekly: toUsed.weekly,
+      invincible: toUsed.invincible,
+      boost: Math.min(99, toUsed.boost + 1),
+      updatedAt: now
+    };
+    toNextUsed.total = toNextUsed.weekly + toNextUsed.invincible;
+    var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    var log = { type: 'throw', kind: 'boost', from: myNick, to: toNick, weekKey: wk, ts: now };
+    Promise.all([
+      putJson(ticketHoldUrl(myKey), myNext),
+      putJson(ticketUsedLeafUrl(wk, toKey), toNextUsed),
+      putJson(ticketLogLeafUrl(wk, logId), log)
+    ]).then(function () {
+      return bumpMeta(wk).then(function () { return true; }, function () { return true; });
+    }).then(function () {
+      ticketBusy = false;
+      if (!eventsData.tickets) eventsData.tickets = {};
+      eventsData.tickets[myKey] = ticketHold(myNext);
+      var one = {};
+      one[toKey] = toNextUsed;
+      eventsData.ticketsUsed = Object.assign({}, eventsData.ticketsUsed, normalizeUsedMap(one));
+      if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
+      eventsData.ticketsLog[logId] = log;
+      closeTicketModal(true);
+      showToast('💣 ' + toNick + '님에게 폭탄 투척! ' + toNick + '님 이번 주 목표 +1회', 2600);
+      /* 현황 탭(목표·남은 횟수·주간 정산)에도 즉시 반영 */
+      lastStatusKey = '';
+      statusLoading = false;
+      loadStatus(true);
+      renderEventsPage();
+    }, function () {
+      fail('폭탄을 투척하지 못했어요 · 잠시 후 다시 시도해 주세요');
     });
   }
   function performTicketGift(kind, toNick) {
