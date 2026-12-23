@@ -104,10 +104,9 @@
     resetDevice(opts.theme);
     if (opts.feedSeen != null) localStorage.setItem('poosheup_feed_seen_ts', String(opts.feedSeen));
     if (opts.memberNew) {
-      var map = JSON.parse(JSON.stringify(opts.base.map));
-      map[opts.base.targetId] = 'verify-dot-map-diff';
-      localStorage.setItem('poosheup_members_seen_map', JSON.stringify(map));
-      localStorage.setItem('poosheup_members_seen_ts', String(Date.now()));
+      /* 본 사이트 members 레코드에는 updatedAt 이 있어서, 그보다 1ms 이른 확인 시각으로 NEW 를 만든다 */
+      localStorage.setItem('poosheup_members_seen_map', JSON.stringify(opts.base.map));
+      localStorage.setItem('poosheup_members_seen_ts', String(opts.base.targetUpdatedAt - 1));
     } else if (opts.memberSeen) {
       localStorage.setItem('poosheup_members_seen_map', JSON.stringify(opts.base.map));
       localStorage.setItem('poosheup_members_seen_ts', String(Date.now()));
@@ -174,9 +173,12 @@
       ts = Number(localStorage.getItem('poosheup_members_seen_ts')) || 0;
     } catch (e) {}
     if (!map) throw new Error('members seen_map not written after prime load');
-    var ids = Object.keys(map);
-    var target = ids.indexOf('d08') !== -1 ? 'd08' : ids.filter(function (id) { return id !== 'd01'; })[0];
-    var base = { map: map, ts: ts, targetId: target };
+    var mj = await (await fetch(FB + '/members.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    var mlist = (mj && mj.members) || [];
+    var targetId = null, targetUpdatedAt = 0;
+    mlist.forEach(function (m) { var u = Number(m.updatedAt) || 0; if (u > targetUpdatedAt) { targetUpdatedAt = u; targetId = m.id; } });
+    if (!targetId) { var ids = Object.keys(map); targetId = ids.indexOf('d08') !== -1 ? 'd08' : ids.filter(function (id) { return id !== 'd01'; })[0]; }
+    var base = { map: map, ts: ts, targetId: targetId, targetUpdatedAt: targetUpdatedAt };
     try { sessionStorage.setItem(SS_BASE, JSON.stringify(base)); } catch (e) {}
     return base;
   }
@@ -426,7 +428,7 @@
     window.__DONE = false;
     try {
       var base = await prepareMemberBase();
-      res.base = { targetId: base.targetId, mapKeys: Object.keys(base.map).length };
+      res.base = { targetId: base.targetId, targetUpdatedAt: base.targetUpdatedAt, mapKeys: Object.keys(base.map).length };
       var checkins = await fetchCheckins();
       var tss = allPhotoTsList(checkins);
       var wtss = weekPhotoTsList(checkins);
@@ -465,7 +467,7 @@
       await loadPage('#pose');
       await waitFor(function () { var x = dots(); return x.membersDotOn && x.statusDotOn ? x : null; }, 25000);
       await sleep(350);
-      var info = { tab: tab, theme: theme, targetId: base.targetId, maxTs: maxTs, secondTs: secondTs, feedSeen: feedSeen };
+      var info = { tab: tab, theme: theme, targetId: base.targetId, targetUpdatedAt: base.targetUpdatedAt, maxTs: maxTs, secondTs: secondTs, feedSeen: feedSeen };
       if (tab === 'pose') {
         info.dots = dots(); info.tabMetrics = tabMetrics();
       } else if (tab === 'members') {
