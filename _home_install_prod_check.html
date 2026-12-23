@@ -368,8 +368,8 @@
 
   async function runShot(theme) {
     backupLocalStorage();
-    lsSet('poosheup_theme', theme);
     clearDeviceKeys();
+    lsSet('poosheup_theme', theme);
     document.body.classList.add('only');
     await iframeLoad('pose');
     await waitModalOpen(6000);
