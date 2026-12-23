@@ -711,7 +711,6 @@
   }
   .tab[aria-selected="true"]{background:var(--brand);color:#fff;box-shadow:0 6px 14px rgba(17,27,22,.18)}
   .page[hidden]{display:none}
-  .page.page-sliding{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform-style:flat}
 
   .refresh-btn{
     display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;
@@ -5754,45 +5753,12 @@
     return chain;
   }
 
-  /* ==== 테스트 사이트 전용 — 👆 좌우 스와이프로 탭 이동 + 불투명 translate3d 슬라이드 전환 ====
-     탭 순서(공지 ↔ 멤버 ↔ 포즈 ↔ 현황 ↔ 이벤트)대로, 손가락이 수평으로 확정되면(|dx| > |dy| * 1.5)
-     현재 탭 화면(.page)이 실시간으로 translate3d(dx, 0, 0) 로 따라 밀리고(양 끝 탭 경계는 0.22배 러버밴드 저항),
-     손을 뗐을 때 임계값(|dx| >= 55px, 또는 24px 이상 빠른 플릭)을 넘으면 두 화면이 opacity: 1 을 유지한 채
-     나란히 맞물려 밀리듯 전환된다 — 옛 화면 translate3d(fromTx → -dir*W, 0, 0), 새 화면 translate3d(fromTx + dir*W → 0, 0, 0),
-     240ms cubic-bezier(0.22,1,0.36,1). 반투명 겹침(opacity 페이드)을 없애 iOS Safari 에서 잔상·깜빡임이 생기지 않게 한다.
-     전환은 WAAPI(fill:'forwards')로 돌려 끝 프레임을 고정해 두고, 다음 requestAnimationFrame 에서 oldEl.hidden = true 와
-     인라인 스타일 정리를 마친 뒤 anim.cancel() 로 해제한다(fill:'none' 처럼 끝 프레임에서 원위치로 1프레임 튀는 현상 방지).
-     전환 중에는 .page-sliding(will-change:transform, backface-visibility:hidden, transform-style:flat)을 붙여
-     GPU 합성 레이어로 올리고, 끝나면 클래스와 인라인 transform·position 등을 모두 지워 transform:none 을 유지한다
-     (transform 이 남으면 position:fixed 모달·라이트박스·카메라 오버레이의 기준이 바뀌므로 반드시 정리한다).
-     임계값 미달이면 translate3d(fromTx → 0)로 부드럽게 탄성 복귀한다.
-     탭 바 버튼 클릭(hashchange)으로 이동할 때도 방향에 맞춰 두 화면이 맞물려 밀린다.
+  /* ==== 테스트 사이트 전용 — 👆 좌우 스와이프로 탭 이동 ====
+     탭 순서(공지 ↔ 멤버 ↔ 포즈 ↔ 현황 ↔ 이벤트)대로, |dx| >= 55px 이고 |dx| > |dy| * 1.5 일 때만 넘어간다.
      모달·라이트박스·카메라가 열려 있거나, 입력창·스티커 드래그·가로 스크롤 가능한 요소 위에서 시작한 터치는 무시한다. */
   var SWIPE_TABS = ['notice', 'members', 'pose', 'status', 'events'];
   var SWIPE_MIN_DX = 55;
-  var SWIPE_SLOP = 8;
-  var SWIPE_FLICK_MIN_DX = 24;
-  var SWIPE_FLICK_V = 0.45;         /* px/ms — 짧게 튕겨도 넘어가는 빠른 플릭 */
-  var SWIPE_EDGE_RESIST = 0.22;     /* 양 끝 탭 경계 러버밴드 저항 배율 */
-  var SWIPE_DURATION = 240;         /* ms */
-  var SWIPE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  var SWIPE_RETURN_EASE = 'cubic-bezier(0.22, 1.3, 0.36, 1)';
-  var SWIPE_LAYER_CLASS = 'page-sliding';
   var swipeStart = null;
-  var pageSlideBusy = false;
-  var pageSlideCancel = null;
-  var pageSpringCancel = null;
-  function pageTx(x) {
-    return 'translate3d(' + (Math.round(x * 100) / 100) + 'px, 0, 0)';
-  }
-  function pageEl(page) {
-    if (page === 'notice') return noticePage;
-    if (page === 'members') return membersPage;
-    if (page === 'pose') return posePage;
-    if (page === 'status') return statusPage;
-    if (page === 'events') return eventsPage;
-    return null;
-  }
   function swipeBlocked(target) {
     if (document.querySelector('.modal-bg.open, .lb-bg.open')) return true;
     if (document.querySelector('.goal-overlay:not([hidden]), .cam-overlay:not([hidden]), .lightbox:not([hidden]), .cheer-overlay:not([hidden])')) return true;
@@ -5813,225 +5779,37 @@
     }
     return false;
   }
-  function swipeReducedMotion() {
-    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
-  }
-  /* 손을 떼고 임계값 미달 — 현재 위치에서 원위치(translate3d(0, 0, 0))로 부드럽게 탄성 복귀 */
-  function springBackPage(el, fromTx) {
-    if (pageSpringCancel) { try { pageSpringCancel(); } catch (e) {} }
-    if (!el) return;
-    el.style.transform = '';
-    el.style.opacity = '';
-    if (!fromTx || swipeReducedMotion() || typeof el.animate !== 'function') {
-      el.classList.remove(SWIPE_LAYER_CLASS);
-      return;
-    }
-    var anim = null, done = false, raf = 0, timer = 0;
-    function finish() {
-      if (done) return;
-      done = true;
-      if (raf) cancelAnimationFrame(raf);
-      if (timer) clearTimeout(timer);
-      if (pageSpringCancel === finish) pageSpringCancel = null;
-      el.style.transform = '';
-      el.classList.remove(SWIPE_LAYER_CLASS);
-      try { if (anim) anim.cancel(); } catch (e) {}
-    }
-    pageSpringCancel = finish;
-    el.classList.add(SWIPE_LAYER_CLASS);
-    try {
-      anim = el.animate(
-        [{ transform: pageTx(fromTx) }, { transform: pageTx(0) }],
-        { duration: 230, easing: SWIPE_RETURN_EASE, fill: 'forwards' }
-      );
-    } catch (e) { finish(); return; }
-    function scheduleFinish() {
-      if (done) return;
-      raf = requestAnimationFrame(function () { raf = 0; finish(); });
-    }
-    anim.finished.then(scheduleFinish, finish);
-    timer = setTimeout(scheduleFinish, 230 + 160); /* finished 가 오지 않는 경우의 안전장치 */
-  }
-  /* 화면 전환: 두 화면이 opacity: 1 을 유지한 채 나란히 맞물려 밀린다.
-     dir = +1 이면 다음 탭(왼쪽으로 밀기) → 옛 화면은 왼쪽(-W)으로, 새 화면은 오른쪽(+W)에서 들어온다.
-     드래그 중이면 fromTx(손가락이 밀어 둔 위치)에서 그대로 이어서 릴리스한다. */
-  function slideToPage(nextPage, dir, fromTx, opts) {
-    opts = opts || {};
-    if (pageSpringCancel) { try { pageSpringCancel(); } catch (e) {} }
-    if (pageSlideCancel) { try { pageSlideCancel(); } catch (e) {} }
-    var oldPage = currentView;
-    if (!nextPage || nextPage === oldPage) return false;
-    var oldEl = pageEl(oldPage);
-    var newEl = pageEl(nextPage);
-    if (!newEl) return false;
-    var box = null;
-    if (oldEl && !oldEl.hidden) box = { top: oldEl.offsetTop, left: oldEl.offsetLeft, width: oldEl.offsetWidth };
-    pageSlideBusy = true;
-    showPage(nextPage);
-    if (opts.updateHash) {
-      try { history.replaceState(null, '', '#' + nextPage); } catch (e) { location.hash = '#' + nextPage; }
-    }
+  function swipeGo(page) {
+    if (!page || page === currentView) return;
+    try { history.replaceState(null, '', '#' + page); } catch (e) { location.hash = '#' + page; }
+    showPage(page);
     try { window.scrollTo(0, 0); } catch (e) {}
-    var startTx = opts.drag ? (fromTx || 0) : 0;
-    var canAnimate = !swipeReducedMotion() && typeof newEl.animate === 'function';
-    if (!canAnimate) {
-      if (oldEl) {
-        oldEl.style.position = ''; oldEl.style.left = ''; oldEl.style.top = ''; oldEl.style.width = '';
-        oldEl.style.margin = ''; oldEl.style.zIndex = ''; oldEl.style.pointerEvents = '';
-        oldEl.style.transform = ''; oldEl.style.opacity = ''; oldEl.style.willChange = '';
-        oldEl.classList.remove(SWIPE_LAYER_CLASS);
-      }
-      newEl.style.transform = ''; newEl.style.opacity = ''; newEl.style.willChange = '';
-      newEl.classList.remove(SWIPE_LAYER_CLASS);
-      pageSlideBusy = false;
-      return false;
-    }
-    var W = Math.max(1, newEl.clientWidth || (box && box.width) || document.documentElement.clientWidth);
-    var anims = [];
-    var outAnim = null;
-    var inAnim = null;
-    if (oldEl && box) {
-      /* 옛 화면을 잠시 absolute 로 띄워(흐름에서 빼서 새 화면이 제자리에 그려지게) 새 화면 바로 옆에 나란히 둔다 */
-      oldEl.hidden = false;
-      oldEl.style.position = 'absolute';
-      oldEl.style.left = box.left + 'px';
-      oldEl.style.top = box.top + 'px';
-      oldEl.style.width = box.width + 'px';
-      oldEl.style.margin = '0';
-      oldEl.style.zIndex = '2';
-      oldEl.style.pointerEvents = 'none';
-      oldEl.classList.add(SWIPE_LAYER_CLASS);
-      oldEl.style.transform = '';
-      oldEl.style.opacity = '';
-      try {
-        outAnim = oldEl.animate(
-          [
-            { transform: pageTx(startTx) },
-            { transform: pageTx(-dir * W) }
-          ],
-          { duration: SWIPE_DURATION, easing: SWIPE_EASE, fill: 'forwards' }
-        );
-        anims.push(outAnim);
-      } catch (e) {}
-    }
-    newEl.classList.add(SWIPE_LAYER_CLASS);
-    newEl.style.transform = '';
-    newEl.style.opacity = '';
-    try {
-      inAnim = newEl.animate(
-        [
-          { transform: pageTx(startTx + dir * W) },
-          { transform: pageTx(0) }
-        ],
-        { duration: SWIPE_DURATION, easing: SWIPE_EASE, fill: 'forwards' }
-      );
-      anims.push(inAnim);
-    } catch (e) {}
-    var done = false, sched = false, raf = 0, timer = 0;
-    function finish() {
-      if (done) return;
-      done = true;
-      if (timer) clearTimeout(timer);
-      if (raf) cancelAnimationFrame(raf);
-      if (pageSlideCancel === finish) pageSlideCancel = null;
-      /* 1프레임 튐 방지 — fill:'forwards' 로 끝 프레임을 고정한 상태에서 oldEl 을 먼저 숨기고
-         인라인 스타일을 정리한 뒤에야 anim.cancel() 로 애니메이션을 해제한다. */
-      if (oldEl) {
-        oldEl.hidden = true;
-        oldEl.style.position = ''; oldEl.style.left = ''; oldEl.style.top = ''; oldEl.style.width = '';
-        oldEl.style.margin = ''; oldEl.style.zIndex = ''; oldEl.style.pointerEvents = '';
-        oldEl.style.transform = ''; oldEl.style.opacity = ''; oldEl.style.willChange = '';
-        oldEl.classList.remove(SWIPE_LAYER_CLASS);
-      }
-      newEl.style.transform = ''; newEl.style.opacity = ''; newEl.style.willChange = '';
-      newEl.classList.remove(SWIPE_LAYER_CLASS);
-      try { if (outAnim) outAnim.cancel(); } catch (e) {}
-      try { if (inAnim) inAnim.cancel(); } catch (e) {}
-      pageSlideBusy = false;
-    }
-    function scheduleFinish() {
-      if (done || sched) return;
-      sched = true;
-      raf = requestAnimationFrame(function () { raf = 0; finish(); });
-    }
-    pageSlideCancel = finish;
-    timer = setTimeout(scheduleFinish, SWIPE_DURATION + 160); /* finished 가 오지 않는 경우의 안전장치 */
-    if (anims.length) Promise.all(anims.map(function (a) { return a.finished; })).then(scheduleFinish, scheduleFinish);
-    else scheduleFinish();
-    return true;
-  }
-  /* 탭 바 클릭(hashchange)으로 페이지가 바뀔 때 — 이동 방향에 맞춰 두 화면이 맞물려 밀린다 */
-  function showPageWithSlide(next) {
-    if (!next || next === currentView) return;
-    var fromIdx = SWIPE_TABS.indexOf(currentView);
-    var toIdx = SWIPE_TABS.indexOf(next);
-    var dir = (fromIdx >= 0 && toIdx >= 0 && toIdx < fromIdx) ? -1 : 1;
-    slideToPage(next, dir, 0, { updateHash: false });
   }
   document.addEventListener('touchstart', function (e) {
     swipeStart = null;
-    if (pageSlideBusy) return;
-    if (pageSpringCancel) { try { pageSpringCancel(); } catch (err) {} }
     if (!e.touches || e.touches.length !== 1) return;
     if (swipeBlocked(e.target)) return;
-    var cur = currentView || currentPage();
-    var el = pageEl(cur);
-    if (!el || el.hidden) return;
     var t = e.touches[0];
-    swipeStart = {
-      x: t.clientX, y: t.clientY, t0: Date.now(), page: cur, el: el,
-      locked: false, dead: false, dx: 0, edge: false, dir: 0, target: null, tx: 0
-    };
+    swipeStart = { x: t.clientX, y: t.clientY, t: Date.now() };
   }, { passive: true });
-  document.addEventListener('touchmove', function (e) {
-    var s = swipeStart;
-    if (!s || s.dead) return;
-    var t = e.touches && e.touches[0];
-    if (!t) return;
-    var dx = t.clientX - s.x, dy = t.clientY - s.y;
-    s.dx = dx;
-    if (!s.locked) {
-      if (Math.abs(dx) < SWIPE_SLOP && Math.abs(dy) < SWIPE_SLOP) return;
-      if (Math.abs(dy) > Math.abs(dx)) { s.dead = true; return; } /* 세로 스크롤 — 스와이프 아님 */
-      if (Math.abs(dx) <= Math.abs(dy) * 1.5) return;            /* 대각선은 아직 확정하지 않는다 */
-      s.locked = true;
-      var i = SWIPE_TABS.indexOf(s.page);
-      s.dir = dx < 0 ? 1 : -1; /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
-      var ni = i + s.dir;
-      s.edge = (i < 0 || ni < 0 || ni >= SWIPE_TABS.length);
-      s.target = s.edge ? null : SWIPE_TABS[ni];
-    }
-    if (e.cancelable) e.preventDefault();
-    var adx = Math.abs(dx);
-    var tx;
-    if (s.edge) {
-      tx = dx * SWIPE_EDGE_RESIST; /* 양 끝 탭 — 0.22배 러버밴드 저항 */
-    } else {
-      var W = Math.max(1, s.el.clientWidth || document.documentElement.clientWidth);
-      var lim = W * 0.92;
-      tx = adx > lim ? (dx < 0 ? -1 : 1) * (lim + (adx - lim) * SWIPE_EDGE_RESIST) : dx;
-    }
-    s.tx = tx;
-    s.el.classList.add(SWIPE_LAYER_CLASS);
-    s.el.style.transform = 'translate3d(' + (Math.round(tx * 100) / 100) + 'px, 0, 0)'; /* translateX 대신 translate3d — 하드웨어 가속 */
-  }, { passive: false });
-  function onSwipeTouchEnd(e, cancelled) {
+  document.addEventListener('touchend', function (e) {
+    if (!swipeStart) return;
     var s = swipeStart;
     swipeStart = null;
-    if (!s || s.dead) return;
-    if (!s.locked) return;
-    var el = s.el;
-    var t = e && e.changedTouches && e.changedTouches[0];
-    var dx = t ? (t.clientX - s.x) : s.dx;
-    var dt = Math.max(1, Date.now() - s.t0);
-    var v = Math.abs(dx) / dt; /* px/ms */
-    var passed = !cancelled && !s.edge && s.target &&
-      (Math.abs(dx) >= SWIPE_MIN_DX || (Math.abs(dx) >= SWIPE_FLICK_MIN_DX && v >= SWIPE_FLICK_V));
-    if (!passed) { springBackPage(el, s.tx); return; }
-    slideToPage(s.target, s.dir, s.tx, { drag: true, updateHash: true });
-  }
-  document.addEventListener('touchend', function (e) { onSwipeTouchEnd(e, false); }, { passive: true });
-  document.addEventListener('touchcancel', function (e) { onSwipeTouchEnd(e, true); }, { passive: true });
+    var t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    if (swipeBlocked(e.target)) return;
+    var dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (Math.abs(dx) < SWIPE_MIN_DX) return;
+    if (Math.abs(dx) <= Math.abs(dy) * 1.5) return;
+    var cur = currentView || currentPage();
+    var i = SWIPE_TABS.indexOf(cur);
+    if (i < 0) return;
+    var ni = dx < 0 ? i + 1 : i - 1; /* 왼쪽으로 밀면 다음 탭, 오른쪽으로 밀면 이전 탭 */
+    if (ni < 0 || ni >= SWIPE_TABS.length) return;
+    swipeGo(SWIPE_TABS[ni]);
+  }, { passive: true });
+  document.addEventListener('touchcancel', function () { swipeStart = null; }, { passive: true });
 
   camNickname.addEventListener('input', function () {
     syncNickChipPicked();
@@ -10374,7 +10152,7 @@
   window.addEventListener('hashchange', function () {
     var next = currentPage();
     if (next !== currentView) {
-      showPageWithSlide(next); /* 탭 바 클릭 등 — 이동 방향에 맞춰 새 화면이 슬라이드 인 */
+      showPage(next); /* 탭 바 클릭 등 — 즉시 전환 */
       try { window.scrollTo(0, 0); } catch (e) {}
     }
   });
