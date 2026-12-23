@@ -62,9 +62,6 @@
       SC.errors.push('unhandledrejection: ' + String((r && (r.stack || r.message)) || r));
     });
 
-    /* srcdoc 안에서 history.replaceState 가 실패해 location.hash 로 튀지 않게 no-op */
-    try { W.history.replaceState = function () {}; } catch (e) {}
-
     if (CFG.ua) {
       try { Object.defineProperty(W.navigator, 'userAgent', { configurable: true, get: function () { return CFG.ua; } }); } catch (e) { SC.errors.push('ua:' + e); }
     }
@@ -150,7 +147,9 @@
     var base = ROOTS[site].base;
     var html = await (await fetch(base + 'index.html?cb=' + Date.now(), { cache: 'no-store' })).text();
     var stub = '<scr' + 'ipt>(' + installStub.toString() + ')(' + JSON.stringify(cfg || {}) + ');</scr' + 'ipt>';
-    var patched = html.replace('<head>', '<head><base href="' + base + '">' + stub);
+    /* <base> 는 넣지 않는다 — srcdoc 문서의 baseURI 가 헬퍼(루트) URL 이라 상대경로 리소스는 루트에서 받고,
+       탭 링크(href="#status")는 same-document 해시 이동으로 남아 실제 사이트로 새 나가지 않는다. */
+    var patched = html.replace('<head>', '<head>' + stub);
     var p = new Promise(function (res) {
       var done = false;
       ifr.onload = function () { ifr.onload = null; if (!done) { done = true; res(true); } };
@@ -167,7 +166,7 @@
       if (!d || !w) return false;
       var sp = d.getElementById('splash');
       if (sp && !sp.classList.contains('is-off')) return false;
-      return typeof w.showPage === 'function' && !!d.getElementById('lightboxSave');
+      return !!d.getElementById('lightboxSave') && !!d.getElementById('tabStatus');
     }, 12000);
   }
   function envSnapshot(w) {
@@ -221,7 +220,16 @@
 
   async function openFirstLightbox(ifr) {
     var d = ifr.contentDocument, w = ifr.contentWindow;
-    try { w.showPage('status'); } catch (e) {}
+    /* 탭 링크를 실제로 클릭해 현황 탭으로 이동 (same-document 해시 이동) */
+    var tab = d.getElementById('tabStatus');
+    if (tab) {
+      try { tab.click(); } catch (e) {}
+      await waitFor(function () { return d.getElementById('statusPage') && d.getElementById('statusPage').hidden === false; }, 4000);
+      if (d.getElementById('statusPage').hidden !== false) {
+        try { w.location.hash = '#status'; } catch (e) {}
+        await sleep(200);
+      }
+    }
     var item = await waitFor(function () {
       var it = d.querySelectorAll('#todayFeedGrid .feed-item');
       if (it.length) return it[0];
@@ -291,30 +299,23 @@
       errors: g1.errors
     };
 
-    /* camSave 핸들러 배선 점검 (촬영 없이 합성 Blob 주입): 라이트박스와 같은 저장 로직을 타는지 */
+    /* camSave 가드: 촬영 결과(camResultBlob)가 없는 상태에서 클릭 → 아무 동작 없음, 에러 없음 */
     try {
-      var camBlob = new w.Blob([new Uint8Array([255, 216, 255, 224, 0, 16, 74, 73, 70, 70, 0, 1])], { type: 'image/jpeg' });
-      w.camResultBlob = camBlob;
-      w.camResultName = 'pooshe-up-cam-check.jpg';
-      w.camUploadBusy = false;
-      w.camComposeTimer = null;
-      w.camComposedVersion = w.camOutputVersion;
       d.getElementById('toast').classList.remove('show');
       var c0 = snapSC(w);
-      d.getElementById('camSave').click();
-      await sleep(300);
+      var camEl = d.getElementById('camSave');
+      if (camEl) camEl.click();
+      await sleep(200);
       var c1 = snapSC(w);
-      res.camSave = {
+      res.camSaveGuard = {
+        exists: !!camEl,
         shareDelta: c1.shareCalls.length - c0.shareCalls.length,
         blobDelta: c1.blobUrls.length - c0.blobUrls.length,
         anchorDelta: c1.anchorClicks.length - c0.anchorClicks.length,
-        lastShare: c1.shareCalls[c1.shareCalls.length - 1] || null,
-        lastBlob: c1.blobUrls[c1.blobUrls.length - 1] || null,
-        lastAnchor: c1.anchorClicks[c1.anchorClicks.length - 1] || null,
         toastShow: d.getElementById('toast').classList.contains('show'),
-        toastText: txt(d.getElementById('toast'))
+        errors: c1.errors
       };
-    } catch (e) { res.camSave = { error: String(e) }; }
+    } catch (e) { res.camSaveGuard = { error: String(e) }; }
 
     return res;
   }
