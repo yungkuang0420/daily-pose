@@ -9122,9 +9122,9 @@
 
   /* checkins·goals·reactions 를 받아 화면을 그리고, 함께 받은 meta.v 를 lastMetaV 에 저장한다. */
   function fetchStatusFull(info, reqId, metaP) {
-    /* 인증 사진(Base64)이 실린 큰 응답 — 이벤트 탭처럼 다른 요청이 함께 도는 화면에서도 안 끊기게 15초까지 기다린다 */
+    /* 인증 사진(Base64)이 실린 큰 응답(~800KB) — 느린 망에서도 안 끊기게 40초까지 기다린다 */
     var checkinsReq = fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(info.key) + '.json?t=' + Date.now(),
-      { cache: 'no-store' }, 15000);
+      { cache: 'no-store' }, 40000);
     /* 이번 주 목표 횟수·수정 사유 — 없으면 기본 4회, 읽기 실패 시에는 직전에 보이던 값을 유지 */
     var goalReq = fetchJson(goalUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
       .then(goalStateFromData, function () { return null; });
