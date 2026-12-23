@@ -1817,6 +1817,119 @@
     .settle-body,.settle-arrow{transition:none}
   }
   /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 (5페이지) ====
+     탭 바는 5개(공지·멤버·포즈·현황·이벤트)가 360px 한 줄에 들어가도록 조금 더 조인다. */
+  .tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+  .tab{padding:10px 2px;font-size:11.5px;letter-spacing:-.4px;gap:2px}
+  @media (max-width:380px){
+    .tabs{gap:2px;padding:3px}
+    .tab{font-size:10px;padding:10px 1px;letter-spacing:-.45px;gap:1px;border-radius:9px}
+  }
+  .ev-card{margin:0 0 10px;padding:12px 12px 13px;border-radius:16px;background:#fafaf5;border:1.5px solid var(--line)}
+  .ev-card.ev-ticket-main{background:linear-gradient(180deg,rgba(217,242,74,.20) 0%,#fafaf5 100%);border-color:rgba(168,198,42,.65);box-shadow:0 4px 12px rgba(17,27,22,.05)}
+  .ev-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 8px;margin:0 0 8px;min-width:0}
+  .ev-title{margin:0;font-size:13px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.3;white-space:nowrap}
+  .ev-sub{min-width:0;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.35;text-align:right}
+  .ev-nick-row{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+  .ev-nick-label{flex:none;font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px;white-space:nowrap}
+  .ev-nick-row .my-select{flex:1 1 auto;min-width:0;margin:0;padding:8px 9px;font-size:12.5px}
+  .ev-empty{margin:0;padding:12px 10px;border-radius:12px;border:1.5px dashed rgba(17,27,22,.16);font-size:11.5px;font-weight:700;color:var(--ink-soft);text-align:center;line-height:1.55;letter-spacing:-.15px}
+  .ev-empty[hidden]{display:none}
+  .ev-sum{margin:0 0 9px;padding:8px 10px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.2px;line-height:1.55;word-break:keep-all}
+  .ev-sum b{font-weight:900}
+  .ev-sum .ev-sum-reduce{color:#3f6212}
+  .ev-sum .ev-sum-emoji{font-weight:400}
+  .ev-ticket{display:flex;flex-direction:column;gap:6px;padding:10px 10px 11px;border-radius:14px;background:#fff;border:1.5px solid var(--line)}
+  .ev-ticket + .ev-ticket{margin-top:8px}
+  .ev-ticket.is-weekly{border-color:rgba(217,119,6,.45)}
+  .ev-ticket.is-invincible{border-color:rgba(124,58,237,.38)}
+  .ev-ticket-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+  .ev-ticket-name{display:inline-flex;align-items:center;gap:4px;min-width:0;font-size:13px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.25;white-space:nowrap}
+  .ev-ticket-count{flex:none;display:inline-flex;align-items:baseline;gap:1px;font-size:11px;font-weight:900;color:var(--ink-soft);white-space:nowrap}
+  .ev-ticket-count b{font-size:19px;font-weight:900;letter-spacing:-.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+  .ev-ticket-count.is-zero b{color:var(--ink-soft)}
+  .ev-ticket-desc{margin:0;font-size:10.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.5;word-break:keep-all}
+  .ev-ticket-desc.is-warn{color:#b45309;font-weight:800}
+  .ev-ticket-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .ev-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:0;padding:10px 6px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:900;letter-spacing:-.3px;line-height:1.2;cursor:pointer;white-space:nowrap;
+  }
+  .ev-btn:active{transform:scale(.97)}
+  .ev-btn:disabled{opacity:.45;cursor:default;transform:none}
+  .ev-btn-use{background:#111b16;border-color:#111b16;color:#d9f24a;box-shadow:0 4px 10px rgba(17,27,22,.16)}
+  .ev-btn-gift{background:#fff;color:var(--ink)}
+  .ev-btn-wide{width:100%}
+  /* 📅 출석체크 — 월~일 7칸 도장 */
+  .ev-att-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 9px}
+  .ev-att-day{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 1px 5px;border-radius:10px;background:#fff;border:1.5px solid var(--line);min-width:0}
+  .ev-att-day .lbl{font-size:9.5px;font-weight:800;color:var(--ink-soft);line-height:1}
+  .ev-att-day .stamp{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(17,27,22,.07);color:transparent;font-size:10px;font-weight:900;line-height:1}
+  .ev-att-day.is-today{border-color:rgba(17,27,22,.5);box-shadow:0 0 0 1.5px rgba(217,242,74,.45)}
+  .ev-att-day.is-today .lbl{color:var(--ink);font-weight:900}
+  .ev-att-day.is-on{background:rgba(217,242,74,.30);border-color:rgba(168,198,42,.9)}
+  .ev-att-day.is-on .stamp{background:#111b16;color:var(--lime)}
+  .ev-att-msg{margin:7px 0 0;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.5;text-align:center}
+  .ev-att-msg.is-good{color:#3f6212}
+  /* ❤️ 응원왕 · 🏆 베스트 포즈 · 📜 내역 */
+  .ev-rank-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .ev-rank-list[hidden]{display:none}
+  .ev-rank-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:11px;background:#fff;border:1px solid var(--line);min-width:0}
+  .ev-rank-item.is-1{border-color:#d4af37;background:linear-gradient(135deg,rgba(250,204,21,.16),rgba(255,255,255,.6))}
+  .ev-rank-medal{flex:none;width:24px;text-align:center;font-size:15px;line-height:1}
+  .ev-rank-name{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev-rank-count{flex:none;font-size:11px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ev-rank-count b{font-size:14px}
+  .ev-best-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .ev-best-list[hidden]{display:none}
+  .ev-best-item{display:flex;align-items:center;gap:9px;width:100%;padding:6px 8px;border-radius:12px;background:#fff;border:1px solid var(--line);text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+  .ev-best-item:active{transform:scale(.985)}
+  .ev-best-item.is-static{cursor:default}
+  .ev-best-item.is-1{border-color:#d4af37}
+  .ev-best-medal{flex:none;width:20px;text-align:center;font-size:14px;line-height:1}
+  .ev-best-thumb{flex:none;width:42px;height:56px;border-radius:8px;object-fit:cover;background:#0b100d;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font-size:16px}
+  img.ev-best-thumb{display:block}
+  .ev-best-info{flex:1 1 auto;min-width:0}
+  .ev-best-nick{display:block;font-size:12.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev-best-meta{display:block;margin-top:2px;font-size:9.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev-best-rx{flex:none;text-align:right;white-space:nowrap}
+  .ev-best-rx .tot{display:block;font-size:12px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+  .ev-best-rx .parts{display:block;margin-top:1px;font-size:9.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px}
+  .ev-log-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+  .ev-log-list[hidden]{display:none}
+  .ev-log-item{display:flex;align-items:flex-start;gap:7px;padding:6px 8px;border-radius:10px;background:#fff;border:1px solid var(--line);min-width:0}
+  .ev-log-ico{flex:none;font-size:13px;line-height:1.3}
+  .ev-log-txt{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:var(--ink);letter-spacing:-.15px;line-height:1.45;word-break:keep-all}
+  .ev-log-txt b{font-weight:900}
+  .ev-log-when{flex:none;font-size:9.5px;font-weight:800;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.5}
+  .ev-rules{margin:2px 2px 0;font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.65;text-align:center}
+  /* 🔓 방장 전용 차감권 지급/회수 */
+  .ev-admin{margin:0 0 10px;padding:11px 11px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(217,242,74,.18) 0%,#fafaf5 100%);border:1.5px dashed rgba(168,198,42,.85)}
+  .ev-admin[hidden]{display:none}
+  .ev-admin .ev-head{margin-bottom:5px}
+  .ev-admin .my-select{width:100%;margin:0;padding:8px 9px;font-size:12.5px}
+  .ev-admin-kinds{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  .ev-kind-btn{padding:8px 6px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.25px;line-height:1.2;cursor:pointer;white-space:nowrap}
+  .ev-kind-btn[aria-pressed="true"]{background:var(--lime);border-color:rgba(168,198,42,.95);color:#0d150d}
+  .ev-admin-hold{margin:7px 0 0;font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.45}
+  .ev-admin-hold b{color:var(--ink);font-weight:900}
+  .ev-admin-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+  /* 차감권 적용 표시 (현황 탭 나의 현황·멤버 목록·주간 정산) */
+  .my-flag-ticket{background:#fef3c7;border:1px solid rgba(217,119,6,.5);color:#92400e}
+  .my-ticket-note{margin:6px 2px 0;font-size:10.5px;font-weight:800;color:#92400e;letter-spacing:-.15px;line-height:1.45}
+  .ticket-badge{flex:none;display:inline-flex;align-items:center;gap:1px;padding:2px 5px;border-radius:999px;background:#fef3c7;border:1px solid rgba(217,119,6,.5);color:#92400e;font-size:9px;font-weight:900;letter-spacing:-.15px;line-height:1.25;white-space:nowrap}
+  .settle-chip .ticket-mini{flex:none;font-size:9px;font-weight:900;color:#92400e;letter-spacing:-.1px;white-space:nowrap}
+  /* 🎟️ 차감권 사용·선물 확인 모달 */
+  .ticket-who{margin:0 0 4px;font-size:12px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.45}
+  .ticket-pick{margin:0 0 9px;padding:9px 10px;border-radius:12px;background:#fafaf5;border:1.5px solid var(--line)}
+  .ticket-pick[hidden]{display:none}
+  .ticket-pick label{display:block;margin:0 0 5px;font-size:11px;font-weight:900;color:var(--ink);letter-spacing:-.15px}
+  .ticket-pick .my-select{margin-top:0;padding:8px 9px;font-size:12.5px}
+  .ticket-preview{margin:0 0 10px;padding:9px 10px;border-radius:12px;background:rgba(217,242,74,.16);border:1px solid rgba(168,198,42,.45);font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.55;letter-spacing:-.15px;word-break:keep-all}
+  .ticket-preview[hidden]{display:none}
+  .ticket-warn{margin:0 0 11px;padding:8px 10px;border-radius:11px;background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.30);font-size:11px;font-weight:800;color:#b91c1c;line-height:1.5;letter-spacing:-.1px;word-break:keep-all}
+  .ticket-warn.is-gift{background:rgba(217,242,74,.18);border-color:rgba(168,198,42,.5);color:#3f6212}
+  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 끝 ==== */
   /* ==== 다크 모드 — html[data-theme="dark"]일 때 적용 ====
      기존 @media (prefers-color-scheme:dark) 블록을 수동 테마 전환에서도 쓸 수 있게 옮긴 것.
      첫 페인트 전 <head>의 인라인 스크립트가 localStorage 'poosheup_theme' → OS 설정 순으로
@@ -2072,6 +2185,41 @@
   html[data-theme="dark"] .settle-del{background:rgba(220,38,38,.14);border-color:rgba(248,113,113,.5);color:#fca5a5}
   html[data-theme="dark"] .settle-del:active{background:rgba(220,38,38,.24)}
   /* ==== 테스트 사이트 전용 — 📋 주간 달성 · 미달성 정산 끝 ==== */
+  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 (다크 모드) ==== */
+  html[data-theme="dark"] .ev-card{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .ev-card.ev-ticket-main{background:linear-gradient(180deg,rgba(217,242,74,.14) 0%,rgba(255,255,255,.045) 100%);border-color:rgba(217,242,74,.42);box-shadow:none}
+  html[data-theme="dark"] .ev-sum{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .ev-sum .ev-sum-reduce{color:var(--lime)}
+  html[data-theme="dark"] .ev-ticket{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .ev-ticket.is-weekly{border-color:rgba(251,191,36,.45)}
+  html[data-theme="dark"] .ev-ticket.is-invincible{border-color:rgba(167,139,250,.42)}
+  html[data-theme="dark"] .ev-ticket-desc.is-warn{color:#fbbf24}
+  html[data-theme="dark"] .ev-btn{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .ev-btn-use{background:var(--lime);border-color:var(--lime);color:#0d150d;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  html[data-theme="dark"] .ev-empty{border-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .ev-att-day{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .ev-att-day .stamp{background:rgba(255,255,255,.10)}
+  html[data-theme="dark"] .ev-att-day.is-today{border-color:rgba(217,242,74,.75);box-shadow:0 0 0 1.5px rgba(217,242,74,.25)}
+  html[data-theme="dark"] .ev-att-day.is-on{background:rgba(217,242,74,.18);border-color:rgba(217,242,74,.8)}
+  html[data-theme="dark"] .ev-att-day.is-on .stamp{background:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .ev-att-msg.is-good{color:#d9f24a}
+  html[data-theme="dark"] .ev-rank-item{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .ev-rank-item.is-1{border-color:#e8c24a;background:linear-gradient(135deg,rgba(250,204,21,.18),rgba(255,255,255,.04))}
+  html[data-theme="dark"] .ev-best-item{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .ev-best-item.is-1{border-color:#e8c24a}
+  html[data-theme="dark"] .ev-log-item{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .ev-admin{background:linear-gradient(180deg,rgba(217,242,74,.12) 0%,rgba(255,255,255,.045) 100%);border-color:rgba(217,242,74,.55)}
+  html[data-theme="dark"] .ev-kind-btn{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .ev-kind-btn[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .my-flag-ticket{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.5);color:#fde68a}
+  html[data-theme="dark"] .my-ticket-note{color:#fde68a}
+  html[data-theme="dark"] .ticket-badge{background:rgba(250,204,21,.16);border-color:rgba(250,204,21,.5);color:#fde68a}
+  html[data-theme="dark"] .settle-chip .ticket-mini{color:#fde68a}
+  html[data-theme="dark"] .ticket-pick{background:rgba(255,255,255,.045)}
+  html[data-theme="dark"] .ticket-preview{background:rgba(217,242,74,.12);border-color:rgba(168,198,42,.45)}
+  html[data-theme="dark"] .ticket-warn{background:rgba(220,38,38,.18);border-color:rgba(255,122,122,.45);color:#ffb4b4}
+  html[data-theme="dark"] .ticket-warn.is-gift{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.4);color:#e9f7b0}
+  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 끝 ==== */
   /* ==== 다크 모드 끝 ==== */
 </style>
 </head>
@@ -2214,6 +2362,7 @@
     <a class="tab" id="tabMembers" href="#members" role="tab" aria-selected="false" aria-controls="membersPage">👥 멤버</a>
     <a class="tab" id="tabPose" href="#pose" role="tab" aria-selected="true" aria-controls="posePage">📸 포즈</a>
     <a class="tab" id="tabStatus" href="#status" role="tab" aria-selected="false" aria-controls="statusPage">📊 현황</a>
+    <a class="tab" id="tabEvents" href="#events" role="tab" aria-selected="false" aria-controls="eventsPage">🎁 이벤트</a>
   </nav>
 
   <div class="page" id="posePage" role="tabpanel" aria-labelledby="tabPose">
@@ -2537,6 +2686,86 @@
     <p class="status-updated" id="membersUpdated">멤버 목록을 불러오는 중…</p>
   </div><!-- /membersPage -->
 
+  <!-- 테스트 사이트 전용: 다섯 번째 페이지 — 🎁 이벤트 (차감권·출석체크·응원왕·베스트 포즈·내역) -->
+  <div class="page" id="eventsPage" role="tabpanel" aria-labelledby="tabEvents" hidden>
+    <div class="kicker-row">
+      <p class="kicker">🎁 이벤트 · 시즌 보상</p>
+      <span class="status-tools">
+        <button class="admin-pill" type="button" id="eventsAdminPill" aria-pressed="false" title="방장 모드 잠금/해제">🔒 방장</button>
+        <button class="refresh-btn" type="button" id="eventsRefresh" aria-label="이벤트 새로고침"><span class="ico">🔄</span><span>새로고침</span></button>
+      </span>
+    </div>
+    <p class="week-range" id="eventsWeekRange"></p>
+
+    <!-- 맨 윗칸: 내 차감권 현황 & 사용/선물 -->
+    <section class="ev-card ev-ticket-main" id="ticketCard" aria-labelledby="ticketCardTitle">
+      <div class="ev-head">
+        <h2 class="ev-title" id="ticketCardTitle">🎟️ 내 차감권</h2>
+        <span class="ev-sub" id="ticketCardSub"></span>
+      </div>
+      <div id="ticketCardBody"></div>
+    </section>
+
+    <!-- 방장 전용: 차감권 지급/회수 -->
+    <section class="ev-admin" id="eventsAdminPanel" aria-labelledby="eventsAdminTitle" hidden>
+      <div class="ev-head">
+        <h2 class="ev-title" id="eventsAdminTitle">🔓 방장 전용 · 차감권 지급/회수</h2>
+      </div>
+      <select class="my-select" id="evAdminMember" aria-label="차감권을 지급·회수할 멤버 선택"></select>
+      <div class="ev-admin-kinds" id="evAdminKinds" role="group" aria-label="차감권 종류 선택">
+        <button class="ev-kind-btn" type="button" data-kind="weekly" aria-pressed="true">🎫 금주 차감권</button>
+        <button class="ev-kind-btn" type="button" data-kind="invincible" aria-pressed="false">👑 무적 차감권</button>
+      </div>
+      <p class="ev-admin-hold" id="evAdminHold"></p>
+      <div class="ev-admin-btns">
+        <button class="ev-btn ev-btn-use" type="button" id="evAdminPlus">＋1 지급</button>
+        <button class="ev-btn ev-btn-gift" type="button" id="evAdminMinus">－1 회수</button>
+      </div>
+    </section>
+
+    <!-- 📅 매일 출석체크 -->
+    <section class="ev-card" id="attCard" aria-labelledby="attCardTitle">
+      <div class="ev-head">
+        <h2 class="ev-title" id="attCardTitle">📅 매일 출석체크</h2>
+        <span class="ev-sub" id="attCardSub"></span>
+      </div>
+      <div id="attCardBody"></div>
+    </section>
+
+    <!-- ❤️ 이번 주 응원왕 TOP 3 -->
+    <section class="ev-card" id="cheerKingCard" aria-labelledby="cheerKingTitle">
+      <div class="ev-head">
+        <h2 class="ev-title" id="cheerKingTitle">❤️ 이번 주 응원왕 TOP 3</h2>
+        <span class="ev-sub">공감 많이 누른 멤버</span>
+      </div>
+      <ol class="ev-rank-list" id="cheerKingList"></ol>
+      <p class="ev-empty" id="cheerKingEmpty" hidden>아직 이번 주 공감 기록이 없어요<br>인증샷을 크게 열어 공감을 눌러 보세요!</p>
+    </section>
+
+    <!-- 🏆 베스트 포즈 TOP 3 -->
+    <section class="ev-card" id="bestPoseCard" aria-labelledby="bestPoseTitle">
+      <div class="ev-head">
+        <h2 class="ev-title" id="bestPoseTitle">🏆 베스트 포즈 TOP 3</h2>
+        <span class="ev-sub">공감 많이 받은 사진</span>
+      </div>
+      <ol class="ev-best-list" id="bestPoseList"></ol>
+      <p class="ev-empty" id="bestPoseEmpty" hidden>아직 이번 주 공감 받은 인증샷이 없어요</p>
+    </section>
+
+    <!-- 📜 차감권 사용·선물 내역 -->
+    <section class="ev-card" id="ticketLogCard" aria-labelledby="ticketLogTitle">
+      <div class="ev-head">
+        <h2 class="ev-title" id="ticketLogTitle">📜 차감권 사용·선물 내역</h2>
+        <span class="ev-sub">이번 주 최근 내역</span>
+      </div>
+      <ul class="ev-log-list" id="ticketLogList"></ul>
+      <p class="ev-empty" id="ticketLogEmpty" hidden>아직 사용·선물 내역이 없어요</p>
+    </section>
+
+    <p class="ev-rules">🎫 금주 차감권 · 이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>👑 무적 차감권 · 이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능<br>차감권을 써도 목표는 최소 1회까지 줄어들어요 · 선물은 요일 제한 없이 가능</p>
+    <p class="status-updated" id="eventsUpdated">이벤트를 불러오는 중…</p>
+  </div><!-- /eventsPage -->
+
   <footer>
     <!-- TEST 안내: 테스트 사이트 전용. 본 사이트에 반영할 때 이 줄을 제거 -->
     <span class="test-note">🧪 테스트용 페이지 — 여기서 바꾼 내용은 본 사이트에 반영되지 않아요</span>
@@ -2853,6 +3082,28 @@
       <button class="goal-btn goal-btn-primary" type="button" id="restAddBtn">휴식 인원으로 추가</button>
     </div>
     <button class="goal-btn goal-btn-secondary rest-close-btn" type="button" id="restDoneBtn">닫기</button>
+  </div>
+</div>
+<!-- 테스트 사이트 전용: 🎟️ 차감권 사용 · 선물 확인 창 -->
+<div class="goal-overlay admin-overlay" id="ticketModal" hidden>
+  <div class="goal-sheet" id="ticketSheet" role="dialog" aria-modal="true" aria-labelledby="ticketModalTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="ticketModalTitle">🎫 금주 차감권 사용</p>
+      <button class="cam-close" type="button" id="ticketClose" aria-label="차감권 창 닫기">✕</button>
+    </div>
+    <p class="ticket-who" id="ticketModalWho"></p>
+    <p class="goal-sub" id="ticketModalDesc"></p>
+    <div class="ticket-pick" id="ticketGiftPick" hidden>
+      <label for="ticketGiftSelect">받을 멤버 선택</label>
+      <select class="my-select" id="ticketGiftSelect"></select>
+    </div>
+    <div class="ticket-preview" id="ticketModalPreview"></div>
+    <p class="ticket-warn" id="ticketModalWarn">사용하면 이번 주 목표가 즉시 -1회 줄어들며 취소·수정이 불가합니다</p>
+    <p class="admin-msg" id="ticketMsg" role="alert" hidden></p>
+    <div class="goal-actions">
+      <button class="goal-btn goal-btn-secondary" type="button" id="ticketCancel">취소</button>
+      <button class="goal-btn goal-btn-primary" type="button" id="ticketConfirm">사용 확정</button>
+    </div>
   </div>
 </div>
 <!-- 테스트 사이트 전용: 👥 멤버 추가·수정 창 -->
@@ -5177,10 +5428,12 @@
   var statusPage = document.getElementById('statusPage');
   var noticePage = document.getElementById('noticePage');
   var membersPage = document.getElementById('membersPage');
+  var eventsPage = document.getElementById('eventsPage');
   var tabPose = document.getElementById('tabPose');
   var tabStatus = document.getElementById('tabStatus');
   var tabMembers = document.getElementById('tabMembers');
   var tabNotice = document.getElementById('tabNotice');
+  var tabEvents = document.getElementById('tabEvents');
   var weekRangeEl = document.getElementById('weekRange');
   var sumPeopleEl = document.getElementById('sumPeople');
   var sumGoalDoneEl = document.getElementById('sumGoalDone');
@@ -5304,9 +5557,11 @@
     var done = 0;
     for (var i = 0; i < lastGoalCounts.length; i++) {
       var row = lastGoalCounts[i];
-      /* 🎂 생일 주간 멤버는 개인 목표(goal - 1, 최소 1회)로 달성 여부를 센다 */
+      /* 🎂 생일 주간 멤버는 개인 목표(goal - 1, 최소 1회), 🎟️ 차감권을 쓴 멤버는 그만큼 목표를 더 낮춰 달성 여부를 센다 */
       var c = (row && typeof row === 'object') ? row.count : row;
-      var g = (row && typeof row === 'object' && row.bday) ? Math.max(1, goal - 1) : goal;
+      var bday = !!(row && typeof row === 'object' && row.bday);
+      var used = (row && typeof row === 'object' && row.used) ? +row.used : 0;
+      var g = Math.max(1, personalGoalFor(goal, bday) - used);
       if (c >= g) done++;
     }
     sumGoalDoneEl.textContent = String(done);
@@ -5375,6 +5630,7 @@
   lightbox.addEventListener('click', function (e) { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (ticketModalOpen) { closeTicketModal(); return; }
     if (cheerPopupOpen) { closeCheerPopup(); return; }
     if (cheerPickerOpen) { closeCheerPicker(); return; }
     if (memberDetailOpen) { closeMemberDetail(); return; }
@@ -5560,7 +5816,7 @@
 
   /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
   function refreshBodyLock() {
-    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen && !cheerPopupOpen && !cheerPickerOpen) {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen && !cheerPopupOpen && !cheerPickerOpen && !ticketModalOpen) {
       document.body.classList.remove('lb-open');
     }
   }
@@ -5602,6 +5858,8 @@
     if (typeof renderSettlement === 'function') renderSettlement();
     /* 방장 모드가 바뀌면 '👀 오늘 방문자' 카드도 바로 보이거나 숨는다 (방장일 때만 조회) */
     if (typeof syncVisitCard === 'function') syncVisitCard();
+    /* 방장 모드가 바뀌면 이벤트 탭의 방장 알약·차감권 지급/회수 패널도 바로 맞춘다 */
+    if (typeof syncEventsAdminUI === 'function') syncEventsAdminUI();
   }
   /* 라이트박스 안의 불인정 사유 박스 · 불인정/복구 버튼을 현재 사진 상태에 맞춘다 */
   function syncLightboxRejectUI() {
@@ -6127,7 +6385,23 @@
     var rid = getReactorId();
     var next = !myReactionOn(entryKey, emojiKey);
     reactionSetLocal(entryKey, emojiKey, next); /* 낙관적 UI — 화면을 먼저 바꾼다 */
+    if (eventsData && eventsData.weekKey === weekKey) eventsData.reactions = reactionsData;
     refreshReactionUI();
+    if (currentView === 'events') renderEventsPage();
+    /* ❤️ 이번 주 응원왕 집계용 — 이 기기(reactorId)가 누군지 닉네임을 함께 남긴다(보조 쓰기 · 실패해도 공감은 유지) */
+    var reactorNick = next ? loadMyNick() : '';
+    if (reactorNick) {
+      var rnNow = Date.now();
+      fetchJson(FB_ROOT + '/reactorNames/' + encodeURIComponent(rid) + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: reactorNick, ts: rnNow }),
+        cache: 'no-store'
+      }, 6000).then(function () {
+        if (eventsData && eventsData.reactorNames) eventsData.reactorNames[rid] = { name: reactorNick, ts: rnNow };
+        if (currentView === 'events') renderEventsPage();
+      }, function () {});
+    }
     var leaf = weekKey + '|' + entryKey + '|' + emojiKey + '|' + rid;
     var run = function () {
       /* 요청을 보내는 시점의 최신 로컬 상태를 저장(빠르게 두 번 눌러도 순서대로 PUT → DELETE) */
@@ -6174,12 +6448,14 @@
     if (location.hash === '#notice') return 'notice';
     if (location.hash === '#members') return 'members';
     if (location.hash === '#status') return 'status';
+    if (location.hash === '#events') return 'events';
     if (location.hash === '#pose' || location.hash === '#today') return 'pose';
     try {
       var pg = new URLSearchParams(location.search).get('page');
       if (pg === 'notice') return 'notice';
       if (pg === 'members') return 'members';
       if (pg === 'status') return 'status';
+      if (pg === 'events') return 'events';
     } catch (e) {}
     return 'pose';
   }
@@ -6246,7 +6522,7 @@
   function rerenderAfterMembersChange() {
     settleCache = {}; /* 멤버 목록이 바뀌면 과거 주차 정산 캐시도 새로 계산하게 비운다 */
     if (lastStatusArg) {
-      renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests);
+      renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests, lastStatusArg.ticketsUsed);
     } else if (lastStatusModel) {
       renderMyStatusCard();
     }
@@ -6255,7 +6531,7 @@
   /* 내 닉네임을 바꾸면 저장된 현황 데이터로 바로 다시 그린다(추가 요청 없음) */
   function rerenderAfterMyNickChange() {
     if (lastStatusArg) {
-      renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests);
+      renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests, lastStatusArg.ticketsUsed);
     } else {
       myNickEditing = false;
       renderMyStatusCard();
@@ -6478,7 +6754,7 @@
     }).then(function () {
       restBusy = false;
       if (lastStatusArg) {
-        renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, clean);
+        renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, clean, lastStatusArg.ticketsUsed);
       }
       if (restModalOpen) renderRestManageModal();
       showToast(okMsg, 2400);
@@ -6644,7 +6920,10 @@
     /* 🎂 본인이 생일 주간이면 개인 목표(goal - 1, 최소 1회) / 😴 휴식 인원이면 배지 */
     var myRec = findMemberRecord(myNick);
     var myBirthday = myRec ? isBirthdayWeekMember(myRec, info) : false;
-    var myGoal = personalGoalFor(goal, myBirthday);
+    var myBaseGoal = personalGoalFor(goal, myBirthday);
+    /* 🎟️ 차감권을 쓴 멤버는 그 수만큼 목표가 줄어든다 (하한 1회) */
+    var myUsed = ticketUsedTotal(m ? m.ticketsUsed : null, myKey);
+    var myGoal = Math.max(1, myBaseGoal - myUsed);
     var myRest = null;
     if (m && m.rests) {
       for (var ri = 0; ri < m.rests.length; ri++) {
@@ -6673,16 +6952,23 @@
       }
     }
 
-    /* 🎂 생일 -1회 · 😴 이번 주 휴식 중 배지 줄 (해당될 때만) */
-    if (myBirthday || myRest) {
+    /* 🎂 생일 -1회 · 🎟️ 차감권 -N회 · 😴 이번 주 휴식 중 배지 줄 (해당될 때만) */
+    if (myBirthday || myRest || myUsed > 0) {
       var flags = document.createElement('div');
       flags.className = 'my-flag-row';
       if (myBirthday) {
         var fb = document.createElement('span');
         fb.className = 'my-flag my-flag-bday';
         fb.textContent = '🎂 생일 -1회';
-        fb.title = '생일 주간 · 이번 주 목표 ' + myGoal + '회';
+        fb.title = '생일 주간 · 이번 주 목표 ' + myBaseGoal + '회';
         flags.appendChild(fb);
+      }
+      if (myUsed > 0) {
+        var ft = document.createElement('span');
+        ft.className = 'my-flag my-flag-ticket';
+        ft.textContent = '🎫 차감권 -' + myUsed + '회';
+        ft.title = '차감권 ' + myUsed + '장 사용 · 이번 주 목표 ' + myBaseGoal + '회 → ' + myGoal + '회';
+        flags.appendChild(ft);
       }
       if (myRest) {
         var fr = document.createElement('span');
@@ -6756,6 +7042,14 @@
       box.appendChild(note);
     }
     myStatusBody.appendChild(box);
+    /* 🎟️ 차감권을 쓴 경우: 줄어든 목표와 남은 횟수를 작게 안내 */
+    if (myUsed > 0) {
+      var remain = Math.max(0, myGoal - count);
+      var tn = document.createElement('p');
+      tn.className = 'my-ticket-note';
+      tn.textContent = '🎫 차감권 ' + myUsed + '장 적용 · 내 목표 ' + myBaseGoal + '회 → ' + myGoal + '회 · ' + (remain > 0 ? ('남은 ' + remain + '회') : '목표 달성!');
+      myStatusBody.appendChild(tn);
+    }
   }
 
   /* 🗂️ 이번 주 인증샷 피드 — 이번 주 중 오늘(dateKey !== todayKey)을 뺀 지난 날 사진, 최신순, 6열 × 최대 5줄(30장)/페이지 */
@@ -6810,9 +7104,10 @@
     /* 그 주 월요일 낮 12시(KST) = 03:00 UTC → weekInfo 가 보는 운동방 날짜도 같은 월요일 */
     return weekInfo(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 3, 0, 0)));
   }
-  function calcWeekSettlement(data, info, goal, reason, rests) {
+  function calcWeekSettlement(data, info, goal, reason, rests, ticketsUsed) {
     goal = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
     rests = normalizeRests(rests);
+    ticketsUsed = ticketsUsed || {};
     var dayMap = {};
     info.days.forEach(function (d) { dayMap[d.iso] = true; });
     var countByKey = {};
@@ -6846,15 +7141,19 @@
         return;
       }
       var bday = isBirthdayWeekMember(rec, info);
-      var pGoal = personalGoalFor(goal, bday);
+      var baseGoal = personalGoalFor(goal, bday);
+      /* 🎟️ 차감권 사용분만큼 이 멤버의 목표를 낮춘다 (하한 1회) */
+      var used = ticketUsedTotal(ticketsUsed, key);
+      var pGoal = Math.max(1, baseGoal - used);
       var count = countByKey[key] == null ? 0 : countByKey[key];
-      var item = { name: name, count: count, goal: pGoal, birthday: bday, key: key };
+      var item = { name: name, count: count, goal: pGoal, baseGoal: baseGoal, ticketUsed: used, birthday: bday, key: key };
       if (count >= pGoal) done.push(item); else miss.push(item);
     });
     done.sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'ko'); });
     miss.sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'ko'); });
     restList.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
-    return { info: info, weekKey: info.key, goal: goal, reason: reason || '', total: total, done: done, miss: miss, rests: restList };
+    var anyTicket = done.concat(miss).some(function (it) { return it.ticketUsed > 0; });
+    return { info: info, weekKey: info.key, goal: goal, reason: reason || '', total: total, done: done, miss: miss, rests: restList, anyTicket: anyTicket };
   }
   function settleCopyText(calc) {
     var range = shortWeekRange(calc.info);
@@ -6907,11 +7206,21 @@
         var n1 = document.createElement('span'); n1.className = 'nick'; n1.textContent = it.name;
         var c1 = document.createElement('span'); c1.className = 'cnt'; c1.textContent = '(' + it.count + '/' + it.goal + ')';
         chip.appendChild(n1); chip.appendChild(c1);
+        if (it.ticketUsed > 0) {
+          var t1 = document.createElement('span'); t1.className = 'ticket-mini'; t1.textContent = '🎫-' + it.ticketUsed;
+          t1.title = '차감권 ' + it.ticketUsed + '장 사용 · 이번 주 목표 ' + it.baseGoal + '회 → ' + it.goal + '회';
+          chip.appendChild(t1);
+        }
       } else if (kind === 'miss') {
         chip.className = 'settle-chip is-miss' + (it.count === 0 ? ' is-zero' : '');
         var n2 = document.createElement('span'); n2.className = 'nick'; n2.textContent = it.name;
         var c2 = document.createElement('span'); c2.className = 'cnt'; c2.textContent = '(' + it.count + '/' + it.goal + ')';
         chip.appendChild(n2); chip.appendChild(c2);
+        if (it.ticketUsed > 0) {
+          var t2 = document.createElement('span'); t2.className = 'ticket-mini'; t2.textContent = '🎫-' + it.ticketUsed;
+          t2.title = '차감권 ' + it.ticketUsed + '장 사용 · 이번 주 목표 ' + it.baseGoal + '회 → ' + it.goal + '회';
+          chip.appendChild(t2);
+        }
       } else {
         chip.className = 'settle-chip is-rest';
         var n3 = document.createElement('span'); n3.className = 'nick'; n3.textContent = it.name;
@@ -6965,7 +7274,12 @@
       FB_ROOT + '/videos/' + encodeURIComponent(wk) + '.json',
       goalUrl(wk),
       restsUrl(wk),
-      reactionsUrl(wk)
+      reactionsUrl(wk),
+      /* 🎁 이벤트 탭 주차 노드 — 차감권 사용 기록·출석체크·5일 달성 지급 플래그·사용/선물 내역 */
+      ticketsUsedUrl(wk),
+      attendanceUrl(wk),
+      attendanceAwardUrl(wk),
+      ticketsLogUrl(wk)
     ];
     /* 그 주 7일치 방문 기록(visits/{dateKey}.json)도 함께 정리 */
     (info.days || []).forEach(function (d) {
@@ -6995,6 +7309,7 @@
         renderSettlement();
       }
       if (adminOn) loadVisits(); /* 지운 주에 오늘이 끼어 있으면 방문자 카드도 다시 읽는다 */
+      if (currentView === 'events') { eventsData.weekKey = ''; loadEvents(true); }
       showToast(settleWeekShortLabel(wk) + ' 기록을 삭제했어요', 2400);
     }, function () {
       settleDeleting[wk] = false;
@@ -7019,7 +7334,7 @@
     meta.appendChild(document.createTextNode(' · 목표 '));
     var b2 = document.createElement('b'); b2.textContent = calc.goal + '회'; meta.appendChild(b2);
     if (calc.reason && calc.goal !== DEFAULT_GOAL) meta.appendChild(document.createTextNode(' (' + calc.reason + ')'));
-    meta.appendChild(document.createTextNode(' · 생일 주간 -1회 · 휴식은 미달성 제외'));
+    meta.appendChild(document.createTextNode(' · 생일 주간 -1회' + (calc.anyTicket ? ' · 차감권 반영' : '') + ' · 휴식은 미달성 제외'));
     frag.appendChild(meta);
     frag.appendChild(buildSettleGroup('done', '✅ 달성', calc.done, { emptyText: '아직 목표를 채운 멤버가 없어요.' }));
     frag.appendChild(buildSettleGroup('miss', '⚠️ 미달성', calc.miss, {
@@ -7077,9 +7392,11 @@
       .then(goalStateFromData, function () { return { goal: DEFAULT_GOAL, reason: '' }; });
     var pRests = fetchJson(restsUrl(wk) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
       .then(function (j) { return normalizeRests(j); }, function () { return []; });
-    Promise.all([pCheck, pGoal, pRests]).then(function (res) {
+    var pUsed = fetchJson(ticketsUsedUrl(wk) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(function (j) { return normalizeUsedMap(j); }, function () { return {}; });
+    Promise.all([pCheck, pGoal, pRests, pUsed]).then(function (res) {
       settleLoading[wk] = false;
-      settleCache[wk] = { calc: calcWeekSettlement(res[0], info, res[1].goal, res[1].reason, res[2]) };
+      settleCache[wk] = { calc: calcWeekSettlement(res[0], info, res[1].goal, res[1].reason, res[2], res[3]) };
       if (settleOpen[wk]) renderSettlement();
     }, function () {
       settleLoading[wk] = false;
@@ -7094,7 +7411,7 @@
     var curInfo = arg.info;
     var curKey = curInfo.key;
     ensureSettleShallow(curKey);
-    var curCalc = calcWeekSettlement(arg.data, curInfo, arg.goal, arg.reason, arg.rests);
+    var curCalc = calcWeekSettlement(arg.data, curInfo, arg.goal, arg.reason, arg.rests, arg.ticketsUsed);
     var keys = settleWeekKeyList(curKey);
     settleCard.hidden = false;
     settleList.textContent = '';
@@ -7203,7 +7520,7 @@
         var cwk = copyBtn.getAttribute('data-settle-copy') || '';
         var calc = settleCache[cwk] ? settleCache[cwk].calc : null;
         if (!calc && lastStatusArg && lastStatusArg.info && lastStatusArg.info.key === cwk) {
-          calc = calcWeekSettlement(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests);
+          calc = calcWeekSettlement(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, lastStatusArg.rests, lastStatusArg.ticketsUsed);
         }
         if (!calc) return;
         copyText(settleCopyText(calc)).then(function () {
@@ -7236,6 +7553,1128 @@
     });
   }
   /* ==== 📋 주간 달성 · 미달성 정산 끝 ==== */
+
+  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭: 차감권(금주/무적)·출석체크·응원왕·베스트 포즈·내역 ====
+     데이터 경로 (모두 /pooshe-up-test 아래, memberId = safeUserKey(닉네임)):
+       tickets/{memberId}.json                    = { weekly, invincible, updatedAt }  (보유 수량 · 주차 넘어 유지)
+       ticketsUsed/{weekKey}/{memberId}.json      = { weekly, invincible, total, updatedAt }  (그 주 목표 -total회 적용 기록)
+       ticketsLog/{weekKey}/{logId}.json          = { type: 'use'|'gift'|'admin'|'attendance', kind, from, to, ts, delta? }
+       attendance/{weekKey}/{memberId}/{dateKey}.json = { ts, nick }
+       attendanceAward/{weekKey}/{memberId}.json  = { ts, days }   (주 5일 달성 자동 지급 중복 방지 플래그)
+       reactorNames/{reactorId}.json              = { name, ts }   (공감 누른 기기 → 닉네임 매핑 · 응원왕 집계용)
+     🎫 금주 차감권은 새벽 6시(KST) 기준 월요일(월 06:00~화 05:59)에만 사용 가능 · 👑 무적 차감권은 요일 무관.
+     선물은 요일 제한 없이 가능. 사용·선물·방장 지급은 meta/{weekKey}.json 신호를 갱신해 다른 화면도 따라온다. */
+  var TICKET_KINDS = {
+    weekly: { emoji: '🎫', name: '금주 차감권', short: '금주' },
+    invincible: { emoji: '👑', name: '무적 차감권', short: '무적' }
+  };
+  var EV_ATT_GOAL = 5;        /* 주 5일 출석 달성 시 금주 차감권 1장 자동 지급 */
+  var EV_LOG_LIMIT = 20;
+  var EV_EMPTY_KING = '아직 이번 주 공감 기록이 없어요 · 인증샷을 크게 열어 공감을 눌러 보세요!';
+  var EV_EMPTY_BEST = '아직 이번 주 공감 받은 인증샷이 없어요';
+  var EV_EMPTY_LOG = '아직 사용·선물 내역이 없어요';
+
+  function ticketsRootUrl() { return FB_ROOT + '/tickets.json'; }
+  function ticketHoldUrl(key) { return FB_ROOT + '/tickets/' + encodeURIComponent(key) + '.json'; }
+  function ticketsUsedUrl(wk) { return FB_ROOT + '/ticketsUsed/' + encodeURIComponent(wk) + '.json'; }
+  function ticketUsedLeafUrl(wk, key) { return FB_ROOT + '/ticketsUsed/' + encodeURIComponent(wk) + '/' + encodeURIComponent(key) + '.json'; }
+  function ticketsLogUrl(wk) { return FB_ROOT + '/ticketsLog/' + encodeURIComponent(wk) + '.json'; }
+  function ticketLogLeafUrl(wk, id) { return FB_ROOT + '/ticketsLog/' + encodeURIComponent(wk) + '/' + encodeURIComponent(id) + '.json'; }
+  function attendanceUrl(wk) { return FB_ROOT + '/attendance/' + encodeURIComponent(wk) + '.json'; }
+  function attendanceDayUrl(wk, key, dateKey) { return FB_ROOT + '/attendance/' + encodeURIComponent(wk) + '/' + encodeURIComponent(key) + '/' + encodeURIComponent(dateKey) + '.json'; }
+  function attendanceAwardUrl(wk) { return FB_ROOT + '/attendanceAward/' + encodeURIComponent(wk) + '.json'; }
+  function attendanceAwardLeafUrl(wk, key) { return FB_ROOT + '/attendanceAward/' + encodeURIComponent(wk) + '/' + encodeURIComponent(key) + '.json'; }
+  function reactorNamesUrl() { return FB_ROOT + '/reactorNames.json'; }
+  function reactorNameUrl(rid) { return FB_ROOT + '/reactorNames/' + encodeURIComponent(rid) + '.json'; }
+
+  function ticketCount(v) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.min(n, 99);
+  }
+  function ticketPair(raw) {
+    raw = (raw && typeof raw === 'object') ? raw : {};
+    return { weekly: ticketCount(raw.weekly), invincible: ticketCount(raw.invincible) };
+  }
+  function ticketUsedOf(usedMap, key) {
+    var raw = (usedMap && usedMap[key] && typeof usedMap[key] === 'object') ? usedMap[key] : {};
+    var w = ticketCount(raw.weekly), i = ticketCount(raw.invincible);
+    return { weekly: w, invincible: i, total: w + i };
+  }
+  function ticketUsedTotal(usedMap, key) { return ticketUsedOf(usedMap, key).total; }
+  function normalizeTicketsMap(raw) {
+    var out = {};
+    if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (k) { out[k] = ticketPair(raw[k]); });
+    }
+    return out;
+  }
+  function normalizeUsedMap(raw) {
+    var out = {};
+    if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (k) {
+        var u = ticketUsedOf(raw, k);
+        if (u.weekly || u.invincible) out[k] = u;
+      });
+    }
+    return out;
+  }
+  function normalizeAttendanceMap(raw) {
+    var out = {};
+    if (raw && typeof raw === 'object') {
+      Object.keys(raw).forEach(function (k) {
+        var days = raw[k];
+        if (!days || typeof days !== 'object') return;
+        var o = {};
+        Object.keys(days).forEach(function (dk) {
+          if (/^\d{4}-\d{2}-\d{2}$/.test(dk)) o[dk] = days[dk];
+        });
+        out[k] = o;
+      });
+    }
+    return out;
+  }
+  /* 새벽 6시(KST) 기준 '월요일'인지 — 월 06:00 ~ 화 05:59가 kstDayMs 기준 같은 월요일로 묶인다 */
+  function isKstWorkdayMonday(d) {
+    return new Date(kstDayMs(d || new Date())).getUTCDay() === 1;
+  }
+  function ticketUseAllowed(kind, d) {
+    if (kind === 'invincible') return true;
+    if (kind === 'weekly') return isKstWorkdayMonday(d);
+    return false;
+  }
+  function putJson(url, body, timeoutMs) {
+    return fetchJson(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store'
+    }, timeoutMs || 10000);
+  }
+
+  var eventsWeekRangeEl = document.getElementById('eventsWeekRange');
+  var eventsRefresh = document.getElementById('eventsRefresh');
+  var eventsAdminPill = document.getElementById('eventsAdminPill');
+  var eventsUpdated = document.getElementById('eventsUpdated');
+  var ticketCardSub = document.getElementById('ticketCardSub');
+  var ticketCardBody = document.getElementById('ticketCardBody');
+  var eventsAdminPanel = document.getElementById('eventsAdminPanel');
+  var evAdminMember = document.getElementById('evAdminMember');
+  var evAdminKinds = document.getElementById('evAdminKinds');
+  var evAdminHold = document.getElementById('evAdminHold');
+  var evAdminPlus = document.getElementById('evAdminPlus');
+  var evAdminMinus = document.getElementById('evAdminMinus');
+  var attCardSub = document.getElementById('attCardSub');
+  var attCardBody = document.getElementById('attCardBody');
+  var cheerKingList = document.getElementById('cheerKingList');
+  var cheerKingEmpty = document.getElementById('cheerKingEmpty');
+  var bestPoseList = document.getElementById('bestPoseList');
+  var bestPoseEmpty = document.getElementById('bestPoseEmpty');
+  var ticketLogList = document.getElementById('ticketLogList');
+  var ticketLogEmpty = document.getElementById('ticketLogEmpty');
+  var ticketModal = document.getElementById('ticketModal');
+  var ticketModalTitle = document.getElementById('ticketModalTitle');
+  var ticketModalWho = document.getElementById('ticketModalWho');
+  var ticketModalDesc = document.getElementById('ticketModalDesc');
+  var ticketGiftPick = document.getElementById('ticketGiftPick');
+  var ticketGiftSelect = document.getElementById('ticketGiftSelect');
+  var ticketModalPreview = document.getElementById('ticketModalPreview');
+  var ticketModalWarn = document.getElementById('ticketModalWarn');
+  var ticketMsg = document.getElementById('ticketMsg');
+  var ticketConfirm = document.getElementById('ticketConfirm');
+  var ticketCancel = document.getElementById('ticketCancel');
+  var ticketClose = document.getElementById('ticketClose');
+
+  var evAdminKind = 'weekly';
+  var evAdminMemberSel = '';
+  var adminTicketBusy = false;
+  var attBusy = false;
+  var ticketModalOpen = false, ticketBusy = false, ticketReturnFocus = null, ticketAction = null;
+  var eventsReqId = 0, eventsLoading = false;
+  var eventsData = {
+    weekKey: '', tickets: {}, ticketsUsed: {}, ticketsLog: {},
+    attendance: {}, attendanceAward: {}, reactions: {}, reactorNames: {}
+  };
+
+  function eventsGoalNow(wk) {
+    if (lastStatusModel && lastStatusModel.info && lastStatusModel.info.key === wk) return normalizeGoal(lastStatusModel.goal);
+    return normalizeGoal(currentGoal);
+  }
+  function eventsMyCount(myKey, wk) {
+    if (!lastStatusModel || !lastStatusModel.info || lastStatusModel.info.key !== wk) return null;
+    var list = lastStatusModel.members || [];
+    for (var i = 0; i < list.length; i++) if (list[i].key === myKey) return list[i].count;
+    return 0;
+  }
+  function evWhenText(ts) {
+    var d = new Date((+ts || 0) + 9 * 3600 * 1000);
+    return (d.getUTCMonth() + 1) + '.' + String(d.getUTCDate()).padStart(2, '0') + ' '
+      + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  }
+
+  /* ---- 이벤트 탭 데이터 불러오기 (현황 탭의 큰 checkins 데이터와 별개로 가벼운 노드만) ---- */
+  function loadEvents(force) {
+    if (eventsLoading && !force) return;
+    var info = weekInfo(new Date());
+    var wk = info.key;
+    eventsLoading = true;
+    var reqId = ++eventsReqId;
+    if (eventsRefresh) {
+      eventsRefresh.disabled = true;
+      eventsRefresh.classList.add('spin');
+    }
+    var t = Date.now();
+    function getOr(url, fallback) {
+      return fetchJson(url + (url.indexOf('?') >= 0 ? '&' : '?') + 't=' + t, { cache: 'no-store' }, 8000)
+        .then(function (j) { return j; }, function () { return fallback; });
+    }
+    var reqs = [
+      getOr(ticketsRootUrl(), null),
+      getOr(ticketsUsedUrl(wk), null),
+      getOr(ticketsLogUrl(wk), null),
+      getOr(attendanceUrl(wk), null),
+      getOr(attendanceAwardUrl(wk), null),
+      getOr(reactionsUrl(wk), null),
+      getOr(reactorNamesUrl(), null)
+    ];
+    Promise.all(reqs).then(function (res) {
+      if (reqId !== eventsReqId) return;
+      eventsLoading = false;
+      if (eventsRefresh) {
+        eventsRefresh.disabled = false;
+        eventsRefresh.classList.remove('spin');
+      }
+      if (res[0] !== null) eventsData.tickets = normalizeTicketsMap(res[0]);
+      if (res[1] !== null) eventsData.ticketsUsed = normalizeUsedMap(res[1]);
+      if (res[2] !== null) eventsData.ticketsLog = (res[2] && typeof res[2] === 'object') ? res[2] : {};
+      if (res[3] !== null) eventsData.attendance = normalizeAttendanceMap(res[3]);
+      if (res[4] !== null) eventsData.attendanceAward = (res[4] && typeof res[4] === 'object') ? res[4] : {};
+      if (res[5] !== null) {
+        eventsData.reactions = (res[5] && typeof res[5] === 'object') ? res[5] : {};
+        reactionsWeekKey = wk;
+        reactionsData = eventsData.reactions; /* 피드 공감 배지·라이트박스와 같은 원본 유지 */
+      }
+      if (res[6] !== null) eventsData.reactorNames = (res[6] && typeof res[6] === 'object') ? res[6] : {};
+      eventsData.weekKey = wk;
+      renderEventsPage();
+      if (eventsUpdated) eventsUpdated.textContent = '마지막 확인 ' + kstTimeHM(Date.now()) + ' · 이벤트 탭 열 때 갱신';
+      ensureAttendanceAwardForMy(); /* 5일 달성했는데 지급 플래그가 없는 경우(직전에 끊김) 조용히 재시도 */
+    }, function () {
+      if (reqId !== eventsReqId) return;
+      eventsLoading = false;
+      if (eventsRefresh) {
+        eventsRefresh.disabled = false;
+        eventsRefresh.classList.remove('spin');
+      }
+      if (eventsUpdated) eventsUpdated.textContent = '이벤트를 불러오지 못했어요 · 잠시 후 다시 시도해 주세요';
+    });
+  }
+
+  /* ---- 🎟️ 내 차감권 현황 & 사용/선물 ---- */
+  function renderTicketCard(info) {
+    ticketCardSub.textContent = '';
+    ticketCardBody.textContent = '';
+    ticketCardSub.textContent = '이번 주 · ' + shortWeekRange(info);
+    var wk = info.key;
+
+    /* 내 닉네임 선택 줄 — 현황 탭의 나의 현황과 같은 localStorage(poosheup_my_nick)를 쓴다 */
+    var nickRow = document.createElement('div');
+    nickRow.className = 'ev-nick-row';
+    var nlb = document.createElement('label');
+    nlb.className = 'ev-nick-label';
+    nlb.setAttribute('for', 'evMyNickSelect');
+    nlb.textContent = '🙋 내 닉네임';
+    var sel = document.createElement('select');
+    sel.className = 'my-select';
+    sel.id = 'evMyNickSelect';
+    sel.setAttribute('aria-label', '내 닉네임 선택');
+    var ph = document.createElement('option');
+    ph.value = '';
+    ph.textContent = '닉네임 선택';
+    sel.appendChild(ph);
+    var myNick = loadMyNick();
+    var names = myNickCandidateNames();
+    if (myNick && names.indexOf(myNick) < 0) names.push(myNick);
+    names.forEach(function (nm) {
+      var o = document.createElement('option');
+      o.value = nm;
+      o.textContent = nm;
+      if (nm === myNick) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', function () {
+      var v = sel.value;
+      if (!v) return;
+      saveMyNick(v);
+      recordVisit(true);
+      myNickEditing = false;
+      rerenderAfterMyNickChange();
+      renderEventsPage();
+      showToast("🙋 '" + v + "'님 기준으로 이벤트를 불러왔어요", 2200);
+    });
+    nickRow.appendChild(nlb);
+    nickRow.appendChild(sel);
+    ticketCardBody.appendChild(nickRow);
+
+    if (eventsData.weekKey !== wk) {
+      var lp = document.createElement('p');
+      lp.className = 'ev-empty';
+      lp.textContent = '차감권 정보를 불러오는 중…';
+      ticketCardBody.appendChild(lp);
+      return;
+    }
+    if (!myNick) {
+      var hint = document.createElement('p');
+      hint.className = 'ev-empty';
+      hint.textContent = '닉네임을 고르면 내 차감권 현황과 출석체크를 할 수 있어요';
+      ticketCardBody.appendChild(hint);
+      return;
+    }
+
+    var myKey = safeUserKey(myNick);
+    var hold = ticketPair(eventsData.tickets && eventsData.tickets[myKey]);
+    var used = ticketUsedOf(eventsData.ticketsUsed, myKey);
+    var goal = eventsGoalNow(wk);
+    var rec = findMemberRecord(myNick);
+    var bday = rec ? isBirthdayWeekMember(rec, info) : false;
+    var baseGoal = personalGoalFor(goal, bday);
+    var curGoal = Math.max(1, baseGoal - used.total);
+    var count = eventsMyCount(myKey, wk);
+    var remain = count == null ? null : Math.max(0, curGoal - count);
+
+    /* 요약: 이번 주 목표 → 내 목표(차감권 반영) · 내 인증 · 남은 횟수 */
+    var sum = document.createElement('p');
+    sum.className = 'ev-sum';
+    sum.appendChild(document.createTextNode('이번 주 목표 '));
+    var bG = document.createElement('b'); bG.textContent = String(goal); sum.appendChild(bG);
+    sum.appendChild(document.createTextNode('회'));
+    if (bday) sum.appendChild(document.createTextNode(' · 🎂 생일 -1회'));
+    if (used.total > 0) {
+      sum.appendChild(document.createTextNode(' → 내 목표 '));
+      var bR = document.createElement('b'); bR.className = 'ev-sum-reduce'; bR.textContent = String(curGoal); sum.appendChild(bR);
+      sum.appendChild(document.createTextNode('회 (차감권 ' + used.total + '장 적용)'));
+    } else {
+      sum.appendChild(document.createTextNode(' · 내 목표 '));
+      var bM = document.createElement('b'); bM.textContent = String(curGoal); sum.appendChild(bM);
+      sum.appendChild(document.createTextNode('회'));
+    }
+    if (count != null) {
+      sum.appendChild(document.createTextNode(' · 내 인증 '));
+      var bC = document.createElement('b'); bC.textContent = String(count); sum.appendChild(bC);
+      sum.appendChild(document.createTextNode('회 · '));
+      if (count >= curGoal) {
+        var okS = document.createElement('b'); okS.className = 'ev-sum-reduce'; okS.textContent = '✅ 달성!';
+        sum.appendChild(okS);
+      } else {
+        sum.appendChild(document.createTextNode('남은 '));
+        var bL = document.createElement('b'); bL.textContent = String(remain); sum.appendChild(bL);
+        sum.appendChild(document.createTextNode('회'));
+      }
+    }
+    ticketCardBody.appendChild(sum);
+
+    /* 🎫 금주 차감권 · 👑 무적 차감권 */
+    ['weekly', 'invincible'].forEach(function (kind) {
+      var def = TICKET_KINDS[kind];
+      var n = hold[kind];
+      var row = document.createElement('div');
+      row.className = 'ev-ticket is-' + kind;
+      row.setAttribute('data-ticket-kind', kind);
+      var top = document.createElement('div'); top.className = 'ev-ticket-top';
+      var nm = document.createElement('span'); nm.className = 'ev-ticket-name';
+      nm.textContent = def.emoji + ' ' + def.name;
+      var cnt = document.createElement('span');
+      cnt.className = 'ev-ticket-count' + (n === 0 ? ' is-zero' : '');
+      cnt.setAttribute('data-ticket-count', kind);
+      var cb = document.createElement('b'); cb.textContent = String(n); cnt.appendChild(cb);
+      cnt.appendChild(document.createTextNode('장'));
+      top.appendChild(nm); top.appendChild(cnt);
+      row.appendChild(top);
+
+      var desc = document.createElement('p');
+      desc.className = 'ev-ticket-desc';
+      desc.textContent = kind === 'weekly'
+        ? '이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능'
+        : '이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능';
+      row.appendChild(desc);
+
+      var allowed = ticketUseAllowed(kind, new Date());
+      var reason = '';
+      if (n < 1) reason = def.name + '이 없어요';
+      else if (!allowed) reason = '오늘은 사용할 수 없어요 · 월요일(06:00~화 05:59)에만 사용 가능';
+      else if (curGoal <= 1) reason = '이미 내 목표가 최소 1회예요';
+      if (reason) {
+        var rsn = document.createElement('p');
+        rsn.className = 'ev-ticket-desc is-warn';
+        rsn.textContent = reason;
+        row.appendChild(rsn);
+      }
+
+      var btns = document.createElement('div'); btns.className = 'ev-ticket-btns';
+      var useBtn = document.createElement('button');
+      useBtn.type = 'button';
+      useBtn.className = 'ev-btn ev-btn-use';
+      useBtn.setAttribute('data-ticket-use', kind);
+      useBtn.textContent = def.emoji + ' 나에게 쓰기';
+      useBtn.disabled = n < 1 || !allowed || curGoal <= 1;
+      useBtn.setAttribute('aria-label', def.name + ' 나에게 쓰기');
+      useBtn.title = useBtn.disabled ? reason : '이번 주 내 목표 -1회 적용';
+      useBtn.addEventListener('click', function () { openTicketModal('use', kind); });
+      var giftBtn = document.createElement('button');
+      giftBtn.type = 'button';
+      giftBtn.className = 'ev-btn ev-btn-gift';
+      giftBtn.setAttribute('data-ticket-gift', kind);
+      giftBtn.textContent = '🎁 선물하기';
+      giftBtn.disabled = n < 1;
+      giftBtn.setAttribute('aria-label', def.name + ' 선물하기');
+      giftBtn.title = n < 1 ? (def.name + '이 없어요') : '다른 멤버에게 선물';
+      giftBtn.addEventListener('click', function () { openTicketModal('gift', kind); });
+      btns.appendChild(useBtn); btns.appendChild(giftBtn);
+      row.appendChild(btns);
+      ticketCardBody.appendChild(row);
+    });
+  }
+
+  /* ---- 📅 매일 출석체크 ---- */
+  function attendanceCountFor(attMap, key, info) {
+    var days = (attMap && attMap[key] && typeof attMap[key] === 'object') ? attMap[key] : {};
+    var c = 0;
+    info.days.forEach(function (d) { if (days[d.iso]) c++; });
+    return c;
+  }
+  function renderAttendanceCard(info) {
+    attCardSub.textContent = '';
+    attCardBody.textContent = '';
+    var wk = info.key;
+    if (eventsData.weekKey !== wk) {
+      var lp = document.createElement('p');
+      lp.className = 'ev-empty';
+      lp.textContent = '출석체크를 불러오는 중…';
+      attCardBody.appendChild(lp);
+      return;
+    }
+    var myNick = loadMyNick();
+    if (!myNick) {
+      attCardSub.textContent = '주 5일 달성 시 🎫 금주 차감권 1장';
+      var h = document.createElement('p');
+      h.className = 'ev-empty';
+      h.textContent = '닉네임을 고르면 매일 출석체크를 할 수 있어요';
+      attCardBody.appendChild(h);
+      return;
+    }
+    var myKey = safeUserKey(myNick);
+    var myAtt = (eventsData.attendance && eventsData.attendance[myKey]) ? eventsData.attendance[myKey] : {};
+    var c = attendanceCountFor(eventsData.attendance, myKey, info);
+    var awarded = !!(eventsData.attendanceAward && eventsData.attendanceAward[myKey]);
+    attCardSub.textContent = c + ' / 7일 · 5일 달성 시 🎫 1장';
+
+    var grid = document.createElement('div');
+    grid.className = 'ev-att-days';
+    info.days.forEach(function (d) {
+      var cell = document.createElement('div');
+      cell.className = 'ev-att-day' + (myAtt[d.iso] ? ' is-on' : '') + (d.isToday ? ' is-today' : '');
+      cell.setAttribute('data-att-day', d.iso);
+      var lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = d.label;
+      var st = document.createElement('span'); st.className = 'stamp';
+      st.textContent = myAtt[d.iso] ? '✓' : '';
+      st.setAttribute('aria-hidden', 'true');
+      cell.title = d.label + '요일(' + d.iso + ') · ' + (myAtt[d.iso] ? '출석 완료' : '미출석') + (d.isToday ? ' · 오늘' : '');
+      cell.appendChild(lb); cell.appendChild(st);
+      grid.appendChild(cell);
+    });
+    attCardBody.appendChild(grid);
+
+    var todayOn = !!myAtt[info.today];
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'attCheckBtn';
+    btn.className = 'ev-btn ev-btn-use ev-btn-wide';
+    btn.textContent = todayOn ? '✅ 오늘 출석 완료' : '📅 오늘 출석체크';
+    btn.disabled = todayOn || attBusy;
+    btn.addEventListener('click', doAttendanceCheck);
+    attCardBody.appendChild(btn);
+
+    var msg = document.createElement('p');
+    msg.className = 'ev-att-msg';
+    if (awarded) {
+      msg.className += ' is-good';
+      msg.textContent = '🏅 이번 주 ' + EV_ATT_GOAL + '일 달성! 🎫 금주 차감권 1장을 받았어요';
+    } else if (c >= EV_ATT_GOAL) {
+      msg.className += ' is-good';
+      msg.textContent = '🏅 ' + EV_ATT_GOAL + '일 달성! 🎫 금주 차감권 1장을 받아요';
+    } else if (c === EV_ATT_GOAL - 1 && !todayOn) {
+      msg.className += ' is-good';
+      msg.textContent = '오늘 출석하면 ' + EV_ATT_GOAL + '일 달성! 🎫 금주 차감권 1장을 받아요';
+    } else {
+      msg.textContent = '지금 ' + c + '일 · ' + EV_ATT_GOAL + '일 달성하면 🎫 금주 차감권 1장을 받아요';
+    }
+    attCardBody.appendChild(msg);
+  }
+  function doAttendanceCheck() {
+    if (attBusy) return;
+    var myNick = loadMyNick();
+    if (!myNick) { showToast('🙋 먼저 내 닉네임을 선택해 주세요', 2200); return; }
+    var info = weekInfo(new Date());
+    var today = info.today;
+    var myKey = safeUserKey(myNick);
+    var myAtt = (eventsData.attendance && eventsData.attendance[myKey]) ? eventsData.attendance[myKey] : {};
+    if (myAtt[today]) { showToast('오늘은 이미 출석체크했어요', 2000); return; }
+    attBusy = true;
+    renderEventsPage();
+    var rec = { ts: Date.now(), nick: myNick };
+    putJson(attendanceDayUrl(info.key, myKey, today), rec).then(function () {
+      attBusy = false;
+      if (!eventsData.attendance) eventsData.attendance = {};
+      if (!eventsData.attendance[myKey]) eventsData.attendance[myKey] = {};
+      eventsData.attendance[myKey][today] = rec;
+      var c = attendanceCountFor(eventsData.attendance, myKey, info);
+      renderEventsPage();
+      if (c >= EV_ATT_GOAL) {
+        maybeAwardAttendance(myKey, myNick, info).then(function (ok) {
+          if (ok) loadEvents(true);
+        });
+      } else {
+        showToast('📅 오늘 출석체크 완료! (' + c + '/7일)', 2200);
+        bumpMeta(info.key);
+      }
+    }, function () {
+      attBusy = false;
+      renderEventsPage();
+      showToast('출석체크를 저장하지 못했어요 · 잠시 후 다시 시도해 주세요', 2600);
+    });
+  }
+  /* 주 5일 달성 시 🎫 금주 차감권 1장 자동 지급 — attendanceAward/{weekKey}/{memberId} 플래그로 중복 지급 방지 */
+  function maybeAwardAttendance(myKey, myNick, info) {
+    if (attBusy) return Promise.resolve(false);
+    var c = attendanceCountFor(eventsData.attendance, myKey, info);
+    if (c < EV_ATT_GOAL) return Promise.resolve(false);
+    if (eventsData.attendanceAward && eventsData.attendanceAward[myKey]) return Promise.resolve(false);
+    attBusy = true;
+    var now = Date.now();
+    var hold = ticketPair(eventsData.tickets && eventsData.tickets[myKey]);
+    var nextHold = { weekly: Math.min(99, hold.weekly + 1), invincible: hold.invincible, updatedAt: now };
+    var award = { ts: now, days: c };
+    var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    var log = { type: 'attendance', kind: 'weekly', from: myNick, to: myNick, ts: now };
+    return Promise.all([
+      putJson(attendanceAwardLeafUrl(info.key, myKey), award),
+      putJson(ticketHoldUrl(myKey), nextHold),
+      putJson(ticketLogLeafUrl(info.key, logId), log)
+    ]).then(function () {
+      attBusy = false;
+      if (!eventsData.attendanceAward) eventsData.attendanceAward = {};
+      eventsData.attendanceAward[myKey] = award;
+      eventsData.tickets[myKey] = ticketPair(nextHold);
+      if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
+      eventsData.ticketsLog[logId] = log;
+      renderEventsPage();
+      showToast('🏅 주 5일 출석 달성! 🎫 금주 차감권 1장을 받았어요', 3000);
+      bumpMeta(info.key);
+      return true;
+    }, function () {
+      attBusy = false;
+      return false;
+    });
+  }
+  function ensureAttendanceAwardForMy() {
+    var myNick = loadMyNick();
+    if (!myNick) return;
+    var info = weekInfo(new Date());
+    if (eventsData.weekKey !== info.key) return;
+    var myKey = safeUserKey(myNick);
+    var c = attendanceCountFor(eventsData.attendance, myKey, info);
+    if (c < EV_ATT_GOAL) return;
+    if (eventsData.attendanceAward && eventsData.attendanceAward[myKey]) return;
+    maybeAwardAttendance(myKey, myNick, info).then(function (ok) { if (ok) loadEvents(true); });
+  }
+
+  /* ---- ❤️ 이번 주 응원왕 & 🏆 베스트 포즈 TOP 3 (reactions/{weekKey} 집계) ---- */
+  function eventsReactionsNow(wk) {
+    if (eventsData.weekKey === wk && eventsData.reactions) return eventsData.reactions;
+    if (reactionsWeekKey === wk && reactionsData) return reactionsData;
+    return {};
+  }
+  function eventsReactorName(rid) {
+    var rec = eventsData.reactorNames ? eventsData.reactorNames[rid] : null;
+    return (rec && typeof rec === 'object') ? String(rec.name || '').trim() : '';
+  }
+  function cheerKingTop3(wk) {
+    var rx = eventsReactionsNow(wk);
+    var tally = {}, order = [];
+    Object.keys(rx).forEach(function (entryKey) {
+      var em = rx[entryKey];
+      if (!em || typeof em !== 'object') return;
+      Object.keys(em).forEach(function (emojiKey) {
+        var m = em[emojiKey];
+        if (!m || typeof m !== 'object') return;
+        Object.keys(m).forEach(function (rid) {
+          if (!m[rid]) return;
+          var nm = eventsReactorName(rid);
+          var key = nm ? ('n:' + nm) : ('r:' + rid);
+          if (!tally[key]) { tally[key] = { name: nm || '익명 응원러', anon: !nm, count: 0, reactors: {} }; order.push(key); }
+          if (!tally[key].reactors[rid]) { tally[key].reactors[rid] = true; tally[key].count++; }
+        });
+      });
+    });
+    var out = order.map(function (k) { return tally[k]; });
+    out.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      if (a.anon !== b.anon) return a.anon ? 1 : -1;
+      return a.name.localeCompare(b.name, 'ko');
+    });
+    return out.slice(0, 3);
+  }
+  function bestPoseTop3(wk) {
+    var rx = eventsReactionsNow(wk);
+    var photos = (lastStatusModel && lastStatusModel.info && lastStatusModel.info.key === wk) ? (lastStatusModel.photos || []) : [];
+    var byEntry = {};
+    photos.forEach(function (p) { byEntry[p.dateKey + '__' + p.uk] = p; });
+    var rows = [];
+    Object.keys(rx).forEach(function (entryKey) {
+      var em = rx[entryKey];
+      if (!em || typeof em !== 'object') return;
+      var total = 0, parts = [];
+      REACTION_TYPES.forEach(function (t) {
+        var m = em[t.key];
+        if (!m || typeof m !== 'object') return;
+        var n = 0;
+        Object.keys(m).forEach(function (k) { if (m[k]) n++; });
+        if (n > 0) { total += n; parts.push({ emoji: t.emoji, count: n }); }
+      });
+      if (!total) return;
+      var photo = byEntry[entryKey] || null;
+      var ix = entryKey.indexOf('__');
+      var dk = ix > 0 ? entryKey.slice(0, ix) : '';
+      var uk = ix > 0 ? entryKey.slice(ix + 2) : entryKey;
+      rows.push({
+        entryKey: entryKey, total: total, parts: parts, photo: photo,
+        nick: photo ? photo.nick : nicknameFromKey(uk),
+        dateKey: photo ? photo.dateKey : dk,
+        ts: photo ? photo.ts : 0,
+        poseTitle: photo ? photo.poseTitle : ''
+      });
+    });
+    rows.sort(function (a, b) { return (b.total - a.total) || (b.ts - a.ts) || a.nick.localeCompare(b.nick, 'ko'); });
+    return rows.slice(0, 3);
+  }
+  function renderRankCards(wk) {
+    var medals = ['🥇', '🥈', '🥉'];
+    cheerKingEmpty.textContent = EV_EMPTY_KING;
+    cheerKingList.textContent = '';
+    var kings = cheerKingTop3(wk);
+    cheerKingEmpty.hidden = kings.length > 0;
+    cheerKingList.hidden = kings.length === 0;
+    kings.forEach(function (k, i) {
+      var li = document.createElement('li');
+      li.className = 'ev-rank-item' + (i === 0 ? ' is-1' : '');
+      var md = document.createElement('span'); md.className = 'ev-rank-medal'; md.textContent = medals[i];
+      var nm = document.createElement('span'); nm.className = 'ev-rank-name';
+      nm.textContent = k.name + (k.anon ? ' (닉네임 미선택)' : '');
+      if (k.anon) nm.title = '공감을 누른 기기의 닉네임이 선택돼 있지 않아요';
+      var ct = document.createElement('span'); ct.className = 'ev-rank-count';
+      var cb = document.createElement('b'); cb.textContent = String(k.count); ct.appendChild(cb);
+      ct.appendChild(document.createTextNode('개 ❤️'));
+      li.appendChild(md); li.appendChild(nm); li.appendChild(ct);
+      cheerKingList.appendChild(li);
+    });
+
+    bestPoseEmpty.textContent = EV_EMPTY_BEST;
+    bestPoseList.textContent = '';
+    var best = bestPoseTop3(wk);
+    bestPoseEmpty.hidden = best.length > 0;
+    bestPoseList.hidden = best.length === 0;
+    best.forEach(function (b, i) {
+      var li = document.createElement('li');
+      var item = document.createElement(b.photo ? 'button' : 'div');
+      if (b.photo) item.type = 'button';
+      item.className = 'ev-best-item' + (i === 0 ? ' is-1' : '') + (b.photo ? '' : ' is-static');
+      var md = document.createElement('span'); md.className = 'ev-best-medal'; md.textContent = medals[i];
+      var thumb;
+      if (b.photo && b.photo.photo) {
+        thumb = document.createElement('img');
+        thumb.className = 'ev-best-thumb';
+        thumb.src = b.photo.photo;
+        thumb.alt = b.nick + '님 인증샷';
+        thumb.decoding = 'async';
+      } else {
+        thumb = document.createElement('span');
+        thumb.className = 'ev-best-thumb';
+        thumb.textContent = '📸';
+      }
+      var info = document.createElement('span'); info.className = 'ev-best-info';
+      var nk = document.createElement('span'); nk.className = 'ev-best-nick'; nk.textContent = b.nick;
+      var mt = document.createElement('span'); mt.className = 'ev-best-meta';
+      var when = b.dateKey ? dateKeyLabel(b.dateKey) : '';
+      if (b.poseTitle) when += (when ? ' · ' : '') + b.poseTitle;
+      mt.textContent = when || '이번 주 인증샷';
+      info.appendChild(nk); info.appendChild(mt);
+      var rxBox = document.createElement('span'); rxBox.className = 'ev-best-rx';
+      var tot = document.createElement('span'); tot.className = 'tot'; tot.textContent = '❤️ ' + b.total;
+      var parts = document.createElement('span'); parts.className = 'parts';
+      parts.textContent = b.parts.slice(0, 3).map(function (p) { return p.emoji + p.count; }).join(' ');
+      rxBox.appendChild(tot); rxBox.appendChild(parts);
+      item.appendChild(md); item.appendChild(thumb); item.appendChild(info); item.appendChild(rxBox);
+      if (b.photo) {
+        item.setAttribute('aria-label', b.nick + '님 베스트 포즈 ' + b.total + '개 공감 · 크게 보기');
+        item.addEventListener('click', function () { openLightbox(b.photo); });
+      }
+      li.appendChild(item);
+      bestPoseList.appendChild(li);
+    });
+  }
+
+  /* ---- 📜 차감권 사용·선물 내역 ---- */
+  function ticketLogsSorted(logs) {
+    var out = [];
+    if (logs && typeof logs === 'object') {
+      Object.keys(logs).forEach(function (id) {
+        var l = logs[id];
+        if (!l || typeof l !== 'object') return;
+        out.push({
+          id: id, type: String(l.type || ''), kind: l.kind === 'invincible' ? 'invincible' : 'weekly',
+          from: String(l.from || ''), to: String(l.to || ''), ts: +l.ts || 0, delta: +l.delta || 0
+        });
+      });
+    }
+    out.sort(function (a, b) { return b.ts - a.ts; });
+    return out;
+  }
+  function renderTicketLog(wk) {
+    ticketLogEmpty.textContent = EV_EMPTY_LOG;
+    ticketLogList.textContent = '';
+    var logs = ticketLogsSorted(eventsData.weekKey === wk ? eventsData.ticketsLog : {});
+    ticketLogEmpty.hidden = logs.length > 0;
+    ticketLogList.hidden = logs.length === 0;
+    logs.slice(0, EV_LOG_LIMIT).forEach(function (l) {
+      var def = TICKET_KINDS[l.kind] || TICKET_KINDS.weekly;
+      var li = document.createElement('li'); li.className = 'ev-log-item';
+      var ico = document.createElement('span'); ico.className = 'ev-log-ico';
+      var txt = document.createElement('span'); txt.className = 'ev-log-txt';
+      var b1, b2;
+      if (l.type === 'use') {
+        ico.textContent = def.emoji;
+        b1 = document.createElement('b'); b1.textContent = l.from || '멤버';
+        txt.appendChild(b1);
+        txt.appendChild(document.createTextNode('님이 ' + def.name + ' 사용 · 이번 주 목표 -1회'));
+      } else if (l.type === 'gift') {
+        ico.textContent = '🎁';
+        b1 = document.createElement('b'); b1.textContent = l.from || '멤버';
+        b2 = document.createElement('b'); b2.textContent = l.to || '멤버';
+        txt.appendChild(b1); txt.appendChild(document.createTextNode('님 → ')); txt.appendChild(b2);
+        txt.appendChild(document.createTextNode('님에게 ' + def.name + ' 선물'));
+      } else if (l.type === 'admin') {
+        ico.textContent = '🔓';
+        b1 = document.createElement('b'); b1.textContent = l.to || '멤버';
+        txt.appendChild(document.createTextNode('방장 · ')); txt.appendChild(b1);
+        txt.appendChild(document.createTextNode(' ' + def.name + (l.delta < 0 ? ' -1 회수' : ' +1 지급')));
+      } else if (l.type === 'attendance') {
+        ico.textContent = '📅';
+        b1 = document.createElement('b'); b1.textContent = l.to || '멤버';
+        txt.appendChild(b1);
+        txt.appendChild(document.createTextNode('님 ' + EV_ATT_GOAL + '일 출석 달성 → ' + def.name + ' 1장 지급'));
+      } else {
+        ico.textContent = def.emoji;
+        txt.textContent = def.name + ' 내역';
+      }
+      var when = document.createElement('span'); when.className = 'ev-log-when'; when.textContent = evWhenText(l.ts);
+      li.appendChild(ico); li.appendChild(txt); li.appendChild(when);
+      ticketLogList.appendChild(li);
+    });
+  }
+
+  /* ---- 🔓 방장 전용 차감권 지급/회수 ---- */
+  function evAdminMemberOptions() {
+    var list = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+    return sortedMembers(list);
+  }
+  function renderEventsAdminPanel(info) {
+    eventsAdminPanel.hidden = !adminOn;
+    if (!adminOn) return;
+    var list = evAdminMemberOptions();
+    var prev = evAdminMember.value || evAdminMemberSel;
+    if (!prev) prev = loadMyNick() || '';
+    evAdminMember.textContent = '';
+    list.forEach(function (m) {
+      var o = document.createElement('option');
+      o.value = m.name;
+      o.textContent = m.name;
+      evAdminMember.appendChild(o);
+    });
+    if (prev && list.some(function (m) { return m.name === prev; })) evAdminMember.value = prev;
+    evAdminMemberSel = evAdminMember.value;
+    var nm = evAdminMember.value;
+    var hold = ticketPair(eventsData.tickets && eventsData.tickets[safeUserKey(nm)]);
+    evAdminHold.textContent = '';
+    evAdminHold.appendChild(document.createTextNode('현재 보유 · '));
+    var bw = document.createElement('b'); bw.textContent = '🎫 ' + hold.weekly + '장'; evAdminHold.appendChild(bw);
+    evAdminHold.appendChild(document.createTextNode(' · '));
+    var bi = document.createElement('b'); bi.textContent = '👑 ' + hold.invincible + '장'; evAdminHold.appendChild(bi);
+    Array.prototype.forEach.call(evAdminKinds.querySelectorAll('.ev-kind-btn'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-kind') === evAdminKind ? 'true' : 'false');
+    });
+    evAdminPlus.disabled = adminTicketBusy;
+    evAdminMinus.disabled = adminTicketBusy;
+  }
+  function adminAdjustTicket(kind, nick, delta) {
+    if (!adminOn || adminTicketBusy || !nick) return;
+    var def = TICKET_KINDS[kind] || TICKET_KINDS.weekly;
+    var info = weekInfo(new Date());
+    var key = safeUserKey(nick);
+    var cur = ticketPair(eventsData.tickets && eventsData.tickets[key]);
+    var nw = cur.weekly, ni = cur.invincible;
+    if (kind === 'invincible') ni = Math.max(0, Math.min(99, ni + delta));
+    else nw = Math.max(0, Math.min(99, nw + delta));
+    if (nw === cur.weekly && ni === cur.invincible) {
+      showToast(delta < 0 ? ('회수할 ' + def.name + '이 없어요') : '더 지급할 수 없어요', 2200);
+      return;
+    }
+    adminTicketBusy = true;
+    renderEventsAdminPanel(info);
+    var now = Date.now();
+    var next = { weekly: nw, invincible: ni, updatedAt: now };
+    var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    var log = { type: 'admin', kind: kind, from: '방장', to: nick, delta: delta, ts: now };
+    Promise.all([
+      putJson(ticketHoldUrl(key), next),
+      putJson(ticketLogLeafUrl(info.key, logId), log)
+    ]).then(function () {
+      adminTicketBusy = false;
+      if (!eventsData.tickets) eventsData.tickets = {};
+      eventsData.tickets[key] = ticketPair(next);
+      if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
+      eventsData.ticketsLog[logId] = log;
+      bumpMeta(info.key);
+      renderEventsPage();
+      showToast('🔓 ' + nick + '님 ' + def.name + (delta < 0 ? ' -1 회수' : ' +1 지급'), 2200);
+    }, function () {
+      adminTicketBusy = false;
+      renderEventsPage();
+      showToast('차감권을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요', 2600);
+    });
+  }
+
+  /* ---- 🎟️ 사용·선물 확인 모달 ---- */
+  function updateTicketModalPreview() {
+    if (!ticketAction) return;
+    var def = TICKET_KINDS[ticketAction.kind];
+    var myNick = loadMyNick();
+    if (!myNick) return;
+    var myKey = safeUserKey(myNick);
+    var hold = ticketPair(eventsData.tickets && eventsData.tickets[myKey]);
+    var info = weekInfo(new Date());
+    var goal = eventsGoalNow(info.key);
+    ticketModalWarn.className = 'ticket-warn';
+    if (ticketAction.action === 'use') {
+      var used = ticketUsedOf(eventsData.ticketsUsed, myKey);
+      var rec = findMemberRecord(myNick);
+      var bday = rec ? isBirthdayWeekMember(rec, info) : false;
+      var baseGoal = personalGoalFor(goal, bday);
+      var before = Math.max(1, baseGoal - used.total);
+      var after = Math.max(1, before - 1);
+      var count = eventsMyCount(myKey, info.key);
+      var txt = '내 목표 ' + before + '회 → ' + after + '회';
+      txt += ' (기본 ' + baseGoal + '회' + (bday ? ' · 🎂 생일 -1회' : '') + (used.total ? ' · 차감권 ' + used.total + '장 이미 적용' : '') + ')';
+      if (count != null) {
+        txt += ' · 현재 인증 ' + count + '회 · 남은 ' + Math.max(0, before - count) + '회 → 사용 후 남은 ' + Math.max(0, after - count) + '회';
+      }
+      ticketModalPreview.textContent = txt;
+      ticketModalPreview.hidden = false;
+      ticketModalWarn.textContent = '사용하면 이번 주 목표가 즉시 -1회 줄어들며 취소·수정이 불가합니다';
+      ticketConfirm.textContent = '사용 확정';
+      ticketConfirm.disabled = false;
+      ticketGiftPick.hidden = true;
+    } else {
+      var to = ticketGiftSelect.value || '';
+      ticketModalWarn.className = 'ticket-warn is-gift';
+      ticketModalWarn.textContent = '선물하면 취소·수정이 불가합니다';
+      ticketConfirm.textContent = '선물 확정';
+      if (!to) {
+        ticketModalPreview.hidden = true;
+        ticketConfirm.disabled = true;
+        return;
+      }
+      var toKey = safeUserKey(to);
+      var toHold = ticketPair(eventsData.tickets && eventsData.tickets[toKey]);
+      var after2 = hold[ticketAction.kind] - 1;
+      var toAfter = toHold[ticketAction.kind] + 1;
+      ticketModalPreview.textContent = to + '님에게 ' + def.emoji + ' ' + def.name + ' 1장을 선물해요 · 내 보유 '
+        + hold[ticketAction.kind] + '장 → ' + after2 + '장 · ' + to + '님 보유 ' + toHold[ticketAction.kind] + '장 → ' + toAfter + '장';
+      ticketModalPreview.hidden = false;
+      ticketConfirm.disabled = false;
+    }
+  }
+  function openTicketModal(action, kind) {
+    if (ticketModalOpen) return;
+    var myNick = loadMyNick();
+    if (!myNick) { showToast('🙋 먼저 내 닉네임을 선택해 주세요', 2200); return; }
+    var def = TICKET_KINDS[kind];
+    if (!def) return;
+    var info = weekInfo(new Date());
+    var myKey = safeUserKey(myNick);
+    var hold = ticketPair(eventsData.tickets && eventsData.tickets[myKey]);
+    if (hold[kind] < 1) { showToast(def.name + '이 없어요', 2200); return; }
+    if (action === 'use') {
+      if (!ticketUseAllowed(kind, new Date())) { showToast('🎫 금주 차감권은 월요일(06:00~화 05:59)에만 사용할 수 있어요', 2800); return; }
+      var goal = eventsGoalNow(info.key);
+      var rec = findMemberRecord(myNick);
+      var bday = rec ? isBirthdayWeekMember(rec, info) : false;
+      var used = ticketUsedOf(eventsData.ticketsUsed, myKey);
+      if (Math.max(1, personalGoalFor(goal, bday) - used.total) <= 1) { showToast('이미 내 목표가 최소 1회예요', 2400); return; }
+    }
+    ticketAction = { action: action, kind: kind };
+    ticketReturnFocus = document.activeElement;
+    ticketBusy = false;
+    ticketMsg.hidden = true;
+    ticketConfirm.disabled = false;
+    ticketModalTitle.textContent = action === 'use' ? (def.emoji + ' ' + def.name + ' 사용') : ('🎁 ' + def.name + ' 선물하기');
+    ticketModalWho.textContent = myNick + '님 · 보유 ' + def.emoji + ' ' + hold[kind] + '장';
+    ticketGiftPick.hidden = action !== 'gift';
+    if (action === 'use') {
+      ticketModalDesc.textContent = '이번 주 내 목표가 -1회 줄어들어요. 사용 후에는 되돌릴 수 없어요.';
+      ticketGiftSelect.textContent = '';
+    } else {
+      ticketModalDesc.textContent = '요일 제한 없이 언제든 선물할 수 있어요. 내 보유 수량 -1 · 받는 분 +1.';
+      ticketGiftSelect.textContent = '';
+      var ph = document.createElement('option');
+      ph.value = '';
+      ph.textContent = '받을 멤버 선택';
+      ticketGiftSelect.appendChild(ph);
+      var list = sortedMembers((membersState && membersState.length) ? membersState : defaultMembersCopy()).filter(function (m) {
+        return m.name.toLowerCase() !== myNick.toLowerCase();
+      });
+      list.forEach(function (m) {
+        var o = document.createElement('option');
+        o.value = m.name;
+        o.textContent = m.name;
+        ticketGiftSelect.appendChild(o);
+      });
+    }
+    ticketModal.hidden = false;
+    ticketModalOpen = true;
+    document.body.classList.add('lb-open');
+    updateTicketModalPreview();
+    try { (action === 'gift' ? ticketGiftSelect : ticketConfirm).focus({ preventScroll: true }); } catch (e) {}
+  }
+  function closeTicketModal(force) {
+    if (!ticketModalOpen || (ticketBusy && !force)) return;
+    ticketModalOpen = false;
+    ticketModal.hidden = true;
+    ticketAction = null;
+    ticketBusy = false;
+    refreshBodyLock();
+    try {
+      if (ticketReturnFocus && ticketReturnFocus.focus && document.body.contains(ticketReturnFocus)) {
+        ticketReturnFocus.focus({ preventScroll: true });
+      }
+    } catch (e) {}
+    ticketReturnFocus = null;
+  }
+  function performTicketUse(kind) {
+    if (ticketBusy) return;
+    var def = TICKET_KINDS[kind] || TICKET_KINDS.weekly;
+    var myNick = loadMyNick();
+    if (!myNick) return;
+    var info = weekInfo(new Date());
+    var wk = info.key;
+    ticketMsg.hidden = true;
+    if (!ticketUseAllowed(kind, new Date())) {
+      ticketMsg.textContent = '🎫 금주 차감권은 월요일(06:00~화 05:59)에만 사용할 수 있어요';
+      ticketMsg.hidden = false;
+      return;
+    }
+    var myKey = safeUserKey(myNick);
+    var hold = ticketPair(eventsData.tickets && eventsData.tickets[myKey]);
+    if (hold[kind] < 1) { ticketMsg.textContent = def.name + '이 없어요'; ticketMsg.hidden = false; return; }
+    var used = ticketUsedOf(eventsData.ticketsUsed, myKey);
+    var goal = eventsGoalNow(wk);
+    var rec = findMemberRecord(myNick);
+    var bday = rec ? isBirthdayWeekMember(rec, info) : false;
+    if (Math.max(1, personalGoalFor(goal, bday) - used.total) <= 1) {
+      ticketMsg.textContent = '이미 이번 주 목표가 최소 1회예요';
+      ticketMsg.hidden = false;
+      return;
+    }
+    ticketBusy = true;
+    ticketConfirm.disabled = true;
+    ticketConfirm.textContent = '⏳ 적용 중…';
+    var now = Date.now();
+    var nextHold = {
+      weekly: hold.weekly - (kind === 'weekly' ? 1 : 0),
+      invincible: hold.invincible - (kind === 'invincible' ? 1 : 0),
+      updatedAt: now
+    };
+    var nextUsed = {
+      weekly: used.weekly + (kind === 'weekly' ? 1 : 0),
+      invincible: used.invincible + (kind === 'invincible' ? 1 : 0),
+      updatedAt: now
+    };
+    nextUsed.total = nextUsed.weekly + nextUsed.invincible;
+    var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    var log = { type: 'use', kind: kind, from: myNick, to: myNick, ts: now };
+    Promise.all([
+      putJson(ticketHoldUrl(myKey), nextHold),
+      putJson(ticketUsedLeafUrl(wk, myKey), nextUsed),
+      putJson(ticketLogLeafUrl(wk, logId), log)
+    ]).then(function () {
+      return bumpMeta(wk).then(function () { return true; }, function () { return true; });
+    }).then(function () {
+      ticketBusy = false;
+      eventsData.tickets[myKey] = ticketPair(nextHold);
+      var one = {};
+      one[myKey] = nextUsed;
+      eventsData.ticketsUsed = Object.assign({}, eventsData.ticketsUsed, normalizeUsedMap(one));
+      if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
+      eventsData.ticketsLog[logId] = log;
+      closeTicketModal(true);
+      showToast(def.emoji + ' 이번 주 목표가 1회 줄었어요', 2400);
+      /* 현황 탭(목표·남은 횟수·금색 테두리·주간 정산)에도 즉시 반영 */
+      lastStatusKey = '';
+      statusLoading = false;
+      loadStatus(true);
+      renderEventsPage();
+    }, function () {
+      ticketBusy = false;
+      ticketConfirm.disabled = false;
+      ticketConfirm.textContent = '사용 확정';
+      ticketMsg.textContent = '차감권을 적용하지 못했어요 · 잠시 후 다시 시도해 주세요';
+      ticketMsg.hidden = false;
+    });
+  }
+  function performTicketGift(kind, toNick) {
+    if (ticketBusy) return;
+    var def = TICKET_KINDS[kind] || TICKET_KINDS.weekly;
+    var myNick = loadMyNick();
+    if (!myNick) return;
+    toNick = String(toNick || '').trim();
+    ticketMsg.hidden = true;
+    if (!toNick) {
+      ticketMsg.textContent = '받을 멤버를 선택해 주세요';
+      ticketMsg.hidden = false;
+      try { ticketGiftSelect.focus({ preventScroll: true }); } catch (e) {}
+      return;
+    }
+    if (toNick.toLowerCase() === myNick.toLowerCase()) {
+      ticketMsg.textContent = '나에게는 선물할 수 없어요 · 나에게 쓰기를 눌러 주세요';
+      ticketMsg.hidden = false;
+      return;
+    }
+    var info = weekInfo(new Date());
+    var myKey = safeUserKey(myNick);
+    var toKey = safeUserKey(toNick);
+    var hold = ticketPair(eventsData.tickets && eventsData.tickets[myKey]);
+    if (hold[kind] < 1) { ticketMsg.textContent = def.name + '이 없어요'; ticketMsg.hidden = false; return; }
+    var toHold = ticketPair(eventsData.tickets && eventsData.tickets[toKey]);
+    ticketBusy = true;
+    ticketConfirm.disabled = true;
+    ticketConfirm.textContent = '⏳ 선물 중…';
+    var now = Date.now();
+    var myNext = {
+      weekly: hold.weekly - (kind === 'weekly' ? 1 : 0),
+      invincible: hold.invincible - (kind === 'invincible' ? 1 : 0),
+      updatedAt: now
+    };
+    var toNext = {
+      weekly: toHold.weekly + (kind === 'weekly' ? 1 : 0),
+      invincible: toHold.invincible + (kind === 'invincible' ? 1 : 0),
+      updatedAt: now
+    };
+    var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+    var log = { type: 'gift', kind: kind, from: myNick, to: toNick, ts: now };
+    Promise.all([
+      putJson(ticketHoldUrl(myKey), myNext),
+      putJson(ticketHoldUrl(toKey), toNext),
+      putJson(ticketLogLeafUrl(info.key, logId), log)
+    ]).then(function () {
+      ticketBusy = false;
+      eventsData.tickets[myKey] = ticketPair(myNext);
+      eventsData.tickets[toKey] = ticketPair(toNext);
+      if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
+      eventsData.ticketsLog[logId] = log;
+      closeTicketModal(true);
+      showToast('🎁 ' + toNick + '님에게 ' + def.name + '을 선물했어요', 2600);
+      bumpMeta(info.key);
+      renderEventsPage();
+    }, function () {
+      ticketBusy = false;
+      ticketConfirm.disabled = false;
+      ticketConfirm.textContent = '선물 확정';
+      ticketMsg.textContent = '선물을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+      ticketMsg.hidden = false;
+    });
+  }
+
+  /* ---- 이벤트 탭 전체 그리기 ---- */
+  function renderEventsPage() {
+    if (!eventsPage) return;
+    var info = weekInfo(new Date());
+    var wk = info.key;
+    eventsWeekRangeEl.textContent = info.label;
+    renderTicketCard(info);
+    renderAttendanceCard(info);
+    if (eventsData.weekKey === wk) {
+      renderRankCards(wk);
+      renderTicketLog(wk);
+    } else {
+      cheerKingList.hidden = true; bestPoseList.hidden = true; ticketLogList.hidden = true;
+      cheerKingEmpty.hidden = false; cheerKingEmpty.textContent = '이번 주 랭킹을 불러오는 중…';
+      bestPoseEmpty.hidden = false; bestPoseEmpty.textContent = '이번 주 베스트 포즈를 불러오는 중…';
+      ticketLogEmpty.hidden = false; ticketLogEmpty.textContent = '내역을 불러오는 중…';
+    }
+    renderEventsAdminPanel(info);
+  }
+  function syncEventsAdminUI() {
+    if (eventsAdminPill) {
+      eventsAdminPill.textContent = adminOn ? '🔓 방장 ON' : '🔒 방장';
+      eventsAdminPill.classList.toggle('is-on', adminOn);
+      eventsAdminPill.setAttribute('aria-pressed', adminOn ? 'true' : 'false');
+      eventsAdminPill.title = adminOn ? '방장 모드 켜짐 · 눌러서 잠그기' : '방장 모드 잠금 · 눌러서 방장 인증';
+    }
+    if (eventsAdminPanel) eventsAdminPanel.hidden = !adminOn;
+    if (currentView === 'events') renderEventsPage();
+  }
+  if (eventsRefresh) {
+    eventsRefresh.addEventListener('click', function () {
+      statusLoading = false;
+      loadStatus(true);
+      loadEvents(true);
+      if (adminOn) loadVisits();
+    });
+  }
+  if (eventsAdminPill) {
+    eventsAdminPill.addEventListener('click', function () {
+      if (adminOn) { adminSet(false); showToast('🔒 방장 모드를 잠갔어요', 1800); }
+      else openAdminModal(null);
+    });
+  }
+  if (evAdminMember) {
+    evAdminMember.addEventListener('change', function () {
+      evAdminMemberSel = evAdminMember.value || '';
+      renderEventsAdminPanel(weekInfo(new Date()));
+    });
+  }
+  if (evAdminKinds) {
+    Array.prototype.forEach.call(evAdminKinds.querySelectorAll('.ev-kind-btn'), function (b) {
+      b.addEventListener('click', function () {
+        evAdminKind = b.getAttribute('data-kind') === 'invincible' ? 'invincible' : 'weekly';
+        renderEventsAdminPanel(weekInfo(new Date()));
+      });
+    });
+  }
+  if (evAdminPlus) evAdminPlus.addEventListener('click', function () { adminAdjustTicket(evAdminKind, evAdminMember.value, 1); });
+  if (evAdminMinus) evAdminMinus.addEventListener('click', function () { adminAdjustTicket(evAdminKind, evAdminMember.value, -1); });
+  if (ticketClose) ticketClose.addEventListener('click', function () { closeTicketModal(); });
+  if (ticketCancel) ticketCancel.addEventListener('click', function () { closeTicketModal(); });
+  if (ticketModal) ticketModal.addEventListener('click', function (e) { if (e.target === ticketModal) closeTicketModal(); });
+  if (ticketGiftSelect) ticketGiftSelect.addEventListener('change', function () { updateTicketModalPreview(); });
+  if (ticketConfirm) {
+    ticketConfirm.addEventListener('click', function () {
+      if (!ticketAction || ticketBusy) return;
+      if (ticketAction.action === 'use') performTicketUse(ticketAction.kind);
+      else performTicketGift(ticketAction.kind, ticketGiftSelect.value);
+    });
+  }
+  syncEventsAdminUI();
+  /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 끝 ==== */
 
   /* ==== 👀 오늘 방문자 (방장 전용) ====
      사이트를 열 때마다(그리고 화면으로 돌아올 때 60초에 1번) 오늘 날짜(새벽 6시 기준 dateKey)에
@@ -7400,11 +8839,13 @@
   if (visitRefresh) visitRefresh.addEventListener('click', function () { loadVisits(); });
   /* ==== 👀 오늘 방문자 끝 ==== */
 
-  function renderStatus(data, info, goal, reason, rests) {
+  function renderStatus(data, info, goal, reason, rests, ticketsUsed) {
     var days = info.days;
     goal = normalizeGoal(goal == null ? DEFAULT_GOAL : goal);
     rests = normalizeRests(rests);
-    lastStatusArg = { data: data, info: info, goal: goal, reason: reason, rests: rests };
+    /* 🎟️ 이번 주 차감권 사용 기록 (ticketsUsed/{weekKey}) — 없으면 빈 맵. 원본 객체를 그대로 보관해 재렌더에도 유지한다 */
+    ticketsUsed = (ticketsUsed && typeof ticketsUsed === 'object') ? ticketsUsed : {};
+    lastStatusArg = { data: data, info: info, goal: goal, reason: reason, rests: rests, ticketsUsed: ticketsUsed };
     renderGoalValue(goal, reason);
     var dayMap = {};
     days.forEach(function (d) { dayMap[d.iso] = true; });
@@ -7464,17 +8905,19 @@
       if (b.latest !== a.latest) return b.latest - a.latest;
       return a.nick.localeCompare(b.nick, 'ko');
     });
-    /* 🎂 생일 주간 개인 목표(goal - 1, 최소 1회) · 😴 이번 주 휴식 인원은 일반 참여 목록에서 뺀다 */
+    /* 🎂 생일 주간 개인 목표(goal - 1, 최소 1회) · 🎟️ 차감권 사용분(-N회, 하한 1회) · 😴 이번 주 휴식 인원은 일반 참여 목록에서 뺀다 */
     members.forEach(function (m) {
       var rec = findMemberRecord(m.nick);
       m.birthdayWeek = rec ? isBirthdayWeekMember(rec, info) : false;
-      m.goal = personalGoalFor(goal, m.birthdayWeek);
+      m.baseGoal = personalGoalFor(goal, m.birthdayWeek);
+      m.ticketUsed = ticketUsedTotal(ticketsUsed, m.key);
+      m.goal = Math.max(1, m.baseGoal - m.ticketUsed);
     });
     var restMap = restKeyMap(rests);
     var restMembers = rests.map(function (r) { return { name: r.name, note: r.note, key: safeUserKey(r.name) }; });
     var activeMembers = members.filter(function (m) { return !restMap[m.key]; });
     sumPeopleEl.textContent = String(activeMembers.length);
-    lastGoalCounts = activeMembers.map(function (m) { return { count: m.count, bday: m.birthdayWeek }; });
+    lastGoalCounts = activeMembers.map(function (m) { return { count: m.count, bday: m.birthdayWeek, used: m.ticketUsed || 0 }; });
     renderGoalDone(goal);
 
     var myNick = loadMyNick();
@@ -7505,7 +8948,7 @@
     });
 
     lastStatusModel = {
-      info: info, goal: goal, reason: reason, rests: rests,
+      info: info, goal: goal, reason: reason, rests: rests, ticketsUsed: ticketsUsed,
       members: members, activeMembers: activeMembers, restMembers: restMembers,
       photos: photos, photoByUserDay: photoByUserDay
     };
@@ -7552,8 +8995,16 @@
           var bdayBadge = document.createElement('span');
           bdayBadge.className = 'bday-badge';
           bdayBadge.textContent = '🎂 생일 -1회';
-          bdayBadge.title = '생일 주간 · 이번 주 목표 ' + pGoal + '회';
+          bdayBadge.title = '생일 주간 · 기본 목표 ' + m.baseGoal + '회';
           name.appendChild(bdayBadge);
+        }
+        if (m.ticketUsed > 0) {
+          /* 🎟️ 차감권 사용 배지 — 이번 주 목표가 사용한 장수만큼 줄어든 멤버 */
+          var ticketBadge = document.createElement('span');
+          ticketBadge.className = 'ticket-badge';
+          ticketBadge.textContent = '🎫 차감 -' + m.ticketUsed + '회';
+          ticketBadge.title = '차감권 ' + m.ticketUsed + '장 사용 · 이번 주 목표 ' + m.baseGoal + '회 → ' + pGoal + '회';
+          name.appendChild(ticketBadge);
         }
 
         var score = document.createElement('span');
@@ -7648,6 +9099,8 @@
 
     /* 📋 주간 달성 · 미달성 정산 — 현황 탭 맨 밑 */
     renderSettlement();
+    /* 🎁 이벤트 탭이 열려 있으면 최신 현황(인증 횟수·사진)으로 랭킹·내 차감권 요약도 함께 갱신 */
+    if (currentView === 'events') renderEventsPage();
   }
 
   function setUpdatedText() {
@@ -7676,7 +9129,10 @@
     /* 👍😂🔥😡❌ 공감 이모티콘 — reactions/{weekKey}.json 1번만 가볍게 받아 온다(실패하면 직전 값 유지) */
     var reactionsReq = fetchJson(reactionsUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
       .then(function (j) { return (j && typeof j === 'object') ? j : {}; }, function () { return null; });
-    return Promise.all([checkinsReq, goalReq, metaP, restsReq, reactionsReq])
+    /* 🎟️ 이번 주 차감권 사용 기록 — 없으면 빈 맵, 읽기 실패 시에는 직전 값을 유지 */
+    var usedReq = fetchJson(ticketsUsedUrl(info.key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000)
+      .then(function (j) { return normalizeUsedMap(j); }, function () { return null; });
+    return Promise.all([checkinsReq, goalReq, metaP, restsReq, reactionsReq, usedReq])
       .then(function (res) {
         if (reqId !== statusReqId) return;
         var data = res[0];
@@ -7684,20 +9140,22 @@
         var goal = gs.goal;
         var reason = gs.reason;
         var rests = res[3] == null ? ((lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : []) : res[3];
+        var used = res[5] == null ? ((lastStatusModel && lastStatusModel.ticketsUsed) ? lastStatusModel.ticketsUsed : {}) : res[5];
         /* 공감 이모티콘 — 받아 오면 이번 주 것으로 교체, 실패하면 직전 값 유지(주가 바뀌면 빈 값에서 시작) */
         var rx = res[4];
         if (rx !== null) {
           reactionsWeekKey = info.key;
           reactionsData = rx;
+          if (eventsData.weekKey === info.key) eventsData.reactions = rx;
         } else if (reactionsWeekKey !== info.key) {
           reactionsWeekKey = info.key;
           reactionsData = {};
         }
         /* 인증 사진(Base64)이 들어 있어 데이터가 크므로, 내용·목표·사유·휴식 인원이 그대로면 DOM을 다시 그리지 않는다(이미지 깜빡임 방지). */
-        var raw = info.key + '|' + info.today + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + JSON.stringify(rests) + '|' + loadSavedNick() + '|' + loadMyNick();
+        var raw = info.key + '|' + info.today + '|' + goal + '|' + reason + '|' + JSON.stringify(data === undefined ? null : data) + '|' + JSON.stringify(rests) + '|' + JSON.stringify(used) + '|' + loadSavedNick() + '|' + loadMyNick();
         if (raw !== lastStatusKey) {
           lastStatusKey = raw;
-          renderStatus(data, info, goal, reason, rests);
+          renderStatus(data, info, goal, reason, rests, used);
         } else {
           refreshReactionUI(); /* checkins 등은 그대로이고 공감만 새로 받아온 경우 */
         }
@@ -7756,16 +9214,27 @@
     var isStatus = page === 'status';
     var isMembers = page === 'members';
     var isNotice = page === 'notice';
+    var isEvents = page === 'events';
     currentView = page;
     posePage.hidden = page !== 'pose';
     statusPage.hidden = !isStatus;
     membersPage.hidden = !isMembers;
     noticePage.hidden = !isNotice;
+    eventsPage.hidden = !isEvents;
     tabPose.setAttribute('aria-selected', page === 'pose' ? 'true' : 'false');
     tabStatus.setAttribute('aria-selected', isStatus ? 'true' : 'false');
     tabMembers.setAttribute('aria-selected', isMembers ? 'true' : 'false');
     tabNotice.setAttribute('aria-selected', isNotice ? 'true' : 'false');
-    if (isStatus) {
+    tabEvents.setAttribute('aria-selected', isEvents ? 'true' : 'false');
+    if (isEvents) {
+      closeLightbox();
+      eventsWeekRange.textContent = weekInfo(new Date()).label;
+      renderEventsPage(); /* 저장된 값으로 먼저 그리고 바로 새로 받는다 */
+      statusLoading = false; /* 현황(목표·인증 횟수·사진)도 함께 새로 확인 — 이벤트 랭킹·내 목표 요약에 쓴다 */
+      loadStatus(false);
+      loadEvents(true);
+      if (adminOn) loadVisits();
+    } else if (isStatus) {
       closeLightbox();
       weekRangeEl.textContent = weekInfo(new Date()).label;
       statusEmpty.hidden = true;
@@ -7798,6 +9267,7 @@
     recordVisit(false); /* 화면으로 돌아오면 60초에 1번만 방문 시각 갱신 */
     if (page === 'status') { loadStatus(false); if (adminOn) loadVisits(); }
     else if (page === 'members') loadMembers(false);
+    else if (page === 'events') { loadEvents(true); loadStatus(false); }
     else if (page === 'pose') syncTodayPose(true);
   });
   /* 업로드 성공 직후: 모달을 닫고 2페이지 현황판으로 바로 이동해 방금 올린 사진과 횟수를 보여준다. */
@@ -9341,7 +10811,9 @@
     var birthdayWeek = rec ? isBirthdayWeekMember(rec, info) : !!(own && own.birthdayWeek);
     var mbti = rec ? String(rec.mbti || '').trim().toUpperCase() : '';
     var goal = normalizeGoal(m.goal == null ? DEFAULT_GOAL : m.goal);
-    var personalGoal = personalGoalFor(goal, birthdayWeek);
+    /* 🎟️ 차감권을 쓴 멤버는 그 수만큼 목표가 줄어든다 (하한 1회) */
+    var usedTotal = ticketUsedTotal(m.ticketsUsed || {}, pc.key);
+    var personalGoal = Math.max(1, personalGoalFor(goal, birthdayWeek) - usedTotal);
     var count = own ? own.count : pc.count;
     var entries = own ? own.entries : {};
     /* 이번 주 목표에 먼저 도달한 순서(목표 도달 시각 ts) — 1등 목표 달성 판정용 */
