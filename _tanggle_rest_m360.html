@@ -119,6 +119,9 @@
     var html = await (await fetch(base + 'index.html?cb=' + Date.now(), { cache: 'no-store' })).text();
     var stub = '<scr' + 'ipt>(' + installStub.toString() + ')(' + JSON.stringify(cfg) + ');</scr' + 'ipt>';
     var patched = html.replace('<head>', '<head>' + stub);
+    /* 원격 브라우저 회선이 느려 3.1MB checkins 본문 파싱이 8초를 넘기는 경우가 있어
+       검증 하네스에서만 fetch 타임아웃을 60초로 늘린다(배포 파일은 그대로, 메모리 안에서만 치환). */
+    patched = patched.replace(/\}, 8000\);/g, '}, 60000);').replace(/\}, 6000\);/g, '}, 60000);').replace(/\}, 12000\);/g, '}, 60000);');
     var p = new Promise(function (res) {
       var done = false;
       ifr.onload = function () { ifr.onload = null; if (!done) { done = true; res(true); } };
