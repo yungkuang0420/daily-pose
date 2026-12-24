@@ -1960,9 +1960,17 @@
   .hall-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
   .hall-list[hidden]{display:none}
   .hall-row{padding:5px 8px 6px;border-radius:11px;background:#fff;border:1px solid var(--line);min-width:0}
-  .hall-row-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;margin:0 0 4px}
-  .hall-award{flex:0 1 auto;min-width:0;font-size:11px;font-weight:900;letter-spacing:-.25px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hall-prize{flex:none;padding:1px 6px;border-radius:999px;background:#ede9fe;border:1px solid rgba(124,58,237,.42);color:#5b21b6;font-size:9px;font-weight:900;letter-spacing:-.2px;line-height:1.4;white-space:nowrap}
+  .hall-row-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;margin:0 0 4px}
+  .hall-award{flex:0 1 auto;min-width:0;font-size:11px;font-weight:900;letter-spacing:-.3px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hall-note{font-size:9.5px;font-weight:800;letter-spacing:-.3px;opacity:.72}
+  .hall-prize{flex:none;padding:1px 5px;border-radius:999px;background:#ede9fe;border:1px solid rgba(124,58,237,.42);color:#5b21b6;font-size:9px;font-weight:900;letter-spacing:-.25px;line-height:1.4;white-space:nowrap}
+  @media (max-width:360px){
+    .hall-row{padding:5px 7px 6px}
+    .hall-row-head{gap:4px}
+    .hall-award{font-size:10.5px;letter-spacing:-.35px}
+    .hall-note{font-size:9px;letter-spacing:-.35px}
+    .hall-prize{font-size:8.5px;padding:1px 4px;letter-spacing:-.3px}
+  }
   .hall-tops{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
   .hall-chip{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;padding:2px 6px 2px 4px;border-radius:999px;background:#f7f4ff;border:1px solid rgba(124,58,237,.20)}
   .hall-chip.is-1{background:linear-gradient(135deg,#e6d8ff,#faf8ff);border-color:rgba(124,58,237,.55)}
@@ -2951,7 +2959,7 @@
     <p class="status-updated" id="membersUpdated">멤버 목록을 불러오는 중…</p>
   </div><!-- /membersPage -->
 
-  <!-- 테스트 사이트 전용: 다섯 번째 페이지 — 🎁 이벤트 (내 차감권·출석체크·베스트 포즈·이번 달 응원왕·내역·명예의 전당) -->
+  <!-- 테스트 사이트 전용: 다섯 번째 페이지 — 🎁 이벤트 (내 차감권·출석체크·베스트 포즈·이번 달 응원왕·명예의 전당·내역) -->
   <div class="page" id="eventsPage" role="tabpanel" aria-labelledby="tabEvents" hidden>
     <div class="kicker-row">
       <p class="kicker">🎁 이벤트</p>
@@ -3017,17 +3025,7 @@
       <p class="ev-empty" id="cheerKingEmpty" hidden>아직 이번 달 공감 기록이 없어요<br>인증샷을 크게 열어 공감을 눌러 보세요!</p>
     </section>
 
-    <!-- 5) 📜 차감권 사용·선물 내역 -->
-    <section class="ev-card" id="ticketLogCard" aria-labelledby="ticketLogTitle">
-      <div class="ev-head">
-        <h2 class="ev-title" id="ticketLogTitle">📜 차감권 사용·선물 내역</h2>
-        <span class="ev-sub">이번 주 최근 내역</span>
-      </div>
-      <ul class="ev-log-list" id="ticketLogList"></ul>
-      <p class="ev-empty" id="ticketLogEmpty" hidden>아직 사용·선물 내역이 없어요</p>
-    </section>
-
-    <!-- 6) 🏆 명예의 전당 — 이번 이벤트 월(월요일이 속한 달) 모든 주차 유효 인증 합산 · 3개 상 TOP 3 (불인정 제외) — 퍼플 -->
+    <!-- 5) 🏆 명예의 전당 — 이번 이벤트 월(월요일이 속한 달) 모든 주차 유효 인증 합산 · 3개 상 TOP 3 (불인정 제외) — 퍼플 -->
     <section class="ev-card ev-violet" id="hallCard" aria-labelledby="hallTitle">
       <div class="ev-head">
         <h2 class="ev-title" id="hallTitle">🏆 명예의 전당</h2>
@@ -3035,6 +3033,16 @@
       </div>
       <ul class="hall-list" id="hallList"></ul>
       <p class="ev-empty" id="hallEmpty" hidden>이번 달 인증을 집계하는 중…</p>
+    </section>
+
+    <!-- 6) 📜 차감권 사용·선물 내역 -->
+    <section class="ev-card" id="ticketLogCard" aria-labelledby="ticketLogTitle">
+      <div class="ev-head">
+        <h2 class="ev-title" id="ticketLogTitle">📜 차감권 사용·선물 내역</h2>
+        <span class="ev-sub">이번 주 최근 내역</span>
+      </div>
+      <ul class="ev-log-list" id="ticketLogList"></ul>
+      <p class="ev-empty" id="ticketLogEmpty" hidden>아직 사용·선물 내역이 없어요</p>
     </section>
 
     <p class="ev-rules">🧩 금주 차감권 조각 4개 → 🎫 금주 차감권 1장 교환 · 매일 출석 7일 완주 시 조각 1개<br>🎫 금주 차감권 · 이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>👑 무적 차감권 · 이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능<br>💣 횟수 증가권 · 상대에게 폭탄 투척 → 받는 사람 이번 주 목표 +1회 · 월요일(06:00~화 05:59)에만 투척 가능<br>🏆 명예의 전당 · 이번 달 유효 인증(불인정 제외) 합산 · 최고의 푸쉬업상은 대체 인증 0회 멤버 중 기본 인증 최다 · 동점은 가나다순 TOP 3<br>내 차감권은 본인 비밀번호 확인 후 잠금 해제 · 사용·선물·교환은 잠금 해제 상태에서 바로 실행 · 공감은 하루 최대 3개(오늘 사진만)</p>
@@ -9418,15 +9426,15 @@
   }
   function hallAwardDefs() {
     return [
-      { emoji: '💪', name: '최고의 푸쉬업상', prize: '5천원', unit: '회',
+      { emoji: '💪', name: '최고의 푸쉬업상', note: '대체없이 기본만', prize: '5천원', unit: '회',
         criteria: '이번 달 불인정을 뺀 유효 인증 중 대체 인증을 한 번도 쓰지 않고 기본 인증을 가장 많이 한 TOP 3',
         value: function (r) { return r.alt === 0 ? r.base : 0; },
         empty: '아직 대체 없이 기본 인증만 쌓은 멤버가 없어요' },
-      { emoji: '🔥', name: '빡세게 인증했상', prize: '1만원', unit: '회',
+      { emoji: '🔥', name: '빡세게 인증했상', note: '대체포함 전체', prize: '1만원', unit: '회',
         criteria: '이번 달 대체 인증까지 포함한 유효 인증 횟수가 가장 많은 TOP 3',
         value: function (r) { return r.base + r.alt; },
         empty: '아직 이번 달 유효 인증이 없어요' },
-      { emoji: '🔄', name: '대체 장인상', prize: '🧩 금주 차감권 조각 1개', unit: '회',
+      { emoji: '🔄', name: '대체 장인상', note: '대체 최다', prize: '🧩 금주 차감권 조각 1개', unit: '회',
         criteria: '이번 달 대체 인증을 가장 많이 사용한 TOP 3 · 0회는 제외',
         value: function (r) { return r.alt; },
         empty: '아직 대체 인증을 쓴 멤버가 없어요' }
@@ -9461,7 +9469,12 @@
       li.className = 'hall-row';
       var head = document.createElement('div'); head.className = 'hall-row-head';
       var nm = document.createElement('span'); nm.className = 'hall-award';
-      nm.textContent = aw.emoji + ' ' + aw.name;
+      nm.appendChild(document.createTextNode(aw.emoji + ' ' + aw.name));
+      if (aw.note) {
+        nm.appendChild(document.createTextNode(' '));
+        var nt = document.createElement('span'); nt.className = 'hall-note'; nt.textContent = '(' + aw.note + ')';
+        nm.appendChild(nt);
+      }
       nm.title = aw.criteria;
       var pz = document.createElement('span'); pz.className = 'hall-prize';
       pz.textContent = aw.prize;
