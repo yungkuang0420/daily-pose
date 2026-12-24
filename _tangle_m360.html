@@ -53,6 +53,12 @@
       var r = e && e.reason;
       SC.errors.push('unhandledrejection: ' + String((r && (r.stack || r.message)) || r));
     });
+    if (CFG.freshMembers) {
+      try {
+        W.localStorage.removeItem('poosheup_members_seen_ts');
+        W.localStorage.removeItem('poosheup_members_seen_map');
+      } catch (e) { SC.errors.push('fresh:' + e); }
+    }
     if (CFG.standalone) {
       try { Object.defineProperty(W.navigator, 'standalone', { configurable: true, get: function () { return true; } }); } catch (e) {}
       try {
@@ -93,7 +99,7 @@
     W.__tCheck.ready = true;
   }
 
-  var cfg = { standalone: true };
+  var cfg = { standalone: true, freshMembers: true };
   window.__load = async function (hash) {
     var base = ROOTS[site];
     var html = await (await fetch(base + 'index.html?cb=' + Date.now(), { cache: 'no-store' })).text();
