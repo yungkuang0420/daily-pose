@@ -95,7 +95,7 @@
     var FB = 'https://chordg-10-schedule-default-rtdb.firebaseio.com/pooshe-up-test';
     function stubFirebase(url) {
       var i = url.indexOf('/pooshe-up-test');
-      var path = i >= 0 ? url.slice(i + 14) : url;
+      var path = i >= 0 ? url.slice(i + '/pooshe-up-test'.length) : url;
       path = path.split('?')[0];
       if (path === '/meta/members.json') return { v: 1 };
       var mm = path.match(/^\/meta\/([^\/]+)\.json$/);
