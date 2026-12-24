@@ -1950,7 +1950,7 @@
   .ev-card.ev-rose .ev-rank-item.is-1{border-color:#ee7f9c;background:linear-gradient(135deg,#ffe0e9,#fffafb)}
   .ev-card.ev-rose .ev-rank-count b{color:#b3204a}
   .ev-card.ev-rose .ev-empty{border-color:rgba(230,70,110,.30)}
-  /* 🏆 명예의 전당(퍼플) 내부 포인트 — 3개 상 한 줄씩 컴팩트 */
+  /* 🏆 명예의 전당(퍼플) 내부 포인트 — 3개 상, 제목·괄호 소개는 줄바꿈을 허용해 잘림 없이 배치 */
   .ev-card.ev-violet{background:linear-gradient(180deg,#efe9ff 0%,#faf8ff 100%);border-color:#a78bfa;box-shadow:0 4px 12px rgba(109,40,217,.10)}
   .ev-card.ev-violet .ev-title{color:#5b21b6}
   .ev-card.ev-violet .ev-sub{color:#7c5bc4}
@@ -1960,10 +1960,10 @@
   .hall-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
   .hall-list[hidden]{display:none}
   .hall-row{padding:5px 8px 6px;border-radius:11px;background:#fff;border:1px solid var(--line);min-width:0}
-  .hall-row-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;margin:0 0 4px}
-  .hall-award{flex:0 1 auto;min-width:0;font-size:11px;font-weight:900;letter-spacing:-.3px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hall-note{font-size:9.5px;font-weight:800;letter-spacing:-.3px;opacity:.72}
-  .hall-prize{flex:none;padding:1px 5px;border-radius:999px;background:#ede9fe;border:1px solid rgba(124,58,237,.42);color:#5b21b6;font-size:9px;font-weight:900;letter-spacing:-.25px;line-height:1.4;white-space:nowrap}
+  .hall-row-head{display:flex;align-items:flex-start;justify-content:space-between;gap:5px;min-width:0;margin:0 0 4px}
+  .hall-award{flex:1 1 auto;min-width:0;font-size:11px;font-weight:900;letter-spacing:-.3px;line-height:1.35;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .hall-note{display:inline-block;max-width:100%;font-size:9.5px;font-weight:800;letter-spacing:-.3px;opacity:.72;line-height:1.3;white-space:normal;word-break:keep-all}
+  .hall-prize{flex:none;margin-top:1px;padding:1px 5px;border-radius:999px;background:#ede9fe;border:1px solid rgba(124,58,237,.42);color:#5b21b6;font-size:9px;font-weight:900;letter-spacing:-.25px;line-height:1.4;white-space:nowrap}
   @media (max-width:420px){
     .hall-row{padding:5px 7px 6px}
     .hall-row-head{gap:4px}
@@ -3057,7 +3057,7 @@
       <p class="ev-empty" id="ticketLogEmpty" hidden>아직 사용·선물 내역이 없어요</p>
     </section>
 
-    <p class="ev-rules">🧩 금주 차감권 조각 4개 → 🎫 금주 차감권 1장 교환 · 매일 출석 7일 완주 시 조각 1개<br>🎫 금주 차감권 · 이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>👑 무적 차감권 · 이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능<br>💣 횟수 증가권 · 상대에게 폭탄 투척 → 받는 사람 이번 주 목표 +1회 · 월요일(06:00~화 05:59)에만 투척 가능<br>🏆 명예의 전당 · 이번 달 유효 인증(불인정 제외) 합산 · 최고의 푸쉬업상은 대체 인증 0회 멤버 중 기본 인증 최다 · 동점은 가나다순 TOP 3<br>내 차감권은 본인 비밀번호 확인 후 잠금 해제 · 사용·선물·교환은 잠금 해제 상태에서 바로 실행 · 공감은 하루 최대 3개(오늘 사진만)</p>
+    <p class="ev-rules">🧩 금주 차감권 조각 4개 → 🎫 금주 차감권 1장 교환 · 매일 출석 7일 완주 시 조각 1개<br>🎫 금주 차감권 · 이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>👑 무적 차감권 · 이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능<br>💣 횟수 증가권 · 상대에게 폭탄 투척 → 받는 사람 이번 주 목표 +1회 · 월요일(06:00~화 05:59)에만 투척 가능<br>🏆 명예의 전당 · 이번 달 유효 인증(불인정 제외) 합산 · 최고의 푸쉬업상은 대체 포함 전체 최다 · 이달의 쉐프상은 인증 최소(그 달 모든 주차 휴식 멤버 제외) · 동점은 가나다순 TOP 3<br>내 차감권은 본인 비밀번호 확인 후 잠금 해제 · 사용·선물·교환은 잠금 해제 상태에서 바로 실행 · 공감은 하루 최대 3개(오늘 사진만)</p>
     <p class="status-updated" id="eventsUpdated">이벤트를 불러오는 중…</p>
   </div><!-- /eventsPage -->
 
@@ -7405,6 +7405,7 @@
     } else if (lastStatusModel) {
       renderMyStatusCard();
     }
+    if (currentView === 'events') renderHallCard(evHall.ym || currentEventMonthKey()); /* 🏆 명예의 전당 이달의 쉐프상 — 등록 멤버 명단 반영 */
   }
 
   /* 내 닉네임을 바꾸면 저장된 현황 데이터로 바로 다시 그린다(추가 요청 없음) */
@@ -9289,12 +9290,13 @@
 
   /* ---- 🏆 명예의 전당 — 이번 이벤트 월(주차 월요일이 속한 달)의 모든 주차 유효 인증을 합산해 3개 상 TOP 3 ----
      · 유효 인증 = 불인정(rejected === true)이 아닌 인증 · 기본 인증 = altType 없음 · 대체 인증 = altType 있음
-     · 최고의 푸쉬업상 = 대체 인증 0회인 멤버 중 기본 인증 최다 TOP 3 (5천원)
-     · 빡세게 인증했상 = 기본+대체 유효 인증 최다 TOP 3 (1만원)
-     · 대체 장인상 = 대체 인증 최다 TOP 3 · 0회는 제외 (🧩 금주 차감권 조각 1개)
-     · 현재 주차는 현황 탭이 받아 둔 lastStatusModel 을 그대로 쓰고, 지난 주차는 주차별 meta.v 가 바뀐 경우에만 checkins 를 받아 집계한다.
-       집계 결과(닉네임·기본/대체 횟수)만 localStorage 에 캐시해 이벤트 탭을 다시 열 때 큰 인증 데이터를 반복해서 받지 않는다. */
-  var HALL_CACHE_KEY = 'poosheup_hall_tally_v1';
+     · 최고의 푸쉬업상 = 대체 인증까지 포함한 전체 유효 인증 최다 TOP 3 (1등 1만원)
+     · 대체 장인상 = 유효 대체 인증 최다 TOP 3 · 0회는 제외 (1등 🧩 금주 차감권 조각 1개)
+     · 이달의 쉐프상 = 전체 유효 인증 최소 TOP 3 · 0회 포함 · 동점 가나다순 (1등 👑 무적 차감권 1장)
+       그 달 활동이 있던 주차(이번 주까지) 전부에 휴식(rests)으로 등록된 멤버는 제외하고 등록 멤버(membersState) 기준으로 센다.
+     · 현재 주차는 현황 탭이 받아 둔 lastStatusModel 을 그대로 쓰고, 지난 주차는 주차별 meta.v 가 바뀐 경우에만 checkins·rests 를 받아 집계한다.
+       집계 결과(닉네임·기본/대체 횟수·휴식 명단)만 localStorage 에 캐시해 이벤트 탭을 다시 열 때 큰 인증 데이터를 반복해서 받지 않는다. */
+  var HALL_CACHE_KEY = 'poosheup_hall_tally_v2';
   var evHall = { ym: '', reqId: 0, loading: false, weeks: null };
   var hallStatusFailed = false;
 
@@ -9303,11 +9305,12 @@
       var raw = localStorage.getItem(HALL_CACHE_KEY);
       if (!raw) return {};
       var o = JSON.parse(raw);
-      if (!o || o.v !== 1 || !o.weeks || typeof o.weeks !== 'object') return {};
+      if (!o || o.v !== 2 || !o.weeks || typeof o.weeks !== 'object') return {};
       var out = {};
       Object.keys(o.weeks).forEach(function (wk) {
         var rec = o.weeks[wk];
         if (!/^\d{4}-\d{2}-\d{2}$/.test(wk) || !rec || typeof rec !== 'object' || !rec.tally || typeof rec.tally !== 'object') return;
+        if (!Array.isArray(rec.rest)) rec.rest = [];
         out[wk] = rec;
       });
       return out;
@@ -9322,7 +9325,7 @@
         var rec = map[wk];
         if (rec && rec.tally) out[wk] = rec;
       });
-      localStorage.setItem(HALL_CACHE_KEY, JSON.stringify({ v: 1, weeks: out }));
+      localStorage.setItem(HALL_CACHE_KEY, JSON.stringify({ v: 2, weeks: out }));
     } catch (e) {}
   }
   function hallWeeksMap() {
@@ -9365,7 +9368,7 @@
     });
     return out;
   }
-  /* 이번 달 지난 주차들의 인증 집계 — 주차별 meta.v 확인 후 바뀐 주차만 checkins 를 다시 받는다.
+  /* 이번 달 지난 주차들의 인증 집계 — 주차별 meta.v 확인 후 바뀐 주차만 checkins·rests 를 다시 받는다.
      includeCurrent === true 는 현황(현재 주차) 불러오기가 실패했을 때만 쓰는 대체 경로. */
   function loadHallMonth(ym, includeCurrent) {
     if (!ym) return;
@@ -9383,13 +9386,20 @@
         .then(function (mm) {
           if (reqId !== evHall.reqId) return null;
           if (!mm.ok) return null; /* meta 확인 실패 → 캐시가 있으면 유지 */
-          if (rec && rec.mv === mm.mv && rec.tally) return null; /* 바뀐 것 없음 */
-          return fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(wk) + '.json?t=' + Date.now(), { cache: 'no-store' }, 40000)
-            .then(function (data) {
-              if (reqId !== evHall.reqId) return null;
-              map[wk] = { mv: mm.mv, tally: hallTallyFromRaw(data), ts: Date.now() };
-              return wk;
-            }, function () { return null; });
+          if (rec && rec.mv === mm.mv && rec.tally) return null; /* 바뀐 것 없음 — 휴식 명단도 같은 meta.v 에 함께 캐시된다 */
+          var t = Date.now();
+          return Promise.all([
+            fetchJson(FB_ROOT + '/checkins/' + encodeURIComponent(wk) + '.json?t=' + t, { cache: 'no-store' }, 40000)
+              .then(function (data) { return { ok: true, data: data }; }, function () { return { ok: false, data: null }; }),
+            fetchJson(restsUrl(wk) + '?t=' + t, { cache: 'no-store' }, 6000)
+              .then(function (j) { return normalizeRests(j); }, function () { return null; })
+          ]).then(function (r) {
+            if (reqId !== evHall.reqId) return null;
+            if (!r[0].ok) return null; /* 인증 데이터를 받지 못하면 기존 캐시 유지 */
+            var rest = r[1] != null ? r[1].map(function (x) { return x.name; }) : ((rec && Array.isArray(rec.rest)) ? rec.rest : []);
+            map[wk] = { mv: mm.mv, tally: hallTallyFromRaw(r[0].data), rest: rest, hasData: r[0].data != null, ts: Date.now() };
+            return wk;
+          });
         })
         .catch(function () { return null; });
     });
@@ -9400,24 +9410,44 @@
       if (currentView === 'events' && evHall.ym === ym) renderHallCard(ym);
     });
   }
-  /* 이번 달(ym) 합산 행 — 현재 주차는 lastStatusModel, 지난 주차는 주차 캐시에서 모은다 */
+  /* 이번 달(ym) 합산 행 — 현재 주차는 lastStatusModel, 지난 주차는 주차 캐시에서 모은다.
+     memberRows 는 '이달의 쉐프상' 용 — 등록 멤버 전원(0회 포함)과 그 달 모든 활동 주차에 휴식인지 여부(restedAll). */
   function hallMonthModel(ym) {
     var curWk = weekInfo(new Date()).key;
     var weeks = monthWeekKeys(ym);
     var merged = {};
     var pending = evHall.ym !== ym ? !!ym : evHall.loading;
+    var restWeekMaps = []; /* 그 달 활동이 있던(이번 주까지) 주차의 휴식 멤버 키 집합 */
+    function restSetOfObjects(rests) {
+      var set = {};
+      (rests || []).forEach(function (r) { if (r && r.name) set[safeUserKey(r.name)] = 1; });
+      return set;
+    }
+    function restSetOfNames(names) {
+      var set = {};
+      (names || []).forEach(function (n) { var s = String(n == null ? '' : n).trim(); if (s) set[safeUserKey(s)] = 1; });
+      return set;
+    }
     weeks.forEach(function (wk) {
       var tally = null;
       if (wk === curWk) {
-        if (lastStatusModel && lastStatusModel.info && lastStatusModel.info.key === wk) tally = hallTallyFromStatusModel(lastStatusModel);
-        else {
+        if (lastStatusModel && lastStatusModel.info && lastStatusModel.info.key === wk) {
+          tally = hallTallyFromStatusModel(lastStatusModel);
+          restWeekMaps.push(restSetOfObjects(normalizeRests(lastStatusModel.rests || [])));
+        } else {
           var curCache = hallWeeksMap()[wk];
-          if (curCache && curCache.tally) tally = curCache.tally;
+          if (curCache && curCache.tally) {
+            tally = curCache.tally;
+            if (curCache.hasData || (Array.isArray(curCache.rest) && curCache.rest.length)) restWeekMaps.push(restSetOfNames(curCache.rest));
+          }
           else if (!hallStatusFailed || evHall.loading) pending = true; /* 현황(현재 주차)을 기다리는 중 */
         }
       } else if (wk < curWk) {
         var c = hallWeeksMap()[wk];
-        if (c && c.tally) tally = c.tally;
+        if (c && c.tally) {
+          tally = c.tally;
+          if (c.hasData || (Array.isArray(c.rest) && c.rest.length)) restWeekMaps.push(restSetOfNames(c.rest));
+        }
         else if (evHall.loading) pending = true;
       } else {
         return; /* 아직 오지 않은 다음 주차는 집계하지 않는다 */
@@ -9434,22 +9464,36 @@
       });
     });
     var rows = Object.keys(merged).map(function (k) { return merged[k]; });
-    return { rows: rows, pending: pending };
+    var memberList = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+    var seenKey = {};
+    var memberRows = [];
+    memberList.forEach(function (m) {
+      var k = safeUserKey(m.name);
+      if (seenKey[k]) return;
+      seenKey[k] = 1;
+      var row = merged[k];
+      var restedAll = restWeekMaps.length > 0 && restWeekMaps.every(function (rm) { return !!rm[k]; });
+      memberRows.push({ key: k, nick: m.name, base: row ? row.base : 0, alt: row ? row.alt : 0, restedAll: restedAll });
+    });
+    return { rows: rows, memberRows: memberRows, pending: pending };
   }
   function hallAwardDefs() {
     return [
-      { emoji: '💪', name: '최고의 푸쉬업상', note: '대체없이 기본만', prize: '5천원', unit: '회',
-        criteria: '이번 달 불인정을 뺀 유효 인증 중 대체 인증을 한 번도 쓰지 않고 기본 인증을 가장 많이 한 TOP 3',
-        value: function (r) { return r.alt === 0 ? r.base : 0; },
-        empty: '아직 대체 없이 기본 인증만 쌓은 멤버가 없어요' },
-      { emoji: '🔥', name: '빡세게 인증했상', note: '대체포함 전체', prize: '1만원', unit: '회',
-        criteria: '이번 달 대체 인증까지 포함한 유효 인증 횟수가 가장 많은 TOP 3',
+      { emoji: '💪', name: '최고의 푸쉬업상', note: '운동 제일 열심히 한사람', prize: '1만원', unit: '회',
+        criteria: '이번 달 불인정을 뺀 유효 인증(대체 포함)을 가장 많이 한 TOP 3 · 1등에게 1만원',
         value: function (r) { return r.base + r.alt; },
         empty: '아직 이번 달 유효 인증이 없어요' },
-      { emoji: '🔄', name: '대체 장인상', note: '대체 최다', prize: '🧩 금주 차감권 조각 1개', unit: '회',
-        criteria: '이번 달 대체 인증을 가장 많이 사용한 TOP 3 · 0회는 제외',
+      { emoji: '🔄', name: '대체 장인상', note: '대체 인증을 제일 많이 한 사람',
+        prize: TICKET_KINDS.fragment.emoji + ' ' + TICKET_KINDS.fragment.name + ' 1' + TICKET_KINDS.fragment.unit, unit: '회',
+        criteria: '이번 달 유효 대체 인증을 가장 많이 한 TOP 3 · 0회는 제외 · 1등에게 ' + TICKET_KINDS.fragment.name + ' 1' + TICKET_KINDS.fragment.unit,
         value: function (r) { return r.alt; },
-        empty: '아직 대체 인증을 쓴 멤버가 없어요' }
+        empty: '아직 대체 인증을 쓴 멤버가 없어요' },
+      { emoji: '👨‍🍳', name: '이달의 쉐프상', note: '인증 제일 안한사람',
+        prize: TICKET_KINDS.invincible.emoji + ' ' + TICKET_KINDS.invincible.name + ' 1' + TICKET_KINDS.invincible.unit, unit: '회',
+        criteria: '이번 달 불인정을 뺀 전체 유효 인증이 가장 적은 TOP 3 · 그 달 모든 주차를 휴식한 멤버는 제외 · 1등에게 ' + TICKET_KINDS.invincible.name + ' 1' + TICKET_KINDS.invincible.unit,
+        value: function (r) { return r.base + r.alt; },
+        asc: true, fromMembers: true,
+        empty: '집계할 등록 멤버가 없어요' }
     ];
   }
   function renderHallCard(ym) {
@@ -9469,11 +9513,20 @@
     hallList.hidden = false;
     hallAwardDefs().forEach(function (aw) {
       var list = [];
-      hm.rows.forEach(function (r) {
-        var c = aw.value(r);
-        if (c > 0) list.push({ name: r.nick, count: c });
-      });
-      list.sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'ko'); });
+      if (aw.fromMembers) {
+        /* 이달의 쉐프상 — 등록 멤버 전원(0회 포함), 그 달 모든 활동 주차를 휴식한 멤버는 제외 */
+        hm.memberRows.forEach(function (r) {
+          if (r.restedAll) return;
+          list.push({ name: r.nick, count: aw.value(r) });
+        });
+      } else {
+        hm.rows.forEach(function (r) {
+          var c = aw.value(r);
+          if (c > 0) list.push({ name: r.nick, count: c });
+        });
+      }
+      if (aw.asc) list.sort(function (a, b) { return (a.count - b.count) || a.name.localeCompare(b.name, 'ko'); });
+      else list.sort(function (a, b) { return (b.count - a.count) || a.name.localeCompare(b.name, 'ko'); });
       var top = list.slice(0, 3).map(function (it, i) {
         return { name: it.name, count: it.count, medal: medalFor(list, i) };
       });
