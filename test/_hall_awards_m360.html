@@ -117,7 +117,12 @@
       var cm = path.match(/^\/checkins\/([^\/]+)\.json$/);
       if (cm) {
         var cwk = cm[1]; try { cwk = decodeURIComponent(cwk); } catch (e) {}
-        return Object.prototype.hasOwnProperty.call(CFG.checkins || {}, cwk) ? CFG.checkins[cwk] : null;
+        var cv = Object.prototype.hasOwnProperty.call(CFG.checkins || {}, cwk) ? CFG.checkins[cwk] : null;
+        if (!cv) return null;
+        /* 실제 DB 처럼 회원 키를 encodeURIComponent(safeUserKey) 로 저장한 모양으로 바꿔 돌려준다 */
+        var enc = {};
+        Object.keys(cv).forEach(function (k) { enc[encodeURIComponent(k).replace(/\./g, '%2E')] = cv[k]; });
+        return enc;
       }
       var rm = path.match(/^\/rests\/([^\/]+)\.json$/);
       if (rm) {
@@ -187,6 +192,8 @@
     /* 원격 브라우저 회선이 느려 큰 checkins 본문이 기본 타임아웃을 넘는 경우가 있어
        검증 하네스 메모리에서만 fetch 타임아웃을 늘린다(배포 파일은 그대로). */
     patched = patched.replace(/, 8000\)/g, ', 300000)').replace(/, 6000\)/g, ', 300000)').replace(/, 12000\)/g, ', 300000)').replace(/, 40000\)/g, ', 300000)').replace(/timeoutMs \|\| 8000/g, 'timeoutMs || 300000');
+    /* 검증용: 명예의 전당 집계 모델을 읽을 수 있게 노출(배포 파일은 그대로) */
+    patched = patched.replace('return { rows: rows, memberRows: memberRows, pending: pending };', 'window.__hallDebug = { ym: ym, rows: rows, memberRows: memberRows }; return { rows: rows, memberRows: memberRows, pending: pending };');
     var p = new Promise(function (res) {
       var done = false;
       ifr.onload = function () { ifr.onload = null; if (!done) { done = true; res(true); } };
