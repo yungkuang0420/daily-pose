@@ -353,6 +353,17 @@
   };
 
   window.__shot = function (on) { document.body.classList.toggle('shot', on !== false); };
+  /* 검증용: 본·테스트 사이트가 같은 github.io origin 의 localStorage 를 공유하므로,
+     다른 사이트 검증 때 저장된 '멤버 NEW 기준' 키만 지워 첫 방문 상태로 다시 본다. */
+  window.__resetSeen = function () {
+    var removed = [];
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf('poosheup_members_seen') === 0) { localStorage.removeItem(k); removed.push(k); }
+      });
+    } catch (e) {}
+    return JSON.stringify({ removed: removed });
+  };
   window.__load(q.get('hash') || '#members');
 })();
 </script>
