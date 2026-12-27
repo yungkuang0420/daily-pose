@@ -1171,7 +1171,7 @@
   .lb-reaction:active{transform:scale(.94)}
   .lb-reaction:focus-visible{outline:2px solid #d9f24a;outline-offset:2px}
   .lb-reaction.is-locked{opacity:.42}
-  .lb-reaction-note{width:100%;margin:6px 0 0;font-size:10.5px;font-weight:800;color:#cfe0d6;letter-spacing:-.15px;line-height:1.45;text-align:center;word-break:keep-all}
+  .lb-reaction-note{width:100%;margin:-4px 0 0;padding:0 2px;font-size:10.5px;font-weight:800;color:#cfe0d6;letter-spacing:-.2px;line-height:1.5;text-align:center;word-break:keep-all;text-wrap:balance;box-sizing:border-box}
   .lb-reaction-note[hidden]{display:none}
   .lb-reaction-note.is-warn{color:#fbbf24}
   /* 🚫 불인정 사진 — 피드 썸네일 어둡게 + 빨간 '불인정' 배지 */
@@ -7159,12 +7159,14 @@
     });
     if (lightboxReactionNote) {
       if (block) {
-        lightboxReactionNote.textContent = block;
+        lightboxReactionNote.textContent = block + ' (하루 최대 ' + EV_DAILY_CHEER_MAX + '개 · 오늘 사진만 · 내 사진 불가)';
         lightboxReactionNote.className = 'lb-reaction-note is-warn';
+      } else if (left > 0) {
+        lightboxReactionNote.textContent = '오늘 남은 공감 ' + left + ' / ' + EV_DAILY_CHEER_MAX + '개 · 오늘 사진만 · 내 사진 불가';
+        lightboxReactionNote.className = 'lb-reaction-note';
       } else {
-        lightboxReactionNote.textContent = '오늘 남은 공감 ' + left + ' / ' + EV_DAILY_CHEER_MAX + '개'
-          + (left === 0 ? ' · 오늘 누른 공감을 취소하면 1개가 다시 생겨요' : '');
-        lightboxReactionNote.className = 'lb-reaction-note' + (left === 0 ? ' is-warn' : '');
+        lightboxReactionNote.textContent = '오늘 남은 공감 0 / ' + EV_DAILY_CHEER_MAX + '개 · 누른 공감을 취소하면 다시 생겨요 (오늘 사진만)';
+        lightboxReactionNote.className = 'lb-reaction-note is-warn';
       }
     }
   }
