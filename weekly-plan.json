@@ -1,62 +1,62 @@
 {
-  "week": "2026-12-21 ~ 2026-12-27",
+  "week": "2026-12-28 ~ 2027-01-03",
   "status": "confirmed",
   "poses": [
     {
-      "date": "2026-12-21",
+      "date": "2026-12-28",
       "weekday": "월",
-      "category": "색깔 미션",
-      "title": "초록색 물건 찾아서 같이 찍기!",
-      "concept": "주변에서 초록색 물건 아무거나 찾아서 함께 들고 포즈 취해 찍기 (특정 물건 제한 없이 자유롭게)",
-      "preview_image": "downloads/pose-preview-2026-12-21.png"
+      "category": "웃긴 밈",
+      "title": "어깨 으쓱! \"난 아무것도 몰라요~\" 밈!",
+      "concept": "거울 앞에서 한 손으로 셀카를 찍으며, 다른 한 손 손바닥을 펴서 올리고 어깨를 귀까지 으쓱 올린 채 입을 삐죽 내밀며 모르쇠 표정을 짓는 밈 포즈 (헬스장·집 어디서나 가능)",
+      "preview_image": "downloads/pose-preview-2026-12-28.png"
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-29",
       "weekday": "화",
       "category": "손 모양",
-      "title": "한 손 동그라미 망원경!",
-      "concept": "엄지와 검지를 동그랗게 말아 한쪽 눈 앞에 대고 망원경처럼 카메라를 들여다보는 포즈 (비스듬한 각도)",
-      "preview_image": "downloads/pose-preview-2026-12-22.png"
+      "title": "한 손 사각 프레임! 얼굴 액자 포즈!",
+      "concept": "거울 앞에서 상체를 살짝 앞으로 기울인 채 한 손으로 셀카를 찍고, 남은 한 손 엄지·검지를 ㄱ자로 꺾어 턱 아래에 대어 액자처럼 만들고 윙크하는 거울 셀카",
+      "preview_image": "downloads/pose-preview-2026-12-29.png"
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-30",
       "weekday": "수",
-      "category": "소품 활용",
-      "title": "아무 물건이나 전화기로 이용해서 포즈!",
-      "concept": "벽이나 문틀에 기댄 채 주변의 아무 물건이나 전화기처럼 귀에 대고 통화하는 척 포즈 (물건 제한 없음)",
-      "preview_image": "downloads/pose-preview-2026-12-23.png"
+      "category": "웃긴 밈",
+      "title": "벽에 한 팔 짚고! 치명적인 척(벽치기) 밈!",
+      "concept": "거울 옆 벽이나 기둥에 한 팔을 짚고 비스듬히 기대서서, 남은 한 손으로 거울 셀카를 찍으며 과장되게 치명적인 표정을 짓는 벽치기 밈 포즈 (헬스장·집 어디서나 가능)",
+      "preview_image": "downloads/pose-preview-2026-12-30.png"
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-31",
       "weekday": "목",
-      "category": "운동 × 소품",
-      "title": "한쪽 무릎 꿇고 수건 깃발 흔들기!",
-      "concept": "한쪽 무릎을 바닥에 꿇은 런지 자세로 앉아, 남은 한 손으로 수건이나 양말을 머리 위로 흔들며 환호하는 거울 셀카",
-      "preview_image": "downloads/pose-preview-2026-12-24.png"
+      "category": "웃긴 밈 × 연기",
+      "title": "올해 마지막 날! 입 막고 \"헐 벌써 12월 31일?!\" 놀란 밈!",
+      "concept": "2026년 마지막 날 기념으로 한 손 전면 셀카를 찍으며, 남은 한 손으로 입을 가리고 두 눈을 동그랗게 뜨며 한 해가 벌써 끝났다는 충격받은 표정을 짓는 밈 포즈",
+      "preview_image": "downloads/pose-preview-2026-12-31.png"
     },
     {
-      "date": "2026-12-25",
+      "date": "2027-01-01",
       "weekday": "금",
-      "category": "색깔 미션 · 크리스마스",
-      "title": "빨간색 물건 찾아서 같이 찍기!",
-      "concept": "주변에서 빨간색 물건 아무거나 찾아서 함께 들고 자유롭게 포즈 취해 찍기 (크리스마스 기념, 특정 위치·물건 제한 없음)",
-      "preview_image": "downloads/pose-preview-2026-12-25.png"
+      "category": "운동 × 각도 트릭",
+      "title": "새해 첫날! 바닥 엎드려 한 손 플랭크(푸쉬업) 셀카!",
+      "concept": "새해 첫날 운동 기운을 담아 바닥에서 한 팔로 버티는 플랭크(푸쉬업) 자세를 취하고, 남은 한 손으로 바닥 가까이서 위를 향해 찍는 로우 앵글 전면 셀카",
+      "preview_image": "downloads/pose-preview-2027-01-01.png"
     },
     {
-      "date": "2026-12-26",
+      "date": "2027-01-02",
       "weekday": "토",
-      "category": "손 모양",
-      "title": "한 손 게 집게발 쪼그려 앉기!",
-      "concept": "바닥에 쪼그려 앉아 남은 한 손 엄지·검지를 쫙 벌려 게 집게발을 만들어 카메라 쪽으로 내밀며 장난치는 로우 앵글 거울 셀카",
-      "preview_image": "downloads/pose-preview-2026-12-26.png"
+      "category": "운동 × 균형",
+      "title": "한 발 들고! 학다리 한 손 고양이 귀!",
+      "concept": "한 발로 서서 다른 발을 뒤로 들어 올린 채 균형을 잡고, 남은 한 손 손가락을 굽혀 머리 옆에 고양이 귀 모양을 만들어 웃는 거울 전신 셀카",
+      "preview_image": "downloads/pose-preview-2027-01-02.png"
     },
     {
-      "date": "2026-12-27",
+      "date": "2027-01-03",
       "weekday": "일",
-      "category": "소품 × 연기",
-      "title": "아무 물건이나 마이크로 이용해서 포즈!",
-      "concept": "주변의 아무 물건이나 마이크처럼 손에 쥐고 눈 질끈 감은 채 열창하는 포즈 (물건 제한 없음)",
-      "preview_image": "downloads/pose-preview-2026-12-27.png"
+      "category": "소품 활용",
+      "title": "아무 물건이나 모자처럼 머리 위에 올리기!",
+      "concept": "바닥에 편하게 앉아 로우 앵글로 거울 셀카를 찍으며, 남은 한 손으로 수건·쿠션·컵 등 주변의 아무 물건이나 머리 위에 균형 잡아 올려놓고 시치미 떼는 포즈",
+      "preview_image": "downloads/pose-preview-2027-01-03.png"
     }
   ]
 }
