@@ -3812,7 +3812,7 @@
   CAM_LOGO.src = 'logo.png?v=20261222b';
 
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
-  var camStream = null, camFacing = 'user', camMirror = true, camOpen = false, camBusy = false;
+  var camStream = null, camFacing = 'environment', camMirror = false, camOpen = false, camBusy = false;
   /* 디지털 줌 (1.0x ~ 3.0x, 1x·1.5x·2x 버튼 + 두 손가락 핀치) */
   var CAM_ZOOM_MIN = 1, CAM_ZOOM_MAX = 3, CAM_ZOOM_PRESETS = [1, 1.5, 2];
   var camZoom = 1, camZoomPinchActive = false, camZoomPinchStartDist = 0, camZoomPinchStartZoom = 1;
@@ -4618,8 +4618,8 @@
     camStage.hidden = false;
     camOverlay.hidden = false;
     document.body.classList.add('cam-open');
-    camFacing = 'user';
-    camMirror = true;
+    camFacing = 'environment';
+    camMirror = false;
     camApplyMirror();
     camResetZoom();
     /* 마지막에 입력했던 닉네임을 자동으로 채워 둔다 */
@@ -8542,6 +8542,8 @@
     return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.slice(0, 7) : '';
   }
   function currentEventMonthKey() { return getEventMonthOfWeek(weekInfo(new Date()).key); }
+  /* ❤️ 이번 달 응원왕 & 🏆 명예의 전당 월간 집계 시작 달 — 2027년 1월(첫째 주 월요일 1.04)부터. 그 전 달은 랭킹을 집계하지 않는다 */
+  var MONTHLY_EVENT_START_YM = '2027-01';
   function ymMonthNum(ym) { return +String(ym || '').slice(5, 7); }
   function ymLabel(ym) { return ymMonthNum(ym) + '월'; }
   /* 그 달(YYYY-MM)에 속한 주차 키들 — 월요일(weekKey)이 그 달에 있는 주만 (오름차순) */
@@ -8648,7 +8650,8 @@
     }
     /* 이번 달 응원왕 집계용 — 이번 주차의 월요일(weekKey)이 속한 달의 모든 주차 reactions 를 함께 받아 둔다 */
     var evYm = getEventMonthOfWeek(wk);
-    var extraWeeks = monthWeekKeys(evYm).filter(function (w) { return w !== wk; });
+    /* 2027년 1월 전 주차는 응원왕·명예의 전당을 집계하지 않으므로 과거 주차 reactions 를 추가로 요청하지 않는다 */
+    var extraWeeks = evYm < MONTHLY_EVENT_START_YM ? [] : monthWeekKeys(evYm).filter(function (w) { return w !== wk; });
     var reqs = [
       getOr(ticketsRootUrl(), null),
       getOr(ticketsUsedUrl(wk), null),
@@ -8687,7 +8690,7 @@
         eventsData.monthReactions[w] = (j && typeof j === 'object') ? j : {};
       });
       eventsData.weekKey = wk;
-      loadHallMonth(evYm); /* 🏆 명예의 전당 — 지난 주차 인증 집계(주차별 meta.v 확인 후 바뀐 주차만) */
+      if (evYm >= MONTHLY_EVENT_START_YM) loadHallMonth(evYm); /* 🏆 명예의 전당 — 2027년 1월부터 집계(주차별 meta.v 확인 후 바뀐 주차만) */
       renderEventsPage();
       if (eventsUpdated) eventsUpdated.textContent = '마지막 확인 ' + kstTimeHM(Date.now()) + ' · 이벤트 탭 열 때 갱신';
       ensureAttendanceAwardForMy(); /* 7일 완주했는데 지급 플래그가 없는 경우(직전에 끊김) 조용히 재시도 */
@@ -9194,6 +9197,14 @@
 
   /* ---- ❤️ 이번 달 응원왕 TOP 5 (주차 월요일이 속한 달 합산 · 익명 제외) ---- */
   function renderCheerKingCard(ym) {
+    if (ym < MONTHLY_EVENT_START_YM) {
+      cheerKingSub.textContent = '1월부터 집계 · 1.04(월)~';
+      cheerKingList.textContent = '';
+      cheerKingList.hidden = true;
+      cheerKingEmpty.hidden = false;
+      cheerKingEmpty.textContent = '이번 달 응원왕은 2027년 1월(1.04 월)부터 집계가 시작돼요!';
+      return;
+    }
     cheerKingSub.textContent = ymLabel(ym) + ' 집계 · 첫 주 월~마지막 주 일';
     cheerKingEmpty.textContent = EV_EMPTY_KING;
     cheerKingList.textContent = '';
@@ -9299,7 +9310,7 @@
   /* 이번 달 지난 주차들의 인증 집계 — 주차별 meta.v 확인 후 바뀐 주차만 checkins·rests 를 다시 받는다.
      includeCurrent === true 는 현황(현재 주차) 불러오기가 실패했을 때만 쓰는 대체 경로. */
   function loadHallMonth(ym, includeCurrent) {
-    if (!ym) return;
+    if (!ym || ym < MONTHLY_EVENT_START_YM) return;
     if (evHall.ym !== ym) { evHall.ym = ym; evHall.reqId++; evHall.loading = false; }
     var curWk = weekInfo(new Date()).key;
     var weeks = monthWeekKeys(ym).filter(function (w) { return w < curWk || (includeCurrent && w === curWk); });
@@ -9427,6 +9438,14 @@
   function renderHallCard(ym) {
     if (!hallCard) return;
     ym = ym || currentEventMonthKey();
+    if (ym < MONTHLY_EVENT_START_YM) {
+      hallSub.textContent = '1월부터 집계 · 1.04(월)~';
+      hallList.textContent = '';
+      hallList.hidden = true;
+      hallEmpty.hidden = false;
+      hallEmpty.textContent = '명예의 전당은 2027년 1월(1.04 월)부터 집계가 시작돼요!';
+      return;
+    }
     var label = ymLabel(ym);
     hallSub.textContent = label + ' 집계 · 첫 주 월~마지막 주 일';
     var hm = hallMonthModel(ym);
