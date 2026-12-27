@@ -26,7 +26,7 @@
   var ifr = document.getElementById('frame');
   var out = document.getElementById('out');
   var q = new URLSearchParams(location.search);
-  var BASE = 'https://yungkuang0420.github.io/daily-pose/';
+  var BASE = q.get('site') === 'test' ? 'https://yungkuang0420.github.io/daily-pose/test/' : 'https://yungkuang0420.github.io/daily-pose/';
   var PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
   function enc(n) { return encodeURIComponent(String(n).trim()); }
   var AKEY = enc('알렌'), CKEY = enc('친구'), SKEY = enc('셋째'), NKEY = enc('나');
@@ -165,6 +165,7 @@
     function fbPath(url) {
       var i = url.indexOf('/pooshe-up');
       var p = i >= 0 ? url.slice(i + '/pooshe-up'.length) : url;
+      if (p.indexOf('-test/') === 0) p = p.slice('-test'.length);
       p = p.split('?')[0];
       try { p = decodeURIComponent(p); } catch (e) {}
       return p;
