@@ -57,8 +57,9 @@
     var SC = W.__mCheck = { writes: [], gets: [], blocked: [], errors: [], db: JSON.parse(JSON.stringify(CFG.db)) };
     try {
       sessionStorage.setItem('poosheup_admin', '1');
+      sessionStorage.setItem('poosheup_test_admin', '1');
       localStorage.setItem('poosheup_hide_pwa_notice', '1');
-      ['poosheup_nickname', 'poosheup_my_nick', 'poosheup_theme', 'poosheup_reactor_id', 'poosheup_hall_tally_v2'].forEach(function (k) { localStorage.removeItem(k); });
+      ['poosheup_nickname', 'poosheup_test_nickname', 'poosheup_my_nick', 'poosheup_theme', 'poosheup_reactor_id', 'poosheup_hall_tally_v2'].forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}
     if (CFG.fakeNow) {
       var RD = W.Date, fn = CFG.fakeNow;
