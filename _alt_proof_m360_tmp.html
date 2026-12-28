@@ -25,7 +25,6 @@
 (function () {
   var ifr = document.getElementById('frame');
   var out = document.getElementById('out');
-  var q = new URLSearchParams(location.search);
   var PAGES = {
     main: 'https://yungkuang0420.github.io/daily-pose/index.html',
     test: 'https://yungkuang0420.github.io/daily-pose/test/index.html'
@@ -35,7 +34,7 @@
   /* 페이지 스크립트보다 먼저 실행: Firebase 는 전부 스텁(네트워크 요청 없음), 카메라는 캔버스 스트림으로 대체 */
   function installStub(CFG) {
     var W = window;
-    var SC = W.__vCheck = { blocked: [], stubbed: [], errors: [], consoleErrors: [] };
+    var SC = W.__vCheck = { blocked: [], stubbed: [], errors: [], consoleErrors: [], ready: false };
     W.addEventListener('error', function (e) { SC.errors.push(String((e && e.message) || 'error')); });
     W.addEventListener('unhandledrejection', function (e) {
       var r = e && e.reason;
@@ -131,238 +130,258 @@
     while (Date.now() - t0 < ms) {
       var v = null;
       try { v = fn(); } catch (e) {}
-      if (v) return true;
+      if (v) return v;
       await sleep(step || 80);
     }
     return false;
   }
+  function errs() {
+    var c = (W() && W().__vCheck) || {};
+    return { errors: c.errors || [], consoleErrors: c.consoleErrors || [] };
+  }
+  function overlayOpen() { var d = D(); return !!d && !d.getElementById('camOverlay').hidden; }
+  function stageReady() { var d = D(); return !!d && !d.getElementById('camStage').hidden && !d.getElementById('camShutter').disabled; }
+  function proofModeOn() { var d = D(); return !!d && !d.getElementById('camStage').hidden && d.getElementById('camResultStage').hidden && !!d.getElementById('camAltProofBar') && !d.getElementById('camAltProofBar').hidden; }
+  function resultShown() { var d = D(); return !!d && d.getElementById('camStage').hidden && !d.getElementById('camResultStage').hidden; }
+  function imgReady(img) { return !!img && img.complete && img.naturalWidth > 0; }
 
   window.__load = async function (site) {
-    curSite = site === 'main' ? 'main' : 'test';
-    document.getElementById('cap').textContent = curSite.toUpperCase() + ' · 360 × 820';
-    out.textContent = 'loading ' + curSite + '…';
-    var html = await (await fetch(PAGES[curSite] + '?cb=' + Date.now(), { cache: 'no-store' })).text();
-    var hasNew = html.indexOf('camAltShootBtn') !== -1;
-    var stub = '<scr' + 'ipt>(' + installStub.toString() + ')({});</scr' + 'ipt>';
-    var patched = html.replace('<head>', '<head>' + stub);
-    var p = new Promise(function (res) {
-      var done = false;
-      ifr.onload = function () { ifr.onload = null; if (!done) { done = true; res(true); } };
-      setTimeout(function () { if (!done) { done = true; res(false); } }, 6000);
-    });
-    ifr.srcdoc = patched;
-    await p;
-    await waitFor(function () { return D() && D().getElementById('shootBtn') && typeof W().camCaptureMode !== 'undefined' && W().camOpen === false; }, 9000, 100);
-    await sleep(600);
-    var w = W(), d = D();
-    return show({
-      site: curSite, ok: ok, htmlHasNewMarkup: hasNew,
-      title: d.title, poseDate: d.documentElement.getAttribute('data-pose-date'),
-      docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
-      overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
-      errors: (w.__vCheck || {}).errors || []
-    });
+    try {
+      curSite = site === 'main' ? 'main' : 'test';
+      document.getElementById('cap').textContent = curSite.toUpperCase() + ' · 360 × 820';
+      out.textContent = 'loading ' + curSite + '…';
+      var html = await (await fetch(PAGES[curSite] + '?cb=' + Date.now(), { cache: 'no-store' })).text();
+      var hasNew = html.indexOf('camAltShootBtn') !== -1;
+      var stub = '<scr' + 'ipt>(' + installStub.toString() + ')({});</scr' + 'ipt>';
+      var patched = html.replace('<head>', '<head>' + stub);
+      ifr.srcdoc = patched;
+      await waitFor(function () { var w = W(), d = D(); return w && d && w.__vCheck && w.__vCheck.ready && d.getElementById('shootBtn') && d.getElementById('camShutter'); }, 12000, 100);
+      await sleep(1000);
+      var w = W(), d = D();
+      return show({
+        site: curSite, htmlHasNewMarkup: hasNew,
+        title: d.title, poseDate: d.documentElement.getAttribute('data-pose-date'),
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
+        overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        pwaDialogVisible: d.getElementById('homeInstallModal') ? !d.getElementById('homeInstallModal').hidden : null,
+        camMockReady: typeof w.__vStream !== 'undefined',
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
   };
 
   /* 모달 열기 → 포즈 촬영 → 결과 화면 → 대체 인증 패널: 야근/홈트 모드 버튼 확인 → 파일 입력 차단 확인 */
   window.__prepare = async function () {
-    var w = W(), d = D();
-    var pp = d.getElementById('posePage');
-    if (pp && pp.hidden) { var tp = d.getElementById('tabPose'); if (tp) tp.click(); await sleep(250); }
-    d.getElementById('shootBtn').click();
-    var opened = await waitFor(function () { return w.camOpen === true && w.camShutter.disabled === false; }, 9000, 100);
-    await sleep(250);
-    d.getElementById('camShutter').click();
-    var poseDone = await waitFor(function () { return w.camResultStage.hidden === false && !!w.camUploadPhoto && !!w.camResultBlob; }, 12000, 100);
-    await sleep(300);
-    var pose = {
-      opened: opened, poseDone: poseDone,
-      uploadLen: (w.camUploadPhoto || '').length,
-      uploadHead: (w.camUploadPhoto || '').slice(0, 32),
-      resultBlobSize: w.camResultBlob ? w.camResultBlob.size : 0,
-      resultImgSrc: d.getElementById('camResultImg').src,
-      stageHidden: d.getElementById('camStage').hidden,
-      resultHidden: d.getElementById('camResultStage').hidden
-    };
-    w.__poseSnap = pose;
-
-    d.getElementById('camAltToggle').click();
-    await sleep(200);
-    d.querySelector('#camAltTypes .cam-alt-type[data-alt="야근"]').click();
-    await sleep(250);
-
-    var pick = d.getElementById('camAltPick'), shoot = d.getElementById('camAltShootBtn'), file = d.getElementById('camAltFile');
-    var yageun = {
-      togglePressed: d.getElementById('camAltToggle').getAttribute('aria-pressed'),
-      help: txt(d.getElementById('camAltHelp')),
-      pickHiddenAttr: pick.hidden, pickVisible: vis(pick), pickDisplay: w.getComputedStyle(pick).display,
-      fileInputRect: R(file), fileInsideVisibleLabel: !!pick.offsetParent && vis(pick),
-      shootHiddenAttr: shoot.hidden, shootVisible: vis(shoot), shootText: txt(shoot), shootRect: R(shoot),
-      fileAccept: file.getAttribute('accept'),
-      proofPanelVisible: vis(d.getElementById('camAltProof'))
-    };
-
-    /* image 모드에서 파일 입력으로 증거를 넣으려 해도 차단되는지 */
-    var blockedOk = false, blockMsg = null, blockPhotoLen = 0;
     try {
-      var dt = new DataTransfer();
-      dt.items.add(new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'proof.png', { type: 'image/png' }));
-      file.files = dt.files;
-      file.dispatchEvent(new w.Event('change'));
+      var w = W(), d = D();
+      var pp = d.getElementById('posePage');
+      if (pp && pp.hidden) { var tp = d.getElementById('tabPose'); if (tp) tp.click(); await sleep(300); }
+      d.getElementById('shootBtn').click();
+      var opened = await waitFor(function () { return overlayOpen() && stageReady(); }, 9000, 100);
+      await sleep(300);
+      var vid = d.getElementById('camVideo');
+      var videoInfo = { vw: vid.videoWidth, vh: vid.videoHeight, rs: vid.readyState, hasStream: !!vid.srcObject };
+      d.getElementById('camShutter').click();
+      var poseDone = await waitFor(function () { return resultShown() && imgReady(d.getElementById('camResultImg')); }, 12000, 100);
       await sleep(400);
-      blockPhotoLen = (w.camAltProofPhoto || '').length;
-      blockMsg = txt(d.getElementById('camAltMsg'));
-      blockedOk = blockPhotoLen === 0 && !!blockMsg && blockMsg.indexOf('실시간 카메라 촬영') !== -1;
-    } catch (e) { blockMsg = 'ERR ' + e; }
+      var rimg = d.getElementById('camResultImg');
+      var pose = {
+        opened: opened, videoInfo: videoInfo, poseDone: poseDone,
+        resultImgSrc: rimg.src, resultNatural: { w: rimg.naturalWidth, h: rimg.naturalHeight },
+        saveHref: d.getElementById('camSave').getAttribute('href'),
+        stageHidden: d.getElementById('camStage').hidden,
+        resultHidden: d.getElementById('camResultStage').hidden
+      };
+      w.__poseSnap = pose;
 
-    /* 홈트: 앨범 동영상 선택 경로 유지 확인 */
-    d.querySelector('#camAltTypes .cam-alt-type[data-alt="홈트"]').click();
-    await sleep(250);
-    var home = {
-      pickHiddenAttr: pick.hidden, pickVisible: vis(pick), pickDisplay: w.getComputedStyle(pick).display,
-      pickText: txt(d.getElementById('camAltPickTxt')),
-      fileAccept: file.getAttribute('accept'),
-      shootHiddenAttr: shoot.hidden, shootVisible: vis(shoot),
-      help: txt(d.getElementById('camAltHelp'))
-    };
+      d.getElementById('camAltToggle').click();
+      await sleep(200);
+      d.querySelector('#camAltTypes .cam-alt-type[data-alt="야근"]').click();
+      await sleep(300);
 
-    /* 다시 야근으로 */
-    d.querySelector('#camAltTypes .cam-alt-type[data-alt="야근"]').click();
-    await sleep(250);
+      var pick = d.getElementById('camAltPick'), shoot = d.getElementById('camAltShootBtn'), file = d.getElementById('camAltFile');
+      var yageun = {
+        togglePressed: d.getElementById('camAltToggle').getAttribute('aria-pressed'),
+        help: txt(d.getElementById('camAltHelp')),
+        pickHiddenAttr: pick.hidden, pickVisible: vis(pick), pickDisplay: w.getComputedStyle(pick).display,
+        fileInputRect: R(file), fileInsideVisibleLabel: !!pick.offsetParent && vis(pick),
+        shootHiddenAttr: shoot.hidden, shootVisible: vis(shoot), shootText: txt(shoot), shootRect: R(shoot),
+        fileAccept: file.getAttribute('accept'),
+        proofPanelVisible: vis(d.getElementById('camAltProof')),
+        anyVisibleFileInputInPanel: Array.prototype.some.call(d.querySelectorAll('#camAltProof input[type="file"]'), function (i) { return vis(i) && i.getBoundingClientRect().width > 0 && !!i.offsetParent; })
+      };
 
-    return show({
-      site: curSite, pose: pose, yageun: yageun,
-      fileInputBlockedInImageMode: blockedOk, blockMsg: blockMsg, blockPhotoLen: blockPhotoLen,
-      home: home,
-      backToYageun: { shootText: txt(shoot), shootVisible: vis(shoot), pickVisible: vis(pick), pickHiddenAttr: pick.hidden },
-      errors: (w.__vCheck || {}).errors || []
-    });
+      /* image 모드에서 파일 입력으로 증거를 넣으려 해도 차단되는지 */
+      var blockedOk = false, blockMsg = null, blockPreviewVisible = null;
+      try {
+        var dt = new DataTransfer();
+        dt.items.add(new File([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], 'proof.png', { type: 'image/png' }));
+        file.files = dt.files;
+        file.dispatchEvent(new w.Event('change'));
+        await sleep(500);
+        blockMsg = txt(d.getElementById('camAltMsg'));
+        blockPreviewVisible = vis(d.getElementById('camAltPreviewImg'));
+        blockedOk = !blockPreviewVisible && !!blockMsg && blockMsg.indexOf('실시간 카메라 촬영') !== -1;
+      } catch (e) { blockMsg = 'ERR ' + e; }
+
+      /* 홈트: 앨범 동영상 선택 경로 유지 확인 */
+      d.querySelector('#camAltTypes .cam-alt-type[data-alt="홈트"]').click();
+      await sleep(300);
+      var home = {
+        pickHiddenAttr: pick.hidden, pickVisible: vis(pick), pickDisplay: w.getComputedStyle(pick).display,
+        pickText: txt(d.getElementById('camAltPickTxt')),
+        fileAccept: file.getAttribute('accept'),
+        shootHiddenAttr: shoot.hidden, shootVisible: vis(shoot),
+        help: txt(d.getElementById('camAltHelp')),
+        fileInputHasSize: R(file).w > 0 && R(file).h > 0
+      };
+
+      /* 다시 야근으로 */
+      d.querySelector('#camAltTypes .cam-alt-type[data-alt="야근"]').click();
+      await sleep(300);
+
+      return show({
+        site: curSite, pose: pose, yageun: yageun,
+        fileInputBlockedInImageMode: blockedOk, blockMsg: blockMsg, blockPreviewVisible: blockPreviewVisible,
+        home: home,
+        backToYageun: { shootText: txt(shoot), shootVisible: vis(shoot), pickVisible: vis(pick), pickHiddenAttr: pick.hidden, help: txt(d.getElementById('camAltHelp')) },
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
   };
 
   /* 📷 실시간 촬영 버튼 → alt-proof 촬영 화면 확인 */
   window.__enterProof = async function () {
-    var w = W(), d = D();
-    d.getElementById('camAltShootBtn').click();
-    var ready = await waitFor(function () {
-      return w.camCaptureMode === 'alt-proof' && d.getElementById('camStage').hidden === false && w.camShutter.disabled === false;
-    }, 9000, 100);
-    await sleep(300);
-    var bar = d.getElementById('camAltProofBar'), back = d.getElementById('camAltProofBack'), live = d.getElementById('camLiveAlt'), tip = d.getElementById('camTip');
-    var sheet = d.querySelector('.cam-sheet');
-    return show({
-      ready: ready, mode: w.camCaptureMode,
-      stageHidden: d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden,
-      proofBarHiddenAttr: bar.hidden, proofBarVisible: vis(bar), badge: txt(d.getElementById('camAltProofBadge')),
-      backText: txt(back), backVisible: vis(back),
-      liveAltHiddenAttr: live.hidden, liveAltVisible: vis(live), liveAltDisplay: w.getComputedStyle(live).display,
-      tip: txt(tip),
-      timerBtn: txt(d.getElementById('camTimerBtn')), timerDisabled: d.getElementById('camTimerBtn').disabled,
-      zoomVisible: vis(d.getElementById('camZoomBar')),
-      flipDisabled: d.getElementById('camFlip').disabled, flipText: txt(d.getElementById('camFlip')),
-      shutterDisabled: d.getElementById('camShutter').disabled,
-      barRect: R(bar), sheetRect: R(sheet), barInsideSheet: R(bar).r <= R(sheet).r + 0.5 && R(bar).l >= R(sheet).l - 0.5,
-      docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
-      overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
-      sheetScrollW: sheet.scrollWidth, sheetClientW: sheet.clientWidth,
-      errors: (w.__vCheck || {}).errors || []
-    });
+    try {
+      var w = W(), d = D();
+      d.getElementById('camAltShootBtn').click();
+      var ready = await waitFor(function () { return proofModeOn() && stageReady(); }, 9000, 100);
+      await sleep(400);
+      var bar = d.getElementById('camAltProofBar'), back = d.getElementById('camAltProofBack'), live = d.getElementById('camLiveAlt'), tip = d.getElementById('camTip');
+      var sheet = d.querySelector('.cam-sheet'), vid = d.getElementById('camVideo');
+      return show({
+        ready: ready,
+        stageHidden: d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden,
+        proofBarHiddenAttr: bar.hidden, proofBarVisible: vis(bar), badge: txt(d.getElementById('camAltProofBadge')),
+        backText: txt(back), backVisible: vis(back),
+        liveAltHiddenAttr: live.hidden, liveAltVisible: vis(live), liveAltDisplay: w.getComputedStyle(live).display,
+        tip: txt(tip),
+        timerBtn: txt(d.getElementById('camTimerBtn')), timerDisabled: d.getElementById('camTimerBtn').disabled,
+        zoomVisible: vis(d.getElementById('camZoomBar')),
+        flipDisabled: d.getElementById('camFlip').disabled, flipText: txt(d.getElementById('camFlip')),
+        shutterDisabled: d.getElementById('camShutter').disabled,
+        video: { vw: vid.videoWidth, vh: vid.videoHeight, rs: vid.readyState, hasStream: !!vid.srcObject, transform: vid.style.transform },
+        barRect: R(bar), sheetRect: R(sheet), barInsideSheet: R(bar).r <= R(sheet).r + 0.5 && R(bar).l >= R(sheet).l - 0.5,
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
+        overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        sheetScrollW: sheet.scrollWidth, sheetClientW: sheet.clientWidth,
+        sheetScrollTop: sheet.scrollTop,
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
   };
 
   /* ← 결과로 취소 → 다시 진입 → 카메라 전환(좌우반전)·줌 2x 동작 확인 */
   window.__cancelReenter = async function () {
-    var w = W(), d = D();
-    d.getElementById('camAltProofBack').click();
-    await sleep(350);
-    var cancel = {
-      mode: w.camCaptureMode,
-      stageHidden: d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden,
-      proofBarHiddenAttr: d.getElementById('camAltProofBar').hidden,
-      liveAltHiddenAttr: d.getElementById('camLiveAlt').hidden, liveAltVisible: vis(d.getElementById('camLiveAlt')),
-      tipRestored: txt(d.getElementById('camTip')),
-      poseUploadUnchanged: (w.camUploadPhoto || '').length === w.__poseSnap.uploadLen,
-      resultBlobUnchanged: w.camResultBlob && w.camResultBlob.size === w.__poseSnap.resultBlobSize,
-      resultImgUnchanged: d.getElementById('camResultImg').src === w.__poseSnap.resultImgSrc,
-      shootText: txt(d.getElementById('camAltShootBtn'))
-    };
+    try {
+      var w = W(), d = D();
+      d.getElementById('camAltProofBack').click();
+      await sleep(450);
+      var rimg = d.getElementById('camResultImg');
+      var cancel = {
+        stageHidden: d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden,
+        proofBarHiddenAttr: d.getElementById('camAltProofBar').hidden,
+        liveAltHiddenAttr: d.getElementById('camLiveAlt').hidden, liveAltVisible: vis(d.getElementById('camLiveAlt')),
+        tipRestored: txt(d.getElementById('camTip')),
+        resultImgUnchanged: rimg.src === w.__poseSnap.resultImgSrc,
+        resultNatural: { w: rimg.naturalWidth, h: rimg.naturalHeight },
+        saveHrefUnchanged: d.getElementById('camSave').getAttribute('href') === w.__poseSnap.saveHref,
+        shootText: txt(d.getElementById('camAltShootBtn')),
+        videoStopped: !d.getElementById('camVideo').srcObject
+      };
 
-    d.getElementById('camAltShootBtn').click();
-    var ready = await waitFor(function () {
-      return w.camCaptureMode === 'alt-proof' && d.getElementById('camStage').hidden === false && w.camShutter.disabled === false;
-    }, 9000, 100);
-    await sleep(250);
-    var mirrorBefore = w.camMirror;
-    d.getElementById('camFlip').click();
-    var flipped = await waitFor(function () { return w.camMirror === !mirrorBefore && w.camShutter.disabled === false; }, 6000, 100);
-    var mirrorAfter = w.camMirror;
-    /* 후면(미반전)으로 되돌려 크롭 계산을 단순하게 */
-    if (w.camMirror) { d.getElementById('camFlip').click(); await waitFor(function () { return w.camMirror === false && w.camShutter.disabled === false; }, 6000, 100); await sleep(150); }
-    d.querySelector('#camZoomBar .cam-zoom-btn[data-zoom="2"]').click();
-    await sleep(250);
-    return show({
-      site: curSite, cancel: cancel, reenterReady: ready,
-      flip: { mirrorBefore: mirrorBefore, mirrorAfter: mirrorAfter, flippedOk: flipped },
-      zoom: { camZoom: w.camZoom, zoomPressed: d.querySelector('#camZoomBar .cam-zoom-btn[data-zoom="2"]').getAttribute('aria-pressed'), videoTransform: d.getElementById('camVideo').style.transform }
-    });
+      d.getElementById('camAltShootBtn').click();
+      var ready = await waitFor(function () { return proofModeOn() && stageReady(); }, 9000, 100);
+      await sleep(300);
+      var vid = d.getElementById('camVideo');
+      var transformBefore = vid.style.transform;
+      d.getElementById('camFlip').click();
+      var flipped = await waitFor(function () { return !d.getElementById('camFlip').disabled && vid.style.transform !== transformBefore && !d.getElementById('camShutter').disabled; }, 6000, 100);
+      var transformAfterFlip = vid.style.transform;
+      /* 후면(미반전)으로 되돌려 크롭 계산을 단순하게 */
+      d.getElementById('camFlip').click();
+      await waitFor(function () { return vid.style.transform === transformBefore && !d.getElementById('camShutter').disabled; }, 6000, 100);
+      await sleep(200);
+      d.querySelector('#camZoomBar .cam-zoom-btn[data-zoom="2"]').click();
+      await sleep(300);
+      return show({
+        site: curSite, cancel: cancel, reenterReady: ready,
+        flip: { transformBefore: transformBefore, transformAfterFlip: transformAfterFlip, flippedOk: !!flipped },
+        zoom: { zoom2Pressed: d.querySelector('#camZoomBar .cam-zoom-btn[data-zoom="2"]').getAttribute('aria-pressed'), videoTransform: vid.style.transform, readoutHidden: d.getElementById('camZoomReadout').hidden },
+        timer: { text: txt(d.getElementById('camTimerBtn')) }
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
   };
 
   /* 셔터 → 증거 사진 캡처 확인 */
   window.__shootProof = async function () {
-    var w = W(), d = D();
-    d.getElementById('camShutter').click();
-    var done = await waitFor(function () {
-      return w.camCaptureMode === 'pose' && d.getElementById('camResultStage').hidden === false && (w.camAltProofPhoto || '').length > 100 && d.getElementById('camStage').hidden === true;
-    }, 8000, 100);
-    await sleep(300);
-    var img = d.getElementById('camAltPreviewImg');
-    await waitFor(function () { return img.complete && img.naturalWidth > 0; }, 3000, 80);
-    var shot = {
-      done: done, mode: w.camCaptureMode,
-      stageHidden: d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden,
-      proofBarHiddenAttr: d.getElementById('camAltProofBar').hidden,
-      liveAltHiddenAttr: d.getElementById('camLiveAlt').hidden, liveAltVisible: vis(d.getElementById('camLiveAlt')),
-      tipRestored: txt(d.getElementById('camTip')),
-      proofLen: w.camAltProofPhoto.length, proofHead: w.camAltProofPhoto.slice(0, 30),
-      previewMatches: img.src === w.camAltProofPhoto, previewVisible: vis(img),
-      previewNatural: { w: img.naturalWidth, h: img.naturalHeight },
-      previewHiddenAttr: img.hidden,
-      meta: txt(d.getElementById('camAltProofMeta')), metaVisible: vis(d.getElementById('camAltProofMeta')),
-      clearVisible: vis(d.getElementById('camAltClear')),
-      shootText: txt(d.getElementById('camAltShootBtn')),
-      proofPanelVisible: vis(d.getElementById('camAltProof')),
-      poseUploadUnchanged: (w.camUploadPhoto || '').length === w.__poseSnap.uploadLen && (w.camUploadPhoto || '').slice(0, 32) === w.__poseSnap.uploadHead,
-      resultBlobUnchanged: !!w.camResultBlob && w.camResultBlob.size === w.__poseSnap.resultBlobSize,
-      resultImgUnchanged: d.getElementById('camResultImg').src === w.__poseSnap.resultImgSrc,
-      resultImgVisible: vis(d.getElementById('camResultImg')),
-      zoomAfter: w.camZoom,
-      docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
-      overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
-      errors: (w.__vCheck || {}).errors || []
-    };
-    return show(shot);
+    try {
+      var w = W(), d = D();
+      d.getElementById('camShutter').click();
+      var done = await waitFor(function () { var img = d.getElementById('camAltPreviewImg'); return resultShown() && d.getElementById('camAltProofBar').hidden && img.src.indexOf('data:image/jpeg') === 0 && imgReady(img); }, 8000, 100);
+      await sleep(400);
+      var img = d.getElementById('camAltPreviewImg'), rimg = d.getElementById('camResultImg'), vid = d.getElementById('camVideo');
+      var shot = {
+        done: !!done,
+        stageHidden: d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden,
+        proofBarHiddenAttr: d.getElementById('camAltProofBar').hidden,
+        liveAltHiddenAttr: d.getElementById('camLiveAlt').hidden, liveAltVisible: vis(d.getElementById('camLiveAlt')),
+        tipRestored: txt(d.getElementById('camTip')),
+        proofLen: img.src.length, proofHead: img.src.slice(0, 30),
+        previewVisible: vis(img), previewHiddenAttr: img.hidden,
+        previewNatural: { w: img.naturalWidth, h: img.naturalHeight },
+        meta: txt(d.getElementById('camAltProofMeta')), metaVisible: vis(d.getElementById('camAltProofMeta')),
+        clearVisible: vis(d.getElementById('camAltClear')),
+        shootText: txt(d.getElementById('camAltShootBtn')),
+        proofPanelVisible: vis(d.getElementById('camAltProof')),
+        resultImgUnchanged: rimg.src === w.__poseSnap.resultImgSrc,
+        resultNaturalUnchanged: rimg.naturalWidth === w.__poseSnap.resultNatural.w && rimg.naturalHeight === w.__poseSnap.resultNatural.h,
+        resultImgVisible: vis(rimg),
+        saveHrefUnchanged: d.getElementById('camSave').getAttribute('href') === w.__poseSnap.saveHref,
+        videoStopped: !vid.srcObject, videoPaused: vid.paused,
+        zoomAfter: { zoom2Pressed: d.querySelector('#camZoomBar .cam-zoom-btn[data-zoom="2"]').getAttribute('aria-pressed') },
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
+        overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        errs: errs()
+      };
+      return show(shot);
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
   };
 
   /* 지우기 → 버튼 문구 복귀, 스트림 정지, 최종 오류·차단 목록 */
   window.__finalize = async function () {
-    var w = W(), d = D();
-    d.getElementById('camAltClear').click();
-    await sleep(250);
-    var afterClear = {
-      proofLen: (w.camAltProofPhoto || '').length,
-      previewImgHidden: d.getElementById('camAltPreviewImg').hidden,
-      metaHidden: d.getElementById('camAltProofMeta').hidden,
-      clearHidden: d.getElementById('camAltClear').hidden,
-      shootText: txt(d.getElementById('camAltShootBtn')),
-      poseResultStillThere: !!w.camResultBlob && w.camResultBlob.size === w.__poseSnap.resultBlobSize && d.getElementById('camResultImg').src === w.__poseSnap.resultImgSrc
-    };
-    var tracks = w.__vStream ? w.__vStream.getTracks() : [];
-    var c = w.__vCheck || {};
-    var res = {
-      site: curSite, afterClear: afterClear,
-      camStreamStoppedAfterCapture: w.camStream === null,
-      mockStreamLive: tracks.map(function (t) { return t.readyState; }),
-      check: { blocked: c.blocked || [], stubbedCount: (c.stubbed || []).length, errors: c.errors || [], consoleErrors: c.consoleErrors || [] }
-    };
-    return show(res);
+    try {
+      var w = W(), d = D();
+      d.getElementById('camAltClear').click();
+      await sleep(300);
+      var img = d.getElementById('camAltPreviewImg');
+      var afterClear = {
+        previewImgHidden: img.hidden, previewSrcRemoved: !img.getAttribute('src'),
+        metaHidden: d.getElementById('camAltProofMeta').hidden,
+        clearHidden: d.getElementById('camAltClear').hidden,
+        shootText: txt(d.getElementById('camAltShootBtn')),
+        pickVisible: vis(d.getElementById('camAltPick')), shootVisible: vis(d.getElementById('camAltShootBtn')),
+        poseResultStillThere: d.getElementById('camResultImg').src === w.__poseSnap.resultImgSrc && d.getElementById('camResultImg').naturalWidth === w.__poseSnap.resultNatural.w
+      };
+      var tracks = w.__vStream ? w.__vStream.getTracks() : [];
+      var c = w.__vCheck || {};
+      return show({
+        site: curSite, afterClear: afterClear,
+        videoStopped: !d.getElementById('camVideo').srcObject,
+        mockStreamTrackStates: tracks.map(function (t) { return t.readyState; }),
+        check: { blocked: c.blocked || [], stubbedCount: (c.stubbed || []).length, errors: c.errors || [], consoleErrors: c.consoleErrors || [] }
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
   };
 
   window.__shotMode = function (on) {
@@ -370,14 +389,10 @@
     return document.body.className;
   };
   window.__shotState = function () {
-    var w = W(), d = D();
+    var d = D();
     if (!d) return null;
-    return { mode: w.camCaptureMode, stageHidden: d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden, modalOpen: w.camOpen };
+    return { overlayOpen: overlayOpen(), proofMode: proofModeOn(), resultShown: resultShown(), stageReady: stageReady() };
   };
-
-  if (q.get('auto')) {
-    window.__load(q.get('site') || 'test').then(function () { return window.__prepare(); }).then(function () { return window.__enterProof(); }).then(function () { return window.__cancelReenter(); }).then(function () { return window.__shootProof(); }).then(function () { return window.__finalize(); });
-  }
 })();
 </script>
 </body>
