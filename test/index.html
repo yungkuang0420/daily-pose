@@ -849,13 +849,18 @@
   .rest-note{font-weight:700;color:var(--ink-soft)}
   /* 😴 휴식 인원 관리 창 */
   .rest-row{padding:8px 9px;border-radius:12px;border:1.5px solid var(--line);background:#fafaf5;margin:0 0 6px}
-  .rest-row-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .rest-row-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 6px;margin-bottom:6px}
+  .rest-row-who{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+  .rest-row-acts{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+  .rest-row-period{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:999px;background:#eef4da;border:1px solid rgba(168,198,42,.55);color:#365314;font-size:9.5px;font-weight:900;letter-spacing:-.15px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
   .rest-row-name{font-size:13px;font-weight:900;letter-spacing:-.25px;color:var(--ink)}
   .rest-row-edit{display:flex;align-items:center;gap:6px}
   .rest-row-edit .cam-nick-input{flex:1 1 auto;min-width:0;padding:9px 10px;font-size:13.5px}
   .rest-row-edit .goal-btn{flex:none;padding:9px 11px;font-size:12px}
   .rest-row-del{padding:4px 8px;border-radius:999px;border:1.5px solid rgba(220,38,38,.5);background:#fff;color:#b91c1c;font:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.15px;cursor:pointer}
   .rest-row-del:active{transform:scale(.96)}
+  .rest-row-del:disabled{opacity:.55;cursor:default}
+  .rest-row-del-all{border-color:rgba(217,119,6,.55);color:#b45309}
   .rest-manage-empty{margin:0 0 8px;padding:10px 9px;border-radius:11px;border:1.5px dashed rgba(17,27,22,.18);font-size:11.5px;font-weight:700;color:var(--ink-soft);text-align:center}
   .rest-add{margin-top:10px;padding:10px 10px 11px;border-radius:14px;border:1.5px solid var(--line);background:#fafaf5}
   .rest-add-label{margin:0 0 7px;font-size:12px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
@@ -865,6 +870,17 @@
   .rest-add .goal-btn-primary{display:block;width:100%;margin-top:10px}
   .rest-add .admin-msg{margin:6px 2px 0}
   .rest-close-btn{display:block;width:100%;margin-top:12px}
+  /* 📅 휴식 기간 선택 — 빠른 칩 + 시작/종료 주차 드롭다운 + 적용 기간 요약 */
+  .rest-period{margin:8px 0 0}
+  .rest-add .rest-period-label{margin:0 0 6px}
+  .rest-add .rest-period-chips{margin:0 0 6px;gap:5px}
+  .rest-period-chips .goal-chip{padding:6px 9px;font-size:11px;line-height:1.2}
+  .rest-period-chips .goal-chip:disabled{opacity:.55;cursor:default}
+  .rest-period-field{display:flex;align-items:center;gap:6px;margin:0 0 5px}
+  .rest-period-field > span{flex:none;width:46px;font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink-soft);line-height:1.2;white-space:nowrap}
+  .rest-period-field .my-select{flex:1 1 auto;min-width:0;width:auto;margin:0;padding:7px 8px;font-size:11.5px;line-height:1.25}
+  .rest-period-field .my-select:disabled{opacity:.55;cursor:default}
+  .rest-period-summary{margin:6px 0 0;padding:6px 8px;border-radius:9px;background:rgba(217,242,74,.22);border:1px solid rgba(168,198,42,.45);font-size:11px;font-weight:900;letter-spacing:-.2px;color:#2f3b16;line-height:1.35;text-align:center;font-variant-numeric:tabular-nums}
   /* 🙋 나의 현황 — 생일·휴식 배지 줄 */
   .my-flag-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:5px 0 0}
   .my-flag{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:999px;font-size:9.5px;font-weight:900;letter-spacing:-.15px;line-height:1.3;white-space:nowrap}
@@ -2282,6 +2298,9 @@
   html[data-theme="dark"] .rest-add{background:rgba(255,255,255,.045)}
   html[data-theme="dark"] .rest-row-del{background:rgba(255,255,255,.06);border-color:rgba(255,122,122,.6);color:#ff9c9c}
   html[data-theme="dark"] .rest-manage-empty{border-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .rest-row-period{background:rgba(217,242,74,.12);border-color:rgba(217,242,74,.45);color:#e6f5a8}
+  html[data-theme="dark"] .rest-row-del-all{border-color:rgba(251,191,36,.55);color:#fcd34d}
+  html[data-theme="dark"] .rest-period-summary{background:rgba(217,242,74,.10);border-color:rgba(217,242,74,.35);color:#e6f5a8}
   html[data-theme="dark"] .my-flag-bday{background:rgba(244,114,182,.18);border-color:rgba(244,114,182,.55);color:#fbcfe8}
   html[data-theme="dark"] .my-flag-rest{background:rgba(148,163,184,.18);border-color:rgba(148,163,184,.5);color:#e2e8f0}
   /* ==== 테스트 사이트 전용 — 탭 · 이번 주 운동 현황 끝 ==== */
@@ -3386,6 +3405,25 @@
     <div class="rest-add">
       <p class="rest-add-label">➕ 휴식 인원 추가</p>
       <select class="my-select" id="restAddSelect" aria-label="휴식 인원으로 추가할 멤버 선택"></select>
+      <div class="rest-period" id="restPeriod">
+        <p class="rest-add-label rest-period-label">📅 휴식 기간</p>
+        <div class="goal-reason-chips rest-period-chips" id="restPeriodChips" role="group" aria-label="휴식 기간 빠른 선택">
+          <button class="goal-chip" type="button" data-weeks="1" aria-pressed="true">1주(이번 주)</button>
+          <button class="goal-chip" type="button" data-weeks="2" aria-pressed="false">2주</button>
+          <button class="goal-chip" type="button" data-weeks="3" aria-pressed="false">3주</button>
+          <button class="goal-chip" type="button" data-weeks="4" aria-pressed="false">4주</button>
+          <button class="goal-chip" type="button" data-weeks="custom" aria-pressed="false">직접 선택</button>
+        </div>
+        <label class="rest-period-field">
+          <span>시작 주차</span>
+          <select class="my-select" id="restPeriodStart" aria-label="휴식 시작 주차"></select>
+        </label>
+        <label class="rest-period-field">
+          <span>종료 주차</span>
+          <select class="my-select" id="restPeriodEnd" aria-label="휴식 종료 주차"></select>
+        </label>
+        <p class="rest-period-summary" id="restPeriodSummary" aria-live="polite"></p>
+      </div>
       <div class="goal-reason-chips" id="restNoteChips" role="group" aria-label="휴식 사유 빠른 선택">
         <button class="goal-chip" type="button" data-note="부상" aria-pressed="false">부상</button>
         <button class="goal-chip" type="button" data-note="여행" aria-pressed="false">여행</button>
@@ -6227,6 +6265,13 @@
   var restNoteInput = document.getElementById('restNoteInput');
   var restMsg = document.getElementById('restMsg');
   var restAddBtn = document.getElementById('restAddBtn');
+  var restPeriodChipsEl = document.getElementById('restPeriodChips');
+  var restPeriodStartSel = document.getElementById('restPeriodStart');
+  var restPeriodEndSel = document.getElementById('restPeriodEnd');
+  var restPeriodSummary = document.getElementById('restPeriodSummary');
+  var restPeriodChips = restPeriodChipsEl ? Array.prototype.slice.call(restPeriodChipsEl.querySelectorAll('.goal-chip')) : [];
+  var restPeriodFrom = '', restPeriodTo = '', restPeriodCustom = false;
+  var REST_PERIOD_WEEK_COUNT = 12; /* 이번 주부터 12주(0~11주 뒤)까지 기간 선택 가능 */
   var restModalOpen = false, restBusy = false, restReturnFocus = null;
   var restChips = restNoteChipsEl ? Array.prototype.slice.call(restNoteChipsEl.querySelectorAll('.goal-chip')) : [];
   var todayFeed = document.getElementById('todayFeed');
@@ -7553,6 +7598,43 @@
   }
   function restsUrl(weekKey) { return FB_ROOT + '/rests/' + encodeURIComponent(weekKey) + '.json'; }
   function cleanRestNote(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 30); }
+  /* 휴식 기간 키(YYYY-MM-DD) — 그 주 시작 월요일로 정규화한다. 형식이 틀리면 빈 문자열 */
+  function normalizeRestPeriodKey(v) {
+    var s = String(v == null ? '' : v).trim();
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return '';
+    if (isoFromMs(Date.UTC(+m[1], +m[2] - 1, +m[3])) !== s) return '';
+    var wi = weekInfoFromKey(s);
+    return wi ? wi.key : '';
+  }
+  function addRestWeekKey(weekKey, weekOffset) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(weekKey || ''));
+    if (!m) return '';
+    return isoFromMs(Date.UTC(+m[1], +m[2] - 1, +m[3]) + weekOffset * 7 * DAY_MS);
+  }
+  function restWeekKeysBetween(fromKey, toKey) {
+    var out = [];
+    var cur = normalizeRestPeriodKey(fromKey), end = normalizeRestPeriodKey(toKey);
+    if (!cur || !end || end < cur) return out;
+    for (var i = 0; cur && cur <= end && i < 60; i++) { out.push(cur); cur = addRestWeekKey(cur, 1); }
+    return out;
+  }
+  function restMd(iso) { return (+iso.slice(5, 7)) + '.' + iso.slice(8, 10); }
+  /* 12.28(월)~1.17(일) — 시작 주 월요일 ~ 종료 주 일요일 */
+  function restWeekRangeText(fromKey, toKey) {
+    var a = weekInfoFromKey(normalizeRestPeriodKey(fromKey));
+    var b = weekInfoFromKey(normalizeRestPeriodKey(toKey || fromKey));
+    if (!a || !b) return '';
+    var s = a.days[0], e = b.days[6];
+    return restMd(s.iso) + '(' + s.label + ')~' + restMd(e.iso) + '(' + e.label + ')';
+  }
+  /* 12.28~1.17 — 기간 배지·토스트용 짧은 표기 */
+  function restWeekRangeShort(fromKey, toKey) {
+    var a = weekInfoFromKey(normalizeRestPeriodKey(fromKey));
+    var b = weekInfoFromKey(normalizeRestPeriodKey(toKey || fromKey));
+    if (!a || !b) return '';
+    return restMd(a.days[0].iso) + '~' + restMd(b.days[6].iso);
+  }
   function normalizeRests(raw) {
     var arr = null;
     if (Array.isArray(raw)) arr = raw;
@@ -7565,7 +7647,16 @@
       var k = name.toLowerCase();
       if (seen[k]) return;
       seen[k] = true;
-      out.push({ name: name, note: cleanRestNote(it.note) });
+      var rec = { name: name, note: cleanRestNote(it.note) };
+      /* 선택적 휴식 기간 — { periodFrom, periodTo } = 주 시작 월요일 키. 예전 데이터에는 없으므로 있을 때만 보존 */
+      var pf = normalizeRestPeriodKey(it.periodFrom), pt = normalizeRestPeriodKey(it.periodTo);
+      if (pf || pt) {
+        if (!pf) pf = pt;
+        if (!pt) pt = pf;
+        if (pt < pf) pt = pf;
+        rec.periodFrom = pf; rec.periodTo = pt;
+      }
+      out.push(rec);
     });
     return out;
   }
@@ -7623,12 +7714,74 @@
     var v = cleanRestNote(restNoteInput.value);
     restChips.forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-note') === v ? 'true' : 'false'); });
   }
+  /* 추가 드롭다운 후보 — 이번 주 이미 휴식 중인 멤버도 다음 주부터 연장 지정할 수 있도록 전체 멤버를 보여 준다 */
   function restMembersForAdd() {
     var rests = (lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : [];
     var taken = restKeyMap(rests);
     var list = (membersState && membersState.length) ? membersState : defaultMembersCopy();
-    return sortedMembers(list).filter(function (m) { return !taken[safeUserKey(m.name)]; });
+    return sortedMembers(list).filter(function (m) { return m && m.name; }).map(function (m) {
+      return { name: m.name, restingNow: !!taken[safeUserKey(m.name)] };
+    });
   }
+
+  /* 📅 휴식 기간 선택 — 이번 주(info.key)부터 12주(0~11주 뒤)까지 고를 수 있다 */
+  function restPeriodBaseKey() {
+    var info = (lastStatusModel && lastStatusModel.info) ? lastStatusModel.info : weekInfo(new Date());
+    return info.key;
+  }
+  function restPeriodWeekKeys() {
+    var base = restPeriodBaseKey(), out = [];
+    for (var i = 0; i < REST_PERIOD_WEEK_COUNT; i++) out.push(addRestWeekKey(base, i));
+    return out;
+  }
+  function syncRestPeriodUI() {
+    if (!restPeriodSummary) return;
+    var base = restPeriodBaseKey();
+    var count = restWeekKeysBetween(restPeriodFrom, restPeriodTo).length;
+    var pressed = 'custom';
+    if (!restPeriodCustom && restPeriodFrom === base && count >= 1 && count <= 4) pressed = String(count);
+    restPeriodChips.forEach(function (c) {
+      c.setAttribute('aria-pressed', c.getAttribute('data-weeks') === pressed ? 'true' : 'false');
+    });
+    restPeriodSummary.textContent = count
+      ? '📅 ' + restWeekRangeText(restPeriodFrom, restPeriodTo) + ' · 총 ' + count + '주 적용'
+      : '📅 적용 기간을 선택해 주세요';
+  }
+  function setRestPeriod(fromKey, toKey) {
+    var keys = restPeriodWeekKeys();
+    if (keys.indexOf(fromKey) === -1) fromKey = keys[0];
+    if (keys.indexOf(toKey) === -1) toKey = fromKey;
+    if (toKey < fromKey) toKey = fromKey;
+    restPeriodFrom = fromKey; restPeriodTo = toKey;
+    if (restPeriodStartSel) restPeriodStartSel.value = fromKey;
+    if (restPeriodEndSel) restPeriodEndSel.value = toKey;
+    syncRestPeriodUI();
+  }
+  function renderRestPeriodOptions() {
+    if (!restPeriodStartSel || !restPeriodEndSel) return;
+    var base = restPeriodBaseKey();
+    var keys = restPeriodWeekKeys();
+    /* 저장돼 있던 선택이 이번 주 기준 목록 밖이면 이번 주로 맞춘다 */
+    if (!restPeriodFrom || keys.indexOf(restPeriodFrom) === -1) restPeriodFrom = base;
+    if (!restPeriodTo || keys.indexOf(restPeriodTo) === -1) restPeriodTo = restPeriodFrom;
+    if (restPeriodTo < restPeriodFrom) restPeriodTo = restPeriodFrom;
+    [restPeriodStartSel, restPeriodEndSel].forEach(function (sel) {
+      sel.textContent = '';
+      keys.forEach(function (k) {
+        var o = document.createElement('option');
+        o.value = k;
+        o.textContent = restWeekRangeText(k, k) + (k === base ? ' (이번 주)' : '');
+        sel.appendChild(o);
+      });
+    });
+    restPeriodStartSel.value = restPeriodFrom;
+    restPeriodEndSel.value = restPeriodTo;
+    restPeriodStartSel.disabled = restBusy;
+    restPeriodEndSel.disabled = restBusy;
+    restPeriodChips.forEach(function (c) { c.disabled = restBusy; });
+    syncRestPeriodUI();
+  }
+
   function renderRestManageModal() {
     if (!restModalOpen) return;
     var info = (lastStatusModel && lastStatusModel.info) ? lastStatusModel.info : weekInfo(new Date());
@@ -7645,23 +7798,42 @@
       var row = document.createElement('div');
       row.className = 'rest-row';
       var top = document.createElement('div'); top.className = 'rest-row-top';
+      var who = document.createElement('div'); who.className = 'rest-row-who';
       var nm = document.createElement('span'); nm.className = 'rest-row-name'; nm.textContent = '😴 ' + r.name;
+      who.appendChild(nm);
+      var hasPeriod = !!(r.periodFrom && r.periodTo);
+      if (hasPeriod) {
+        var pb = document.createElement('span'); pb.className = 'rest-row-period';
+        pb.textContent = '📅 ' + restWeekRangeShort(r.periodFrom, r.periodTo);
+        pb.title = restWeekRangeText(r.periodFrom, r.periodTo) + ' · ' + restWeekKeysBetween(r.periodFrom, r.periodTo).length + '주';
+        who.appendChild(pb);
+      }
+      var acts = document.createElement('div'); acts.className = 'rest-row-acts';
+      if (hasPeriod && r.periodTo > info.key) {
+        var rel = document.createElement('button'); rel.type = 'button'; rel.className = 'rest-row-del rest-row-del-all'; rel.textContent = '남은 기간 해제';
+        rel.setAttribute('aria-label', r.name + ' 남은 기간 휴식 모두 해제');
+        rel.disabled = restBusy;
+        rel.addEventListener('click', function () { releaseRestPeriod(r, info.key); });
+        acts.appendChild(rel);
+      }
       var del = document.createElement('button'); del.type = 'button'; del.className = 'rest-row-del'; del.textContent = '해제';
       del.setAttribute('aria-label', r.name + ' 휴식 해제');
+      del.disabled = restBusy;
       del.addEventListener('click', function () {
         var next = rests.filter(function (_, i) { return i !== idx; });
         saveRests(next, "😴 '" + r.name + "'님 휴식 인원에서 해제했어요");
       });
-      top.appendChild(nm); top.appendChild(del);
+      acts.appendChild(del);
+      top.appendChild(who); top.appendChild(acts);
       var edit = document.createElement('div'); edit.className = 'rest-row-edit';
       var inp = document.createElement('input'); inp.className = 'cam-nick-input'; inp.type = 'text'; inp.maxLength = 30; inp.placeholder = '사유 (선택)'; inp.setAttribute('autocomplete', 'off');
       inp.value = r.note || ''; inp.setAttribute('aria-label', r.name + ' 휴식 사유');
       var sv = document.createElement('button'); sv.type = 'button'; sv.className = 'goal-btn goal-btn-primary'; sv.textContent = '사유 저장';
+      sv.disabled = restBusy;
       sv.addEventListener('click', function () {
         var note = cleanRestNote(inp.value);
         if (note === (r.note || '')) { showToast('바뀐 사유가 없어요', 1800); return; }
-        var next = rests.map(function (x, i) { return i === idx ? { name: x.name, note: note } : x; });
-        saveRests(next, "😴 '" + r.name + "'님 휴식 사유를 저장했어요");
+        saveRestNotePeriod(r, note, info);
       });
       inp.addEventListener('input', function () { if (!restMsg.hidden) restMsg.hidden = true; });
       inp.addEventListener('keydown', function (e) {
@@ -7673,18 +7845,21 @@
       row.appendChild(top); row.appendChild(edit);
       restManageList.appendChild(row);
     });
-    /* 추가 드롭다운 — 이미 휴식 중인 멤버는 뺀다 */
+    /* 추가 드롭다운 — 전체 멤버. 이번 주 이미 휴식 중이면 라벨에 표시만 해 구분한다 */
     var prevSel = restAddSelect.value;
     restAddSelect.textContent = '';
     var ph = document.createElement('option'); ph.value = ''; ph.textContent = '멤버 선택'; restAddSelect.appendChild(ph);
     var avail = restMembersForAdd();
     avail.forEach(function (m) {
-      var o = document.createElement('option'); o.value = m.name; o.textContent = m.name; restAddSelect.appendChild(o);
+      var o = document.createElement('option'); o.value = m.name;
+      o.textContent = m.name + (m.restingNow ? ' (이번 주 휴식)' : '');
+      restAddSelect.appendChild(o);
     });
     if (prevSel && avail.some(function (m) { return m.name === prevSel; })) restAddSelect.value = prevSel;
     restAddSelect.disabled = restBusy;
     restAddBtn.disabled = restBusy;
     restAddBtn.textContent = restBusy ? '⏳ 저장 중…' : '휴식 인원으로 추가';
+    renderRestPeriodOptions();
     syncRestChips();
   }
   function openRestModal() {
@@ -7693,6 +7868,8 @@
     restNoteInput.value = '';
     restMsg.hidden = true;
     restBusy = false;
+    var baseKey = restPeriodBaseKey();
+    restPeriodFrom = baseKey; restPeriodTo = baseKey; restPeriodCustom = false;
     restModal.hidden = false;
     restModalOpen = true;
     document.body.classList.add('lb-open');
@@ -7712,7 +7889,7 @@
     } catch (e) {}
     restReturnFocus = null;
   }
-  /* rests/{weekKey}.json = { items: [{ name, note }], updatedAt } 로 저장하고 meta/{weekKey}.json 을 갱신한다 */
+  /* rests/{weekKey}.json = { items: [{ name, note, periodFrom?, periodTo? }], updatedAt } 로 저장하고 meta/{weekKey}.json 을 갱신한다 */
   function saveRests(items, okMsg) {
     if (restBusy) return;
     var info = (lastStatusModel && lastStatusModel.info) ? lastStatusModel.info : weekInfo(new Date());
@@ -7741,6 +7918,241 @@
       restMsg.hidden = false;
     });
   }
+  function restFetchItems(weekKey) {
+    return fetchJson(restsUrl(weekKey) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
+      .then(function (j) { return normalizeRests(j); });
+  }
+  function restPutItems(weekKey, items) {
+    var clean = normalizeRests({ items: items });
+    return fetchJson(restsUrl(weekKey), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ items: clean, updatedAt: Date.now() }),
+      cache: 'no-store'
+    }, 10000).then(function () {
+      return bumpMeta(weekKey).then(function () { return clean; }, function () { return clean; });
+    });
+  }
+  function restFindMemberIdx(items, name) {
+    var k = String(name || '').toLowerCase();
+    for (var i = 0; i < items.length; i++) { if (String(items[i].name || '').toLowerCase() === k) return i; }
+    return -1;
+  }
+  /* 선택한 시작~종료 주차의 모든 rests/{weekKey}.json 에 추가(이미 있으면 사유·기간 갱신)한다.
+     - 시작 주차 앞(이번 주 이상)에서 같은 멤버가 이어서 휴식 중이면 그 주차들도 새 기간으로 함께 연장한다.
+     - 예전 기간이 새 종료 주차보다 길었으면 종료 주차 뒤의 주차들에서 그 멤버를 정리한다. */
+  function saveRestPeriod(name, note, fromKey, toKey) {
+    if (restBusy) return;
+    var info = (lastStatusModel && lastStatusModel.info) ? lastStatusModel.info : weekInfo(new Date());
+    var base = info.key;
+    var rangeKeys = restWeekKeysBetween(fromKey, toKey);
+    if (!rangeKeys.length) {
+      restMsg.textContent = '적용할 휴식 기간을 선택해 주세요';
+      restMsg.hidden = false;
+      return;
+    }
+    restBusy = true;
+    restMsg.hidden = true;
+    renderRestManageModal();
+    var failed = [];
+    var snap = {};          /* weekKey → 현재 items */
+    var backKeys = [];      /* 시작 주차 앞에서 이어서 휴식 중인 주차들(오름차순) */
+    var written = {};       /* weekKey → 저장된 items (이번 주 화면 갱신용) */
+    var chain = Promise.resolve();
+
+    /* 1) 선택한 주차 구간 읽기 */
+    rangeKeys.forEach(function (wk) {
+      chain = chain.then(function () {
+        return restFetchItems(wk).then(function (items) { snap[wk] = items; });
+      });
+    });
+    /* 2) 시작 주차 앞(이번 주 이상)에서 같은 멤버가 이어지는지 거슬러 확인 */
+    chain = chain.then(function () {
+      var cur = addRestWeekKey(fromKey, -1), guard = 0;
+      function stepBack() {
+        if (!cur || cur < base || guard >= REST_PERIOD_WEEK_COUNT) return Promise.resolve();
+        guard++;
+        var wk = cur;
+        return restFetchItems(wk).then(function (items) {
+          if (restFindMemberIdx(items, name) === -1) return;
+          snap[wk] = items;
+          backKeys.unshift(wk);
+          cur = addRestWeekKey(wk, -1);
+          return stepBack();
+        }, function () { /* 거슬러 읽기 실패는 연장 판단만 건너뛴다 */ });
+      }
+      return stepBack();
+    });
+    /* 3) 기간 계산 */
+    chain = chain.then(function () {
+      var anchorKeys = backKeys.concat([fromKey]);
+      var chainFrom = anchorKeys[0];
+      var oldTo = '';
+      anchorKeys.concat(rangeKeys).forEach(function (wk) {
+        var items = snap[wk];
+        if (!items) return;
+        var i = restFindMemberIdx(items, name);
+        if (i === -1) return;
+        var rec = items[i];
+        if (anchorKeys.indexOf(wk) !== -1 && rec.periodFrom && rec.periodFrom < chainFrom) chainFrom = rec.periodFrom;
+        if (rec.periodTo && rec.periodTo > oldTo) oldTo = rec.periodTo;
+      });
+      var writeKeys = backKeys.concat(rangeKeys);
+      /* 4) 새 기간으로 쓰기 — 시작 주차부터 끝까지. 비어 있는 새 사유는 기존 사유를 유지한다 */
+      var stepWrite = Promise.resolve();
+      writeKeys.forEach(function (wk) {
+        stepWrite = stepWrite.then(function () {
+          var items = snap[wk] || [];
+          var i = restFindMemberIdx(items, name);
+          var ex = i >= 0 ? items[i] : null;
+          var rec = {
+            name: ex ? ex.name : name,
+            note: note !== '' ? note : (ex ? (ex.note || '') : ''),
+            periodFrom: chainFrom,
+            periodTo: toKey
+          };
+          var next = items.slice();
+          if (i >= 0) next[i] = rec; else next.push(rec);
+          return restPutItems(wk, next).then(function (clean) {
+            written[wk] = clean;
+          }, function () { failed.push(wk); });
+        });
+      });
+      /* 5) 예전 기간이 더 길었으면 종료 주차 뒤를 정리 */
+      if (oldTo && oldTo > toKey) {
+        restWeekKeysBetween(addRestWeekKey(toKey, 1), oldTo).forEach(function (wk) {
+          if (wk < base) return;
+          stepWrite = stepWrite.then(function () {
+            return restFetchItems(wk).then(function (items) {
+              var i = restFindMemberIdx(items, name);
+              if (i === -1) return;
+              var next = items.filter(function (_, j) { return j !== i; });
+              return restPutItems(wk, next).then(function (clean) { written[wk] = clean; });
+            }).then(function () {}, function () { failed.push(wk); });
+          });
+        });
+      }
+      return stepWrite;
+    });
+    chain.then(function () {
+      restBusy = false;
+      /* 이번 주가 포함돼 있으면 현황 화면도 바로 다시 그린다. 아니면 이번 주 목록은 그대로 둔다 */
+      if (written[base] && lastStatusArg) {
+        renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, written[base], lastStatusArg.ticketsUsed);
+      }
+      if (restModalOpen) renderRestManageModal();
+      if (failed.length) {
+        restMsg.textContent = '일부 주차를 저장하지 못했어요 (' + failed.join(', ') + ') · 잠시 후 다시 시도해 주세요';
+        restMsg.hidden = false;
+        return;
+      }
+      restNoteInput.value = '';
+      syncRestChips();
+      showToast("😴 '" + name + "'님을 " + restWeekRangeShort(fromKey, toKey) + ' (' + rangeKeys.length + '주) 휴식 인원에 추가했어요', 2600);
+    }, function () {
+      restBusy = false;
+      if (restModalOpen) renderRestManageModal();
+      restMsg.textContent = '휴식 인원을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+      restMsg.hidden = false;
+    });
+  }
+  /* 남은 기간 해제 — 이번 주부터 periodTo 주차까지 모든 주차에서 한 번에 뺀다 */
+  function releaseRestPeriod(rec, fromKey) {
+    if (restBusy) return;
+    var info = (lastStatusModel && lastStatusModel.info) ? lastStatusModel.info : weekInfo(new Date());
+    var base = info.key;
+    var startKey = (fromKey && fromKey > base) ? fromKey : base;
+    var endKey = (rec.periodTo && rec.periodTo > base) ? rec.periodTo : base;
+    var keys = restWeekKeysBetween(startKey, endKey);
+    if (!keys.length) return;
+    restBusy = true;
+    restMsg.hidden = true;
+    renderRestManageModal();
+    var failed = [], curItems = null;
+    var chain = Promise.resolve();
+    keys.forEach(function (wk) {
+      chain = chain.then(function () {
+        return restFetchItems(wk).then(function (items) {
+          var i = restFindMemberIdx(items, rec.name);
+          if (i === -1) { if (wk === base) curItems = items; return; }
+          var next = items.filter(function (_, j) { return j !== i; });
+          return restPutItems(wk, next).then(function (clean) {
+            if (wk === base) curItems = clean;
+          });
+        }).then(function () {}, function () { failed.push(wk); });
+      });
+    });
+    chain.then(function () {
+      restBusy = false;
+      if (curItems != null && lastStatusArg) {
+        renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, curItems, lastStatusArg.ticketsUsed);
+      }
+      if (restModalOpen) renderRestManageModal();
+      if (failed.length) {
+        restMsg.textContent = '남은 기간을 모두 해제하지 못했어요 (' + failed.join(', ') + ') · 잠시 후 다시 시도해 주세요';
+        restMsg.hidden = false;
+        return;
+      }
+      showToast("😴 '" + rec.name + "'님 남은 기간(" + restWeekRangeShort(base, endKey) + ') 휴식을 해제했어요', 2600);
+    });
+  }
+  /* 사유 저장 — 이번 주는 반드시 저장하고, periodTo 가 이번 주보다 뒤면 그 주차들에도 함께 반영한다 */
+  function saveRestNotePeriod(rec, note, info) {
+    if (restBusy) return;
+    var base = info.key;
+    var endKey = (rec.periodTo && rec.periodTo > base) ? rec.periodTo : base;
+    var keys = restWeekKeysBetween(base, endKey);
+    var rests = (lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : [];
+    var cleanCur = normalizeRests({ items: rests.map(function (x) {
+      if (String(x.name || '').toLowerCase() !== String(rec.name || '').toLowerCase()) return x;
+      var y = { name: x.name, note: note };
+      if (x.periodFrom && x.periodTo) { y.periodFrom = x.periodFrom; y.periodTo = x.periodTo; }
+      return y;
+    }) });
+    restBusy = true;
+    restMsg.hidden = true;
+    renderRestManageModal();
+    var failed = [];
+    restPutItems(base, cleanCur).then(function (saved) {
+      if (lastStatusArg) {
+        renderStatus(lastStatusArg.data, lastStatusArg.info, lastStatusArg.goal, lastStatusArg.reason, saved, lastStatusArg.ticketsUsed);
+      }
+      var chain = Promise.resolve();
+      keys.slice(1).forEach(function (wk) {
+        chain = chain.then(function () {
+          return restFetchItems(wk).then(function (items) {
+            var i = restFindMemberIdx(items, rec.name);
+            var next;
+            if (i >= 0) {
+              var ex = items[i];
+              var exRec = { name: ex.name, note: note };
+              exRec.periodFrom = ex.periodFrom || rec.periodFrom || base;
+              exRec.periodTo = ex.periodTo || rec.periodTo || endKey;
+              next = items.map(function (x, j) { return j === i ? exRec : x; });
+            } else {
+              var addRec = { name: rec.name, note: note, periodFrom: rec.periodFrom || base, periodTo: rec.periodTo || endKey };
+              next = items.concat([addRec]);
+            }
+            return restPutItems(wk, next);
+          }).then(function () {}, function () { failed.push(wk); });
+        });
+      });
+      return chain.then(function () {
+        restBusy = false;
+        if (restModalOpen) renderRestManageModal();
+        showToast("😴 '" + rec.name + "'님 휴식 사유를 저장했어요", 2400);
+        if (failed.length) {
+          restMsg.textContent = '이번 주는 저장했지만 일부 주차는 저장하지 못했어요 (' + failed.join(', ') + ') · 잠시 후 다시 시도해 주세요';
+          restMsg.hidden = false;
+        }
+      });
+    }, function () {
+      restBusy = false;
+      if (restModalOpen) renderRestManageModal();
+      restMsg.textContent = '휴식 사유를 저장하지 못했어요 · 잠시 후 다시 시도해 주세요';
+      restMsg.hidden = false;
+    });
+  }
   restManageBtn.addEventListener('click', function () {
     requireAdmin(function () { openRestModal(); });
   });
@@ -7765,6 +8177,36 @@
     if (e.isComposing || e.keyCode === 229) return;
     e.preventDefault(); restAddBtn.click();
   });
+  /* 📅 기간 빠른 선택 칩 — 1~4주는 시작 주차를 이번 주로 맞추고 종료 주차를 자동 설정한다 */
+  restPeriodChips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      if (restBusy) return;
+      var wk = c.getAttribute('data-weeks') || '';
+      var base = restPeriodBaseKey();
+      if (wk === 'custom') {
+        restPeriodCustom = true;
+        syncRestPeriodUI();
+        try { restPeriodStartSel.focus({ preventScroll: true }); } catch (e) {}
+        return;
+      }
+      var n = Math.max(1, Math.floor(+wk || 1));
+      restPeriodCustom = false;
+      setRestPeriod(base, addRestWeekKey(base, n - 1));
+    });
+  });
+  if (restPeriodStartSel) restPeriodStartSel.addEventListener('change', function () {
+    if (restBusy) return;
+    restPeriodCustom = false;
+    var v = restPeriodStartSel.value;
+    setRestPeriod(v, restPeriodTo < v ? v : restPeriodTo);
+  });
+  if (restPeriodEndSel) restPeriodEndSel.addEventListener('change', function () {
+    if (restBusy) return;
+    restPeriodCustom = false;
+    var v = restPeriodEndSel.value;
+    if (v < restPeriodFrom) v = restPeriodFrom; /* 종료 주차가 시작보다 앞이면 시작 주차에 맞춘다 */
+    setRestPeriod(restPeriodFrom, v);
+  });
   restAddBtn.addEventListener('click', function () {
     if (restBusy) return;
     var name = restAddSelect.value;
@@ -7774,16 +8216,16 @@
       try { restAddSelect.focus({ preventScroll: true }); } catch (e) {}
       return;
     }
-    var rests = (lastStatusModel && lastStatusModel.rests) ? lastStatusModel.rests : [];
-    if (rests.some(function (r) { return r.name.toLowerCase() === name.toLowerCase(); })) {
-      restMsg.textContent = "'" + name + "'님은 이미 휴식 인원이에요";
+    var base = restPeriodBaseKey();
+    var fromKey = restPeriodFrom || base;
+    var toKey = restPeriodTo || fromKey;
+    if (!restWeekKeysBetween(fromKey, toKey).length) {
+      restMsg.textContent = '적용할 휴식 기간을 선택해 주세요';
       restMsg.hidden = false;
       return;
     }
     var note = cleanRestNote(restNoteInput.value);
-    var next = rests.concat([{ name: name, note: note }]);
-    restNoteInput.value = '';
-    saveRests(next, "😴 '" + name + "'님을 휴식 인원에 추가했어요");
+    saveRestPeriod(name, note, fromKey, toKey);
   });
 
   function renderMyStatusCard() {
