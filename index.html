@@ -402,6 +402,13 @@
     box-shadow:0 2px 6px rgba(0,0,0,.22);pointer-events:none;
   }
   .cam-live-alt-badge[hidden]{display:none}
+  .cam-alt-live[hidden]{display:none}
+  /* 🔄 대체 인증 증거 사진 실시간 촬영 안내 바 (촬영 화면 상단) */
+  .cam-proof-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;padding:8px 9px 8px 11px;border-radius:13px;border:1.5px solid rgba(168,198,42,.8);background:var(--lime-soft)}
+  .cam-proof-bar[hidden]{display:none}
+  .cam-proof-badge{min-width:0;font-size:12px;font-weight:900;letter-spacing:-.2px;color:var(--ink);line-height:1.35;word-break:keep-all}
+  .cam-proof-back{flex:none;padding:7px 10px;border-radius:999px;border:1px solid rgba(17,27,22,.16);background:#fff;color:var(--ink);font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.15px;line-height:1.1;white-space:nowrap;cursor:pointer}
+  .cam-proof-back:active{transform:scale(.96)}
   .cam-shutter{
     width:70px;height:70px;flex:none;padding:5px;border-radius:50%;cursor:pointer;
     border:3px solid var(--ink);background:transparent;display:grid;place-items:center;
@@ -533,9 +540,11 @@
   .cam-alt-pick{
     position:relative;display:flex;align-items:center;gap:8px;width:100%;padding:12px 12px;overflow:hidden;
     border-radius:13px;border:1.5px dashed rgba(168,198,42,.9);background:var(--lime-soft);
-    font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink);cursor:pointer;
+    font-family:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink);cursor:pointer;text-align:left;
   }
+  .cam-alt-pick[hidden]{display:none}
   .cam-alt-pick:active{transform:scale(.985)}
+  .cam-alt-pick:disabled{opacity:.55;cursor:default}
   .cam-alt-pick-ico{font-size:16px;line-height:1}
   .cam-alt-file{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}
   .cam-alt-preview{position:relative;margin-top:8px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0b100d}
@@ -2153,6 +2162,7 @@
   html[data-theme="dark"] .cam-alt-type{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
   html[data-theme="dark"] .cam-alt-type[aria-checked="true"]{background:rgba(217,242,74,.16);border-color:rgba(168,198,42,.95)}
   html[data-theme="dark"] .cam-alt-pick{background:rgba(217,242,74,.12)}
+  html[data-theme="dark"] .cam-proof-back{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.10)}
   html[data-theme="dark"] .cam-alt-clear{background:rgba(255,255,255,.06)}
   html[data-theme="dark"] .cam-alt-msg{color:#ff8a8a}
   html[data-theme="dark"] .cam-alt-weekwarn{background:rgba(249,115,22,.18);border-color:rgba(251,146,60,.72);color:#fdba74}
@@ -3023,6 +3033,11 @@
     </div>
 
     <div id="camStage">
+      <!-- 🔄 대체 인증 증거 사진 실시간 촬영 모드일 때만 보이는 상단 안내 바 -->
+      <div class="cam-proof-bar" id="camAltProofBar" hidden>
+        <span class="cam-proof-badge" id="camAltProofBadge">🖼️ 증거 사진 실시간 촬영</span>
+        <button class="cam-proof-back" type="button" id="camAltProofBack">← 결과로</button>
+      </div>
       <div class="cam-view" id="camView">
         <video id="camVideo" playsinline autoplay muted></video>
         <span class="cam-live">LIVE</span>
@@ -3055,7 +3070,7 @@
           <span class="cam-live-alt-badge" id="camLiveAltBadge" aria-hidden="true" hidden></span>
         </button>
       </div>
-      <p class="cam-tip">지금 이 순간 카메라로만 촬영돼요 · 워터마크가 박힌 인증샷이 사이트 현황판에 올라가요</p>
+      <p class="cam-tip" id="camTip">지금 이 순간 카메라로만 촬영돼요 · 워터마크가 박힌 인증샷이 사이트 현황판에 올라가요</p>
     </div>
 
     <div id="camResultStage" hidden>
@@ -3120,11 +3135,14 @@
           </div>
           <div class="cam-alt-proof" id="camAltProof" hidden>
             <p class="cam-alt-help" id="camAltHelp"></p>
+            <!-- 홈트(동영상) 전용: 앨범에서 동영상 고르기 -->
             <label class="cam-alt-pick" for="camAltFile" id="camAltPick">
-              <span class="cam-alt-pick-ico" id="camAltPickIco" aria-hidden="true">🖼️</span>
-              <span class="cam-alt-pick-txt" id="camAltPickTxt">앨범에서 증거 사진 고르기</span>
-              <input class="cam-alt-file" id="camAltFile" type="file" accept="image/*" aria-label="대체 인증 증거 파일 선택">
+              <span class="cam-alt-pick-ico" id="camAltPickIco" aria-hidden="true">🎥</span>
+              <span class="cam-alt-pick-txt" id="camAltPickTxt">앨범에서 홈트 동영상 고르기 (5MB 이하)</span>
+              <input class="cam-alt-file" id="camAltFile" type="file" accept="video/*" aria-label="홈트 인증 동영상 파일 선택">
             </label>
+            <!-- 야근·여행·기타 운동·동아리 활동(증거 사진): 실시간 카메라 촬영 전용 (앨범 불가) -->
+            <button class="cam-alt-pick" type="button" id="camAltShootBtn" hidden>📷 실시간으로 증거 사진 찍기</button>
             <div class="cam-alt-preview" id="camAltPreview" hidden>
               <img id="camAltPreviewImg" alt="첨부한 증거 사진 미리보기" hidden>
               <video id="camAltPreviewVideo" controls playsinline muted hidden></video>
@@ -3813,6 +3831,8 @@
 
   var CAM_FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, "Segoe UI", Roboto, sans-serif';
   var camStream = null, camFacing = 'environment', camMirror = false, camOpen = false, camBusy = false;
+  /* 'pose' = 포즈 인증샷 촬영 · 'alt-proof' = 대체 인증 증거 사진 실시간 촬영 */
+  var camCaptureMode = 'pose';
   /* 디지털 줌 (1.0x ~ 3.0x, 1x·1.5x·2x 버튼 + 두 손가락 핀치) */
   var CAM_ZOOM_MIN = 1, CAM_ZOOM_MAX = 3, CAM_ZOOM_PRESETS = [1, 1.5, 2];
   var camZoom = 1, camZoomPinchActive = false, camZoomPinchStartDist = 0, camZoomPinchStartZoom = 1;
@@ -4582,6 +4602,13 @@
     camFlash.classList.add('go');
     setTimeout(function () { camFlash.classList.remove('go'); }, 400);
 
+    /* 증거 사진 실시간 촬영 모드: 포즈 결과(camResultBlob·camUploadPhoto·#camResultImg)는 건드리지 않고
+       지금 프레임만 증거 사진으로 저장한 뒤 결과 화면으로 돌아간다. */
+    if (camCaptureMode === 'alt-proof') {
+      camCaptureAltProof();
+      return;
+    }
+
     var now = new Date();
     var title = (document.getElementById('poseTitle').textContent || '').replace(/\s+/g, ' ').trim();
 
@@ -4614,6 +4641,8 @@
     camTimerSecs = 0;
     camSyncTimerUI();
     resetCamAlt();
+    camCaptureMode = 'pose';
+    syncCamCaptureModeUI();
     camClearResult();
     camStage.hidden = false;
     camOverlay.hidden = false;
@@ -4642,6 +4671,8 @@
     camTimerSecs = 0;
     camSyncTimerUI();
     resetCamAlt();
+    camCaptureMode = 'pose';
+    syncCamCaptureModeUI();
     camStop();
     camResetZoom();
     camOverlay.hidden = true;
@@ -4659,6 +4690,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !camOpen) return;
     if (altMiniOpen) { closeAltMini(); return; }
+    if (camCaptureMode === 'alt-proof') { camCancelAltProof(); return; }
     camCloseModal();
   });
   camRetry.addEventListener('click', camStart);
@@ -4694,6 +4726,8 @@
     /* 다시 찍기: 촬영 화면에서 고른 대체 인증 모드·종류는 그대로 두고 첨부한 증거만 비운다 */
     clearAltProof();
     syncCamAltUI();
+    camCaptureMode = 'pose';
+    syncCamCaptureModeUI();
     camClearResult();
     camStage.hidden = false;
     camStart();
@@ -4736,8 +4770,9 @@
      - 촬영 화면(#camStage) 하단 오른쪽 ‘🔄 대체 인증’ 버튼: 모달 안 미니 시트에서 5종(홈트·야근·여행·기타 운동·동아리 활동)을 고르거나
        ‘일반 인증으로 돌아가기’로 끈다. 고른 상태로 셔터를 누르면 결과 화면(#camResultStage)이 그 종류가 선택된 채로 열려 증거 첨부로 바로 이어진다.
      - 결과 화면(#camResultStage)의 ‘🔄 대체 인증’ 토글도 그대로 있어 촬영 후에 바꾸거나 끌 수 있다.
-     - 야근·여행·기타 운동·동아리 활동: 앨범에서 증거 사진 1장을 골라 최대 변 640px JPEG(q0.68) Data URL 로 경량화해
-       checkins/{weekKey}/{dbUserPath}/{dateKey}.altProofPhoto 에 넣는다.
+     - 야근·여행·기타 운동·동아리 활동: 결과 화면의 ‘📷 실시간으로 … 증거 사진 찍기’ 버튼으로 촬영 화면을
+       증거 촬영 모드(camCaptureMode = 'alt-proof')로 다시 열어, 그 자리에서 카메라로 찍은 프레임을 최대 변 640px
+       JPEG(q0.68) Data URL 로 경량화해 checkins/{weekKey}/{dbUserPath}/{dateKey}.altProofPhoto 에 넣는다. 앨범(파일) 선택 불가.
      - 홈트: 동영상 1개(5MB 이하)를 videos/{weekKey}/{dbUserPath}/{dateKey}.json 에 따로 저장하고
        checkins 레코드에는 altType:"홈트", hasVideo:true 메타만 남긴다 → 현황판은 영상 노드를 전혀 읽지 않는다.
      - 라이트박스: 증거 사진은 포즈 사진과 함께 표시하고, 홈트 영상은 방장 모드에서만 ‘▶ 영상 불러오기’로 단건 fetch 해 재생한다. */
@@ -4746,10 +4781,10 @@
   var ALT_PROOF_JPEG_Q = 0.68;
   var ALT_TYPES = {
     '홈트': { mode: 'video', help: '🏠 홈트 동영상 1개를 첨부해 주세요 · 5MB 이하 · 영상은 방장만 확인해요' },
-    '야근': { mode: 'image', help: '🌙 8시간 근무 이후 회사 포즈·증거 캡처 1장을 첨부해 주세요 (근무 시간·회사 모습이 보이게)' },
-    '여행': { mode: 'image', help: '✈️ 2만 보 걸음 수와 날짜가 보이는 캡처 1장을 첨부해 주세요' },
-    '기타 운동': { mode: 'image', help: '🏃 조깅·자전거 등 운동 앱의 날짜·기록이 보이는 캡처 1장을 첨부해 주세요' },
-    '동아리 활동': { mode: 'image', help: '🎳 춤·배드민턴·볼링 등 동아리 활동을 확인할 수 있는 사진·캡처 1장을 첨부해 주세요' }
+    '야근': { mode: 'image', help: '🌙 8시간 근무 이후 회사 모습을 실시간 카메라로 찍어 주세요 (앨범 불가)' },
+    '여행': { mode: 'image', help: '✈️ 2만 보 걸음 수·날짜가 보이는 화면이나 현장 증거를 실시간 카메라로 찍어 주세요 (앨범 불가)' },
+    '기타 운동': { mode: 'image', help: '🏃 운동 앱 날짜·기록 화면이나 운동 현장을 실시간 카메라로 찍어 주세요 (앨범 불가)' },
+    '동아리 활동': { mode: 'image', help: '🎳 춤·배드민턴·볼링 등 동아리 활동 현장을 실시간 카메라로 찍어 주세요 (앨범 불가)' }
   };
   var ALT_SHORT = { '홈트': '홈트', '야근': '야근', '여행': '여행', '기타 운동': '기타운동', '동아리 활동': '동아리' };
 
@@ -4761,9 +4796,16 @@
   var camAltTypeBtns = camAltTypes ? Array.prototype.slice.call(camAltTypes.querySelectorAll('.cam-alt-type')) : [];
   var camAltProof = document.getElementById('camAltProof');
   var camAltHelp = document.getElementById('camAltHelp');
+  var camAltPick = document.getElementById('camAltPick');
   var camAltPickIco = document.getElementById('camAltPickIco');
   var camAltPickTxt = document.getElementById('camAltPickTxt');
   var camAltFile = document.getElementById('camAltFile');
+  /* 증거 사진 실시간 촬영 전용 버튼 + 촬영 화면 상단 안내 바 */
+  var camAltShootBtn = document.getElementById('camAltShootBtn');
+  var camAltProofBar = document.getElementById('camAltProofBar');
+  var camAltProofBadge = document.getElementById('camAltProofBadge');
+  var camAltProofBack = document.getElementById('camAltProofBack');
+  var camTip = document.getElementById('camTip');
   var camAltPreview = document.getElementById('camAltPreview');
   var camAltPreviewImg = document.getElementById('camAltPreviewImg');
   var camAltPreviewVideo = document.getElementById('camAltPreviewVideo');
@@ -4799,6 +4841,95 @@
     if (n < 1024) return n + 'B';
     if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + 'KB';
     return (n / (1024 * 1024)).toFixed(2) + 'MB';
+  }
+  /* 증거 사진 실시간 촬영 모드 UI — 촬영 화면 상단 안내 바 표시 · 우측 🔄 대체 인증 버튼 숨김 */
+  function syncCamCaptureModeUI() {
+    var isProof = camCaptureMode === 'alt-proof';
+    if (camAltProofBar) camAltProofBar.hidden = !isProof;
+    if (isProof && camAltProofBadge) {
+      var info = altTypeOf(camAltType);
+      camAltProofBadge.textContent = ((info && info.mode === 'video') ? '🎥 ' : '🖼️ ') + (camAltType || '대체 인증') + ' 증거 사진 실시간 촬영';
+    }
+    if (camLiveAlt) camLiveAlt.hidden = isProof;
+    if (camTip) camTip.textContent = isProof
+      ? '지금 이 순간 카메라로 찍은 증거 사진이 대체 인증에 함께 올라가요 · 앨범 선택 불가'
+      : '지금 이 순간 카메라로만 촬영돼요 · 워터마크가 박힌 인증샷이 사이트 현황판에 올라가요';
+  }
+  /* 결과 화면의 ‘📷 실시간으로 … 증거 사진 찍기’ → 기존 포즈 결과는 그대로 두고 촬영 화면을 증거 촬영 모드로 연다 */
+  function camStartAltProof() {
+    if (camUploadBusy) return;
+    var info = altTypeOf(camAltType);
+    if (!info || info.mode !== 'image') { showAltMsg('실시간 촬영은 증거 사진 대체 인증에서만 쓸 수 있어요'); return; }
+    clearAltMsg();
+    camCaptureMode = 'alt-proof';
+    syncCamCaptureModeUI();
+    camResultStage.hidden = true;
+    camStage.hidden = false;
+    try { camStage.parentElement.scrollTop = 0; } catch (e) {}
+    camStart();
+  }
+  /* 증거 촬영 취소(← 결과로) — 카메라를 끄고 기존 포즈 결과 화면으로 되돌아간다 */
+  function camCancelAltProof() {
+    camCaptureMode = 'pose';
+    syncCamCaptureModeUI();
+    camStop();
+    closeAltMini(true);
+    camStage.hidden = true;
+    camResultStage.hidden = false;
+    try { camAltProof.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    try { camAltShootBtn.focus({ preventScroll: true }); } catch (e) {}
+  }
+  /* 대체 인증 증거 사진 촬영 — 현재 프레임(좌우 반전·줌 반영)을 최대 변 640px JPEG(q0.68) Data URL 로 저장한다.
+     포즈 결과(camResultBlob·camUploadPhoto·camBaseCanvas 등)는 절대 건드리지 않는다. */
+  function camCaptureAltProof() {
+    var v = camVideo;
+    var vw = v.videoWidth, vh = v.videoHeight;
+    var ar = 3 / 4, sw, sh, sx, sy;
+    /* 미리보기(3:4)와 똑같이 가운데 크롭 */
+    if (vw / vh > ar) { sh = vh; sw = vh * ar; sx = (vw - sw) / 2; sy = 0; }
+    else { sw = vw; sh = vw / ar; sx = 0; sy = (vh - sh) / 2; }
+    /* 디지털 줌: 미리보기와 똑같이 중앙 영역을 camZoom배로 좁혀 크롭 */
+    var z = Math.max(1, camZoom);
+    var cropW = sw / z, cropH = sh / z;
+    var cropX = sx + (sw - cropW) / 2, cropY = sy + (sh - cropH) / 2;
+    var scale = Math.min(1, ALT_PROOF_MAX_SIDE / Math.max(cropW, cropH));
+    var W = Math.max(1, Math.round(cropW * scale)), H = Math.max(1, Math.round(cropH * scale));
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0b100d'; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    if (camMirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(v, cropX, cropY, cropW, cropH, 0, 0, W, H);
+    ctx.restore();
+    var dataUrl = '';
+    try { dataUrl = canvas.toDataURL('image/jpeg', ALT_PROOF_JPEG_Q); } catch (e) {}
+    if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) {
+      camBusy = false;
+      camShutter.disabled = false;
+      showToast('증거 사진을 저장하지 못했어요. 다시 시도해 주세요');
+      return;
+    }
+    camAltProofPhoto = dataUrl;
+    camAltVideo = null;
+    revokeAltVideoUrl();
+    camAltPreviewVideo.hidden = true;
+    camAltPreviewImg.hidden = false;
+    camAltPreviewImg.src = dataUrl;
+    camAltPreview.hidden = false;
+    camAltProofMeta.textContent = '📷 실시간 촬영 · ' + W + '×' + H + ' JPEG · ' + formatBytes(Math.round(dataUrl.length * 0.75));
+    camAltProofMeta.hidden = false;
+    camAltClear.hidden = false;
+    clearAltMsg();
+    camCaptureMode = 'pose';
+    syncCamCaptureModeUI();
+    syncCamAltUI();
+    camStop();
+    closeAltMini(true);
+    camBusy = false;
+    camStage.hidden = true;
+    camResultStage.hidden = false;
+    try { camAltProof.scrollIntoView({ block: 'nearest' }); } catch (e) {}
   }
   function camUploadIdleLabel() {
     return (camAltOn && camAltType) ? ('🚀 대체 인증(' + camAltType + ') 올리기') : '🚀 사이트에 인증 올리기';
@@ -4850,16 +4981,24 @@
     if (camAltOn && info) {
       camAltHelp.textContent = info.help;
       if (info.mode === 'video') {
+        /* 홈트만 앨범에서 동영상 선택 가능 */
+        camAltPick.hidden = false;
+        camAltShootBtn.hidden = true;
         camAltFile.setAttribute('accept', 'video/*');
         camAltPickIco.textContent = '🎥';
         camAltPickTxt.textContent = '앨범에서 홈트 동영상 고르기 (5MB 이하)';
         camAltFile.setAttribute('aria-label', '홈트 인증 동영상 파일 선택');
       } else {
-        camAltFile.setAttribute('accept', 'image/*');
-        camAltPickIco.textContent = '🖼️';
-        camAltPickTxt.textContent = '앨범에서 ' + camAltType + ' 증거 사진 고르기';
-        camAltFile.setAttribute('aria-label', camAltType + ' 증거 사진 파일 선택');
+        /* 증거 사진(야근·여행·기타 운동·동아리 활동)은 실시간 카메라 촬영 전용 — 앨범 선택 경로 없음 */
+        camAltPick.hidden = true;
+        camAltShootBtn.hidden = false;
+        camAltShootBtn.textContent = camAltProofPhoto
+          ? ('📷 ' + camAltType + ' 증거 사진 다시 찍기')
+          : ('📷 실시간으로 ' + camAltType + ' 증거 사진 찍기');
       }
+    } else {
+      camAltPick.hidden = false;
+      camAltShootBtn.hidden = true;
     }
     if (!camUploadBusy) camUpload.textContent = camUploadIdleLabel();
     /* 촬영 화면 우측 버튼: 대체 인증 모드면 강조 + ‘🔄 대체 중’ + 고른 종류 배지 */
@@ -4950,35 +5089,6 @@
     if (altWeekWarnTimer) clearTimeout(altWeekWarnTimer);
     altWeekWarnTimer = setTimeout(function () { altWeekWarnTimer = null; refreshAltWeekWarn(); }, 350);
   }
-  /* 증거 사진 → 최대 변 640px JPEG(q0.68) Data URL 로 경량화 */
-  function altCompressImage(file) {
-    return new Promise(function (resolve, reject) {
-      var type = String(file.type || '');
-      var name = String(file.name || '');
-      if (!/^image\//.test(type) && !/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(name)) { reject(new Error('not-image')); return; }
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
-        try {
-          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-          if (!w || !h) { try { URL.revokeObjectURL(url); } catch (e0) {} reject(new Error('empty')); return; }
-          var scale = Math.min(1, ALT_PROOF_MAX_SIDE / Math.max(w, h));
-          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
-          var c = document.createElement('canvas');
-          c.width = cw; c.height = ch;
-          var ctx = c.getContext('2d');
-          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); /* 투명 PNG 캡처도 흰 배경으로 */
-          ctx.drawImage(img, 0, 0, cw, ch);
-          var dataUrl = c.toDataURL('image/jpeg', ALT_PROOF_JPEG_Q);
-          try { URL.revokeObjectURL(url); } catch (e1) {}
-          if (!dataUrl || dataUrl.indexOf('data:image/') !== 0) { reject(new Error('encode')); return; }
-          resolve({ dataUrl: dataUrl, width: cw, height: ch, srcBytes: +file.size || 0 });
-        } catch (e) { try { URL.revokeObjectURL(url); } catch (e2) {} reject(e); }
-      };
-      img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} reject(new Error('decode')); };
-      img.src = url;
-    });
-  }
   /* 홈트 동영상 → Data URL 로 읽기 (5MB 초과는 거부) */
   function altReadVideo(file) {
     return new Promise(function (resolve, reject) {
@@ -5021,7 +5131,8 @@
       camAltOn = true;
       syncCamAltUI();
       closeAltMini();
-      showToast('🔄 대체 인증(' + t + ') · 촬영하면 결과 화면에서 증거를 첨부해요', 2400);
+      var pickedInfo = altTypeOf(t);
+      showToast('🔄 대체 인증(' + t + ') · 촬영 뒤 결과 화면에서 ' + (pickedInfo && pickedInfo.mode === 'video' ? '홈트 동영상을 골라요' : '증거 사진을 실시간으로 찍어요'), 2400);
       refreshAltWeekWarn();
     });
   });
@@ -5049,65 +5160,47 @@
     try { camAltFile.value = ''; } catch (e) {} /* 같은 파일을 다시 고를 수 있게 비워 둔다 */
     if (!f || !camAltType) return;
     var info = altTypeOf(camAltType);
+    /* 증거 사진(image 모드)은 실시간 카메라 촬영 전용 — 파일 입력으로는 절대 넣을 수 없다 */
+    if (!info || info.mode !== 'video') {
+      showAltMsg((camAltType || '대체 인증') + ' 증거 사진은 실시간 카메라 촬영으로만 첨부할 수 있어요 (앨범 불가)');
+      return;
+    }
     var seq = ++altPickSeq;
     clearAltMsg();
     hideAltPreview();
-    if (info && info.mode === 'video') {
-      if (f.size > ALT_VIDEO_MAX_BYTES) {
-        showAltMsg('동영상은 5MB 이하만 올릴 수 있어요 · 고른 파일은 ' + formatBytes(f.size) + '예요. 짧게 자르거나 화질을 낮춰 다시 골라 주세요');
-        return;
-      }
-      camAltPickTxt.textContent = '⏳ 동영상 준비 중…';
-      altReadVideo(f).then(function (v) {
-        if (seq !== altPickSeq || camAltType !== '홈트') return;
-        camAltVideo = v;
-        camAltProofPhoto = '';
-        revokeAltVideoUrl();
-        camAltVideoUrl = URL.createObjectURL(f);
-        camAltPreviewImg.hidden = true;
-        camAltPreviewVideo.hidden = false;
-        camAltPreviewVideo.src = camAltVideoUrl;
-        camAltPreview.hidden = false;
-        camAltProofMeta.textContent = '🎥 ' + (v.name || '홈트 영상') + ' · ' + formatBytes(v.sizeBytes) + ' · 방장 모드에서만 재생돼요';
-        camAltProofMeta.hidden = false;
-        camAltClear.hidden = false;
-        camAltPickTxt.textContent = '앨범에서 홈트 동영상 고르기 (5MB 이하)';
-      }).catch(function (err) {
-        if (seq !== altPickSeq) return;
-        camAltPickTxt.textContent = '앨범에서 홈트 동영상 고르기 (5MB 이하)';
-        if (err && err.message === 'too-big') { /* 위에서 이미 안내 */ }
-        else if (err && err.message === 'not-video') showAltMsg('동영상 파일만 첨부할 수 있어요 (mp4·mov 등)');
-        else showAltMsg('동영상을 읽지 못했어요 · 다른 파일로 다시 시도해 주세요');
-      });
-    } else {
-      camAltPickTxt.textContent = '⏳ 사진 줄이는 중…';
-      altCompressImage(f).then(function (r) {
-        if (seq !== altPickSeq || !altTypeOf(camAltType) || altTypeOf(camAltType).mode !== 'image') return;
-        camAltProofPhoto = r.dataUrl;
-        camAltVideo = null;
-        revokeAltVideoUrl();
-        camAltPreviewVideo.hidden = true;
-        camAltPreviewImg.hidden = false;
-        camAltPreviewImg.src = r.dataUrl;
-        camAltPreview.hidden = false;
-        camAltProofMeta.textContent = '🖼️ ' + r.width + '×' + r.height + ' JPEG · ' + formatBytes(Math.round(r.dataUrl.length * 0.75))
-          + (r.srcBytes ? ' (원본 ' + formatBytes(r.srcBytes) + ')' : '');
-        camAltProofMeta.hidden = false;
-        camAltClear.hidden = false;
-        camAltPickTxt.textContent = '앨범에서 ' + camAltType + ' 증거 사진 고르기';
-      }).catch(function (err) {
-        if (seq !== altPickSeq) return;
-        camAltPickTxt.textContent = '앨범에서 ' + camAltType + ' 증거 사진 고르기';
-        if (err && err.message === 'not-image') showAltMsg('사진 파일만 첨부할 수 있어요 (캡처·JPG·PNG)');
-        else if (err && err.message === 'decode') showAltMsg('사진을 열지 못했어요 · 다른 사진으로 다시 시도해 주세요');
-        else showAltMsg('사진을 준비하지 못했어요 · 다른 사진으로 다시 시도해 주세요');
-      });
+    if (f.size > ALT_VIDEO_MAX_BYTES) {
+      showAltMsg('동영상은 5MB 이하만 올릴 수 있어요 · 고른 파일은 ' + formatBytes(f.size) + '예요. 짧게 자르거나 화질을 낮춰 다시 골라 주세요');
+      return;
     }
+    camAltPickTxt.textContent = '⏳ 동영상 준비 중…';
+    altReadVideo(f).then(function (v) {
+      if (seq !== altPickSeq || camAltType !== '홈트') return;
+      camAltVideo = v;
+      camAltProofPhoto = '';
+      revokeAltVideoUrl();
+      camAltVideoUrl = URL.createObjectURL(f);
+      camAltPreviewImg.hidden = true;
+      camAltPreviewVideo.hidden = false;
+      camAltPreviewVideo.src = camAltVideoUrl;
+      camAltPreview.hidden = false;
+      camAltProofMeta.textContent = '🎥 ' + (v.name || '홈트 영상') + ' · ' + formatBytes(v.sizeBytes) + ' · 방장 모드에서만 재생돼요';
+      camAltProofMeta.hidden = false;
+      camAltClear.hidden = false;
+      camAltPickTxt.textContent = '앨범에서 홈트 동영상 고르기 (5MB 이하)';
+    }).catch(function (err) {
+      if (seq !== altPickSeq) return;
+      camAltPickTxt.textContent = '앨범에서 홈트 동영상 고르기 (5MB 이하)';
+      if (err && err.message === 'not-video') showAltMsg('동영상 파일만 첨부할 수 있어요 (mp4·mov 등)');
+      else showAltMsg('동영상을 읽지 못했어요 · 다른 파일로 다시 시도해 주세요');
+    });
   });
   camAltClear.addEventListener('click', function () {
     if (camUploadBusy) return;
     clearAltProof();
+    syncCamAltUI();
   });
+  camAltShootBtn.addEventListener('click', camStartAltProof);
+  camAltProofBack.addEventListener('click', camCancelAltProof);
 
   /* ---- 라이트박스: 대체 인증 증거 사진 · 홈트 영상(방장 전용 단건 로드) ---- */
   var lightboxPanel = document.getElementById('lightboxPanel');
@@ -5265,7 +5358,7 @@
         if (!camAltVideo || !camAltVideo.dataUrl) { showAltMsg('홈트 동영상을 첨부해 주세요 (5MB 이하)'); return; }
         alt = { type: camAltType, video: camAltVideo };
       } else {
-        if (!camAltProofPhoto) { showAltMsg(camAltType + ' 증거 사진을 1장 첨부해 주세요'); return; }
+        if (!camAltProofPhoto) { showAltMsg('📷 실시간으로 ' + camAltType + ' 증거 사진을 찍어 주세요'); return; }
         alt = { type: camAltType, proofPhoto: camAltProofPhoto };
       }
     }
