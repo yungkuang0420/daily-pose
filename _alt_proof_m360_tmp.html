@@ -45,7 +45,7 @@
       var ce = console.error;
       console.error = function () { SC.consoleErrors.push(Array.prototype.map.call(arguments, String).join(' ')); return ce.apply(console, arguments); };
     } catch (e) {}
-    try { localStorage.clear(); } catch (e) {}
+    try { localStorage.clear(); localStorage.setItem('poosheup_hide_pwa_notice', '1'); } catch (e) {}
     /* ---- camera mock: 1280×960 캔버스를 그려 captureStream ---- */
     (function () {
       var c = document.createElement('canvas'); c.width = 1280; c.height = 960;
@@ -148,12 +148,12 @@
     var p = new Promise(function (res) {
       var done = false;
       ifr.onload = function () { ifr.onload = null; if (!done) { done = true; res(true); } };
-      setTimeout(function () { if (!done) { done = true; res(false); } }, 20000);
+      setTimeout(function () { if (!done) { done = true; res(false); } }, 6000);
     });
     ifr.srcdoc = patched;
-    var ok = await p;
-    await waitFor(function () { return D() && D().getElementById('shootBtn'); }, 8000, 100);
-    await sleep(500);
+    await p;
+    await waitFor(function () { return D() && D().getElementById('shootBtn') && typeof W().camCaptureMode !== 'undefined' && W().camOpen === false; }, 9000, 100);
+    await sleep(600);
     var w = W(), d = D();
     return show({
       site: curSite, ok: ok, htmlHasNewMarkup: hasNew,
