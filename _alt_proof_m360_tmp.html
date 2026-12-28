@@ -45,29 +45,38 @@
       console.error = function () { SC.consoleErrors.push(Array.prototype.map.call(arguments, String).join(' ')); return ce.apply(console, arguments); };
     } catch (e) {}
     try { localStorage.clear(); localStorage.setItem('poosheup_hide_pwa_notice', '1'); } catch (e) {}
-    /* ---- camera mock: 1280×960 캔버스를 그려 captureStream ---- */
+    /* ---- camera mock: 1280×960 캔버스를 그려 captureStream (getUserMedia 호출마다 새 스트림 · camStop 이 꺼도 다시 켜짐) ---- */
     (function () {
-      var c = document.createElement('canvas'); c.width = 1280; c.height = 960;
-      var ctx = c.getContext('2d'); var n = 0;
-      function paint() {
-        n++;
-        var g = ctx.createLinearGradient(0, 0, 1280, 960); g.addColorStop(0, '#1d4ed8'); g.addColorStop(1, '#10b981');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 960);
-        ctx.fillStyle = '#fde047'; ctx.fillRect(40, 40, 220, 140);
-        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 96px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('MOCK CAM ' + n, 640, 520);
-        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 6; ctx.strokeRect(320, 200, 640, 560);
+      W.__vStreams = [];
+      function makeStream() {
+        var c = document.createElement('canvas'); c.width = 1280; c.height = 960;
+        var ctx = c.getContext('2d'); var n = 0;
+        function paint() {
+          n++;
+          var g = ctx.createLinearGradient(0, 0, 1280, 960); g.addColorStop(0, '#1d4ed8'); g.addColorStop(1, '#10b981');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 960);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(40, 40, 220, 140);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 96px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('MOCK CAM ' + n, 640, 520);
+          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 6; ctx.strokeRect(320, 200, 640, 560);
+        }
+        paint();
+        var timer = setInterval(paint, 400);
+        var stream = c.captureStream(12);
+        stream.getVideoTracks().forEach(function (t) {
+          var oldStop = t.stop.bind(t);
+          t.stop = function () { try { clearInterval(timer); } catch (e) {} try { oldStop(); } catch (e) {} };
+        });
+        W.__vStreams.push(stream);
+        return stream;
       }
-      paint(); setInterval(paint, 400);
-      var stream = c.captureStream(12);
-      W.__vStream = stream;
       var md = W.navigator.mediaDevices;
       if (!md) {
         md = {};
         try { Object.defineProperty(W.navigator, 'mediaDevices', { configurable: true, value: md }); } catch (e) { SC.errors.push('md: ' + e); }
       }
-      try { md.getUserMedia = function () { return Promise.resolve(stream); }; }
-      catch (e) { try { Object.defineProperty(md, 'getUserMedia', { configurable: true, value: function () { return Promise.resolve(stream); } }); } catch (e2) { SC.errors.push('gum: ' + e2); } }
+      try { md.getUserMedia = function () { return Promise.resolve(makeStream()); }; }
+      catch (e) { try { Object.defineProperty(md, 'getUserMedia', { configurable: true, value: function () { return Promise.resolve(makeStream()); } }); } catch (e2) { SC.errors.push('gum: ' + e2); } }
     })();
     /* ---- firebase stub (GET 전용, 실제 Firebase 로 요청하지 않음) ---- */
     function fbPath(url) {
@@ -164,7 +173,7 @@
         docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
         overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
         pwaDialogVisible: d.getElementById('homeInstallModal') ? !d.getElementById('homeInstallModal').hidden : null,
-        camMockReady: typeof w.__vStream !== 'undefined',
+        camMockReady: Array.isArray(w.__vStreams) && w.__vStreams.length > 0,
         errs: errs()
       });
     } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
@@ -373,11 +382,13 @@
         pickVisible: vis(d.getElementById('camAltPick')), shootVisible: vis(d.getElementById('camAltShootBtn')),
         poseResultStillThere: d.getElementById('camResultImg').src === w.__poseSnap.resultImgSrc && d.getElementById('camResultImg').naturalWidth === w.__poseSnap.resultNatural.w
       };
-      var tracks = w.__vStream ? w.__vStream.getTracks() : [];
+      var tracks = [];
+      (w.__vStreams || []).forEach(function (s) { s.getTracks().forEach(function (t) { tracks.push(t); }); });
       var c = w.__vCheck || {};
       return show({
         site: curSite, afterClear: afterClear,
         videoStopped: !d.getElementById('camVideo').srcObject,
+        mockStreamCount: tracks.length,
         mockStreamTrackStates: tracks.map(function (t) { return t.readyState; }),
         check: { blocked: c.blocked || [], stubbedCount: (c.stubbed || []).length, errors: c.errors || [], consoleErrors: c.consoleErrors || [] }
       });
