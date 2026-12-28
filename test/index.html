@@ -873,8 +873,8 @@
   /* 📅 휴식 기간 선택 — 빠른 칩 + 시작/종료 주차 드롭다운 + 적용 기간 요약 */
   .rest-period{margin:8px 0 0}
   .rest-add .rest-period-label{margin:0 0 6px}
-  .rest-add .rest-period-chips{margin:0 0 6px;gap:5px}
-  .rest-period-chips .goal-chip{padding:6px 9px;font-size:11px;line-height:1.2}
+  .rest-add .rest-period-chips{margin:0 0 6px;gap:4px}
+  .rest-period-chips .goal-chip{padding:7px 6px;font-size:11px;line-height:1.2}
   .rest-period-chips .goal-chip:disabled{opacity:.55;cursor:default}
   .rest-period-field{display:flex;align-items:center;gap:6px;margin:0 0 5px}
   .rest-period-field > span{flex:none;width:46px;font-size:10.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink-soft);line-height:1.2;white-space:nowrap}
@@ -7988,6 +7988,14 @@
       var anchorKeys = backKeys.concat([fromKey]);
       var chainFrom = anchorKeys[0];
       var oldTo = '';
+      var carryNote = '';
+      /* 앞 주차(시작 주차 → 그 앞 주차들 → 선택 구간 순)에 이미 있던 사유 — 새 사유를 비워 두면 이어서 쓴다 */
+      [fromKey].concat(backKeys.slice().reverse(), rangeKeys).forEach(function (wk) {
+        var items = snap[wk];
+        if (!items || carryNote) return;
+        var ci = restFindMemberIdx(items, name);
+        if (ci !== -1 && items[ci].note) carryNote = items[ci].note;
+      });
       anchorKeys.concat(rangeKeys).forEach(function (wk) {
         var items = snap[wk];
         if (!items) return;
@@ -8007,7 +8015,7 @@
           var ex = i >= 0 ? items[i] : null;
           var rec = {
             name: ex ? ex.name : name,
-            note: note !== '' ? note : (ex ? (ex.note || '') : ''),
+            note: note !== '' ? note : ((ex && ex.note) ? ex.note : carryNote),
             periodFrom: chainFrom,
             periodTo: toKey
           };
