@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>360 mobile preview — homet kakao guide popup check (temporary)</title>
+<style>
+  html,body{margin:0;padding:0;background:#1b1f1c;font-family:system-ui,sans-serif}
+  .wrap{display:flex;gap:14px;padding:10px;align-items:flex-start}
+  .col{display:flex;flex-direction:column}
+  .cap{color:#cfe36b;font:12px monospace;margin:0 0 4px 2px}
+  .phone{width:360px;height:820px;border:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #panel{flex:1;color:#d7e0da;font:12px/1.5 monospace;padding:6px 10px;max-width:640px}
+  #out{white-space:pre-wrap;word-break:break-all;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0;max-height:780px;overflow:auto}
+  body.shot .wrap{padding:0;gap:0}
+  body.shot .cap,#panel{display:none}
+  body.shot .phone{border-radius:0;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col"><p class="cap" id="cap">HOMET KAKAO · 360 × 820</p><iframe class="phone" id="frame" width="360" height="820" title="pooshe-up 360px homet kakao check"></iframe></div>
+  <div id="panel"><h1>임시 360px 검증 헬퍼 — 홈트 카톡 안내 팝업 (검증 후 삭제)</h1><pre id="out">ready</pre></div>
+</div>
+<script>
+(function () {
+  var ifr = document.getElementById('frame');
+  var out = document.getElementById('out');
+  var PAGES = {
+    main: 'https://yungkuang0420.github.io/daily-pose/index.html',
+    test: 'https://yungkuang0420.github.io/daily-pose/test/index.html'
+  };
+  var BASES = {
+    main: 'https://yungkuang0420.github.io/daily-pose/',
+    test: 'https://yungkuang0420.github.io/daily-pose/test/'
+  };
+  var curSite = 'main';
+
+  /* 페이지 스크립트보다 먼저 실행: Firebase 는 전부 스텁(실제 요청 없음), 카메라는 캔버스 스트림으로 대체 */
+  function installStub(CFG) {
+    var W = window;
+    var SC = W.__vCheck = { writes: [], stubbed: [], errors: [], consoleErrors: [], ready: false };
+    W.addEventListener('error', function (e) { SC.errors.push(String((e && e.message) || 'error')); });
+    W.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      SC.errors.push('rejection: ' + String((r && (r.stack || r.message)) || r));
+    });
+    try {
+      var ce = console.error;
+      console.error = function () { SC.consoleErrors.push(Array.prototype.map.call(arguments, String).join(' ')); return ce.apply(console, arguments); };
+    } catch (e) {}
+    try {
+      localStorage.clear();
+      localStorage.setItem('poosheup_hide_pwa_notice', '1');
+      if (CFG && CFG.theme) localStorage.setItem('poosheup_theme', String(CFG.theme));
+    } catch (e) {}
+    /* ---- camera mock: 1280×960 캔버스를 captureStream ---- */
+    (function () {
+      W.__vStreams = [];
+      function makeStream() {
+        var c = document.createElement('canvas'); c.width = 1280; c.height = 960;
+        var ctx = c.getContext('2d'); var n = 0;
+        function paint() {
+          n++;
+          var g = ctx.createLinearGradient(0, 0, 1280, 960); g.addColorStop(0, '#1d4ed8'); g.addColorStop(1, '#10b981');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, 1280, 960);
+          ctx.fillStyle = '#fde047'; ctx.fillRect(40, 40, 220, 140);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 96px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('MOCK CAM ' + n, 640, 520);
+          ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 6; ctx.strokeRect(320, 200, 640, 560);
+        }
+        paint();
+        var timer = setInterval(paint, 400);
+        var stream = c.captureStream(12);
+        stream.getVideoTracks().forEach(function (t) {
+          var oldStop = t.stop.bind(t);
+          t.stop = function () { try { clearInterval(timer); } catch (e) {} try { oldStop(); } catch (e) {} };
+        });
+        W.__vStreams.push(stream);
+        return stream;
+      }
+      var md = W.navigator.mediaDevices;
+      if (!md) {
+        md = {};
+        try { Object.defineProperty(W.navigator, 'mediaDevices', { configurable: true, value: md }); } catch (e) { SC.errors.push('md: ' + e); }
+      }
+      try { md.getUserMedia = function () { return Promise.resolve(makeStream()); }; }
+      catch (e) { try { Object.defineProperty(md, 'getUserMedia', { configurable: true, value: function () { return Promise.resolve(makeStream()); } }); } catch (e2) { SC.errors.push('gum: ' + e2); } }
+    })();
+    /* ---- firebase stub: 읽기는 고정 응답, 쓰기(비GET)는 기록만 하고 실제 전송 안 함 ---- */
+    function fbPath(url) {
+      var u = String(url || '');
+      var keys = ['/pooshe-up-test', '/pooshe-up'];
+      for (var i = 0; i < keys.length; i++) { var j = u.indexOf(keys[i]); if (j >= 0) { u = u.slice(j + keys[i].length); break; } }
+      u = u.split('?')[0];
+      try { u = decodeURIComponent(u); } catch (e) {}
+      return u;
+    }
+    var MEMBERS = { updatedAt: 1, members: [{ id: 'd01', name: '윤광호' }] };
+    function stubFirebase(p) {
+      if (p === '/members.json') return MEMBERS;
+      if (p === '/meta/members.json') return { v: 1 };
+      if (p === '/meta.json') return null;
+      return null;
+    }
+    var origFetch = W.fetch ? W.fetch.bind(W) : null;
+    W.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : ((input && input.url) || '');
+      var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (url.indexOf('firebaseio.com') !== -1) {
+        var p = fbPath(url);
+        if (method !== 'GET') {
+          var body = init && init.body ? String(init.body) : '';
+          SC.writes.push({ method: method, path: p, body: body });
+          return Promise.resolve(new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        SC.stubbed.push(p);
+        return Promise.resolve(new Response(JSON.stringify(stubFirebase(p)), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      if (!origFetch) return Promise.reject(new Error('no fetch'));
+      return origFetch(input, init);
+    };
+    var origOpen = W.XMLHttpRequest && W.XMLHttpRequest.prototype.open;
+    var origSend = W.XMLHttpRequest && W.XMLHttpRequest.prototype.send;
+    if (origOpen && origSend) {
+      W.XMLHttpRequest.prototype.open = function (m, u) { this.__m = String(m || 'GET').toUpperCase(); this.__u = String(u || ''); return origOpen.apply(this, arguments); };
+      W.XMLHttpRequest.prototype.send = function () {
+        if (this.__u && this.__u.indexOf('firebaseio.com') !== -1) { SC.writes.push({ method: 'XHR ' + this.__m, path: fbPath(this.__u), body: '' }); try { this.abort(); } catch (e) {} return; }
+        return origSend.apply(this, arguments);
+      };
+    }
+    SC.ready = true;
+  }
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function txt(el) { return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : null; }
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function R(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { l: round1(r.left), r: round1(r.right), t: round1(r.top), b: round1(r.bottom), w: round1(r.width), h: round1(r.height) }; }
+  function W() { return ifr.contentWindow; }
+  function D() { return ifr.contentDocument; }
+  function vis(el) {
+    if (!el) return null;
+    var w = el.ownerDocument.defaultView, cs = w.getComputedStyle(el), r = el.getBoundingClientRect();
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && !el.hidden && r.width > 0 && r.height > 0;
+  }
+  function show(obj) { out.textContent = JSON.stringify(obj, null, 1); return obj; }
+  async function waitFor(fn, ms, step) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      var v = null;
+      try { v = fn(); } catch (e) {}
+      if (v) return v;
+      await sleep(step || 80);
+    }
+    return false;
+  }
+  function errs() {
+    var c = (W() && W().__vCheck) || {};
+    return { errors: c.errors || [], consoleErrors: c.consoleErrors || [] };
+  }
+  function overlayOpen() { var d = D(); return !!d && !d.getElementById('camOverlay').hidden; }
+  function stageReady() { var d = D(); return !!d && !d.getElementById('camStage').hidden && !d.getElementById('camShutter').disabled; }
+  function resultShown() { var d = D(); return !!d && d.getElementById('camStage').hidden && !d.getElementById('camResultStage').hidden; }
+  function imgReady(img) { return !!img && img.complete && img.naturalWidth > 0; }
+  function popupVisible() { var d = D(); var m = d && d.getElementById('hometKakaoModal'); return !!m && vis(m); }
+
+  window.__load = async function (site, theme) {
+    try {
+      curSite = site === 'test' ? 'test' : 'main';
+      document.getElementById('cap').textContent = curSite.toUpperCase() + ' · 360 × 820' + (theme ? ' · ' + String(theme).toUpperCase() : '');
+      out.textContent = 'loading ' + curSite + '…';
+      var html = await (await fetch(PAGES[curSite] + '?cb=' + Date.now(), { cache: 'no-store' })).text();
+      var hasNew = html.indexOf('hometKakaoModal') !== -1;
+      var stub = '<scr' + 'ipt>(' + installStub.toString() + ')({theme:' + JSON.stringify(theme || '') + '});</scr' + 'ipt>';
+      var base = '<base href="' + BASES[curSite] + '">';
+      var patched = html.replace('<head>', '<head>' + base + stub);
+      ifr.srcdoc = patched;
+      await waitFor(function () { var w = W(), d = D(); return w && d && w.__vCheck && w.__vCheck.ready && d.getElementById('shootBtn') && d.getElementById('camShutter') && d.getElementById('hometKakaoModal'); }, 15000, 100);
+      await sleep(1200);
+      var w = W(), d = D();
+      return show({
+        site: curSite, theme: theme || 'light', htmlHasNewMarkup: hasNew,
+        title: d.title, dataTheme: d.documentElement.getAttribute('data-theme'),
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
+        overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        pwaDialogVisible: d.getElementById('homeInstallModal') ? !d.getElementById('homeInstallModal').hidden : null,
+        camMockReady: Array.isArray(w.__vStreams) && w.__vStreams.length > 0,
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 모달 열기 → 포즈 촬영 → 결과 화면 */
+  window.__openResult = async function () {
+    try {
+      var w = W(), d = D();
+      var pp = d.getElementById('posePage');
+      if (pp && pp.hidden) { var tp = d.getElementById('tabPose'); if (tp) tp.click(); await sleep(300); }
+      d.getElementById('shootBtn').click();
+      var opened = await waitFor(function () { return overlayOpen() && stageReady(); }, 9000, 100);
+      await sleep(300);
+      d.getElementById('camShutter').click();
+      var poseDone = await waitFor(function () { return resultShown() && imgReady(d.getElementById('camResultImg')); }, 12000, 100);
+      await sleep(400);
+      var rimg = d.getElementById('camResultImg');
+      w.__poseSnap = { resultImgSrc: rimg.src, w: rimg.naturalWidth, h: rimg.naturalHeight };
+      return show({ site: curSite, opened: opened, poseDone: poseDone, resultNatural: { w: rimg.naturalWidth, h: rimg.naturalHeight }, resultShown: resultShown(), errs: errs() });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 결과 화면 → 대체 인증 토글 → 홈트 클릭 → 팝업 확인 */
+  window.__pickHomet = async function () {
+    try {
+      var w = W(), d = D();
+      d.getElementById('camAltToggle').click();
+      await sleep(250);
+      var panelOpen = !d.getElementById('camAltPanel').hidden;
+      var btn = d.querySelector('#camAltTypes .cam-alt-type[data-alt="홈트"]');
+      var subBefore = txt(btn.querySelector('small'));
+      btn.click();
+      var shown = await waitFor(popupVisible, 2500, 60);
+      await sleep(350);
+      var modal = d.getElementById('hometKakaoModal'), sheet = d.getElementById('hometKakaoSheet');
+      var img = d.getElementById('hometKakaoImg'), ok = d.getElementById('hometKakaoOk'), close = d.getElementById('hometKakaoClose');
+      var rModal = R(modal), rSheet = R(sheet), rImg = R(img);
+      var overCam = !d.getElementById('camOverlay').hidden;
+      return show({
+        site: curSite, panelOpen: panelOpen, subBefore: subBefore,
+        popupShown: !!shown,
+        modalHiddenAttr: modal.hidden, modalVisible: vis(modal),
+        modalZ: w.getComputedStyle(modal).zIndex, camOverlayZ: w.getComputedStyle(d.getElementById('camOverlay')).zIndex,
+        title: txt(d.getElementById('hometKakaoTitle')),
+        desc: txt(sheet.querySelector('.hk-desc')),
+        tip: txt(sheet.querySelector('.hk-tip')),
+        okText: txt(ok), closeAria: close.getAttribute('aria-label'),
+        img: { attrSrc: img.getAttribute('src'), complete: img.complete, naturalW: img.naturalWidth, naturalH: img.naturalHeight, visible: vis(img), rect: rImg },
+        sheetRect: rSheet, sheetInsideViewport: rSheet.l >= 0 && rSheet.r <= d.documentElement.clientWidth + 0.5 && rSheet.t >= -0.5,
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
+        overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        sheetScrollW: sheet.scrollWidth, sheetClientW: sheet.clientWidth, sheetOverflowX: sheet.scrollWidth > sheet.clientWidth + 1,
+        camOverlayStillOpen: overCam, resultStillShown: resultShown(),
+        activeEl: d.activeElement ? (d.activeElement.id || d.activeElement.tagName) : null,
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 확인했어요 → 닫힌 뒤 결과 화면 대체 인증 패널 상태 */
+  window.__closeOk = async function () {
+    try {
+      var w = W(), d = D();
+      d.getElementById('hometKakaoOk').click();
+      await sleep(300);
+      var pick = d.getElementById('camAltPick'), file = d.getElementById('camAltFile'), shoot = d.getElementById('camAltShootBtn'), kb = d.getElementById('camAltKakaoBtn');
+      var panel = d.getElementById('camAltProof');
+      return show({
+        site: curSite,
+        popupHiddenAttr: d.getElementById('hometKakaoModal').hidden, popupVisible: popupVisible(),
+        camOverlayOpen: overlayOpen(), resultStillShown: resultShown(),
+        proofVisible: vis(panel),
+        help: txt(d.getElementById('camAltHelp')),
+        pickHiddenAttr: pick.hidden, pickVisible: vis(pick), pickDisplay: w.getComputedStyle(pick).display,
+        fileDisabled: file.disabled, fileRect: R(file),
+        anyVisibleFileInputInProof: Array.prototype.some.call(d.querySelectorAll('#camAltProof input[type="file"]'), function (i) { return vis(i) && i.getBoundingClientRect().width > 0 && !!i.offsetParent; }),
+        shootHiddenAttr: shoot.hidden, shootVisible: vis(shoot),
+        kakaoBtnHiddenAttr: kb.hidden, kakaoBtnVisible: vis(kb), kakaoBtnText: txt(kb), kakaoBtnRect: R(kb),
+        toggleSub: txt(d.getElementById('camAltToggleSub')),
+        uploadText: txt(d.getElementById('camUpload')), uploadDisabled: d.getElementById('camUpload').disabled,
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth,
+        overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 다시 보기 버튼 → 다시 열고 ESC → 팝업만 닫히고 촬영 모달·결과 화면은 유지 */
+  window.__reopenAndEsc = async function () {
+    try {
+      var d = D(), w = W();
+      d.getElementById('camAltKakaoBtn').click();
+      var reopened = await waitFor(popupVisible, 2000, 60);
+      await sleep(200);
+      var activeBefore = d.activeElement ? (d.activeElement.id || d.activeElement.tagName) : null;
+      d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await sleep(300);
+      return show({
+        site: curSite, reopened: !!reopened, activeBeforeEsc: activeBefore,
+        popupHiddenAfterEsc: d.getElementById('hometKakaoModal').hidden, popupVisible: popupVisible(),
+        camOverlayStillOpen: overlayOpen(), resultStillShown: resultShown(),
+        proofStillVisible: vis(d.getElementById('camAltProof')),
+        toggleSub: txt(d.getElementById('camAltToggleSub')),
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* ✕ 버튼 / 배경 클릭 닫기 */
+  window.__closePaths = async function () {
+    try {
+      var d = D();
+      var out1 = {};
+      d.getElementById('camAltKakaoBtn').click();
+      await waitFor(popupVisible, 2000, 60); await sleep(150);
+      d.getElementById('hometKakaoClose').click(); await sleep(250);
+      out1.afterX = { popupHidden: d.getElementById('hometKakaoModal').hidden, popupVisible: popupVisible(), camOverlayOpen: overlayOpen(), resultStillShown: resultShown() };
+
+      d.getElementById('camAltKakaoBtn').click();
+      await waitFor(popupVisible, 2000, 60); await sleep(150);
+      d.getElementById('hometKakaoModal').click(); await sleep(250);
+      out1.afterBackdrop = { popupHidden: d.getElementById('hometKakaoModal').hidden, popupVisible: popupVisible(), camOverlayOpen: overlayOpen(), resultStillShown: resultShown() };
+
+      /* 배경 안쪽(시트) 클릭으로는 닫히지 않아야 함 */
+      d.getElementById('camAltKakaoBtn').click();
+      await waitFor(popupVisible, 2000, 60); await sleep(150);
+      d.getElementById('hometKakaoSheet').click(); await sleep(200);
+      out1.afterSheetClickStaysOpen = popupVisible();
+      d.getElementById('hometKakaoOk').click(); await sleep(200);
+      out1.closedAfterOk = d.getElementById('hometKakaoModal').hidden;
+      return show({ site: curSite, paths: out1, errs: errs() });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 촬영 화면 미니 시트에서 홈트 클릭 → 미니 시트 닫히고 팝업 열림 */
+  window.__miniTrigger = async function () {
+    try {
+      var w = W(), d = D();
+      d.getElementById('camRetake').click();
+      var ready = await waitFor(stageReady, 9000, 100);
+      await sleep(300);
+      d.getElementById('camLiveAlt').click();
+      var miniOpen = await waitFor(function () { return !d.getElementById('camAltMini').hidden; }, 2000, 60);
+      await sleep(200);
+      d.querySelector('#camAltMiniTypes .cam-alt-type[data-alt="홈트"]').click();
+      var shown = await waitFor(popupVisible, 2500, 60);
+      await sleep(350);
+      var img = d.getElementById('hometKakaoImg');
+      return show({
+        site: curSite, stageReady: ready, miniOpen: !!miniOpen,
+        popupShown: !!shown,
+        miniHiddenAfterPick: d.getElementById('camAltMini').hidden, miniBackHidden: d.getElementById('camAltMiniBack').hidden,
+        camStageStillVisible: !d.getElementById('camStage').hidden, resultHidden: d.getElementById('camResultStage').hidden,
+        title: txt(d.getElementById('hometKakaoTitle')),
+        imgNatural: { w: img.naturalWidth, h: img.naturalHeight },
+        liveAltTxt: txt(d.getElementById('camLiveAltTxt')), liveAltBadge: txt(d.getElementById('camLiveAltBadge')),
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth, overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 미니 시트 경로로 고른 뒤 확인했어요 닫기 → 촬영 → 결과 화면 대체 인증 패널 */
+  window.__shootAfterMini = async function () {
+    try {
+      var d = D();
+      d.getElementById('hometKakaoOk').click(); await sleep(250);
+      d.getElementById('camShutter').click();
+      var done = await waitFor(function () { return resultShown() && imgReady(d.getElementById('camResultImg')); }, 12000, 100);
+      await sleep(400);
+      var pick = d.getElementById('camAltPick'), shoot = d.getElementById('camAltShootBtn'), kb = d.getElementById('camAltKakaoBtn'), file = d.getElementById('camAltFile');
+      return show({
+        site: curSite, done: !!done, proofVisible: vis(d.getElementById('camAltProof')),
+        help: txt(d.getElementById('camAltHelp')),
+        pickHiddenAttr: pick.hidden, pickVisible: vis(pick), fileDisabled: file.disabled,
+        shootHiddenAttr: shoot.hidden, shootVisible: vis(shoot),
+        kakaoBtnVisible: vis(kb), kakaoBtnText: txt(kb),
+        toggleSub: txt(d.getElementById('camAltToggleSub')), uploadText: txt(d.getElementById('camUpload')),
+        yaChecked: d.querySelector('#camAltTypes .cam-alt-type[data-alt="홈트"]').getAttribute('aria-checked'),
+        docW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth, overflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 다른 대체 인증(야근)은 기존처럼 실시간 촬영 버튼만 보이고 파일 입력은 숨김·비활성 유지 */
+  window.__otherTypeCheck = async function () {
+    try {
+      var d = D(), w = W();
+      d.querySelector('#camAltTypes .cam-alt-type[data-alt="야근"]').click();
+      await sleep(350);
+      var pick = d.getElementById('camAltPick'), file = d.getElementById('camAltFile'), shoot = d.getElementById('camAltShootBtn'), kb = d.getElementById('camAltKakaoBtn');
+      return show({
+        site: curSite,
+        popupStillHidden: popupVisible() === false,
+        help: txt(d.getElementById('camAltHelp')),
+        pickHiddenAttr: pick.hidden, pickVisible: vis(pick), fileDisabled: file.disabled,
+        shootVisible: vis(shoot), shootText: txt(shoot),
+        kakaoBtnHiddenAttr: kb.hidden, kakaoBtnVisible: vis(kb),
+        anyVisibleFileInputInProof: Array.prototype.some.call(d.querySelectorAll('#camAltProof input[type="file"]'), function (i) { return vis(i) && i.getBoundingClientRect().width > 0 && !!i.offsetParent; }),
+        errs: errs()
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  /* 다시 홈트로 돌려놓고, 인증 올리기 클릭 시 실제로는 스텁에만 기록되게 해 payload 확인 (실제 Firebase 쓰기 0건) */
+  window.__uploadCheck = async function () {
+    try {
+      var d = D(), w = W();
+      d.querySelector('#camAltTypes .cam-alt-type[data-alt="홈트"]').click();
+      await waitFor(popupVisible, 2000, 60); await sleep(200);
+      d.getElementById('hometKakaoOk').click(); await sleep(250);
+      var nick = d.getElementById('camNickname');
+      nick.value = '윤광호';
+      try { nick.dispatchEvent(new w.Event('input', { bubbles: true })); } catch (e) {}
+      var before = (w.__vCheck.writes || []).length;
+      d.getElementById('camUpload').click();
+      var wrote = await waitFor(function () { return (w.__vCheck.writes || []).length > before; }, 8000, 100);
+      await sleep(1500);
+      var all = (w.__vCheck.writes || []).slice(before);
+      var parsed = all.map(function (x) {
+        var o = { method: x.method, path: x.path, bodyLen: (x.body || '').length };
+        if (x.body) {
+          try {
+            var j = JSON.parse(x.body);
+            o.bodyKeys = Object.keys(j);
+            o.altType = j.altType === undefined ? null : j.altType;
+            o.hasHasVideoKey = Object.prototype.hasOwnProperty.call(j, 'hasVideo');
+            o.hasAltProofPhotoKey = Object.prototype.hasOwnProperty.call(j, 'altProofPhoto');
+            o.photoHead = typeof j.photo === 'string' ? j.photo.slice(0, 23) : null;
+            o.photoLen = typeof j.photo === 'string' ? j.photo.length : 0;
+            o.hasVideoDataUrl = Object.prototype.hasOwnProperty.call(j, 'videoDataUrl');
+          } catch (e) { o.parseErr = String(e); }
+        }
+        return o;
+      });
+      return show({
+        site: curSite, wroteSomething: !!wrote,
+        writes: parsed,
+        videosPut: parsed.some(function (x) { return x.method === 'PUT' && x.path.indexOf('/videos/') === 0; }),
+        videosDelete: parsed.filter(function (x) { return x.method === 'DELETE' && x.path.indexOf('/videos/') === 0; }).map(function (x) { return x.path; }),
+        checkinPuts: parsed.filter(function (x) { return x.method === 'PUT' && x.path.indexOf('/checkins/') === 0; }).map(function (x) { return x.path; }),
+        camOverlayClosedAfterUpload: d.getElementById('camOverlay').hidden,
+        toast: (function () { var t = d.getElementById('toast'); return t ? txt(t) : null; })(),
+        errs: errs(), stubbedCount: (w.__vCheck.stubbed || []).length
+      });
+    } catch (e) { return show({ fatal: String(e && (e.stack || e)) }); }
+  };
+
+  window.__shotMode = function (on) {
+    document.body.classList.toggle('shot', !!on);
+    return document.body.className;
+  };
+  window.__shotState = function () {
+    var d = D();
+    if (!d) return null;
+    return { overlayOpen: overlayOpen(), resultShown: resultShown(), stageReady: stageReady(), popupVisible: popupVisible() };
+  };
+})();
+</script>
+</body>
+</html>
