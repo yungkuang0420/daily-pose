@@ -283,7 +283,7 @@
     var fn = new Function('Date', body);
     var cases = [
       ['2026-12-30T22:50:00+09:00', { dk: '2026-12-30', pouch: false, res: false }],
-      ['2026-12-31T05:59:59+09:00', { dk: '2026-12-31', pouch: false, res: false }],
+      ['2026-12-31T05:59:59+09:00', { dk: '2026-12-30', pouch: false, res: false }],
       ['2026-12-31T06:00:00+09:00', { dk: '2026-12-31', pouch: false, res: false }],
       ['2027-01-01T05:59:59+09:00', { dk: '2026-12-31', pouch: false, res: false }],
       ['2027-01-01T06:00:00+09:00', { dk: '2027-01-01', pouch: true, res: false }],
