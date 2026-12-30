@@ -35,7 +35,7 @@
     var W = window;
     var SC = W.__mCheck = { blocked: [], fbWrites: [], fbGets: [], errors: [], consoleErrors: [] };
     try {
-      ['poosheup_my_nick', 'poosheup_nickname', 'poosheup_admin', 'poosheup_theme',
+      ['poosheup_my_nick', 'poosheup_nickname', 'poosheup_test_nickname', 'poosheup_admin', 'poosheup_theme',
        'poosheup_ny2027_pouch_auto', 'poosheup_ny2027_res_snooze'
       ].forEach(function (k) { localStorage.removeItem(k); });
       localStorage.setItem('poosheup_hide_pwa_notice', '1');
@@ -355,7 +355,7 @@
   };
   window.__setNickAndRefresh = async function (nick) {
     var w = W(), d = D();
-    try { w.localStorage.setItem('poosheup_my_nick', nick); w.localStorage.setItem('poosheup_nickname', nick); } catch (e) {}
+    try { w.localStorage.setItem('poosheup_my_nick', nick); w.localStorage.setItem('poosheup_nickname', nick); w.localStorage.setItem('poosheup_test_nickname', nick); } catch (e) {}
     var b = d.getElementById('eventsRefresh'); if (b) b.click();
     await sleep(600);
     var t = 0;
@@ -369,7 +369,7 @@
   };
   window.__clearLs = function () {
     try {
-      ['poosheup_my_nick', 'poosheup_nickname', 'poosheup_admin', 'poosheup_theme',
+      ['poosheup_my_nick', 'poosheup_nickname', 'poosheup_test_nickname', 'poosheup_admin', 'poosheup_theme',
        'poosheup_hide_pwa_notice', 'poosheup_ny2027_pouch_auto', 'poosheup_ny2027_res_snooze'
       ].forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}
