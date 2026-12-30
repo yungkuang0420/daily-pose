@@ -102,10 +102,14 @@
   function D() { return ifr.contentDocument; }
   function show(v) { out.textContent = JSON.stringify(v, null, 1); return v; }
 
-  window.__load = async function () {
+  window.__load = async function (noNyTestMode) {
     document.getElementById('cap').textContent = 'TEST · 360 × 820';
     out.textContent = 'loading…';
     var html = await (await fetch(BASE + 'index.html?cb=' + Date.now(), { cache: 'no-store' })).text();
+    if (noNyTestMode) {
+      if (html.indexOf('var IS_NY_TEST_MODE = true;') < 0) return show({ error: 'IS_NY_TEST_MODE line not found' });
+      html = html.replace('var IS_NY_TEST_MODE = true;', 'var IS_NY_TEST_MODE = false;');
+    }
     var stub = '<scr' + 'ipt>(' + installStub.toString() + ')();</scr' + 'ipt>';
     var patched = html.replace('<head>', '<head><base href="' + BASE + '">' + stub);
     patched = patched.replace(/, 8000\)/g, ', 300000)').replace(/, 6000\)/g, ', 300000)').replace(/, 10000\)/g, ', 300000)').replace(/, 12000\)/g, ', 300000)').replace(/, 40000\)/g, ', 300000)').replace(/timeoutMs \|\| 8000/g, 'timeoutMs || 300000');
@@ -146,6 +150,8 @@
       previewBarText: txt(bar),
       nyCardExists: !!d.getElementById('nyCard'),
       hasNewYearText: txtAll.indexOf('2027 신년 이벤트') >= 0,
+      hasShinnyeonWord: txtAll.indexOf('신년') >= 0,
+      hasJeongmiWord: txtAll.indexOf('정미년') >= 0,
       has2027Text: txtAll.indexOf('2027') >= 0,
       cardsOrder: cards,
       ticketCardText: (txt(d.getElementById('ticketCardBody')) || '').slice(0, 120),
