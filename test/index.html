@@ -1612,17 +1612,18 @@
     background:#e11d48;box-shadow:0 0 0 1.5px #fff;display:none;pointer-events:none;
   }
   .tab-dot.is-on{display:block}
-  /* 🎂 오늘 생일인 멤버가 있을 때 상단 👥 멤버 탭 버튼에 멤버 글자 오른쪽으로 작게 띄우는 케이크 배지 — 하루 종일 표시 */
+  /* 🎂 오늘 생일인 멤버가 있을 때 상단 👥 멤버 탭 버튼에 멤버 글자 오른쪽으로 아주 작게 붙는 케이크 배지 — 하루 종일 표시
+     글자와 같은 줄에 두고 위로 띄우지 않아 우상단 빨간 점(.tab-dot)과 겹치지 않는다 */
   .tab-bday{
-    display:none;flex:none;font-size:.95em;line-height:1;margin-left:1px;
-    transform:translateY(-3px) rotate(-8deg);transform-origin:50% 70%;
+    display:none;flex:none;font-size:.8em;line-height:1;margin-left:-1px;
+    transform:rotate(-8deg);transform-origin:50% 60%;
     filter:drop-shadow(0 1px 1px rgba(17,27,22,.22));pointer-events:none;
   }
   .tab-bday.is-on{display:inline-block;animation:tabBdayIn .45s cubic-bezier(.34,1.56,.64,1) 1}
   @keyframes tabBdayIn{
-    0%{transform:translateY(-3px) rotate(-8deg) scale(.2);opacity:0}
-    65%{transform:translateY(-3px) rotate(-3deg) scale(1.15);opacity:1}
-    100%{transform:translateY(-3px) rotate(-8deg) scale(1);opacity:1}
+    0%{transform:rotate(-8deg) scale(.2);opacity:0}
+    65%{transform:rotate(-3deg) scale(1.12);opacity:1}
+    100%{transform:rotate(-8deg) scale(1);opacity:1}
   }
   @media (prefers-reduced-motion: reduce){.tab-bday.is-on{animation:none}}
   /* 👍 ❤️ ❌ 소개글 공감 3종 — 말풍선 오른쪽(자세히> 버튼 바로 아래)에 작게 */
