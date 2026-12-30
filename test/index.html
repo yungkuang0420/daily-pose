@@ -11440,13 +11440,15 @@
   }
   function openNyPouchModal(opts) {
     if (!nyPouchModal || nyPouchOpen) return;
+    opts = opts || {};
     nyPouchRunId++;
     nyPouchBusy = false;
     nyPouchResult = null;
     var myNick = loadMyNick();
     nyPouchFormNick = myNick || '';
     var p = normalizeNyPouch(eventsData.nyPouch);
-    if (myNick && p.opened[safeUserKey(myNick)]) {
+    /* replay(미리보기 바)면 이미 열어 본 멤버도 닫힌 복주머니 → 탭 → 열림 연출을 다시 볼 수 있게 결과를 미리 붙이지 않는다(DB에는 다시 쓰지 않음) */
+    if (!opts.replay && myNick && p.opened[safeUserKey(myNick)]) {
       nyPouchResult = nyPouchResultFrom(myNick, p.opened[safeUserKey(myNick)], true);
     }
     nyReturnFocus = document.activeElement;
@@ -11861,7 +11863,7 @@
   if (nyVerifyClose) nyVerifyClose.addEventListener('click', function () { closeNyVerifyModal(); });
   if (nyVerifyModal) nyVerifyModal.addEventListener('click', function (e) { if (e.target === nyVerifyModal) closeNyVerifyModal(); });
   /* 🧪 미리보기 바 */
-  if (nyPvPouchBtn) nyPvPouchBtn.addEventListener('click', function () { openNyPouchModal({ preview: true }); });
+  if (nyPvPouchBtn) nyPvPouchBtn.addEventListener('click', function () { openNyPouchModal({ preview: true, replay: true }); });
   if (nyPvVerifyBtn) nyPvVerifyBtn.addEventListener('click', function () { openNyVerifyModal(); });
   if (nyPvResBtn) nyPvResBtn.addEventListener('click', function () { openNyResModal({ preview: true }); });
 
