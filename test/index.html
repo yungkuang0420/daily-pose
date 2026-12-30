@@ -3029,7 +3029,7 @@
     </div>
     <h1>👥 <em>멤버 현황</em></h1>
     <div class="ml-bar">
-      <p class="ml-count" id="membersCount">총 <strong id="membersCountNum">27</strong>명</p>
+      <p class="ml-count" id="membersCount">총 <strong id="membersCountNum">26</strong>명</p>
       <input class="ml-search" id="membersSearch" type="search" placeholder="🔎 닉네임·지역 검색" autocomplete="off" aria-label="멤버 닉네임 또는 지역 검색">
     </div>
     <p class="ml-hint" id="membersHint" hidden></p>
@@ -8566,7 +8566,7 @@
      - 이번 주: 이미 불러온 checkins·goals·rests 로 즉시 계산한다.
      - 과거 주차: checkins.json?shallow=true 로 주차 키만 가볍게 확인해 목록에 두고,
        데이터(인증/목표/휴식)는 사용자가 그 주차를 눌러 펼칠 때만 1회 조회해서 캐시한다.
-     - 전체 멤버(현재 27명) 기준: 휴식은 미달성에서 제외, 목표(생일 주간 -1회) 미만·0회 모두 미달성. */
+     - 전체 멤버(현재 28명) 기준: 휴식은 미달성에서 제외, 목표(생일 주간 -1회) 미만·0회 모두 미달성. */
   var SETTLE_MAX_WEEKS = 8;
   var settleShallowWeek = '';       /* shallow 목록을 마지막으로 확인한 이번 주 키 */
   var settleShallowLoading = false;
@@ -11652,8 +11652,8 @@
   });
 
   /* ==== 테스트 사이트 전용 — 👥 멤버 현황 (4페이지) ====
-     Firebase /pooshe-up-test/members.json 이 비어 있으면 아래 기본 27명(DEFAULT_MEMBERS)을 보여주고,
-     방장이 멤버를 추가·수정·삭제할 때만 통째로 저장한다(첫 저장은 기본 27명 기반).
+     Firebase /pooshe-up-test/members.json 이 비어 있으면 아래 기본 26명(DEFAULT_MEMBERS)을 보여주고,
+     방장이 멤버를 추가·수정·삭제할 때만 통째로 저장한다(첫 저장은 기본 26명 기반).
      저장 형식: { updatedAt: Date.now(), members: [{ id, name, year, area, note, admin }] }
      방장은 항상 맨 위, 나머지는 출생연도 오름차순(81 → 00) · 같은 해는 가나다/알파벳순 · 나이 미표기는 맨 아래. */
   var MEMBERS_URL = FB_ROOT + '/members.json';
@@ -11669,7 +11669,6 @@
     { id: 'd07', name: '토할', displayName: '토할', year: '86', area: '서울', place: '서울', mbti: 'ISFJ', insta: 'tohal___', bio: '다치지말자!', note: '', pwHash: 'ec98f0c7c3b519707ddc55adac97793d58aa1edb9224ce6c11eded7bc29a63b9', birthMMDD: '06-19' },
     { id: 'd08', name: '존', displayName: '존 (John)', year: '86', area: '안양', place: '안양', mbti: 'ISTP', insta: 'john_kim_86', bio: 'le phoque m‘a poussé', note: '', pwHash: '497c59a17ad03e3f29eb11546df6415762bad2bd7191104838f2a296636a3590', birthMMDD: '10-01' },
     { id: 'd09', name: '라이언', displayName: '라이언', year: '87', area: '서울', place: '서울 중구 약수동', mbti: 'INFJ', insta: 'ryan_lee_n', bio: '무슨일이 있어도 벌금은 내지 않으리 ㅋ', note: '', pwHash: '571a7a89b30bb516c34f5fbe49360b0be008648f60c8a35b175a3ed4fb9edd56', birthMMDD: '03-27' },
-    { id: 'd10', name: '공늘보', displayName: '공늘보', year: '88', area: '용인', place: '용인', mbti: '', insta: '', bio: '', note: '' },
     { id: 'd11', name: '지오', displayName: '지오', year: '89', area: '서울', place: '군자', mbti: 'ISTJ', insta: 'jiio.wo', bio: 'NPNC', note: '', pwHash: '160266ce9231b350e19705761fae72008f23742190eee5e4d1af00b2ad0c0eab', birthMMDD: '04-12' },
     { id: 'd12', name: '셩', displayName: '셩', year: '90', area: '서울', place: '상암', mbti: 'INTJ', insta: 'shootingstar_is', bio: '화이팅', note: '', pwHash: 'c02dcd64c45b84de0bfbc1cb2346233e49d394320a7a2cc29b65b90edab4a91d', birthMMDD: '06-01' },
     { id: 'd13', name: '톰', displayName: 'Tom', year: '90', area: '서울', place: '영등포', mbti: 'ISFJ', insta: 'sung.yu.7965', bio: '♡', note: '', pwHash: '0e085122501ca845f60cddc41147d6059f16ab6fe0e3c8590c904bbed0db648c', birthMMDD: '04-04' },
@@ -12171,7 +12170,7 @@
       if (reqId === membersReqId) membersLoading = false;
     });
   }
-  /* 방장 저장 — members.json 이 비어 있던 경우에도 현재 목록(기본 27명 또는 불러온 목록) 전체를 기반으로 통째로 저장 */
+  /* 방장 저장 — members.json 이 비어 있던 경우에도 현재 목록(기본 26명 또는 불러온 목록) 전체를 기반으로 통째로 저장 */
   /* members.json 저장 형식 — 평문 생년월일은 넣지 않고 pwHash(생년월일 6자리 해시)만 보관한다 */
   function memberToPayload(m) {
     var o = {
