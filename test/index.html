@@ -2192,6 +2192,61 @@
   .ticket-actions-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px}
   .ticket-actions-toggle[hidden]{display:none}
   .ticket-warn.is-info{background:rgba(217,242,74,.18);border-color:rgba(168,198,42,.5);color:#3f6212}
+  /* 🧧 2027 신년 이벤트 — 복주머니 · 1/1 인증 조각권 · 새해 다짐 */
+  .ev-card[hidden]{display:none}
+  .ev-card.ev-ny{background:linear-gradient(180deg,#fff1df 0%,#fffaf3 100%);border-color:#f0b46a;box-shadow:0 4px 12px rgba(217,119,6,.10)}
+  .ev-card.ev-ny .ev-title{color:#8a4b08}
+  .ev-card.ev-ny .ev-sub{color:#a16207}
+  .ny-list{display:flex;flex-direction:column;gap:5px;margin:0}
+  .ny-item{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:11px;background:#fffdf9;border:1px solid rgba(217,119,6,.22);min-width:0}
+  .ny-item-main{flex:1 1 auto;min-width:0}
+  .ny-item-name{display:block;font-size:11.5px;font-weight:900;letter-spacing:-.25px;color:var(--ink);line-height:1.3}
+  .ny-item-meta{display:block;margin-top:1px;font-size:9.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.4;word-break:keep-all}
+  .ny-item-meta b{font-weight:900;color:#9a4d06;font-variant-numeric:tabular-nums}
+  .ny-ok{color:#0b7a57}
+  .ny-wait{color:#a16207}
+  .ny-mini-btn{flex:none;padding:6px 9px;border-radius:999px;border:1.5px solid rgba(217,119,6,.55);background:#fff7ea;color:#8a4b08;font:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.2px;line-height:1.2;cursor:pointer;white-space:nowrap}
+  .ny-mini-btn:active{transform:scale(.96)}
+  .ny-mini-btn.is-primary{background:linear-gradient(135deg,#fde68a,#fbbf24);border-color:#e0a020;color:#3f2504}
+  /* 🧪 신년 이벤트 미리보기 바 (테스트 사이트 전용 — IS_NY_TEST_MODE 로만 표시) */
+  .ny-preview-bar{margin:0 0 10px;padding:8px 9px 9px;border-radius:14px;border:1.5px dashed #f97316;background:#fff5eb}
+  .ny-preview-bar[hidden]{display:none}
+  .ny-preview-label{display:block;margin:0 0 6px;font-size:10.5px;font-weight:900;letter-spacing:-.1px;color:#c2410c}
+  .ny-preview-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .ny-preview-btn{padding:8px 3px;border-radius:10px;border:1.5px solid rgba(249,115,22,.5);background:#fff;color:#9a3412;font:inherit;font-size:10px;font-weight:900;letter-spacing:-.35px;line-height:1.25;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ny-preview-btn:active{transform:scale(.96)}
+  /* 🧧 신년 이벤트 팝업 (복주머니 · 새해 다짐 · 1/1 인증 보상 시뮬레이션) */
+  .ny-overlay{z-index:92}
+  .ny-sheet{padding:15px 15px 14px}
+  .ny-lead{margin:0 0 10px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,rgba(253,230,138,.55),rgba(255,247,237,.9));border:1px solid rgba(217,119,6,.35);font-size:11.5px;font-weight:800;color:#7c3d06;letter-spacing:-.2px;line-height:1.5;word-break:keep-all}
+  .ny-lead b{font-weight:900;color:#8a4b08}
+  .ny-preview-tag{display:inline-block;margin:0 0 8px;padding:3px 8px;border-radius:999px;background:#fff1e6;color:#c2410c;border:1.5px dashed #f97316;font-size:9.5px;font-weight:900;letter-spacing:.02em;line-height:1.2}
+  .ny-preview-tag[hidden]{display:none}
+  .ny-field{display:flex;flex-direction:column;gap:5px;margin:0 0 9px;min-width:0}
+  .ny-field label{font-size:11.5px;font-weight:900;letter-spacing:-.2px;color:var(--ink)}
+  .ny-field label small{margin-left:3px;font-size:10px;font-weight:700;color:var(--ink-soft)}
+  .ny-field .my-select,.ny-field .admin-input{width:100%;margin:0;box-sizing:border-box}
+  .ny-field .admin-input{padding:10px 11px;font-size:13px}
+  .ny-textarea{display:block;width:100%;min-height:78px;resize:vertical;padding:11px 12px;border-radius:13px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.2px;line-height:1.5;outline:none;box-sizing:border-box}
+  .ny-textarea:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
+  .ny-textarea::placeholder{color:#9aa8a0;font-weight:700}
+  .ny-count{margin:-4px 2px 8px;font-size:10px;font-weight:800;color:var(--ink-soft);text-align:right;font-variant-numeric:tabular-nums}
+  .ny-msg{margin:0 2px 10px;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px;line-height:1.45}
+  .ny-msg.is-ok{color:#0b7a57}
+  .ny-msg[hidden]{display:none}
+  .ny-result{text-align:center;padding:4px 2px 2px}
+  .ny-result-emoji{display:block;font-size:46px;line-height:1.1;margin:0 0 6px}
+  .ny-result-title{margin:0 0 6px;font-size:17px;font-weight:900;letter-spacing:-.45px;color:var(--ink);line-height:1.35;word-break:keep-all}
+  .ny-result-sub{margin:0 0 10px;font-size:11px;font-weight:800;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.45}
+  .ny-blessing{margin:0 0 12px;padding:11px 12px;border-radius:14px;background:#fffdf7;border:1.5px solid rgba(217,119,6,.32);font-size:13px;font-weight:900;color:#5b3308;letter-spacing:-.25px;line-height:1.55;word-break:keep-all}
+  .ny-blessing.is-win{background:linear-gradient(135deg,rgba(253,230,138,.65),#fffdf7);border-color:#e0a020;color:#6b3d05}
+  .ny-note{margin:0 0 10px;font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.45;text-align:center}
+  .ny-note.is-left{text-align:left}
+  .ny-hidden{display:none !important}
+  .ny-who{margin:0 0 8px;font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.2px;line-height:1.4}
+  .ny-who button{margin-left:5px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:#fafaf5;color:var(--ink-soft);font:inherit;font-size:9.5px;font-weight:800;cursor:pointer}
+  .ny-cheer-note{margin:-8px 0 14px;padding:8px 10px;border-radius:12px;background:rgba(253,230,138,.5);border:1.5px solid rgba(217,119,6,.4);font-size:11.5px;font-weight:900;color:#7c3d06;letter-spacing:-.15px;line-height:1.45;word-break:keep-all}
+  .ny-cheer-note[hidden]{display:none}
   /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 끝 ==== */
   /* ==== 다크 모드 — html[data-theme="dark"]일 때 적용 ====
      기존 @media (prefers-color-scheme:dark) 블록을 수동 테마 전환에서도 쓸 수 있게 옮긴 것.
@@ -2567,6 +2622,29 @@
   html[data-theme="dark"] .ticket-warn.is-info{background:rgba(217,242,74,.12);border-color:rgba(168,198,42,.45);color:#e9f7b0}
   html[data-theme="dark"] .feed-cheer-left{background:rgba(217,242,74,.14);border-color:rgba(217,242,74,.45);color:#e9f7b0}
   html[data-theme="dark"] .feed-cheer-left.is-zero{background:rgba(220,38,38,.18);border-color:rgba(255,122,122,.45);color:#ffb4b4}
+  /* 🧧 2027 신년 이벤트 (다크) */
+  html[data-theme="dark"] .ev-card.ev-ny{background:linear-gradient(180deg,rgba(245,158,11,.20) 0%,rgba(255,255,255,.04) 100%);border-color:rgba(251,191,36,.58);box-shadow:none}
+  html[data-theme="dark"] .ev-card.ev-ny .ev-title{color:#fde68a}
+  html[data-theme="dark"] .ev-card.ev-ny .ev-sub{color:#efc873}
+  html[data-theme="dark"] .ny-item{background:rgba(255,255,255,.05);border-color:rgba(251,191,36,.26)}
+  html[data-theme="dark"] .ny-item-meta b{color:#fcd34d}
+  html[data-theme="dark"] .ny-ok{color:#6ee7b7}
+  html[data-theme="dark"] .ny-wait{color:#fcd34d}
+  html[data-theme="dark"] .ny-mini-btn{background:rgba(255,255,255,.06);border-color:rgba(251,191,36,.55);color:#fde68a}
+  html[data-theme="dark"] .ny-mini-btn.is-primary{background:var(--lime);border-color:var(--lime);color:#0d150d}
+  html[data-theme="dark"] .ny-preview-bar{background:rgba(249,115,22,.12);border-color:rgba(251,146,60,.75)}
+  html[data-theme="dark"] .ny-preview-label{color:#fdba74}
+  html[data-theme="dark"] .ny-preview-btn{background:rgba(255,255,255,.05);border-color:rgba(251,146,60,.55);color:#fdba74}
+  html[data-theme="dark"] .ny-lead{background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(255,255,255,.04));border-color:rgba(251,191,36,.4);color:#fde68a}
+  html[data-theme="dark"] .ny-lead b{color:#fef3c7}
+  html[data-theme="dark"] .ny-textarea{background:rgba(255,255,255,.05)}
+  html[data-theme="dark"] .ny-blessing{background:rgba(255,255,255,.05);border-color:rgba(251,191,36,.32);color:#fde68a}
+  html[data-theme="dark"] .ny-blessing.is-win{background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(255,255,255,.04));border-color:rgba(251,191,36,.6);color:#fef3c7}
+  html[data-theme="dark"] .ny-msg{color:#ff9c9c}
+  html[data-theme="dark"] .ny-msg.is-ok{color:#6ee7b7}
+  html[data-theme="dark"] .ny-preview-tag{background:rgba(249,115,22,.16);color:#fdba74;border-color:rgba(251,146,60,.7)}
+  html[data-theme="dark"] .ny-who button{background:rgba(255,255,255,.06)}
+  html[data-theme="dark"] .ny-cheer-note{background:rgba(245,158,11,.2);border-color:rgba(251,191,36,.5);color:#fde68a}
   /* ==== 테스트 사이트 전용 — 🎁 이벤트 탭 끝 ==== */
   /* ==== 다크 모드 끝 ==== */
 </style>
@@ -3050,6 +3128,16 @@
       </span>
     </div>
 
+    <!-- 테스트 사이트 전용: 🧪 2027 신년 이벤트 미리보기 바 — IS_NY_TEST_MODE=true 일 때만 표시. 본 사이트 이관 시 이 블록과 플래그만 끄면 된다 -->
+    <div class="ny-preview-bar" id="nyPreviewBar" hidden>
+      <span class="ny-preview-label">🧪 신년 이벤트 미리보기 (테스트 전용)</span>
+      <div class="ny-preview-btns">
+        <button class="ny-preview-btn" type="button" id="nyPvPouchBtn">🧧 복주머니 팝업</button>
+        <button class="ny-preview-btn" type="button" id="nyPvVerifyBtn">🌅 1/1 인증 조각</button>
+        <button class="ny-preview-btn" type="button" id="nyPvResBtn">📝 새해 다짐 팝업</button>
+      </div>
+    </div>
+
     <!-- 1) 맨 윗칸: 🎟️ 내 차감권 — 🙋 내 닉네임 + 🔒 본인 비밀번호 확인 후 4개 컴팩트 타일 한 줄 4열(🧩 금주 조각 · 🎫 금주 차감 · 👑 무적 차감 · 💣 횟수 증가) -->
     <section class="ev-card ev-ticket-main" id="ticketCard" aria-labelledby="ticketCardTitle">
       <div class="ev-head">
@@ -3075,6 +3163,15 @@
         <button class="ev-btn ev-btn-use" type="button" id="evAdminPlus">＋1 지급</button>
         <button class="ev-btn ev-btn-gift" type="button" id="evAdminMinus">－1 회수</button>
       </div>
+    </section>
+
+    <!-- 1-2) 🧧 2027 신년 이벤트 현황 — 1/1 복주머니(랜덤 12명) · 1/1 인증 조각권 · 새해 다짐(1/4~1/8) -->
+    <section class="ev-card ev-ny" id="nyCard" aria-labelledby="nyCardTitle" hidden>
+      <div class="ev-head">
+        <h2 class="ev-title" id="nyCardTitle">🧧 2027 신년 이벤트</h2>
+        <span class="ev-sub" id="nyCardSub">정미년 · 새해 복 많이 받으세요!</span>
+      </div>
+      <div class="ny-list" id="nyCardBody"></div>
     </section>
 
     <!-- 2) 📅 매일 출석체크 (7일 완주 시 🧩 조각 1개) — 민트 -->
@@ -3664,6 +3761,45 @@
   </div>
 </div>
 
+<!-- 🧧 2027 신년 이벤트 · 1/1 새해 복주머니 랜덤 뽑기 팝업 -->
+<div class="goal-overlay ny-overlay" id="nyPouchModal" hidden>
+  <div class="goal-sheet ny-sheet" id="nyPouchSheet" role="dialog" aria-modal="true" aria-labelledby="nyPouchTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="nyPouchTitle">🧧 새해 복주머니</p>
+      <button class="cam-close" type="button" id="nyPouchClose" aria-label="복주머니 팝업 닫기">✕</button>
+    </div>
+    <span class="ny-preview-tag" id="nyPouchPreviewTag" hidden>미리보기 · 2027-01-01</span>
+    <p class="ny-lead">2027 정미년 · <b>🧩 금주 차감권 조각 1개</b>가 든 복주머니를 <b>랜덤 12명</b>에게!<br>1/1 하루 · 1인 1회 · 꽝이어도 새해 덕담 한 마디</p>
+    <div id="nyPouchBody"></div>
+  </div>
+</div>
+
+<!-- 📝 2027 새해 다짐 팝업 (1/4 월 06:00 ~ 1/8 토 05:59) — 제출하면 멤버 소개글 '하고 싶은 말'이 바로 바뀐다 -->
+<div class="goal-overlay ny-overlay" id="nyResModal" hidden>
+  <div class="goal-sheet ny-sheet" id="nyResSheet" role="dialog" aria-modal="true" aria-labelledby="nyResTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="nyResTitle">📝 2027 새해 다짐</p>
+      <button class="cam-close" type="button" id="nyResClose" aria-label="새해 다짐 팝업 닫기">✕</button>
+    </div>
+    <span class="ny-preview-tag" id="nyResPreviewTag" hidden>미리보기 · 1/4(월)~1/8(토)</span>
+    <p class="ny-lead">재밌거나 감동적인 <b>새해 다짐 3명</b>을 뽑아 <b>🧩 금주 차감권 조각 1개</b>를 드려요!<br>제출한 다짐은 <b>내 소개글 '하고 싶은 말'</b>에 바로 반영돼요</p>
+    <div id="nyResBody"></div>
+  </div>
+</div>
+
+<!-- 테스트 사이트 전용: 🌅 1/1 인증 조각권 지급 시뮬레이션 창 (미리보기 바에서 열림) -->
+<div class="goal-overlay ny-overlay" id="nyVerifyModal" hidden>
+  <div class="goal-sheet ny-sheet" id="nyVerifySheet" role="dialog" aria-modal="true" aria-labelledby="nyVerifyTitle">
+    <div class="goal-head">
+      <p class="goal-title" id="nyVerifyTitle">🌅 1/1 인증 조각권</p>
+      <button class="cam-close" type="button" id="nyVerifyClose" aria-label="1/1 인증 보상 시뮬레이션 닫기">✕</button>
+    </div>
+    <span class="ny-preview-tag" id="nyVerifyPreviewTag" hidden>미리보기 · 2027-01-01</span>
+    <p class="ny-lead">1/1에 <b>기본·대체 인증</b>을 올리면 <b>🧩 금주 차감권 조각 1개</b>를 자동 지급해요 (1인 1회)<br>오늘은 1/1이 아니라 실제 인증으로는 지급되지 않아요 — 여기서 1/1 인증처럼 지급해 봅니다</p>
+    <div id="nyVerifyBody"></div>
+  </div>
+</div>
+
 <!-- 테스트 사이트 전용: 🎉 인증 완료 상황별 재치 팝업 모달 (인증샷·대체 인증 업로드 직후 자동으로 뜸) -->
 <div class="cheer-overlay" id="cheerPopupModal" hidden>
   <div class="cheer-card" id="cheerCard" role="dialog" aria-modal="true" aria-labelledby="cheerMainMsg">
@@ -3677,6 +3813,7 @@
     <span class="cheer-badge" id="cheerBadge">🥇 이번 주 1등!</span>
     <p class="cheer-main" id="cheerMainMsg"></p>
     <p class="cheer-sub" id="cheerSubMsg"></p>
+    <p class="ny-cheer-note" id="cheerNyNote" hidden></p>
     <button class="cheer-like" type="button" id="cheerLikeBtn">좋아요! 👍</button>
   </div>
 </div>
@@ -5538,22 +5675,31 @@
           return;
         }
         var wasAlt = (alt && alt.type) ? alt.type : '';
+        var upTs = (res && res.ts) || Date.now();
+        var upWeekKey = (res && res.weekKey) || kstWeekStartISO(new Date());
+        var upDateKey = (res && res.dateKey) || kstTodayISO(new Date());
         saveMyNick(nick); /* 인증 업로드에 성공한 닉네임을 '나의 현황'의 내 닉으로도 기억한다 */
         recordVisit(true); /* 방문 기록도 바로 named로 갱신 */
         camCloseModal();
         /* 🎉 인증 완료 재치 팝업 후보 — 현황탭으로 넘어가 최신 현황을 읽은 뒤 이 업로드 기준으로 판정한다 (쓰기 0건) */
         queueCheerAfterUpload({
           nick: nick, key: safeUserKey(nick), altType: wasAlt,
-          ts: (res && res.ts) || Date.now(), count: (res && res.count) || 0,
+          ts: upTs, count: (res && res.count) || 0,
           at: Date.now(),
-          weekKey: (res && res.weekKey) || kstWeekStartISO(new Date()),
-          dateKey: (res && res.dateKey) || kstTodayISO(new Date())
+          weekKey: upWeekKey,
+          dateKey: upDateKey
         });
         goStatusAfterUpload();
         showToast((wasAlt
           ? "✅ '" + nick + "'님 대체 인증(" + wasAlt + ")이 올라갔어요!"
           : "✅ '" + nick + "'님 인증 사진이 올라갔어요!")
           + (res.count > 0 ? ' (이번 주 ' + res.count + '회)' : ''), 3200);
+        /* 🌅 1/1 신년 이벤트 — 1/1 인증이면 🧩 금주 차감권 조각 1개 자동 지급(1인 1회). 지급되면 완료 팝업에도 한 줄 더한다 */
+        nyHandleCheckinDone({ nick: nick, key: safeUserKey(nick), dateKey: upDateKey, weekKey: upWeekKey }).then(function (granted) {
+          if (!granted) return;
+          if (pendingCheer && pendingCheer.nick === nick && pendingCheer.dateKey === upDateKey) pendingCheer.nyGrant = true;
+          showToast('🌅 1/1 신년 이벤트! 🧩 조각권 +1개 지급됐어요' + (res.count > 0 ? ' (이번 주 ' + res.count + '회)' : ''), 3600);
+        });
       });
     });
   });
@@ -6567,6 +6713,9 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    if (nyVerifyOpen) { closeNyVerifyModal(); return; }
+    if (nyPouchOpen) { closeNyPouchModal(); return; }
+    if (nyResOpen) { closeNyResModal(); return; }
     if (homeInstallOpen) { closeHomeInstallModal(); return; }
     if (ticketModalOpen) { closeTicketModal(); return; }
     if (cheerPopupOpen) { closeCheerPopup(); return; }
@@ -6754,7 +6903,7 @@
 
   /* 라이트박스·목표·방장·불인정 창이 모두 닫혔을 때만 배경 스크롤 잠금 해제 */
   function refreshBodyLock() {
-    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen && !cheerPopupOpen && !cheerPickerOpen && !ticketModalOpen && !homeInstallOpen) {
+    if (!lightboxOpen && !goalModalOpen && !adminModalOpen && !rejectModalOpen && !memberModalOpen && !memberDetailOpen && !restModalOpen && !cheerPopupOpen && !cheerPickerOpen && !ticketModalOpen && !homeInstallOpen && !nyPouchOpen && !nyResOpen && !nyVerifyOpen) {
       document.body.classList.remove('lb-open');
     }
   }
@@ -9252,7 +9401,8 @@
     weekKey: '', tickets: {}, ticketsUsed: {}, ticketsLog: {},
     attendance: {}, attendanceAward: {}, reactions: {}, reactorNames: {},
     monthReactions: {},
-    goal: null, goalWeek: ''
+    goal: null, goalWeek: '',
+    nyPouch: { opened: {}, winners: {}, winCount: 0 }, nyVerify: {}, nyResolution: {}
   };
 
   function eventsGoalNow(wk) {
@@ -9304,6 +9454,10 @@
       getOr(goalUrl(wk), null)
     ];
     extraWeeks.forEach(function (w) { reqs.push(getOr(reactionsUrl(w), null)); });
+    /* 🧧 2027 신년 이벤트 노드 (테스트 모드이거나 1/1·1/4~1/8 기간에만 읽는다) */
+    var nyShown = nyCardVisibleNow();
+    var nyOffset = reqs.length;
+    if (nyShown) reqs.push(getOr(nyPouchUrl(), null), getOr(nyVerifyUrl(), null), getOr(nyResolutionUrl(), null));
     return Promise.all(reqs).then(function (res) {
       if (reqId !== eventsReqId) return false;
       eventsLoading = false;
@@ -9330,6 +9484,11 @@
         var j = res[8 + i];
         eventsData.monthReactions[w] = (j && typeof j === 'object') ? j : {};
       });
+      if (nyShown) {
+        if (res[nyOffset] !== null) eventsData.nyPouch = normalizeNyPouch(res[nyOffset]);
+        if (res[nyOffset + 1] !== null) eventsData.nyVerify = normalizeNyMap(res[nyOffset + 1]);
+        if (res[nyOffset + 2] !== null) eventsData.nyResolution = normalizeNyMap(res[nyOffset + 2]);
+      }
       eventsData.weekKey = wk;
       if (evYm >= MONTHLY_EVENT_START_YM) loadHallMonth(evYm); /* 🏆 명예의 전당 — 2027년 1월부터 집계(주차별 meta.v 확인 후 바뀐 주차만) */
       renderEventsPage();
@@ -10231,6 +10390,16 @@
         if (l.month) txt.appendChild(document.createTextNode(ymLabel(l.month) + ' 명예의 전당 1등 '));
         txt.appendChild(b1);
         txt.appendChild(document.createTextNode('님에게 ' + def.emoji + ' ' + def.name + ' 1장 지급'));
+      } else if (l.type === 'nyPouch') {
+        ico.textContent = '🧧';
+        b1 = document.createElement('b'); b1.textContent = l.to || '멤버';
+        txt.appendChild(b1);
+        txt.appendChild(document.createTextNode('님 1/1 복주머니 당첨 → 🧩 금주 차감권 조각 1개 지급'));
+      } else if (l.type === 'nyVerify') {
+        ico.textContent = '🌅';
+        b1 = document.createElement('b'); b1.textContent = l.to || '멤버';
+        txt.appendChild(b1);
+        txt.appendChild(document.createTextNode('님 1/1 신년 인증 → 🧩 금주 차감권 조각 1개 지급'));
       } else {
         ico.textContent = def.emoji;
         txt.textContent = def.name + ' 내역';
@@ -10854,6 +11023,831 @@
     });
   }
 
+  /* ==== 🧧 2027 신년 이벤트 3종 (테스트 사이트 먼저 구현 · 2026-12-30) ====
+     Firebase 경로 (모두 /pooshe-up-test 아래 · memberId = safeUserKey(닉네임)):
+       events/ny2027Pouch = { winners: { memberId: { nick, at } }, opened: { memberId: { won, blessing, at, nick } }, winCount }
+         · 2027-01-01 하루 (KST 06:00 ~ 2027-01-02 05:59 · 새벽 6시 기준 2027-01-01)
+         · 1인 1회 · 랜덤 12명 상한 · 🧩 금주 차감권 조각 1개 자동 지급 (tickets.fragment +1 · ticketsLog type:'nyPouch')
+         · 동적 확률: remainingWins = 12 - winCount, remainingMembers = max(1, 전체멤버 - openedCount)
+           remainingWins <= 0 → 꽝 · remainingWins >= remainingMembers → 당첨 · 그 외 Math.random() < remainingWins / remainingMembers
+           저장 직전 최신 데이터를 다시 읽어 12명 초과를 막는다.
+       events/ny2027Verify/{memberId} = { nick, dateKey: '2027-01-01', ts, weekKey }
+         · 1/1 인증(기본·대체 포함, 불인정 제외) 전원 🧩 조각 1개 자동 지급 · 1인 1회 · ticketsLog type:'nyVerify'
+       events/ny2027Resolution/{memberId} = { nick, text, at, dateKey }
+         · 2027-01-04(월) 06:00 ~ 2027-01-09(토) 05:59 (새벽 6시 기준 1/4~1/8)
+         · 제출하면 members.json 의 그 멤버 bio('하고 싶은 말')가 바로 그 내용으로 바뀐다 — 기존 소개글 수정과 같은 persistMembers 경로
+           (updatedAt · NEW 배지 · meta/members.v 갱신)
+         · 재팝업 방지: 제출 기록이 있으면 자동 팝업을 띄우지 않는다 · '다음에 쓰기'는 그 날(새벽 6시 기준 dateKey) 하루만 미룬다.
+     · 본 사이트 이관 시: 아래 IS_NY_TEST_MODE 를 false 로 바꾸면 🧪 미리보기 바·1/1 인증 시뮬레이션만 숨겨지고
+       복주머니·1/1 인증 보상·새해 다짐은 실제 날짜(1/1 · 1/4~1/8)에만 동작한다. */
+  var IS_NY_TEST_MODE = true; /* 🧪 테스트 사이트 전용 — 본 사이트 이관 시 false */
+  var NY_POUCH_WINNERS = 12;
+  var NY_POUCH_DAY = '2027-01-01';
+  var NY_RES_FROM = '2027-01-04', NY_RES_TO = '2027-01-08';
+  var NY_POUCH_AUTO_KEY = 'poosheup_ny2027_pouch_auto';
+  var NY_RES_SNOOZE_KEY = 'poosheup_ny2027_res_snooze';
+  var NY_BLESSINGS = [
+    '2027년, 매일 아침 6시에 웃으며 만나요! 새해 복 많이 받으세요 🎊',
+    '정미년 새해, 꿈꾸던 일이 스르르 이루어지는 한 해가 되길!',
+    '올해는 인증도 운동도 술술 풀리는 한 해! 화이팅 💪',
+    '새해 첫날부터 건강하고 활기차게! 2027년도 잘 부탁해요 🙌',
+    '올 한 해도 다치지 말고 즐겁게 운동해요! 행운 가득 🍀',
+    '2027년, 웃음이 끊이지 않고 좋은 일만 가득하길 바라요 ✨',
+    '새해 복 많이 받고, 먹고 싶은 거 다 먹고 근육도 챙겨요 😆',
+    '정미년 한 해, 작은 목표 하나씩 차근차근 이뤄 가요 🌱',
+    '올해도 우리 함께 아침마다 파이팅! 원하는 거 다 이루자 🔥',
+    '새해에는 운도 따라오고 몸도 마음도 튼튼한 한 해 되세요 🌟',
+    '2027년은 더 웃고 더 뛰고 더 행복한 한 해! 새해 복 많이 받아요 🎈',
+    '한 해 시작은 가볍게! 올해는 부상 없이 꾸준히 가요 🏃',
+    '복주머니는 비었지만 복은 마음속에 가득! 2027년 대박 나세요 😄',
+    '새해 첫날, 따뜻한 한 해 보내시길! 항상 응원해요 🤗',
+    '올해는 원하는 순간들 다 잡고, 하고 싶은 것 다 해보는 한 해 🎯',
+    '2027년, 커피처럼 따뜻하고 운동처럼 시원한 한 해 보내기 ☕'
+  ];
+
+  function nyPouchUrl() { return FB_ROOT + '/events/ny2027Pouch.json'; }
+  function nyPouchOpenedUrl(key) { return FB_ROOT + '/events/ny2027Pouch/opened/' + encodeURIComponent(key) + '.json'; }
+  function nyPouchWinnerUrl(key) { return FB_ROOT + '/events/ny2027Pouch/winners/' + encodeURIComponent(key) + '.json'; }
+  function nyPouchWinCountUrl() { return FB_ROOT + '/events/ny2027Pouch/winCount.json'; }
+  function nyVerifyUrl() { return FB_ROOT + '/events/ny2027Verify.json'; }
+  function nyVerifyLeafUrl(key) { return FB_ROOT + '/events/ny2027Verify/' + encodeURIComponent(key) + '.json'; }
+  function nyResolutionUrl() { return FB_ROOT + '/events/ny2027Resolution.json'; }
+  function nyResolutionLeafUrl(key) { return FB_ROOT + '/events/ny2027Resolution/' + encodeURIComponent(key) + '.json'; }
+
+  function nyWorkdayToday() { return kstTodayISO(new Date()); }
+  function nyIsPouchDay(dk) { return String(dk || '') === NY_POUCH_DAY; }
+  function nyIsResPeriod(dk) { var s = String(dk || ''); return s >= NY_RES_FROM && s <= NY_RES_TO; }
+  function nyCardVisibleNow() { return IS_NY_TEST_MODE || nyIsPouchDay(nyWorkdayToday()) || nyIsResPeriod(nyWorkdayToday()); }
+  function nyPickRandom(list) {
+    if (!list || !list.length) return '';
+    var i = Math.floor(Math.random() * list.length);
+    return list[Math.max(0, Math.min(list.length - 1, i))];
+  }
+  function normalizeNyMap(raw) { return (raw && typeof raw === 'object') ? raw : {}; }
+  function normalizeNyPouch(raw) {
+    raw = (raw && typeof raw === 'object') ? raw : {};
+    var opened = normalizeNyMap(raw.opened), winners = normalizeNyMap(raw.winners);
+    var wc = parseInt(raw.winCount, 10);
+    if (!isFinite(wc) || wc < 0) wc = Object.keys(winners).length;
+    wc = Math.max(wc, Object.keys(winners).length);
+    return { opened: opened, winners: winners, winCount: wc };
+  }
+  function nyLsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function nyLsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function nyMemberNames() {
+    var list = (membersState && membersState.length) ? membersState : defaultMembersCopy();
+    return sortedMembers(list).map(function (m) { return m.name; });
+  }
+
+  var nyPreviewBar = document.getElementById('nyPreviewBar');
+  var nyPvPouchBtn = document.getElementById('nyPvPouchBtn');
+  var nyPvVerifyBtn = document.getElementById('nyPvVerifyBtn');
+  var nyPvResBtn = document.getElementById('nyPvResBtn');
+  var nyCard = document.getElementById('nyCard');
+  var nyCardBody = document.getElementById('nyCardBody');
+  var nyPouchModal = document.getElementById('nyPouchModal');
+  var nyPouchBody = document.getElementById('nyPouchBody');
+  var nyPouchClose = document.getElementById('nyPouchClose');
+  var nyPouchPreviewTag = document.getElementById('nyPouchPreviewTag');
+  var nyResModal = document.getElementById('nyResModal');
+  var nyResBody = document.getElementById('nyResBody');
+  var nyResClose = document.getElementById('nyResClose');
+  var nyResPreviewTag = document.getElementById('nyResPreviewTag');
+  var nyVerifyModal = document.getElementById('nyVerifyModal');
+  var nyVerifyBody = document.getElementById('nyVerifyBody');
+  var nyVerifyClose = document.getElementById('nyVerifyClose');
+
+  var nyPouchOpen = false, nyResOpen = false, nyVerifyOpen = false;
+  var nyPouchPreview = false, nyResPreview = false;
+  var nyPouchBusy = false, nyResBusy = false, nyVerifySimBusy = false;
+  var nyPouchFormNick = '', nyPouchResult = null;
+  var nyResStage = 'auth', nyResNick = '', nyResDone = null;
+  var nyVerifySimNick = '';
+  var nyReturnFocus = null;
+
+  /* ---- 🧧 이벤트 탭 신년 이벤트 현황 카드 ---- */
+  function nyCardRow(opts) {
+    var row = document.createElement('div'); row.className = 'ny-item';
+    var main = document.createElement('div'); main.className = 'ny-item-main';
+    var nm = document.createElement('span'); nm.className = 'ny-item-name'; nm.textContent = opts.name;
+    main.appendChild(nm);
+    (opts.lines || []).forEach(function (segs) {
+      var mt = document.createElement('span'); mt.className = 'ny-item-meta';
+      segs.forEach(function (sg) {
+        if (sg && typeof sg === 'object') {
+          var el = document.createElement(sg.b ? 'b' : 'span');
+          if (sg.cls) el.className = sg.cls;
+          el.textContent = sg.t;
+          mt.appendChild(el);
+        } else {
+          mt.appendChild(document.createTextNode(String(sg)));
+        }
+      });
+      main.appendChild(mt);
+    });
+    row.appendChild(main);
+    if (opts.btn) {
+      var b = document.createElement('button'); b.type = 'button';
+      b.className = 'ny-mini-btn' + (opts.btn.primary ? ' is-primary' : '');
+      if (opts.btn.id) b.id = opts.btn.id;
+      b.textContent = opts.btn.text;
+      b.addEventListener('click', opts.btn.onClick);
+      row.appendChild(b);
+    }
+    return row;
+  }
+  function renderNyCard() {
+    if (nyPreviewBar) nyPreviewBar.hidden = !IS_NY_TEST_MODE;
+    if (!nyCard) return;
+    nyCard.hidden = !nyCardVisibleNow();
+    if (nyCard.hidden) return;
+    nyCardBody.textContent = '';
+    if (eventsData.weekKey !== weekInfo(new Date()).key) {
+      var lp = document.createElement('p'); lp.className = 'ev-empty'; lp.textContent = '신년 이벤트를 불러오는 중…';
+      nyCardBody.appendChild(lp);
+      return;
+    }
+    var p = normalizeNyPouch(eventsData.nyPouch);
+    var verify = normalizeNyMap(eventsData.nyVerify);
+    var res = normalizeNyMap(eventsData.nyResolution);
+    var winCount = Math.min(p.winCount, NY_POUCH_WINNERS);
+    var remain = Math.max(0, NY_POUCH_WINNERS - p.winCount);
+    var openedCount = Object.keys(p.opened).length;
+    var verifyCount = Object.keys(verify).length;
+    var resCount = Object.keys(res).length;
+    var totalM = (membersState && membersState.length) ? membersState.length : defaultMembersCopy().length;
+    var myNick = loadMyNick();
+    var myKey = myNick ? safeUserKey(myNick) : '';
+    var myOpened = myKey ? p.opened[myKey] : null;
+    var myVerify = myKey ? verify[myKey] : null;
+    var myRes = myKey ? res[myKey] : null;
+    var previewPouch = IS_NY_TEST_MODE && !nyIsPouchDay(nyWorkdayToday());
+    var previewRes = IS_NY_TEST_MODE && !nyIsResPeriod(nyWorkdayToday());
+
+    var pouchLines = [[
+      '당첨 ', { b: true, t: String(winCount) }, ' / ' + NY_POUCH_WINNERS + '명 · 남은 자리 ',
+      { b: true, t: String(remain) }, ' · 참여 ', { b: true, t: String(openedCount) }, '명'
+    ]];
+    if (myNick) pouchLines.push(['🙋 ' + myNick + ': ', myOpened
+      ? { b: true, cls: myOpened.won ? 'ny-ok' : 'ny-wait', t: myOpened.won ? '🎉 당첨' : '🍀 꽝' }
+      : { b: true, cls: 'ny-wait', t: '아직 안 열었어요' }]);
+    nyCardBody.appendChild(nyCardRow({
+      name: '🧧 1/1 새해 복주머니', lines: pouchLines,
+      btn: { id: 'nyCardPouchBtn', text: myOpened ? '결과 보기' : '열기', primary: !myOpened,
+        onClick: function () { openNyPouchModal({ preview: previewPouch }); } }
+    }));
+
+    var verifyLines = [[
+      '지급 ', { b: true, t: String(verifyCount) }, '명 / ' + totalM + '명 · 1/1 인증하면 🧩 조각 +1'
+    ]];
+    if (myNick) verifyLines.push(['🙋 ' + myNick + ': ', myVerify
+      ? { b: true, cls: 'ny-ok', t: '받았어요 ✅' }
+      : { b: true, cls: 'ny-wait', t: '아직' }]);
+    nyCardBody.appendChild(nyCardRow({ name: '🌅 1/1 인증 조각권', lines: verifyLines }));
+
+    var resLines = [[
+      '제출 ', { b: true, t: String(resCount) }, '명 · 1/4(월)~1/8(토) · 3명 뽑아 🧩 조각 1개'
+    ]];
+    if (myNick) resLines.push(['🙋 ' + myNick + ': ', myRes
+      ? { b: true, cls: 'ny-ok', t: '제출 완료 ✅' }
+      : { b: true, cls: 'ny-wait', t: '아직' }]);
+    nyCardBody.appendChild(nyCardRow({
+      name: '📝 2027 새해 다짐', lines: resLines,
+      btn: { id: 'nyCardResBtn', text: myRes ? '내 다짐' : '다짐 쓰기', primary: !myRes,
+        onClick: function () { openNyResModal({ preview: previewRes }); } }
+    }));
+  }
+
+  /* ---- 공용 작은 조각 ---- */
+  function nyFieldEl(labelText, smallText, forId, control) {
+    var f = document.createElement('div'); f.className = 'ny-field';
+    var lb = document.createElement('label'); lb.setAttribute('for', forId); lb.textContent = labelText;
+    if (smallText) { var sm = document.createElement('small'); sm.textContent = smallText; lb.appendChild(sm); }
+    f.appendChild(lb); f.appendChild(control);
+    return f;
+  }
+  function nyActionsEl(secText, secId, priText, priId, onSec, onPri) {
+    var row = document.createElement('div'); row.className = 'goal-actions';
+    var s = document.createElement('button'); s.type = 'button'; s.className = 'goal-btn goal-btn-secondary'; if (secId) s.id = secId; s.textContent = secText;
+    if (onSec) s.addEventListener('click', onSec);
+    var p = document.createElement('button'); p.type = 'button'; p.className = 'goal-btn goal-btn-primary'; if (priId) p.id = priId; p.textContent = priText;
+    if (onPri) p.addEventListener('click', onPri);
+    row.appendChild(s); row.appendChild(p);
+    return row;
+  }
+  function nyFillSelect(sel, selected) {
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = '닉네임 선택';
+    sel.appendChild(ph);
+    var names = nyMemberNames();
+    if (selected && names.indexOf(selected) < 0) names.push(selected);
+    names.forEach(function (n) {
+      var o = document.createElement('option'); o.value = n; o.textContent = n;
+      if (n === selected) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  /* ---- 🧩 금주 차감권 조각 +1 지급 — tickets/{key}.fragment + ticketsLog/{weekKey} 에 남긴다 ---- */
+  function nyGrantFragment(nick, key, logType, now) {
+    var logWk = weekKeyOfDateKey(NY_POUCH_DAY);
+    now = now || Date.now();
+    return fetchJson(ticketHoldUrl(key) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
+      .then(function (j) { return j; }, function () { return (eventsData.tickets && eventsData.tickets[key]) || null; })
+      .then(function (rawHold) {
+        var hold = ticketHold(rawHold);
+        var next = { fragment: Math.min(99, hold.fragment + 1), weekly: hold.weekly, invincible: hold.invincible, boost: hold.boost, updatedAt: now };
+        var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+        var log = { type: logType, kind: 'fragment', from: nick, to: nick, ts: now, weekKey: logWk };
+        return putJson(ticketHoldUrl(key), next).then(function () {
+          if (!eventsData.tickets) eventsData.tickets = {};
+          eventsData.tickets[key] = ticketHold(next);
+          return putJson(ticketLogLeafUrl(logWk, logId), log).then(function () {
+            if (eventsData.weekKey === logWk) {
+              if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
+              eventsData.ticketsLog[logId] = log;
+            }
+          }, function () {}).then(function () {
+            try { bumpMeta(logWk); } catch (e) {}
+            return true;
+          });
+        }, function () { return false; });
+      }, function () { return false; });
+  }
+
+  /* ---- 🧧 1/1 새해 복주머니 랜덤 뽑기 ---- */
+  function nyApplyPouchLocal(nick, key, rec, won, winCount) {
+    if (!eventsData.nyPouch) eventsData.nyPouch = normalizeNyPouch(null);
+    eventsData.nyPouch.opened[key] = rec;
+    if (won) {
+      eventsData.nyPouch.winners[key] = { nick: nick, at: rec.at || Date.now() };
+      if (winCount != null) eventsData.nyPouch.winCount = Math.max(eventsData.nyPouch.winCount || 0, winCount);
+    }
+  }
+  function nyPouchResultFrom(nick, rec, already) {
+    rec = (rec && typeof rec === 'object') ? rec : {};
+    return { won: rec.won === true, blessing: String(rec.blessing || ''), nick: nick, already: !!already, granted: true };
+  }
+  function nyPouchOpenFor(nick, key) {
+    return fetchJson(nyPouchUrl() + '?t=' + Date.now(), { cache: 'no-store' }, 10000).then(function (raw) {
+      var p = normalizeNyPouch(raw);
+      if (p.opened[key]) return nyPouchResultFrom(nick, p.opened[key], true);
+      var totalMembers = Math.max(1, ((membersState && membersState.length) ? membersState.length : defaultMembersCopy().length));
+      var openedCount = Object.keys(p.opened).length;
+      var remainingWins = NY_POUCH_WINNERS - p.winCount;
+      var remainingMembers = Math.max(1, totalMembers - openedCount);
+      var won;
+      if (remainingWins <= 0) won = false;
+      else if (remainingWins >= remainingMembers) won = true;
+      else won = Math.random() < (remainingWins / remainingMembers);
+      var blessing = nyPickRandom(NY_BLESSINGS);
+      if (!won) {
+        var nowL = Date.now();
+        var recLose = { won: false, blessing: blessing, at: nowL, nick: nick };
+        return putJson(nyPouchOpenedUrl(key), recLose).then(function () {
+          nyApplyPouchLocal(nick, key, recLose, false);
+          return { won: false, blessing: blessing, nick: nick, already: false };
+        });
+      }
+      /* 당첨이면 저장 직전에 최신 데이터를 다시 읽어 12명 초과를 막는다 */
+      return fetchJson(nyPouchUrl() + '?t=' + Date.now(), { cache: 'no-store' }, 10000).then(function (raw2) {
+        var p2 = normalizeNyPouch(raw2);
+        if (p2.opened[key]) return nyPouchResultFrom(nick, p2.opened[key], true);
+        var now = Date.now();
+        if (p2.winCount >= NY_POUCH_WINNERS) {
+          var recLate = { won: false, blessing: blessing, at: now, nick: nick };
+          return putJson(nyPouchOpenedUrl(key), recLate).then(function () {
+            nyApplyPouchLocal(nick, key, recLate, false);
+            return { won: false, blessing: blessing, nick: nick, already: false };
+          });
+        }
+        var recWin = { won: true, blessing: blessing, at: now, nick: nick };
+        return putJson(nyPouchOpenedUrl(key), recWin).then(function () {
+          return putJson(nyPouchWinnerUrl(key), { nick: nick, at: now }).then(function () {
+            return putJson(nyPouchWinCountUrl(), p2.winCount + 1);
+          });
+        }).then(function () {
+          return nyGrantFragment(nick, key, 'nyPouch', now);
+        }).then(function (granted) {
+          nyApplyPouchLocal(nick, key, recWin, true, p2.winCount + 1);
+          return { won: true, blessing: blessing, nick: nick, already: false, granted: !!granted };
+        });
+      });
+    }, function () { return { error: 'network' }; });
+  }
+  function renderNyPouchModal() {
+    if (!nyPouchBody) return;
+    nyPouchBody.textContent = '';
+    if (nyPouchPreviewTag) nyPouchPreviewTag.hidden = !nyPouchPreview;
+    if (nyPouchResult) {
+      var r = nyPouchResult;
+      var p = normalizeNyPouch(eventsData.nyPouch);
+      var remain = Math.max(0, NY_POUCH_WINNERS - p.winCount);
+      var wrap = document.createElement('div'); wrap.className = 'ny-result';
+      var em = document.createElement('span'); em.className = 'ny-result-emoji'; em.textContent = r.won ? '🎉' : '🍀';
+      var ttl = document.createElement('p'); ttl.className = 'ny-result-title';
+      ttl.textContent = r.won ? '당첨! 🧩 금주 차감권 조각 +1' : '오늘은 꽝~ 복은 다음에 몰아서!';
+      var sub = document.createElement('p'); sub.className = 'ny-result-sub';
+      sub.textContent = (r.already ? '이미 열어 본 복주머니예요 · ' : '') + (r.nick ? r.nick + '님 · ' : '') + '남은 당첨 자리 ' + remain + ' / ' + NY_POUCH_WINNERS;
+      var bl = document.createElement('p'); bl.className = 'ny-blessing' + (r.won ? ' is-win' : '');
+      bl.textContent = r.blessing || nyPickRandom(NY_BLESSINGS);
+      wrap.appendChild(em); wrap.appendChild(ttl); wrap.appendChild(sub); wrap.appendChild(bl);
+      nyPouchBody.appendChild(wrap);
+      if (r.won && !r.already) {
+        var note = document.createElement('p'); note.className = 'ny-note';
+        note.textContent = r.granted ? '🧩 내 차감권에 바로 넣어 뒀어요' : '🧩 조각 지급 저장이 늦어졌어요 · 내 차감권을 확인해 주세요';
+        nyPouchBody.appendChild(note);
+      }
+      var ok = document.createElement('button'); ok.type = 'button'; ok.id = 'nyPouchOkBtn'; ok.className = 'goal-btn goal-btn-primary ev-btn-wide'; ok.textContent = '확인';
+      ok.addEventListener('click', function () { closeNyPouchModal(true); });
+      nyPouchBody.appendChild(ok);
+      return;
+    }
+    var sel = document.createElement('select'); sel.className = 'my-select'; sel.id = 'nyPouchNick'; sel.setAttribute('aria-label', '내 닉네임 선택');
+    nyFillSelect(sel, nyPouchFormNick || loadMyNick() || '');
+    sel.addEventListener('change', function () { nyPouchFormNick = sel.value; });
+    nyPouchBody.appendChild(nyFieldEl('🙋 내 닉네임', '', 'nyPouchNick', sel));
+    var pwInp = null;
+    if (!adminOn) {
+      pwInp = document.createElement('input'); pwInp.className = 'admin-input'; pwInp.id = 'nyPouchPw'; pwInp.type = 'password'; pwInp.inputMode = 'numeric'; pwInp.maxLength = 10; pwInp.autocomplete = 'off'; pwInp.placeholder = '생년월일 6자리 또는 8자리';
+      pwInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nyPouchTryOpen(); } });
+      nyPouchBody.appendChild(nyFieldEl('🔒 본인 비밀번호 확인', '생년월일 6자리(또는 8자리)', 'nyPouchPw', pwInp));
+    } else {
+      var adm = document.createElement('p'); adm.className = 'ny-note is-left'; adm.textContent = '🔓 방장 모드 · 비밀번호 없이 열 수 있어요';
+      nyPouchBody.appendChild(adm);
+    }
+    var msg = document.createElement('p'); msg.className = 'ny-msg'; msg.id = 'nyPouchMsg'; msg.setAttribute('role', 'alert'); msg.hidden = true;
+    nyPouchBody.appendChild(msg);
+    var openBtn = document.createElement('button'); openBtn.type = 'button'; openBtn.id = 'nyPouchOpenBtn'; openBtn.className = 'goal-btn goal-btn-primary ev-btn-wide';
+    openBtn.textContent = nyPouchBusy ? '⏳ 여는 중…' : '🧧 복주머니 열기';
+    openBtn.disabled = nyPouchBusy;
+    openBtn.addEventListener('click', nyPouchTryOpen);
+    nyPouchBody.appendChild(openBtn);
+  }
+  function nyPouchTryOpen() {
+    if (nyPouchBusy || !nyPouchOpen) return;
+    var sel = document.getElementById('nyPouchNick');
+    var pwInp = document.getElementById('nyPouchPw');
+    var msg = document.getElementById('nyPouchMsg');
+    var btn = document.getElementById('nyPouchOpenBtn');
+    function fail(text) {
+      nyPouchBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🧧 복주머니 열기'; }
+      if (msg) { msg.textContent = text; msg.hidden = false; }
+      if (pwInp) { try { pwInp.focus(); pwInp.select(); } catch (e) {} }
+    }
+    if (msg) msg.hidden = true;
+    var nick = sel ? String(sel.value || '').trim() : '';
+    if (!nick) { fail('닉네임을 먼저 골라 주세요'); return; }
+    var rec = findMemberRecord(nick);
+    if (!rec) { fail('등록된 멤버 닉네임만 열 수 있어요'); return; }
+    nyPouchFormNick = nick;
+    nyPouchBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 여는 중…'; }
+    var pwP = adminOn ? Promise.resolve('ok') : checkMemberPassword(rec, pwInp ? pwInp.value : '');
+    pwP.then(function (res) {
+      if (!nyPouchOpen) { nyPouchBusy = false; return; }
+      if (res === 'format') { fail('비밀번호를 숫자 6자리 또는 생년월일 8자리로 입력해 주세요'); return; }
+      if (res === 'nopw') { fail('아직 등록된 기본 비밀번호가 없어요 · 방장에게 문의해 주세요'); return; }
+      if (res !== 'ok') { fail('비밀번호가 맞지 않아요 · 생년월일 6자리(또는 8자리)를 확인해 주세요'); return; }
+      var key = safeUserKey(nick);
+      return nyPouchOpenFor(nick, key).then(function (out) {
+        nyPouchBusy = false;
+        if (!nyPouchOpen) return;
+        if (!out || out.error) { fail('복주머니를 열지 못했어요 · 잠시 후 다시 시도해 주세요'); return; }
+        nyPouchResult = out;
+        nyLsSet(NY_POUCH_AUTO_KEY, '1');
+        renderNyPouchModal();
+        if (out.won && !out.already) showToast('🎉 새해 복주머니 당첨! 🧩 금주 차감권 조각 +1', 2800);
+        else if (out.already) showToast('🧧 이미 열어 본 복주머니예요', 2200);
+        if (currentView === 'events') renderEventsPage();
+      });
+    }, function () { fail('비밀번호를 확인하지 못했어요 · 잠시 후 다시 시도해 주세요'); });
+  }
+  function openNyPouchModal(opts) {
+    if (!nyPouchModal || nyPouchOpen) return;
+    opts = opts || {};
+    nyPouchPreview = !!opts.preview;
+    nyPouchBusy = false;
+    nyPouchResult = null;
+    var myNick = loadMyNick();
+    nyPouchFormNick = myNick || '';
+    var p = normalizeNyPouch(eventsData.nyPouch);
+    if (myNick && p.opened[safeUserKey(myNick)]) {
+      nyPouchResult = nyPouchResultFrom(myNick, p.opened[safeUserKey(myNick)], true);
+    }
+    nyReturnFocus = document.activeElement;
+    nyPouchOpen = true;
+    nyPouchModal.hidden = false;
+    document.body.classList.add('lb-open');
+    renderNyPouchModal();
+    try {
+      if (nyPouchResult) { var ok = document.getElementById('nyPouchOkBtn'); if (ok) ok.focus({ preventScroll: true }); }
+      else { var sel = document.getElementById('nyPouchNick'); if (sel) sel.focus({ preventScroll: true }); }
+    } catch (e) {}
+  }
+  function closeNyPouchModal(skipFocus) {
+    if (!nyPouchOpen || (nyPouchBusy && !skipFocus)) return;
+    nyPouchOpen = false;
+    nyPouchModal.hidden = true;
+    nyPouchResult = null;
+    nyPouchBusy = false;
+    nyLsSet(NY_POUCH_AUTO_KEY, '1');
+    refreshBodyLock();
+    if (!skipFocus) {
+      try { if (nyReturnFocus && nyReturnFocus.focus && document.body.contains(nyReturnFocus)) nyReturnFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    nyReturnFocus = null;
+  }
+
+  /* ---- 📝 2027 새해 다짐 — 제출하면 멤버 소개글('하고 싶은 말', bio)이 바로 바뀐다 ---- */
+  function nyResSubmitLabel() {
+    var key = nyResNick ? safeUserKey(nyResNick) : '';
+    var ex = (key && eventsData.nyResolution) ? eventsData.nyResolution[key] : null;
+    return (ex && ex.text) ? '📝 다짐 수정 제출' : '📝 다짐 제출';
+  }
+  function nySubmitResolution(nick, text) {
+    var m = findMemberRecord(nick);
+    if (!m) return Promise.resolve({ ok: false, msg: '등록된 멤버 닉네임만 제출할 수 있어요' });
+    var base = membersState ? membersState.slice() : defaultMembersCopy();
+    var next = base.map(function (x) {
+      if (x.name !== m.name) return x;
+      var out = {};
+      for (var k in x) if (Object.prototype.hasOwnProperty.call(x, k)) out[k] = x[k];
+      out.bio = text;
+      return out;
+    });
+    return persistMembers(next).then(function (ok) {
+      if (!ok) return { ok: false, msg: '다짐을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요' };
+      var key = safeUserKey(nick);
+      var now = Date.now();
+      var rec = { nick: nick, text: text, at: now, dateKey: nyWorkdayToday() };
+      if (!eventsData.nyResolution) eventsData.nyResolution = {};
+      eventsData.nyResolution[key] = rec;
+      return putJson(nyResolutionLeafUrl(key), rec).then(function () {
+        return { ok: true, at: now };
+      }, function () {
+        return { ok: true, at: now, recordFailed: true };
+      });
+    }, function () { return { ok: false, msg: '다짐을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요' }; });
+  }
+  function renderNyResModal() {
+    if (!nyResBody) return;
+    nyResBody.textContent = '';
+    if (nyResPreviewTag) nyResPreviewTag.hidden = !nyResPreview;
+    if (nyResDone) {
+      var wrap = document.createElement('div'); wrap.className = 'ny-result';
+      var em = document.createElement('span'); em.className = 'ny-result-emoji'; em.textContent = '🎉';
+      var ttl = document.createElement('p'); ttl.className = 'ny-result-title'; ttl.textContent = nyResDone.nick + '님, 제출 완료!';
+      var sub = document.createElement('p'); sub.className = 'ny-result-sub'; sub.textContent = '내 소개글 "하고 싶은 말"에 바로 반영했어요 · 3명을 뽑아 🧩 조각 1개!';
+      var bl = document.createElement('p'); bl.className = 'ny-blessing is-win'; bl.textContent = nyResDone.text;
+      wrap.appendChild(em); wrap.appendChild(ttl); wrap.appendChild(sub); wrap.appendChild(bl);
+      nyResBody.appendChild(wrap);
+      var ok = document.createElement('button'); ok.type = 'button'; ok.id = 'nyResDoneBtn'; ok.className = 'goal-btn goal-btn-primary ev-btn-wide'; ok.textContent = '확인';
+      ok.addEventListener('click', function () { closeNyResModal(true); });
+      nyResBody.appendChild(ok);
+      return;
+    }
+    if (nyResStage === 'auth') {
+      var sel = document.createElement('select'); sel.className = 'my-select'; sel.id = 'nyResNick'; sel.setAttribute('aria-label', '내 닉네임 선택');
+      nyFillSelect(sel, nyResNick || loadMyNick() || '');
+      sel.addEventListener('change', function () { nyResNick = sel.value; });
+      nyResBody.appendChild(nyFieldEl('🙋 내 닉네임', '', 'nyResNick', sel));
+      if (!adminOn) {
+        var pw = document.createElement('input'); pw.className = 'admin-input'; pw.id = 'nyResPw'; pw.type = 'password'; pw.inputMode = 'numeric'; pw.maxLength = 10; pw.autocomplete = 'off'; pw.placeholder = '생년월일 6자리 또는 8자리';
+        pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nyResAuth(); } });
+        nyResBody.appendChild(nyFieldEl('🔒 본인 비밀번호 확인', '생년월일 6자리(또는 8자리)', 'nyResPw', pw));
+      }
+      var msg = document.createElement('p'); msg.className = 'ny-msg'; msg.id = 'nyResMsg'; msg.setAttribute('role', 'alert'); msg.hidden = true;
+      nyResBody.appendChild(msg);
+      nyResBody.appendChild(nyActionsEl('다음에 쓰기', 'nyResLaterBtn', adminOn ? '닉네임 고르기' : '확인', 'nyResAuthBtn', function () { closeNyResModal(); }, nyResAuth));
+      return;
+    }
+    /* write stage */
+    var key = nyResNick ? safeUserKey(nyResNick) : '';
+    var existing = (key && eventsData.nyResolution) ? eventsData.nyResolution[key] : null;
+    var who = document.createElement('p'); who.className = 'ny-who';
+    who.appendChild(document.createTextNode('🙋 ' + nyResNick + '님 · 2027 새해 다짐'));
+    var chg = document.createElement('button'); chg.type = 'button'; chg.id = 'nyResChangeBtn'; chg.textContent = '닉네임 변경';
+    chg.addEventListener('click', function () { nyResStage = 'auth'; nyResDone = null; renderNyResModal(); });
+    who.appendChild(chg);
+    nyResBody.appendChild(who);
+    if (existing && existing.text) {
+      var ex = document.createElement('p'); ex.className = 'ny-note is-left'; ex.textContent = '이미 제출했어요 · 다시 제출하면 소개글이 새 다짐으로 바뀌어요';
+      nyResBody.appendChild(ex);
+    }
+    var ta = document.createElement('textarea'); ta.className = 'ny-textarea'; ta.id = 'nyResText'; ta.maxLength = 100; ta.rows = 3;
+    ta.placeholder = '예: 2027년엔 매일 아침 6시 인증 도전! 다들 새해 복 많이 받아요';
+    ta.value = (existing && existing.text) ? String(existing.text) : '';
+    ta.setAttribute('aria-label', '2027 새해 다짐 입력');
+    var cnt = document.createElement('p'); cnt.className = 'ny-count'; cnt.id = 'nyResCount';
+    function updCnt() { cnt.textContent = String(ta.value.length) + ' / 100자'; }
+    ta.addEventListener('input', updCnt); updCnt();
+    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); nyResSubmit(); } });
+    nyResBody.appendChild(ta);
+    nyResBody.appendChild(cnt);
+    var msg2 = document.createElement('p'); msg2.className = 'ny-msg'; msg2.id = 'nyResMsg'; msg2.setAttribute('role', 'alert'); msg2.hidden = true;
+    nyResBody.appendChild(msg2);
+    nyResBody.appendChild(nyActionsEl('다음에 쓰기', 'nyResLaterBtn', (existing && existing.text) ? '📝 다짐 수정 제출' : '📝 다짐 제출', 'nyResSubmitBtn', function () { closeNyResModal(); }, nyResSubmit));
+  }
+  function nyResAuth() {
+    if (nyResBusy || !nyResOpen || nyResStage !== 'auth') return;
+    var sel = document.getElementById('nyResNick');
+    var pw = document.getElementById('nyResPw');
+    var msg = document.getElementById('nyResMsg');
+    var btn = document.getElementById('nyResAuthBtn');
+    function fail(t) {
+      nyResBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = adminOn ? '닉네임 고르기' : '확인'; }
+      if (msg) { msg.textContent = t; msg.hidden = false; }
+      if (pw) { try { pw.focus(); pw.select(); } catch (e) {} }
+    }
+    if (msg) msg.hidden = true;
+    var nick = sel ? String(sel.value || '').trim() : '';
+    if (!nick) { fail('닉네임을 먼저 골라 주세요'); return; }
+    var rec = findMemberRecord(nick);
+    if (!rec) { fail('등록된 멤버 닉네임만 제출할 수 있어요'); return; }
+    nyResBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 확인 중…'; }
+    var p = adminOn ? Promise.resolve('ok') : checkMemberPassword(rec, pw ? pw.value : '');
+    p.then(function (res) {
+      if (!nyResOpen) { nyResBusy = false; return; }
+      if (res === 'format') { fail('비밀번호를 숫자 6자리 또는 생년월일 8자리로 입력해 주세요'); return; }
+      if (res === 'nopw') { fail('아직 등록된 기본 비밀번호가 없어요 · 방장에게 문의해 주세요'); return; }
+      if (res !== 'ok') { fail('비밀번호가 맞지 않아요 · 생년월일 6자리(또는 8자리)를 확인해 주세요'); return; }
+      nyResBusy = false;
+      nyResNick = nick;
+      nyResStage = 'write';
+      renderNyResModal();
+      try { var ta = document.getElementById('nyResText'); if (ta) { ta.focus({ preventScroll: true }); } } catch (e) {}
+    }, function () { fail('비밀번호를 확인하지 못했어요 · 잠시 후 다시 시도해 주세요'); });
+  }
+  function nyResSubmit() {
+    if (nyResBusy || !nyResOpen || nyResStage !== 'write') return;
+    var ta = document.getElementById('nyResText');
+    var msg = document.getElementById('nyResMsg');
+    var btn = document.getElementById('nyResSubmitBtn');
+    function fail(t) {
+      nyResBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = nyResSubmitLabel(); }
+      if (msg) { msg.textContent = t; msg.hidden = false; }
+    }
+    if (msg) msg.hidden = true;
+    var text = cleanMemberText(ta ? ta.value : '', 100);
+    if (!text) { fail('2027년 새해 다짐을 한 줄 이상 적어 주세요'); if (ta) { try { ta.focus(); } catch (e) {} } return; }
+    var nick = nyResNick;
+    if (!nick || !findMemberRecord(nick)) { fail('멤버를 다시 골라 주세요'); return; }
+    nyResBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ 저장 중…'; }
+    nySubmitResolution(nick, text).then(function (res) {
+      nyResBusy = false;
+      if (!nyResOpen) return;
+      if (!res || !res.ok) { fail((res && res.msg) || '다짐을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요'); return; }
+      nyResDone = { nick: nick, text: text };
+      renderNyResModal();
+      showToast('📝 새해 다짐이 내 소개글 "하고 싶은 말"에 반영됐어요!', 3200);
+      if (currentView === 'events') renderEventsPage();
+    }, function () { fail('다짐을 저장하지 못했어요 · 잠시 후 다시 시도해 주세요'); });
+  }
+  function openNyResModal(opts) {
+    if (!nyResModal || nyResOpen) return;
+    opts = opts || {};
+    nyResPreview = !!opts.preview;
+    nyResBusy = false;
+    nyResDone = null;
+    nyResNick = loadMyNick() || '';
+    nyResStage = 'auth';
+    nyReturnFocus = document.activeElement;
+    nyResOpen = true;
+    nyResModal.hidden = false;
+    document.body.classList.add('lb-open');
+    renderNyResModal();
+    try {
+      var f = document.getElementById('nyResNick');
+      if (f) f.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+  function closeNyResModal(skipFocus) {
+    if (!nyResOpen || (nyResBusy && !skipFocus)) return;
+    nyResOpen = false;
+    nyResModal.hidden = true;
+    nyResBusy = false;
+    var wasDone = !!nyResDone;
+    nyResDone = null;
+    if (!wasDone && nyIsResPeriod(nyWorkdayToday())) nyLsSet(NY_RES_SNOOZE_KEY, nyWorkdayToday());
+    refreshBodyLock();
+    if (!skipFocus) {
+      try { if (nyReturnFocus && nyReturnFocus.focus && document.body.contains(nyReturnFocus)) nyReturnFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    nyReturnFocus = null;
+  }
+
+  /* ---- 🌅 1/1 인증 전원 조각권 1개 자동 지급 (1인 1회) ---- */
+  function nyGrantVerifyFragment(ctx) {
+    if (!ctx || !ctx.nick || !ctx.key) return Promise.resolve(false);
+    if (!nyIsPouchDay(ctx.dateKey)) return Promise.resolve(false);
+    var nick = ctx.nick, key = ctx.key;
+    var wk = ctx.weekKey || weekKeyOfDateKey(ctx.dateKey);
+    return fetchJson(nyVerifyLeafUrl(key) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
+      .then(function (j) { return j; }, function () { return (eventsData.nyVerify && eventsData.nyVerify[key]) || null; })
+      .then(function (existing) {
+        if (existing) {
+          if (!eventsData.nyVerify) eventsData.nyVerify = {};
+          eventsData.nyVerify[key] = existing;
+          return false;
+        }
+        var now = Date.now();
+        var flag = { nick: nick, dateKey: ctx.dateKey, ts: now, weekKey: wk };
+        return putJson(nyVerifyLeafUrl(key), flag).then(function () {
+          return fetchJson(ticketHoldUrl(key) + '?t=' + Date.now(), { cache: 'no-store' }, 8000)
+            .then(function (j) { return j; }, function () { return (eventsData.tickets && eventsData.tickets[key]) || null; })
+            .then(function (rawHold) {
+              var hold = ticketHold(rawHold);
+              var next = { fragment: Math.min(99, hold.fragment + 1), weekly: hold.weekly, invincible: hold.invincible, boost: hold.boost, updatedAt: now };
+              var logId = 'l' + now.toString(36) + Math.random().toString(36).slice(2, 7);
+              var log = { type: 'nyVerify', kind: 'fragment', from: nick, to: nick, ts: now, weekKey: wk };
+              return putJson(ticketHoldUrl(key), next).then(function () {
+                if (!eventsData.tickets) eventsData.tickets = {};
+                eventsData.tickets[key] = ticketHold(next);
+                if (!eventsData.nyVerify) eventsData.nyVerify = {};
+                eventsData.nyVerify[key] = flag;
+                return putJson(ticketLogLeafUrl(wk, logId), log).then(function () {
+                  if (eventsData.weekKey === wk) {
+                    if (!eventsData.ticketsLog) eventsData.ticketsLog = {};
+                    eventsData.ticketsLog[logId] = log;
+                  }
+                }, function () {}).then(function () {
+                  try { bumpMeta(wk); } catch (e) {}
+                  if (currentView === 'events') renderEventsPage();
+                  return true;
+                });
+              }, function () {
+                /* 조각 지급에 실패하면 방금 남긴 지급 플래그를 지워 다시 시도할 수 있게 한다 */
+                try { fetch(nyVerifyLeafUrl(key), { method: 'DELETE', cache: 'no-store' }).catch(function () {}); } catch (e) {}
+                return false;
+              });
+            });
+        }, function () { return false; });
+      });
+  }
+  /* 인증 업로드 성공 직후 — 1/1(새벽 6시 기준 2027-01-01) 인증이면 조각권 1개를 지급한다 (기본·대체 포함, 불인정 제외) */
+  function nyHandleCheckinDone(ctx) {
+    if (!ctx || !nyIsPouchDay(ctx.dateKey)) return Promise.resolve(false);
+    return nyGrantVerifyFragment({
+      nick: ctx.nick, key: ctx.key || safeUserKey(ctx.nick),
+      dateKey: ctx.dateKey, weekKey: ctx.weekKey
+    });
+  }
+  /* ---- 🌅 1/1 인증 보상 미리보기(시뮬레이션) 창 ---- */
+  function renderNyVerifyModal() {
+    if (!nyVerifyBody) return;
+    nyVerifyBody.textContent = '';
+    var sel = document.createElement('select'); sel.className = 'my-select'; sel.id = 'nyVerifyNick'; sel.setAttribute('aria-label', '지급해 볼 멤버 선택');
+    var names = nyMemberNames();
+    if (nyVerifySimNick && names.indexOf(nyVerifySimNick) < 0 && findMemberRecord(nyVerifySimNick)) names.push(nyVerifySimNick);
+    var ph = document.createElement('option'); ph.value = ''; ph.textContent = '닉네임 선택'; sel.appendChild(ph);
+    names.forEach(function (n) {
+      var o = document.createElement('option'); o.value = n; o.textContent = n;
+      if (n === nyVerifySimNick) o.selected = true;
+      sel.appendChild(o);
+    });
+    nyVerifyBody.appendChild(nyFieldEl('🙋 지급해 볼 멤버', '', 'nyVerifyNick', sel));
+    var status = document.createElement('p'); status.className = 'ny-done-box'; status.id = 'nyVerifyStatus';
+    nyVerifyBody.appendChild(status);
+    var msg = document.createElement('p'); msg.className = 'ny-msg'; msg.id = 'nyVerifyMsg'; msg.setAttribute('role', 'alert'); msg.hidden = true;
+    nyVerifyBody.appendChild(msg);
+    var btn = document.createElement('button'); btn.type = 'button'; btn.id = 'nyVerifyRunBtn'; btn.className = 'goal-btn goal-btn-primary ev-btn-wide'; btn.textContent = '🌅 1/1 인증으로 지급 테스트';
+    nyVerifyBody.appendChild(btn);
+    var later = document.createElement('button'); later.type = 'button'; later.className = 'goal-btn goal-btn-secondary ev-btn-wide'; later.style.marginTop = '7px'; later.textContent = '닫기';
+    later.addEventListener('click', function () { closeNyVerifyModal(); });
+    nyVerifyBody.appendChild(later);
+    function refresh() {
+      var nick = sel.value || '';
+      nyVerifySimNick = nick;
+      var k = nick ? safeUserKey(nick) : '';
+      var g = (k && eventsData.nyVerify) ? eventsData.nyVerify[k] : null;
+      if (!nick) status.textContent = '멤버를 고르면 1/1 조각 지급 여부를 보여줘요';
+      else if (g) status.textContent = '✅ ' + nick + '님은 이미 1/1 조각 지급 기록이 있어요 (1인 1회)';
+      else status.textContent = '⏳ ' + nick + '님은 아직 1/1 조각 지급 전이에요';
+    }
+    sel.addEventListener('change', function () { msg.hidden = true; refresh(); });
+    refresh();
+    btn.addEventListener('click', function () {
+      if (nyVerifySimBusy) return;
+      var nick = sel.value || '';
+      if (!nick) { msg.className = 'ny-msg'; msg.textContent = '닉네임을 먼저 골라 주세요'; msg.hidden = false; return; }
+      if (!findMemberRecord(nick)) { msg.className = 'ny-msg'; msg.textContent = '등록된 멤버 닉네임만 지급할 수 있어요'; msg.hidden = false; return; }
+      msg.hidden = true;
+      nyVerifySimBusy = true; btn.disabled = true; btn.textContent = '⏳ 지급 중…';
+      nyGrantVerifyFragment({ nick: nick, key: safeUserKey(nick), dateKey: NY_POUCH_DAY, weekKey: weekKeyOfDateKey(NY_POUCH_DAY) }).then(function (granted) {
+        nyVerifySimBusy = false; btn.disabled = false; btn.textContent = '🌅 1/1 인증으로 지급 테스트';
+        refresh();
+        if (granted) {
+          msg.className = 'ny-msg is-ok'; msg.textContent = '🌅 1/1 신년 이벤트! 조각권 +1개 지급됐어요';
+          msg.hidden = false;
+          showToast('🌅 1/1 신년 이벤트! 🧩 조각권 +1개 지급됐어요', 3200);
+        } else {
+          msg.className = 'ny-msg'; msg.textContent = '이미 1/1 지급 기록이 있어요 (1인 1회 중복 지급 방지) · 또는 저장 실패';
+          msg.hidden = false;
+        }
+      });
+    });
+  }
+  function openNyVerifyModal() {
+    if (!nyVerifyModal || nyVerifyOpen) return;
+    nyVerifySimBusy = false;
+    nyVerifySimNick = loadMyNick() || '';
+    nyReturnFocus = document.activeElement;
+    nyVerifyOpen = true;
+    nyVerifyModal.hidden = false;
+    document.body.classList.add('lb-open');
+    renderNyVerifyModal();
+  }
+  function closeNyVerifyModal(skipFocus) {
+    if (!nyVerifyOpen || nyVerifySimBusy) return;
+    nyVerifyOpen = false;
+    nyVerifyModal.hidden = true;
+    refreshBodyLock();
+    if (!skipFocus) {
+      try { if (nyReturnFocus && nyReturnFocus.focus && document.body.contains(nyReturnFocus)) nyReturnFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    nyReturnFocus = null;
+  }
+
+  /* ---- 실제 날짜(1/1 · 1/4~1/8) 자동 팝업 — 앱을 처음 열 때 한 번, 다른 팝업(스플래시·홈 화면 안내 등)이 닫힌 뒤에 띄운다 ---- */
+  function nyAnyOverlayOpen() {
+    return !!document.querySelector('.goal-overlay:not([hidden]), .cam-overlay:not([hidden]), .lightbox:not([hidden]), .cheer-overlay:not([hidden])');
+  }
+  function nyAutoCheck() {
+    var dk = nyWorkdayToday();
+    if (nyIsPouchDay(dk)) {
+      if (nyLsGet(NY_POUCH_AUTO_KEY) === '1') return 'stop';
+      if (nyAnyOverlayOpen()) return 'wait';
+      var myNick = loadMyNick();
+      if (!myNick) {
+        nyLsSet(NY_POUCH_AUTO_KEY, '1');
+        openNyPouchModal({ preview: false, auto: true });
+        return 'done';
+      }
+      var key = safeUserKey(myNick);
+      return fetchJson(nyPouchOpenedUrl(key) + '?t=' + Date.now(), { cache: 'no-store' }, 6000).then(function (j) {
+        if (j) { nyLsSet(NY_POUCH_AUTO_KEY, '1'); return 'done'; }
+        nyLsSet(NY_POUCH_AUTO_KEY, '1');
+        if (nyAnyOverlayOpen()) return 'wait';
+        openNyPouchModal({ preview: false, auto: true });
+        return 'done';
+      }, function () { return 'retry'; });
+    }
+    if (nyIsResPeriod(dk)) {
+      if (nyLsGet(NY_RES_SNOOZE_KEY) === dk) return 'stop';
+      if (nyAnyOverlayOpen()) return 'wait';
+      var myNick2 = loadMyNick();
+      if (!myNick2) { openNyResModal({ preview: false, auto: true }); return 'done'; }
+      var key2 = safeUserKey(myNick2);
+      return fetchJson(nyResolutionLeafUrl(key2) + '?t=' + Date.now(), { cache: 'no-store' }, 6000).then(function (j) {
+        if (j) {
+          if (!eventsData.nyResolution) eventsData.nyResolution = {};
+          eventsData.nyResolution[key2] = (j && typeof j === 'object') ? j : { nick: myNick2 };
+          return 'done'; /* 이미 작성한 사람은 다시 띄우지 않는다 */
+        }
+        if (nyAnyOverlayOpen()) return 'wait';
+        openNyResModal({ preview: false, auto: true });
+        return 'done';
+      }, function () { return 'retry'; });
+    }
+    return 'stop';
+  }
+  var nyAutoRunning = false;
+  function nyAutoSchedule() {
+    if (nyAutoRunning) return;
+    nyAutoRunning = true;
+    var tries = 0;
+    function tick() {
+      tries++;
+      var r;
+      try { r = nyAutoCheck(); } catch (e) { r = 'stop'; }
+      if (r && typeof r.then === 'function') {
+        r.then(function (state) { after(state); }, function () { after('retry'); });
+      } else after(r);
+      function after(state) {
+        if (state === 'stop' || state === 'done' || tries >= 25) { nyAutoRunning = false; return; }
+        setTimeout(tick, 2500);
+      }
+    }
+    setTimeout(tick, 2900); /* 스플래시·첫 접속 홈 화면 안내 팝업 뒤 */
+  }
+
+  /* ---- 모달 닫기 리스너 ---- */
+  if (nyPouchClose) nyPouchClose.addEventListener('click', function () { closeNyPouchModal(); });
+  if (nyPouchModal) nyPouchModal.addEventListener('click', function (e) { if (e.target === nyPouchModal) closeNyPouchModal(); });
+  if (nyResClose) nyResClose.addEventListener('click', function () { closeNyResModal(); });
+  if (nyResModal) nyResModal.addEventListener('click', function (e) { if (e.target === nyResModal) closeNyResModal(); });
+  if (nyVerifyClose) nyVerifyClose.addEventListener('click', function () { closeNyVerifyModal(); });
+  if (nyVerifyModal) nyVerifyModal.addEventListener('click', function (e) { if (e.target === nyVerifyModal) closeNyVerifyModal(); });
+  /* 🧪 미리보기 바 */
+  if (nyPvPouchBtn) nyPvPouchBtn.addEventListener('click', function () { openNyPouchModal({ preview: true }); });
+  if (nyPvVerifyBtn) nyPvVerifyBtn.addEventListener('click', function () { openNyVerifyModal(); });
+  if (nyPvResBtn) nyPvResBtn.addEventListener('click', function () { openNyResModal({ preview: true }); });
+
   /* ---- 이벤트 탭 전체 그리기 ---- */
   function renderEventsPage() {
     if (!eventsPage) return;
@@ -10872,6 +11866,7 @@
       ticketLogList.hidden = true; ticketLogEmpty.hidden = false; ticketLogEmpty.textContent = '내역을 불러오는 중…';
       hallList.hidden = true; hallEmpty.hidden = false; hallEmpty.textContent = '이번 달 인증을 집계하는 중…';
     }
+    renderNyCard();
     renderEventsAdminPanel(info);
   }
   function syncEventsAdminUI() {
@@ -13058,6 +14053,7 @@
   var cheerBadge = document.getElementById('cheerBadge');
   var cheerMainMsg = document.getElementById('cheerMainMsg');
   var cheerSubMsg = document.getElementById('cheerSubMsg');
+  var cheerNyNote = document.getElementById('cheerNyNote');
   var cheerLikeBtn = document.getElementById('cheerLikeBtn');
   var cheerCloseBtn = document.getElementById('cheerCloseBtn');
   var cheerPreviewTag = document.getElementById('cheerPreviewTag');
@@ -13340,6 +14336,11 @@
     var c = (opts.count != null) ? opts.count : 2;
     var g = (opts.goal != null) ? opts.goal : 3;
     cheerSubMsg.textContent = subNick + '이번 주 ' + c + ' / ' + g + '회 달성!';
+    if (cheerNyNote) {
+      var nyCheer = opts.nyGrant ? '🌅 1/1 신년 이벤트! 🧩 금주 차감권 조각 +1개도 받았어요' : '';
+      cheerNyNote.textContent = nyCheer;
+      cheerNyNote.hidden = !nyCheer;
+    }
     cheerPreviewTag.hidden = !preview;
     cheerCard.setAttribute('data-type', type);
     setCheerAvatar(opts.nick || '', def.emoji);
@@ -13382,7 +14383,7 @@
       openCheerPopup(type, {
         weekKey: snap.weekKey, nick: snap.nick,
         count: snap.count, goal: snap.personalGoal,
-        mbti: snap.mbti,
+        mbti: snap.mbti, nyGrant: !!pc.nyGrant,
         msg: cheerMessageFor(type, { mbti: snap.mbti })
       });
     }, 240);
@@ -13544,6 +14545,7 @@
   showPage(currentPage());
   refreshStatusTabDotInBackground(); /* 포즈·공지·멤버 탭으로 열었어도 현황 탭 빨간 점은 배경에서 확인해 둔다 */
   recordVisit(true); /* 사이트에 들어오면 오늘 방문 기록 1회 (조용히) */
+  nyAutoSchedule(); /* 🧧 신년 이벤트 — 1/1 복주머니 · 1/4~1/8 새해 다짐 자동 팝업 (실제 날짜에만) */
   /* ==== 테스트 사이트 전용 — 닉네임 기반 실시간 운동 현황 끝 ==== */
 })();
 </script>
