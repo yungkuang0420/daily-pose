@@ -2230,7 +2230,7 @@
   .ny-textarea{display:block;width:100%;min-height:78px;resize:vertical;padding:11px 12px;border-radius:13px;border:1.5px solid var(--line);background:#fafaf5;color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;letter-spacing:-.2px;line-height:1.5;outline:none;box-sizing:border-box}
   .ny-textarea:focus{border-color:rgba(168,198,42,.95);box-shadow:0 0 0 3px rgba(217,242,74,.30)}
   .ny-textarea::placeholder{color:#9aa8a0;font-weight:700}
-  .ny-count{margin:-4px 2px 8px;font-size:10px;font-weight:800;color:var(--ink-soft);text-align:right;font-variant-numeric:tabular-nums}
+  .ny-count{margin:1px 2px 8px;font-size:10px;font-weight:800;color:var(--ink-soft);text-align:right;font-variant-numeric:tabular-nums}
   .ny-msg{margin:0 2px 10px;font-size:11.5px;font-weight:800;color:#dc2626;letter-spacing:-.1px;line-height:1.45}
   .ny-msg.is-ok{color:#0b7a57}
   .ny-msg[hidden]{display:none}
@@ -11278,10 +11278,8 @@
   function nyApplyPouchLocal(nick, key, rec, won, winCount) {
     if (!eventsData.nyPouch) eventsData.nyPouch = normalizeNyPouch(null);
     eventsData.nyPouch.opened[key] = rec;
-    if (won) {
-      eventsData.nyPouch.winners[key] = { nick: nick, at: rec.at || Date.now() };
-      if (winCount != null) eventsData.nyPouch.winCount = Math.max(eventsData.nyPouch.winCount || 0, winCount);
-    }
+    if (won) eventsData.nyPouch.winners[key] = { nick: nick, at: rec.at || Date.now() };
+    if (winCount != null) eventsData.nyPouch.winCount = Math.max(eventsData.nyPouch.winCount || 0, winCount);
   }
   function nyPouchResultFrom(nick, rec, already) {
     rec = (rec && typeof rec === 'object') ? rec : {};
@@ -11290,7 +11288,10 @@
   function nyPouchOpenFor(nick, key) {
     return fetchJson(nyPouchUrl() + '?t=' + Date.now(), { cache: 'no-store' }, 10000).then(function (raw) {
       var p = normalizeNyPouch(raw);
-      if (p.opened[key]) return nyPouchResultFrom(nick, p.opened[key], true);
+      if (p.opened[key]) {
+        nyApplyPouchLocal(nick, key, p.opened[key], p.opened[key].won === true, p.winCount);
+        return nyPouchResultFrom(nick, p.opened[key], true);
+      }
       var totalMembers = Math.max(1, ((membersState && membersState.length) ? membersState.length : defaultMembersCopy().length));
       var openedCount = Object.keys(p.opened).length;
       var remainingWins = NY_POUCH_WINNERS - p.winCount;
@@ -11304,19 +11305,22 @@
         var nowL = Date.now();
         var recLose = { won: false, blessing: blessing, at: nowL, nick: nick };
         return putJson(nyPouchOpenedUrl(key), recLose).then(function () {
-          nyApplyPouchLocal(nick, key, recLose, false);
+          nyApplyPouchLocal(nick, key, recLose, false, p.winCount);
           return { won: false, blessing: blessing, nick: nick, already: false };
         });
       }
       /* 당첨이면 저장 직전에 최신 데이터를 다시 읽어 12명 초과를 막는다 */
       return fetchJson(nyPouchUrl() + '?t=' + Date.now(), { cache: 'no-store' }, 10000).then(function (raw2) {
         var p2 = normalizeNyPouch(raw2);
-        if (p2.opened[key]) return nyPouchResultFrom(nick, p2.opened[key], true);
+        if (p2.opened[key]) {
+          nyApplyPouchLocal(nick, key, p2.opened[key], p2.opened[key].won === true, p2.winCount);
+          return nyPouchResultFrom(nick, p2.opened[key], true);
+        }
         var now = Date.now();
         if (p2.winCount >= NY_POUCH_WINNERS) {
           var recLate = { won: false, blessing: blessing, at: now, nick: nick };
           return putJson(nyPouchOpenedUrl(key), recLate).then(function () {
-            nyApplyPouchLocal(nick, key, recLate, false);
+            nyApplyPouchLocal(nick, key, recLate, false, p2.winCount);
             return { won: false, blessing: blessing, nick: nick, already: false };
           });
         }
@@ -11726,8 +11730,8 @@
       var k = nick ? safeUserKey(nick) : '';
       var g = (k && eventsData.nyVerify) ? eventsData.nyVerify[k] : null;
       if (!nick) status.textContent = '멤버를 고르면 1/1 조각 지급 여부를 보여줘요';
-      else if (g) status.textContent = '✅ ' + nick + '님은 이미 1/1 조각 지급 기록이 있어요 (1인 1회)';
-      else status.textContent = '⏳ ' + nick + '님은 아직 1/1 조각 지급 전이에요';
+      else if (g) status.textContent = '✅ ' + nick + '님 · 이미 1/1 조각 지급됨';
+      else status.textContent = '⏳ ' + nick + '님 · 아직 1/1 조각 지급 전';
     }
     sel.addEventListener('change', function () { msg.hidden = true; refresh(); });
     refresh();
