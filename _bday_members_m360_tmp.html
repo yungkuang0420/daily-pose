@@ -25,7 +25,8 @@
 (function () {
   var ifr = document.getElementById('frame');
   var out = document.getElementById('out');
-  var BASE = 'https://yungkuang0420.github.io/daily-pose/test/';
+  /* Pages 빌드 지연 중에도 고정 커밋 원문을 그대로 불러 검증한다 (배포 파일과 동일 내용) */
+  var BASE = 'https://cdn.jsdelivr.net/gh/yungkuang0420/daily-pose@8ca3fcb/test/';
 
   /* 페이지 스크립트보다 먼저 실행: 테스트 전용.
      - Firebase 는 GET 만 실제로 보낸다(쓰기는 전부 차단 — DB 무변경).
