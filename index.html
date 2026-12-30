@@ -1576,6 +1576,26 @@
   }
   .ml-row.is-new{border-color:rgba(225,29,72,.42);box-shadow:0 0 0 1.5px rgba(225,29,72,.08)}
   .ml-row.is-new.is-admin{border-color:rgba(225,29,72,.5)}
+  /* 🎂 오늘 생일 멤버 — 멤버 현황 맨 위 고정 + 카드 상단 축 생일 띠 (KST 달력 날짜 기준 하루) */
+  .ml-row.is-bday{
+    position:relative;padding-top:23px;
+    background:linear-gradient(135deg,#fff1f7 0%,#fffaf0 52%,#fff1f7 100%);
+    border:1.5px solid #f472b6;
+    box-shadow:0 0 0 2px rgba(244,114,182,.13),0 5px 12px rgba(244,114,182,.15);
+  }
+  .ml-row.is-bday.is-admin,.ml-row.is-bday.is-new{
+    background:linear-gradient(135deg,#fff1f7 0%,#fffaf0 52%,#fff1f7 100%);
+    border-color:#f472b6;box-shadow:0 0 0 2px rgba(244,114,182,.13),0 5px 12px rgba(244,114,182,.15);
+  }
+  .ml-bday-ribbon{
+    position:absolute;left:-1.5px;right:-1.5px;top:-1.5px;height:18px;
+    display:flex;align-items:center;justify-content:center;gap:3px;
+    border-radius:11px 11px 0 0;overflow:hidden;pointer-events:none;white-space:nowrap;
+    background:linear-gradient(90deg,#ec4899 0%,#fb7185 55%,#fb923c 100%);
+    color:#fff;font-size:10px;font-weight:900;letter-spacing:.35px;line-height:1;
+    text-shadow:0 1px 1px rgba(136,19,55,.28);
+  }
+  .ml-bday-ribbon::before,.ml-bday-ribbon::after{content:"✦";font-size:8px;opacity:.85;line-height:1}
   /* 상단 👥 멤버 탭 버튼의 작은 점 — 아직 안 본 멤버 업데이트가 있을 때만 조용히 표시 */
   .tab-dot{
     position:absolute;top:2px;right:3px;width:7px;height:7px;border-radius:50%;
@@ -1753,6 +1773,8 @@
     .card{padding:24px 16px 18px;border-radius:24px}
     .tab{font-size:11px;padding:10px 2px;gap:2px}
     .ml-row{padding:6px 7px;gap:6px}
+    .ml-row.is-bday{padding-top:21px}
+    .ml-bday-ribbon{height:17px;font-size:9.5px}
     .ml-avatar{width:32px;height:32px;font-size:12.5px}
     .ml-name{font-size:13px}
     .ml-meta{font-size:11px}
@@ -2445,6 +2467,17 @@
   html[data-theme="dark"] .md-sheet.is-error .admin-input{border-color:#ff7a7a;box-shadow:0 0 0 3px rgba(255,122,122,.16)}
   html[data-theme="dark"] .ml-row.is-new{border-color:rgba(251,113,133,.55)}
   html[data-theme="dark"] .ml-row.is-new.is-admin{border-color:rgba(251,113,133,.6)}
+  html[data-theme="dark"] .ml-row.is-bday,
+  html[data-theme="dark"] .ml-row.is-bday.is-admin,
+  html[data-theme="dark"] .ml-row.is-bday.is-new{
+    background:linear-gradient(135deg,rgba(244,114,182,.22) 0%,rgba(255,255,255,.05) 52%,rgba(251,146,60,.15) 100%);
+    border-color:rgba(251,113,133,.85);
+    box-shadow:0 0 0 2px rgba(244,114,182,.18),0 6px 14px rgba(0,0,0,.35);
+  }
+  html[data-theme="dark"] .ml-bday-ribbon{
+    background:linear-gradient(90deg,#be185d 0%,#e11d48 55%,#ea580c 100%);
+    color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.35);
+  }
   html[data-theme="dark"] .tab-dot{box-shadow:0 0 0 1.5px #111814}
   html[data-theme="dark"] .ml-rx-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#cbd5d0}
   html[data-theme="dark"] .ml-rx-btn.is-mine[data-rx-key="like"]{background:rgba(217,242,74,.22);border-color:rgba(217,242,74,.7);color:#e9f7b0}
@@ -7645,6 +7678,25 @@
     return String(mm).padStart(2, '0') + '-' + String(dd).padStart(2, '0');
   }
   function memberBirthMMDD(m) { return m ? normalizeBirthMMDD(m.birthMMDD) : ''; }
+  /* 🎂 오늘 생일 — 실제 달력 날짜 KST(00:00~23:59, UTC+9) 기준 MM-DD. 새벽 6시 운동방 날짜와 달리 자정에 바뀐다.
+     2/29생은 기존 생일 주간 규칙과 같이 평년에는 02-28을 생일로 본다. */
+  function kstCalendarMMDD(d) {
+    var n = new Date((d || new Date()).getTime() + 9 * 3600 * 1000);
+    return String(n.getUTCMonth() + 1).padStart(2, '0') + '-' + String(n.getUTCDate()).padStart(2, '0');
+  }
+  function isBirthdayTodayMember(m, d) {
+    var b = memberBirthMMDD(m);
+    if (!b) return false;
+    var now = d || new Date();
+    var md = kstCalendarMMDD(now);
+    if (md === b) return true;
+    if (b === '02-29' && md === '02-28') {
+      var y = new Date(now.getTime() + 9 * 3600 * 1000).getUTCFullYear();
+      var leap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+      if (!leap) return true;
+    }
+    return false;
+  }
   /* 이번 주(월~일) 7일 중 하루라도 생일(MM-DD)과 겹치면 생일 주간.
      2/29생은 평년에는 02-28을 생일로 본다. */
   function isBirthdayWeekMember(m, info) {
@@ -12674,11 +12726,12 @@
      newIds 가 비어 있으면 memberDailyOrder 와 같은 배열을 그대로 돌려준다. */
   function memberDisplayOrder(list, dayKey, newIds) {
     var base = memberDailyOrder(list, dayKey);
-    if (!newIds) return base;
-    var admins = [], fresh = [], rest = [];
+    /* 🎂 오늘 생일인 멤버는 하루 동안 맨 위 고정 — 방장·NEW·랜덤 순서보다 위, 여러 명이면 오늘 순서 그대로 나란히 */
+    var bdays = [], admins = [], fresh = [], rest = [];
     base.forEach(function (m, idx) {
-      if (isAdminMember(m)) admins.push(m);
-      else if (newIds[m.id]) fresh.push({ m: m, idx: idx });
+      if (isBirthdayTodayMember(m)) bdays.push(m);
+      else if (isAdminMember(m)) admins.push(m);
+      else if (newIds && newIds[m.id]) fresh.push({ m: m, idx: idx });
       else rest.push(m);
     });
     fresh.sort(function (a, b) {
@@ -12686,7 +12739,7 @@
       if (ta !== tb) return tb - ta;
       return a.idx - b.idx;
     });
-    return admins.concat(fresh.map(function (x) { return x.m; }), rest);
+    return bdays.concat(admins, fresh.map(function (x) { return x.m; }), rest);
   }
   function memberBirthLabel(year) {
     var y = String(year == null ? '' : year).trim();
@@ -12800,9 +12853,18 @@
     var lastBubbleColor = -1; /* 바로 위 멤버 말풍선 색 — 다음 멤버는 이 색을 피한다 */
     shown.forEach(function (m) {
       var isNewMember = !!membersNewIds[m.id];
+      var isBirthdayToday = isBirthdayTodayMember(m);
       var li = document.createElement('li');
-      li.className = 'ml-row' + (m.admin ? ' is-admin' : '') + (isNewMember ? ' is-new' : '');
+      li.className = 'ml-row' + (m.admin ? ' is-admin' : '') + (isNewMember ? ' is-new' : '') + (isBirthdayToday ? ' is-bday' : '');
       li.setAttribute('data-id', m.id);
+      if (isBirthdayToday) {
+        li.setAttribute('data-bday', '1');
+        var bgRibbon = document.createElement('span');
+        bgRibbon.className = 'ml-bday-ribbon';
+        bgRibbon.textContent = '🎂 축 생일';
+        bgRibbon.title = m.name + '님 오늘 생일 🎂';
+        li.appendChild(bgRibbon);
+      }
 
       var av = document.createElement('span');
       av.className = 'ml-avatar';
@@ -12906,7 +12968,24 @@
       li.appendChild(body);
       membersListEl.appendChild(li);
     });
+    scheduleMembersBdayMidnight();
     syncMembersAdminUI();
+  }
+
+  /* 🎂 생일 띠는 KST 자정(00:00)에 바뀐다 — 앱을 멤버 탭에 열어 둔 채 날짜가 넘어가도 한 번 다시 그린다 */
+  var membersBdayMidnightTimer = null;
+  function scheduleMembersBdayMidnight() {
+    if (membersBdayMidnightTimer) { clearTimeout(membersBdayMidnightTimer); membersBdayMidnightTimer = null; }
+    var nowMs = new Date().getTime();
+    var kstMs = nowMs + 9 * 3600 * 1000;
+    var nextKstMidnightMs = Math.floor(kstMs / 86400000) * 86400000 + 86400000 - 9 * 3600 * 1000;
+    var wait = nextKstMidnightMs - nowMs + 1000;
+    if (wait > 0 && wait < 26 * 3600 * 1000) {
+      membersBdayMidnightTimer = setTimeout(function () {
+        membersBdayMidnightTimer = null;
+        renderMembers();
+      }, wait);
+    }
   }
 
   function setMembersUpdated(failed) {
