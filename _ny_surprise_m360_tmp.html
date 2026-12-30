@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>360 mobile preview — 신년 이벤트 깜짝화·복주머니 연출 검증 (temporary)</title>
+<style>
+  html,body{margin:0;padding:0;background:#1b1f1c;font-family:system-ui,sans-serif}
+  .wrap{display:flex;gap:14px;padding:10px;align-items:flex-start}
+  .col{display:flex;flex-direction:column}
+  .cap{color:#cfe36b;font:12px monospace;margin:0 0 4px 2px}
+  .phone{width:360px;height:820px;border:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #panel{flex:1;color:#d7e0da;font:12px/1.5 monospace;padding:6px 10px;max-width:560px}
+  #out{white-space:pre-wrap;word-break:break-all;background:#111;color:#9f9;padding:8px;border-radius:6px;margin:0;max-height:780px;overflow:auto}
+  body.shot .wrap{padding:0;gap:0}
+  body.shot .cap,#panel{display:none}
+  body.shot .phone{border-radius:0;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col"><p class="cap" id="cap">TEST · 360 × 820</p><iframe class="phone" id="frame" width="360" height="820" title="pooshe-up 360px NY2027 check"></iframe></div>
+  <div id="panel"><h1>임시 360px 검증 헬퍼 — 신년 이벤트 깜짝화·복주머니 연출 테스트 사이트 확인 (검증 후 삭제)</h1><pre id="out">ready</pre></div>
+</div>
+<script>
+(function () {
+  var ifr = document.getElementById('frame');
+  var out = document.getElementById('out');
+  var BASE = 'https://yungkuang0420.github.io/daily-pose/test/';
+
+  /* 페이지 스크립트보다 먼저 실행: 테스트 전용.
+     - /pooshe-up-test Firebase 는 GET/PUT 모두 실제로 보낸다 (검증 뒤 백업으로 원복).
+     - 본 사이트 DB(/pooshe-up/) 쓰기와 /visits/ 쓰기는 막는다.
+     - localStorage 키를 비우고 홈 화면 추가 안내 팝업은 숨긴다. */
+  function installStub() {
+    var W = window;
+    var SC = W.__mCheck = { blocked: [], fbWrites: [], fbGets: [], errors: [], consoleErrors: [] };
+    try {
+      ['poosheup_my_nick', 'poosheup_nickname', 'poosheup_admin', 'poosheup_theme',
+       'poosheup_ny2027_pouch_auto', 'poosheup_ny2027_res_snooze'
+      ].forEach(function (k) { localStorage.removeItem(k); });
+      localStorage.setItem('poosheup_hide_pwa_notice', '1');
+    } catch (e) {}
+    W.document.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var a = t && t.closest ? t.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      try { W.location.hash = href; } catch (e) { SC.errors.push('hashNav:' + e); }
+    }, true);
+    W.addEventListener('error', function (e) { SC.errors.push(String((e && e.message) || 'error')); }, true);
+    W.addEventListener('unhandledrejection', function (e) {
+      var r = e && e.reason;
+      SC.errors.push('unhandledrejection: ' + String((r && (r.stack || r.message)) || r));
+    });
+    try {
+      var ce = W.console.error;
+      W.console.error = function () {
+        SC.consoleErrors.push(Array.prototype.map.call(arguments, function (a) { return String(a); }).slice(0, 300));
+        return ce.apply(W.console, arguments);
+      };
+    } catch (e) {}
+    function fbPath(url) {
+      var i = url.indexOf('/pooshe-up');
+      var p = i >= 0 ? url.slice(i + '/pooshe-up'.length) : url;
+      if (p.indexOf('-test/') === 0) p = p.slice('-test'.length);
+      p = p.split('?')[0];
+      try { p = decodeURIComponent(p); } catch (e) {}
+      return p;
+    }
+    var origFetch = W.fetch ? W.fetch.bind(W) : null;
+    W.fetch = function (input, init) {
+      var url = typeof input === 'string' ? input : ((input && input.url) || '');
+      var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (url.indexOf('firebaseio.com') !== -1) {
+        var isTestDb = url.indexOf('/pooshe-up-test/') !== -1 || url.indexOf('/pooshe-up-test.json') !== -1;
+        if (!isTestDb && method !== 'GET') {
+          SC.blocked.push('MAIN-BLOCK ' + method + ' ' + url);
+          return Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        if (method !== 'GET' && url.indexOf('/visits/') !== -1) {
+          SC.blocked.push('VISIT-BLOCK ' + method + ' ' + url);
+          return Promise.resolve(new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        if (method === 'GET') SC.fbGets.push('GET ' + fbPath(url));
+        else SC.fbWrites.push(method + ' ' + fbPath(url));
+        if (!origFetch) return Promise.reject(new Error('no fetch'));
+        return origFetch(input, init);
+      }
+      if (!origFetch) return Promise.reject(new Error('no fetch'));
+      return origFetch(input, init);
+    };
+    SC.ready = true;
+  }
+
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function txt(el) { return el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : null; }
+  function R(el) { if (!el) return null; var r = el.getBoundingClientRect(); return { l: Math.round(r.left * 10) / 10, r: Math.round(r.right * 10) / 10, t: Math.round(r.top * 10) / 10, b: Math.round(r.bottom * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 }; }
+  function W() { return ifr.contentWindow; }
+  function D() { return ifr.contentDocument; }
+  function show(v) { out.textContent = JSON.stringify(v, null, 1); return v; }
+
+  window.__load = async function () {
+    document.getElementById('cap').textContent = 'TEST · 360 × 820';
+    out.textContent = 'loading…';
+    var html = await (await fetch(BASE + 'index.html?cb=' + Date.now(), { cache: 'no-store' })).text();
+    var stub = '<scr' + 'ipt>(' + installStub.toString() + ')();</scr' + 'ipt>';
+    var patched = html.replace('<head>', '<head><base href="' + BASE + '">' + stub);
+    patched = patched.replace(/, 8000\)/g, ', 300000)').replace(/, 6000\)/g, ', 300000)').replace(/, 10000\)/g, ', 300000)').replace(/, 12000\)/g, ', 300000)').replace(/, 40000\)/g, ', 300000)').replace(/timeoutMs \|\| 8000/g, 'timeoutMs || 300000');
+    var p = new Promise(function (res) {
+      var done = false;
+      ifr.onload = function () { ifr.onload = null; if (!done) { done = true; res(true); } };
+      setTimeout(function () { if (!done) { done = true; res(false); } }, 25000);
+    });
+    ifr.srcdoc = patched;
+    var ok = await p;
+    await sleep(500);
+    var d = D(), w = W();
+    for (var j = 0; j < 100; j++) { if (d && d.getElementById('tabEvents')) break; await sleep(150); }
+    var tb = d.getElementById('tabEvents');
+    if (tb) tb.click();
+    var settled = false, waited = 0;
+    for (var i = 0; i < 200; i++) {
+      var up = txt(d.getElementById('eventsUpdated'));
+      if (up && up.indexOf('마지막 확인') === 0) { settled = true; break; }
+      await sleep(250); waited += 250;
+    }
+    await sleep(900);
+    return show({ ok: ok, settled: settled, waitedMs: waited, hash: w.location.hash, innerWidth: w.innerWidth, innerHeight: w.innerHeight,
+      docWidth: d.documentElement.scrollWidth, errors: (w.__mCheck || {}).errors || [], consoleErrors: (w.__mCheck || {}).consoleErrors || [] });
+  };
+
+  window.__state = function () {
+    var d = D(), w = W();
+    var bar = d.getElementById('nyPreviewBar');
+    var page = d.getElementById('eventsPage');
+    var cards = Array.prototype.map.call(d.querySelectorAll('#eventsPage .ev-card'), function (el) { return el.id; });
+    var txtAll = txt(page) || '';
+    return show({
+      hash: w.location.hash,
+      eventsUpdated: txt(d.getElementById('eventsUpdated')),
+      previewBarHidden: bar ? bar.hidden : null,
+      previewBarShown: window.__isShown('#nyPreviewBar'),
+      previewBarText: txt(bar),
+      nyCardExists: !!d.getElementById('nyCard'),
+      hasNewYearText: txtAll.indexOf('2027 신년 이벤트') >= 0,
+      has2027Text: txtAll.indexOf('2027') >= 0,
+      cardsOrder: cards,
+      ticketCardText: (txt(d.getElementById('ticketCardBody')) || '').slice(0, 120),
+      attCardTitle: txt(d.getElementById('attCardTitle')),
+      docScrollW: d.documentElement.scrollWidth, docClientW: d.documentElement.clientWidth,
+      horizontalOverflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+      theme: d.documentElement.getAttribute('data-theme'),
+      errors: ((w.__mCheck || {}).errors || []), consoleErrors: ((w.__mCheck || {}).consoleErrors || [])
+    });
+  };
+  window.__click = function (sel) {
+    var d = D(); var el = d.querySelector(sel);
+    if (!el) return { sel: sel, found: false };
+    el.click();
+    return { sel: sel, found: true, text: txt(el) };
+  };
+  window.__text = function (sel) { return txt(D().querySelector(sel)); };
+  window.__setVal = async function (sel, val, fireChange) {
+    var d = D(); var el = d.querySelector(sel);
+    if (!el) return { sel: sel, found: false };
+    el.focus && el.focus();
+    el.value = val;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    if (fireChange !== false) el.dispatchEvent(new Event('change', { bubbles: true }));
+    await sleep(120);
+    return { sel: sel, value: el.value };
+  };
+  window.__exists = function (sel) { return !!D().querySelector(sel); };
+  window.__isShown = function (sel) {
+    var el = D().querySelector(sel);
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    return !el.hidden && r.width > 0 && r.height > 0;
+  };
+  window.__waitFor = async function (sel, ms) {
+    var t = 0, lim = ms || 12000;
+    while (t < lim) { if (D().querySelector(sel)) return { sel: sel, found: true, waited: t }; await sleep(150); t += 150; }
+    return { sel: sel, found: false, waited: t };
+  };
+  window.__waitGone = async function (sel, ms) {
+    var t = 0, lim = ms || 12000;
+    while (t < lim) { if (!D().querySelector(sel)) return { sel: sel, gone: true, waited: t }; await sleep(150); t += 150; }
+    return { sel: sel, gone: false, waited: t };
+  };
+
+  /* ---- 복주머니 팝업 ---- */
+  window.__openPouchPreview = async function () {
+    var d = D();
+    var b = d.getElementById('nyPvPouchBtn'); if (!b) return { error: 'no preview pouch btn' };
+    b.click();
+    await sleep(700);
+    return show(window.__pouchStateObj());
+  };
+  window.__pouchStateObj = function () {
+    var d = D(), w = W();
+    var m = d.getElementById('nyPouchModal');
+    var body = d.getElementById('nyPouchBody');
+    var btn = d.getElementById('nyPouchTap');
+    var imgC = d.querySelector('#nyPouchBody .ny-img-closed');
+    var imgO = d.querySelector('#nyPouchBody .ny-img-open');
+    var resImg = d.querySelector('#nyPouchBody .ny-pouch-frame .ny-pouch-img');
+    function opac(el) { if (!el) return null; var cs = w.getComputedStyle(el); return cs.opacity; }
+    return {
+      modalShown: m ? (m.hidden === false) : false,
+      modalVisible: window.__isShown('#nyPouchModal'),
+      title: txt(d.getElementById('nyPouchTitle')),
+      leadInModal: d.querySelectorAll('#nyPouchModal .ny-lead').length,
+      previewTagInModal: d.querySelectorAll('#nyPouchModal .ny-preview-tag').length,
+      pouchBtnExists: !!btn,
+      pouchBtnClass: btn ? btn.className : null,
+      pouchBtnRect: R(btn),
+      closedImgSrc: imgC ? imgC.getAttribute('src') : null,
+      closedImgLoaded: imgC ? (imgC.complete && imgC.naturalWidth > 0) : null,
+      closedImgNatural: imgC ? imgC.naturalWidth : null,
+      closedImgOpacity: opac(imgC),
+      openImgLoaded: imgO ? (imgO.complete && imgO.naturalWidth > 0) : null,
+      openImgOpacity: opac(imgO),
+      resultImgSrc: resImg ? resImg.getAttribute('src') : null,
+      resultImgLoaded: resImg ? (resImg.complete && resImg.naturalWidth > 0) : null,
+      resultImgOpacity: opac(resImg),
+      confettiCount: d.querySelectorAll('#nyPouchBody .ny-burst i').length,
+      glowOpacity: opac(d.querySelector('#nyPouchBody .ny-pouch-glow')),
+      raysAnimation: d.querySelector('#nyPouchBody .ny-pouch-rays') ? w.getComputedStyle(d.querySelector('#nyPouchBody .ny-pouch-rays')).animationName : null,
+      hint: txt(d.getElementById('nyPouchHint')),
+      authShown: !!d.getElementById('nyPouchNick'),
+      authFields: d.querySelectorAll('#nyPouchBody .ny-auth .my-select, #nyPouchBody .ny-auth .admin-input').length,
+      nickValue: d.getElementById('nyPouchNick') ? d.getElementById('nyPouchNick').value : null,
+      pwValue: d.getElementById('nyPouchPw') ? d.getElementById('nyPouchPw').value : null,
+      msg: txt(d.getElementById('nyPouchMsg')),
+      msgHidden: d.getElementById('nyPouchMsg') ? d.getElementById('nyPouchMsg').hidden : null,
+      resultShown: !!d.getElementById('nyPouchOkBtn'),
+      resultTitle: txt(d.querySelector('#nyPouchBody .ny-result-title')),
+      resultSub: txt(d.querySelector('#nyPouchBody .ny-result-sub')),
+      resultBlessing: txt(d.querySelector('#nyPouchBody .ny-blessing')),
+      note: txt(d.querySelector('#nyPouchBody .ny-note')),
+      bodyText: txt(body),
+      sheetRect: R(m ? m.querySelector('.goal-sheet') : null),
+      docOverflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+      errors: ((w.__mCheck || {}).errors || []), consoleErrors: ((w.__mCheck || {}).consoleErrors || [])
+    };
+  };
+  window.__pouchState = function () { return show(window.__pouchStateObj()); };
+  window.__pouchTap = async function (nick, pw) {
+    var d = D();
+    if (nick != null) await window.__setVal('#nyPouchNick', nick);
+    if (pw != null) await window.__setVal('#nyPouchPw', pw);
+    var btn = d.getElementById('nyPouchTap');
+    if (!btn) return { error: 'no pouch btn' };
+    btn.click();
+    await sleep(220);
+    var mid1 = { cls: btn.className, hint: txt(d.getElementById('nyPouchHint')) };
+    await sleep(430);
+    var mid2 = { cls: btn.className, hint: txt(d.getElementById('nyPouchHint')),
+      openImgOpacity: btn ? W().getComputedStyle(d.querySelector('#nyPouchBody .ny-img-open')).opacity : null,
+      glowOpacity: btn ? W().getComputedStyle(d.querySelector('#nyPouchBody .ny-pouch-glow')).opacity : null };
+    var t = 0;
+    while (t < 15000) {
+      if (d.getElementById('nyPouchOkBtn') || (d.getElementById('nyPouchMsg') && !d.getElementById('nyPouchMsg').hidden)) break;
+      await sleep(150); t += 150;
+    }
+    await sleep(350);
+    var o = window.__pouchStateObj(); o.mid1 = mid1; o.mid2 = mid2; o.waitedDoneMs = t;
+    return show(o);
+  };
+  window.__pouchClose = async function () {
+    var d = D();
+    var ok = d.getElementById('nyPouchOkBtn') || d.getElementById('nyPouchClose');
+    if (ok) ok.click();
+    await sleep(350);
+    return show({ modalShown: window.__isShown('#nyPouchModal') });
+  };
+  window.__pouchCloseX = async function () {
+    var d = D();
+    var b = d.getElementById('nyPouchClose'); if (b) b.click();
+    await sleep(350);
+    return show({ modalShown: window.__isShown('#nyPouchModal') });
+  };
+
+  /* ---- 새해 다짐 팝업 ---- */
+  window.__openResPreview = async function () {
+    var d = D();
+    var b = d.getElementById('nyPvResBtn'); if (!b) return { error: 'no preview res btn' };
+    b.click();
+    await sleep(600);
+    return show(window.__resStateObj());
+  };
+  window.__resStateObj = function () {
+    var d = D(), w = W();
+    var m = d.getElementById('nyResModal');
+    var sub = d.getElementById('nyResSub');
+    return {
+      modalShown: window.__isShown('#nyResModal'),
+      title: txt(d.getElementById('nyResTitle')),
+      subtitle: txt(sub), subtitleHidden: sub ? sub.hidden : null,
+      leadInModal: d.querySelectorAll('#nyResModal .ny-lead').length,
+      previewTagInModal: d.querySelectorAll('#nyResModal .ny-preview-tag').length,
+      hasOldDate: (txt(m) || '').indexOf('1/8(토)') >= 0,
+      authShown: window.__isShown('#nyResAuthBtn'),
+      writeShown: window.__isShown('#nyResSubmitBtn'),
+      doneShown: window.__isShown('#nyResDoneBtn'),
+      who: txt(d.querySelector('#nyResBody .ny-who')),
+      helper: txt(d.getElementById('nyResHelper')),
+      textValue: d.getElementById('nyResText') ? d.getElementById('nyResText').value : null,
+      count: txt(d.getElementById('nyResCount')),
+      resultTitle: txt(d.querySelector('#nyResBody .ny-result-title')),
+      resultSub: txt(d.querySelector('#nyResBody .ny-result-sub')),
+      resultBlessing: txt(d.querySelector('#nyResBody .ny-blessing')),
+      existingNote: txt(d.querySelector('#nyResBody .ny-note')),
+      msg: txt(d.getElementById('nyResMsg')),
+      submitLabel: txt(d.getElementById('nyResSubmitBtn')),
+      laterLabel: txt(d.getElementById('nyResLaterBtn')),
+      bodyText: txt(d.getElementById('nyResBody')),
+      sheetRect: R(m ? m.querySelector('.goal-sheet') : null),
+      docOverflow: d.documentElement.scrollWidth > d.documentElement.clientWidth + 1,
+      errors: ((w.__mCheck || {}).errors || []), consoleErrors: ((w.__mCheck || {}).consoleErrors || [])
+    };
+  };
+  window.__resState = function () { return show(window.__resStateObj()); };
+  window.__resAuth = async function (nick, pw) {
+    await window.__setVal('#nyResNick', nick);
+    if (pw != null) await window.__setVal('#nyResPw', pw);
+    var b = D().getElementById('nyResAuthBtn'); if (b) b.click();
+    await sleep(400);
+    await window.__waitFor('#nyResText', 8000);
+    await sleep(250);
+    return show(window.__resStateObj());
+  };
+  window.__resType = async function (text) {
+    await window.__setVal('#nyResText', text, false);
+    await sleep(150);
+    return show({ value: D().getElementById('nyResText').value, count: txt(D().getElementById('nyResCount')) });
+  };
+  window.__resSubmit = async function () {
+    var b = D().getElementById('nyResSubmitBtn'); if (b) b.click();
+    await sleep(400);
+    await window.__waitFor('#nyResDoneBtn', 12000);
+    await sleep(400);
+    return show(window.__resStateObj());
+  };
+  window.__resClose = async function () {
+    var d = D();
+    var ok = d.getElementById('nyResDoneBtn') || d.getElementById('nyResLaterBtn') || d.getElementById('nyResClose');
+    if (ok) ok.click();
+    await sleep(350);
+    return show({ modalShown: window.__isShown('#nyResModal') });
+  };
+  window.__setTheme = async function (theme) {
+    var d = D(), w = W();
+    d.documentElement.setAttribute('data-theme', theme);
+    try { w.localStorage.setItem('poosheup_theme', theme); } catch (e) {}
+    await sleep(250);
+    return { theme: d.documentElement.getAttribute('data-theme') };
+  };
+  window.__setNickAndRefresh = async function (nick) {
+    var w = W(), d = D();
+    try { w.localStorage.setItem('poosheup_my_nick', nick); w.localStorage.setItem('poosheup_nickname', nick); } catch (e) {}
+    var b = d.getElementById('eventsRefresh'); if (b) b.click();
+    await sleep(600);
+    var t = 0;
+    while (t < 12000) {
+      var up = txt(d.getElementById('eventsUpdated'));
+      if (up && up.indexOf('마지막 확인') === 0 && !(d.getElementById('eventsRefresh') && d.getElementById('eventsRefresh').disabled)) break;
+      await sleep(200); t += 200;
+    }
+    await sleep(600);
+    return show({ nick: nick });
+  };
+  window.__clearLs = function () {
+    try {
+      ['poosheup_my_nick', 'poosheup_nickname', 'poosheup_admin', 'poosheup_theme',
+       'poosheup_hide_pwa_notice', 'poosheup_ny2027_pouch_auto', 'poosheup_ny2027_res_snooze'
+      ].forEach(function (k) { localStorage.removeItem(k); });
+    } catch (e) {}
+    return 'cleared';
+  };
+  window.__check = function () {
+    var c = (W() && W().__mCheck) || {};
+    return show({ blocked: c.blocked || [], fbWrites: c.fbWrites || [], errors: c.errors || [], consoleErrors: c.consoleErrors || [] });
+  };
+  window.__shot = function (on) { document.body.classList.toggle('shot', on !== false); };
+  window.__scrollTo = function (id, top) {
+    var w = W(), d = D();
+    var el = d.getElementById(id);
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    var y = w.scrollY || d.scrollingElement.scrollTop || 0;
+    w.scrollTo(0, Math.max(0, y + r.top - (top == null ? 8 : top)));
+    return { y: w.scrollY, rectTop: R(el).t };
+  };
+  window.__scrollY = function (y) { W().scrollTo(0, y); return W().scrollY; };
+  window.__overflowInfo = function () {
+    var d = D();
+    var wide = [];
+    Array.prototype.forEach.call(d.querySelectorAll('#eventsPage *'), function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.right > 361 || r.left < -1) wide.push({ tag: el.tagName, cls: el.className && String(el.className).slice(0, 40), l: Math.round(r.left), r: Math.round(r.right) });
+    });
+    return show({ scrollW: d.documentElement.scrollWidth, clientW: d.documentElement.clientWidth, wide: wide.slice(0, 12) });
+  };
+})();
+</script>
+</body>
+</html>
