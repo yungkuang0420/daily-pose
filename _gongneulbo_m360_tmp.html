@@ -109,7 +109,7 @@
     document.getElementById('out').textContent = 'loading…';
     var html = await (await fetch(BASE + 'index.html?cb=' + Date.now(), { cache: 'no-store' })).text();
     var stub = '<scr' + 'ipt>(' + installStub.toString() + ')();</scr' + 'ipt>';
-    var patched = html.replace('<head>', '<head>' + stub);
+    var patched = html.replace('<head>', '<head><base href="' + BASE + '">' + stub);
     patched = patched.replace(/, 8000\)/g, ', 300000)').replace(/, 6000\)/g, ', 300000)').replace(/, 10000\)/g, ', 300000)').replace(/, 12000\)/g, ', 300000)').replace(/, 40000\)/g, ', 300000)').replace(/timeoutMs \|\| 8000/g, 'timeoutMs || 300000');
     var p = new Promise(function (res) {
       var done = false;
