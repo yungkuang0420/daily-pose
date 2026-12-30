@@ -119,7 +119,7 @@
     var patched = html.replace('<head>', '<head><base href="' + BASE + '">' + stub);
     patched = patched.replace(/, 8000\)/g, ', 300000)').replace(/, 6000\)/g, ', 300000)').replace(/, 10000\)/g, ', 300000)').replace(/, 12000\)/g, ', 300000)').replace(/, 40000\)/g, ', 300000)').replace(/timeoutMs \|\| 8000/g, 'timeoutMs || 300000');
     /* IIFE 안의 날짜·정렬 도우미를 검증용으로만 노출 (배포 파일은 그대로) */
-    patched = patched.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.__expose={isBirthdayTodayMember:isBirthdayTodayMember,kstCalendarMMDD:kstCalendarMMDD,memberBirthMMDD:memberBirthMMDD,memberDisplayOrder:memberDisplayOrder,getTimer:function(){return membersBdayMidnightTimer;}};\n})();\n</script>\n</body>');
+    patched = patched.replace(/\}\)\(\);\s*<\/script>\s*<\/body>/, 'window.__expose={isBirthdayTodayMember:isBirthdayTodayMember,kstCalendarMMDD:kstCalendarMMDD,memberBirthMMDD:memberBirthMMDD,memberDisplayOrder:memberDisplayOrder,getTimer:function(){return membersBdayMidnightTimer;}};\n})();\n<\/script>\n<\/body>');
     var p = new Promise(function (res) {
       var done = false;
       ifr.onload = function () { ifr.onload = null; if (!done) { done = true; res(true); } };
