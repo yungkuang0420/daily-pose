@@ -1626,6 +1626,35 @@
     100%{transform:rotate(-8deg) scale(1);opacity:1}
   }
   @media (prefers-reduced-motion: reduce){.tab-bday.is-on{animation:none}}
+  /* 🎀 오늘 생일인 멤버가 있을 때 상단 👥 멤버 탭 버튼에 두르는 축 생일 띠(핑크~코랄 그라데이션 테두리)
+     띠(링)는 탭 바(.tabs)의 ::before 를 멤버 탭 칸(2번째 열)에 겹쳐 놓고 margin:-1.5px 로 1.5px 바깥에 그린다.
+     탭 자체의 크기·줄바꿈·scrollWidth 는 그대로(0px 변화), 우상단 빨간 점·🎂 와도 겹치지 않는다. */
+  .tabs.has-bday #tabMembers{grid-column:2;grid-row:1}
+  .tabs.has-bday::before{
+    content:"";grid-column:2;grid-row:1;margin:-1.5px;z-index:2;pointer-events:none;
+    border-radius:10.5px;padding:1.5px;
+    background:linear-gradient(135deg,#ec4899 0%,#fb7185 52%,#fb923c 100%);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude;
+    animation:tabBdayRingIn .35s ease-out 1;
+  }
+  @keyframes tabBdayRingIn{0%{opacity:0}100%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.tabs.has-bday::before{animation:none}}
+  @media (min-width:381px){.tabs.has-bday::before{border-radius:11.5px}}
+  /* 비활성: 은은한 핑크 틴트 + 핑크 글자로 "생일인 멤버" 느낌 */
+  #tabMembers.has-bday:not([aria-selected="true"]){
+    background:linear-gradient(135deg,#fff0f7 0%,#fff7ed 55%,#fff0f7 100%);
+    color:#a3124f;
+    box-shadow:inset 0 0 7px rgba(251,113,133,.20);
+  }
+  /* 활성: 진한 알약 위에 선명한 핑크~코랄 링 + 은은한 pink glow */
+  #tabMembers.has-bday[aria-selected="true"]{
+    box-shadow:0 2px 8px rgba(251,113,133,.35),0 0 10px rgba(251,113,133,.45),inset 0 0 8px rgba(251,113,133,.28);
+  }
+  .tabs.has-bday:has(#tabMembers[aria-selected="true"])::before{
+    padding:2px;background:linear-gradient(135deg,#f43f8e 0%,#fb7185 50%,#ff8f3a 100%);
+  }
   /* 👍 ❤️ ❌ 소개글 공감 3종 — 말풍선 오른쪽(자세히> 버튼 바로 아래)에 작게 */
   .ml-bot{display:flex;align-items:flex-end;gap:5px;min-width:0}
   .ml-bot .ml-bubble{align-self:flex-end}
@@ -2550,6 +2579,16 @@
   }
   html[data-theme="dark"] .tab-dot{box-shadow:0 0 0 1.5px #111814}
   html[data-theme="dark"] .tab-bday{filter:drop-shadow(0 0 2.5px rgba(255,255,255,.28))}
+  html[data-theme="dark"] .tabs.has-bday::before{background:linear-gradient(135deg,#f472b6 0%,#fb7185 52%,#fb923c 100%)}
+  html[data-theme="dark"] .tabs.has-bday:has(#tabMembers[aria-selected="true"])::before{background:linear-gradient(135deg,#f9a8d4 0%,#fb7185 50%,#ff9a4d 100%)}
+  html[data-theme="dark"] #tabMembers.has-bday:not([aria-selected="true"]){
+    background:linear-gradient(135deg,rgba(236,72,153,.26) 0%,rgba(251,146,60,.17) 55%,rgba(236,72,153,.26) 100%);
+    color:#f9a8d4;
+    box-shadow:inset 0 0 7px rgba(244,114,182,.24);
+  }
+  html[data-theme="dark"] #tabMembers.has-bday[aria-selected="true"]{
+    box-shadow:0 2px 8px rgba(0,0,0,.40),0 0 10px rgba(244,114,182,.55),inset 0 0 10px rgba(251,113,133,.38);
+  }
   html[data-theme="dark"] .ml-rx-btn{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#cbd5d0}
   html[data-theme="dark"] .ml-rx-btn.is-mine[data-rx-key="like"]{background:rgba(217,242,74,.22);border-color:rgba(217,242,74,.7);color:#e9f7b0}
   html[data-theme="dark"] .ml-rx-btn.is-mine[data-rx-key="heart"]{background:rgba(244,63,94,.26);border-color:rgba(251,113,133,.75);color:#ffd1dc}
@@ -13209,11 +13248,17 @@
      어느 탭에 있든 members.json 이 로드되면 renderMembers()가 불러 주고, KST 자정 타이머도 renderMembers()를 다시 불러 자동으로 켜지고 꺼진다. */
   function syncMembersBdayTabBadge() {
     var badge = document.getElementById('tabMembersBday');
-    if (!badge) return;
+    var tabBtn = document.getElementById('tabMembers');
+    if (!badge && !tabBtn) return;
     var all = (membersState && membersState.length) ? membersState : defaultMembersCopy();
     var n = 0;
     for (var i = 0; i < all.length; i++) { if (isBirthdayTodayMember(all[i])) n++; }
     var on = n > 0;
+    /* 🎀 생일자가 있으면 멤버 탭 버튼(#tabMembers)과 탭 바(.tabs)에 .has-bday 를 둘러 축 생일 띠(테두리)를 그린다 */
+    if (tabBtn) tabBtn.classList.toggle('has-bday', on);
+    var tabsBar = tabBtn ? tabBtn.closest('.tabs') : null;
+    if (tabsBar) tabsBar.classList.toggle('has-bday', on);
+    if (!badge) return;
     badge.classList.toggle('is-on', on);
     if (on) badge.setAttribute('title', '오늘 생일인 멤버가 ' + n + '명 있어요 🎂');
     else badge.removeAttribute('title');
