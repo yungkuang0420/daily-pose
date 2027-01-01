@@ -545,7 +545,7 @@
   .cam-alt-pick[hidden]{display:none}
   .cam-alt-pick:active{transform:scale(.985)}
   .cam-alt-pick:disabled{opacity:.55;cursor:default}
-  .cam-alt-pick + .cam-alt-pick{margin-top:6px}
+  .cam-alt-pick + #camAltPhotoPick{margin-top:6px}
   .cam-alt-pick-ico{font-size:16px;line-height:1}
   .cam-alt-pick-txt{min-width:0;line-height:1.3}
   .cam-alt-file{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:0}
@@ -5550,6 +5550,7 @@
       camAltProofMeta.hidden = false;
       camAltClear.hidden = false;
       syncCamAltUI();
+      try { camAltPreview.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     }).catch(function (err) {
       if (seq !== altPickSeq) return;
       if (camAltOn && camAltType === t) syncCamAltUI(); /* ‘⏳ 사진 준비 중…’ 문구 되돌리기 */
