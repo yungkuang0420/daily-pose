@@ -5660,7 +5660,10 @@
       camAltProofMeta.hidden = false;
       camAltClear.hidden = false;
       syncCamAltUI();
-      try { camAltPreview.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      /* 미리보기 사진이 디코드돼 높이가 잡힌 뒤에 보이도록 스크롤 (로드 전에는 높이 0이라 스크롤이 동작하지 않음) */
+      var revealAltPreview = function () { try { camAltPreview.scrollIntoView({ block: 'nearest' }); } catch (e) {} };
+      if (camAltPreviewImg.complete && camAltPreviewImg.naturalWidth) revealAltPreview();
+      else camAltPreviewImg.addEventListener('load', revealAltPreview, { once: true });
     }).catch(function (err) {
       if (seq !== altPickSeq) return;
       if (camAltOn && camAltType === t) syncCamAltUI(); /* ‘⏳ 사진 준비 중…’ 문구 되돌리기 */
