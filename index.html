@@ -2165,6 +2165,16 @@
   .ev-log-txt{flex:1 1 auto;min-width:0;font-size:11px;font-weight:700;color:var(--ink);letter-spacing:-.15px;line-height:1.45;word-break:keep-all}
   .ev-log-txt b{font-weight:900}
   .ev-log-when{flex:none;font-size:9.5px;font-weight:800;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.5}
+  /* 📜 차감권 사용·선물 내역 — 방장 전용 접기/펼치기 */
+  .ev-log-toggle{display:flex;align-items:center;justify-content:space-between;gap:2px 8px;width:100%;margin:0;padding:0;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0;-webkit-tap-highlight-color:transparent}
+  .ev-log-toggle:active{opacity:.72}
+  .ev-log-toggle:focus-visible{outline:2px solid rgba(17,27,22,.45);outline-offset:3px;border-radius:8px}
+  .ev-log-toggle .ev-title{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .ev-log-toggle-meta{flex:none;display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
+  .ev-log-toggle-label{font-size:10.5px;font-weight:900;color:var(--ink-soft);letter-spacing:-.15px;line-height:1.35}
+  .ev-log-arrow{display:inline-block;font-size:11px;font-weight:900;color:var(--ink-soft);line-height:1}
+  .ev-log-body{margin:8px 0 0;min-width:0}
+  .ev-log-body[hidden]{display:none}
   .ev-rules{margin:2px 2px 0;font-size:10px;font-weight:700;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.65;text-align:center}
   /* 🔓 방장 전용 차감권 지급/회수 */
   .ev-admin{margin:0 0 10px;padding:11px 11px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(217,242,74,.18) 0%,#fafaf5 100%);border:1.5px dashed rgba(168,198,42,.85)}
@@ -3238,14 +3248,20 @@
       <p class="ev-empty" id="hallEmpty" hidden>이번 달 인증을 집계하는 중…</p>
     </section>
 
-    <!-- 6) 📜 차감권 사용·선물 내역 -->
-    <section class="ev-card" id="ticketLogCard" aria-labelledby="ticketLogTitle">
-      <div class="ev-head">
-        <h2 class="ev-title" id="ticketLogTitle">📜 차감권 사용·선물 내역</h2>
-        <span class="ev-sub">이번 주 최근 내역</span>
+    <!-- 6) 📜 차감권 사용·선물 내역 — 방장 전용 · 기본 접힘 -->
+    <section class="ev-card" id="ticketLogCard" aria-labelledby="ticketLogTitle" hidden>
+      <button class="ev-log-toggle" id="ticketLogToggle" type="button" aria-expanded="false" aria-controls="ticketLogBody">
+        <span class="ev-title" id="ticketLogTitle">📜 차감권 사용·선물 내역</span>
+        <span class="ev-log-toggle-meta">
+          <span class="ev-sub" id="ticketLogCount"></span>
+          <span class="ev-log-arrow" id="ticketLogArrow" aria-hidden="true">▾</span>
+          <span class="ev-log-toggle-label" id="ticketLogToggleLabel">펼치기</span>
+        </span>
+      </button>
+      <div class="ev-log-body" id="ticketLogBody" hidden>
+        <ul class="ev-log-list" id="ticketLogList" hidden></ul>
+        <p class="ev-empty" id="ticketLogEmpty" hidden>아직 사용·선물 내역이 없어요</p>
       </div>
-      <ul class="ev-log-list" id="ticketLogList"></ul>
-      <p class="ev-empty" id="ticketLogEmpty" hidden>아직 사용·선물 내역이 없어요</p>
     </section>
 
     <p class="ev-rules">🧩 금주 차감권 조각 4개 → 🎫 금주 차감권 1장 교환 · 매일 출석 7일 완주 시 조각 1개<br>🎫 금주 차감권 · 이번 주 목표 -1회 · 월요일(06:00~화 05:59)에만 사용 가능<br>👑 무적 차감권 · 이번 주 목표 -1회 · 요일 상관없이 언제든 사용 가능<br>💣 횟수 증가권 · 상대에게 폭탄 투척 → 받는 사람 이번 주 목표 +1회 · 월요일(06:00~화 05:59)에만 투척 가능<br>🏆 명예의 전당 · 이번 달 유효 인증(불인정 제외) 합산 · 최고의 푸쉬업상은 대체 포함 전체 최다 · 이달의 쉐프상은 인증 최소(그 달 모든 주차 휴식 멤버 제외) · 동점은 가나다순 TOP 3<br>내 차감권은 본인 비밀번호 확인 후 잠금 해제 · 사용·선물·교환은 잠금 해제 상태에서 바로 실행 · 공감은 하루 최대 3개(오늘 사진만)</p>
@@ -9470,6 +9486,15 @@
   var bestPoseEmpty = document.getElementById('bestPoseEmpty');
   var ticketLogList = document.getElementById('ticketLogList');
   var ticketLogEmpty = document.getElementById('ticketLogEmpty');
+  var ticketLogCard = document.getElementById('ticketLogCard');
+  var ticketLogToggle = document.getElementById('ticketLogToggle');
+  var ticketLogBody = document.getElementById('ticketLogBody');
+  var ticketLogCountEl = document.getElementById('ticketLogCount');
+  var ticketLogArrow = document.getElementById('ticketLogArrow');
+  var ticketLogToggleLabel = document.getElementById('ticketLogToggleLabel');
+  var ticketLogExpanded = false; /* 📜 차감권 사용·선물 내역 기본 상태: 접힘 */
+  var ticketLogState = 'loading'; /* 'loading' | 'ready' */
+  var ticketLogCountN = 0;
   var hallCard = document.getElementById('hallCard');
   var hallList = document.getElementById('hallList');
   var hallEmpty = document.getElementById('hallEmpty');
@@ -10435,12 +10460,33 @@
     out.sort(function (a, b) { return b.ts - a.ts; });
     return out;
   }
+  /* 📜 차감권 사용·선물 내역 카드 — 방장(adminOn) 전용, 기본 접힘, 헤더 클릭으로 접기/펼치기 */
+  function syncTicketLogUI() {
+    if (!ticketLogCard) return;
+    var show = !!adminOn;
+    if (!show) ticketLogExpanded = false; /* 방장 잠금 시 다시 접힌 상태로 */
+    ticketLogCard.hidden = !show;
+    var exp = show && ticketLogExpanded;
+    if (ticketLogToggle) ticketLogToggle.setAttribute('aria-expanded', exp ? 'true' : 'false');
+    if (ticketLogBody) ticketLogBody.hidden = !exp;
+    if (ticketLogArrow) ticketLogArrow.textContent = exp ? '▴' : '▾';
+    if (ticketLogToggleLabel) ticketLogToggleLabel.textContent = exp ? '접기' : '펼치기';
+    if (ticketLogCountEl) ticketLogCountEl.textContent = ticketLogState === 'ready' ? (ticketLogCountN + '건') : '';
+    var showList = exp && ticketLogState === 'ready' && ticketLogCountN > 0;
+    var showEmpty = exp && (ticketLogState !== 'ready' || ticketLogCountN === 0);
+    if (ticketLogList) ticketLogList.hidden = !showList;
+    if (ticketLogEmpty) ticketLogEmpty.hidden = !showEmpty;
+  }
+  function setTicketLogExpanded(on) {
+    ticketLogExpanded = !!on;
+    syncTicketLogUI();
+  }
   function renderTicketLog(wk) {
     ticketLogEmpty.textContent = EV_EMPTY_LOG;
     ticketLogList.textContent = '';
     var logs = ticketLogsSorted(eventsData.weekKey === wk ? eventsData.ticketsLog : {});
-    ticketLogEmpty.hidden = logs.length > 0;
-    ticketLogList.hidden = logs.length === 0;
+    ticketLogState = 'ready';
+    ticketLogCountN = logs.length;
     logs.slice(0, EV_LOG_LIMIT).forEach(function (l) {
       var def = TICKET_KINDS[l.kind] || TICKET_KINDS.weekly;
       var li = document.createElement('li'); li.className = 'ev-log-item';
@@ -10511,6 +10557,7 @@
       li.appendChild(ico); li.appendChild(txt); li.appendChild(when);
       ticketLogList.appendChild(li);
     });
+    syncTicketLogUI();
   }
 
   /* ---- 🔓 방장 전용 🧩 조각 / 🎫 금주 / 👑 무적 지급·회수 ---- */
@@ -10520,6 +10567,7 @@
   }
   function renderEventsAdminPanel(info) {
     eventsAdminPanel.hidden = !adminOn;
+    syncTicketLogUI();
     if (!adminOn) return;
     var list = evAdminMemberOptions();
     var prev = evAdminMember.value || evAdminMemberSel;
@@ -11868,7 +11916,7 @@
     } else {
       bestPoseList.hidden = true; bestPoseEmpty.hidden = false; bestPoseEmpty.textContent = '이번 주 베스트 포즈를 불러오는 중…';
       cheerKingList.hidden = true; cheerKingEmpty.hidden = false; cheerKingEmpty.textContent = '이번 달 응원왕을 불러오는 중…';
-      ticketLogList.hidden = true; ticketLogEmpty.hidden = false; ticketLogEmpty.textContent = '내역을 불러오는 중…';
+      ticketLogState = 'loading'; ticketLogCountN = 0; ticketLogEmpty.textContent = '내역을 불러오는 중…'; syncTicketLogUI();
       hallList.hidden = true; hallEmpty.hidden = false; hallEmpty.textContent = '이번 달 인증을 집계하는 중…';
     }
     renderEventsAdminPanel(info);
@@ -11881,6 +11929,7 @@
       eventsAdminPill.title = adminOn ? '방장 모드 켜짐 · 눌러서 잠그기' : '방장 모드 잠금 · 눌러서 방장 인증';
     }
     if (eventsAdminPanel) eventsAdminPanel.hidden = !adminOn;
+    syncTicketLogUI();
     if (currentView === 'events') renderEventsPage();
   }
   if (eventsRefresh) {
@@ -11923,6 +11972,7 @@
   if (ticketClose) ticketClose.addEventListener('click', function () { closeTicketModal(); });
   if (ticketCancel) ticketCancel.addEventListener('click', function () { closeTicketModal(); });
   if (ticketModal) ticketModal.addEventListener('click', function (e) { if (e.target === ticketModal) closeTicketModal(); });
+  if (ticketLogToggle) ticketLogToggle.addEventListener('click', function () { setTicketLogExpanded(!ticketLogExpanded); });
   syncEventsAdminUI();
   /* ==== 🎁 이벤트 탭 끝 ==== */
 
